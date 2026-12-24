@@ -1,0 +1,343 @@
+{
+ "schemaVersion": 1,
+ "patterns": [
+  {
+   "id": "tutorial",
+   "beats": [
+    {
+     "wait": 1.6,
+     "active": 2.6
+    }
+   ]
+  },
+  {
+   "id": "tenang",
+   "beats": [
+    {
+     "wait": 1.5,
+     "active": 2.2
+    },
+    {
+     "wait": 1.2,
+     "active": 2.0
+    }
+   ]
+  },
+  {
+   "id": "berubah",
+   "beats": [
+    {
+     "wait": 1.4,
+     "active": 1.8
+    },
+    {
+     "wait": 0.9,
+     "active": 1.6
+    },
+    {
+     "wait": 1.8,
+     "active": 1.7
+    }
+   ]
+  },
+  {
+   "id": "jeda-panjang",
+   "beats": [
+    {
+     "wait": 2.4,
+     "active": 1.5
+    },
+    {
+     "wait": 0.9,
+     "active": 1.4
+    }
+   ]
+  },
+  {
+   "id": "ritme",
+   "beats": [
+    {
+     "wait": 0.8,
+     "active": 1.3
+    },
+    {
+     "wait": 0.8,
+     "active": 1.2
+    },
+    {
+     "wait": 2.0,
+     "active": 1.3
+    }
+   ]
+  },
+  {
+   "id": "sela",
+   "beats": [
+    {
+     "wait": 0.7,
+     "active": 1.1
+    },
+    {
+     "wait": 1.9,
+     "active": 1.2
+    },
+    {
+     "wait": 0.7,
+     "active": 1.0
+    },
+    {
+     "wait": 1.2,
+     "active": 1.1
+    }
+   ]
+  },
+  {
+   "id": "padat",
+   "beats": [
+    {
+     "wait": 0.7,
+     "active": 1.0
+    },
+    {
+     "wait": 0.6,
+     "active": 0.9
+    },
+    {
+     "wait": 1.7,
+     "active": 1.0
+    },
+    {
+     "wait": 0.6,
+     "active": 0.9
+    }
+   ]
+  },
+  {
+   "id": "rapat",
+   "beats": [
+    {
+     "wait": 0.6,
+     "active": 0.85
+    },
+    {
+     "wait": 1.5,
+     "active": 0.8
+    },
+    {
+     "wait": 0.5,
+     "active": 0.85
+    },
+    {
+     "wait": 2.1,
+     "active": 0.8
+    },
+    {
+     "wait": 0.6,
+     "active": 0.75
+    }
+   ]
+  }
+ ],
+ "levels": [
+  {
+   "id": 1,
+   "cuePatternId": "tutorial",
+   "totalCues": 6,
+   "requiredHits": 3,
+   "scenicView": 0.0,
+   "rowLabel": "Barisan depan",
+   "dialogue": "Saya telat kerja…",
+   "playsStory": true
+  },
+  {
+   "id": 2,
+   "cuePatternId": "tutorial",
+   "totalCues": 6,
+   "requiredHits": 3,
+   "scenicView": 0.0526,
+   "rowLabel": "Barisan depan",
+   "dialogue": "Sudah berapa lama kita menunggu?",
+   "playsStory": false
+  },
+  {
+   "id": 3,
+   "cuePatternId": "tenang",
+   "totalCues": 7,
+   "requiredHits": 4,
+   "scenicView": 0.1053,
+   "rowLabel": "Barisan depan",
+   "dialogue": "Semoga cepat jalan.",
+   "playsStory": false
+  },
+  {
+   "id": 4,
+   "cuePatternId": "tenang",
+   "totalCues": 7,
+   "requiredHits": 4,
+   "scenicView": 0.1579,
+   "rowLabel": "Barisan depan",
+   "dialogue": "Kopi saya keburu dingin.",
+   "playsStory": false
+  },
+  {
+   "id": 5,
+   "cuePatternId": "tenang",
+   "totalCues": 8,
+   "requiredHits": 4,
+   "scenicView": 0.2105,
+   "rowLabel": "Barisan depan",
+   "dialogue": "Rapat jam delapan, sekarang jam berapa?",
+   "playsStory": false
+  },
+  {
+   "id": 6,
+   "cuePatternId": "berubah",
+   "totalCues": 8,
+   "requiredHits": 5,
+   "scenicView": 0.2632,
+   "rowLabel": "Barisan tengah",
+   "dialogue": "Mesin sudah saya matikan dari tadi.",
+   "playsStory": false
+  },
+  {
+   "id": 7,
+   "cuePatternId": "berubah",
+   "totalCues": 9,
+   "requiredHits": 5,
+   "scenicView": 0.3158,
+   "rowLabel": "Barisan tengah",
+   "dialogue": "Lampunya hijau, jalannya tetap tutup.",
+   "playsStory": false
+  },
+  {
+   "id": 8,
+   "cuePatternId": "jeda-panjang",
+   "totalCues": 9,
+   "requiredHits": 5,
+   "scenicView": 0.3684,
+   "rowLabel": "Barisan tengah",
+   "dialogue": "Anak saya sudah menunggu di sekolah.",
+   "playsStory": false
+  },
+  {
+   "id": 9,
+   "cuePatternId": "jeda-panjang",
+   "totalCues": 10,
+   "requiredHits": 6,
+   "scenicView": 0.4211,
+   "rowLabel": "Barisan tengah",
+   "dialogue": "Katanya sebentar. Sebentar itu berapa lama?",
+   "playsStory": false
+  },
+  {
+   "id": 10,
+   "cuePatternId": "berubah",
+   "totalCues": 10,
+   "requiredHits": 6,
+   "scenicView": 0.4737,
+   "rowLabel": "Barisan tengah",
+   "dialogue": "Pesanan saya sudah tiga kali ditelepon.",
+   "playsStory": false
+  },
+  {
+   "id": 11,
+   "cuePatternId": "ritme",
+   "totalCues": 11,
+   "requiredHits": 7,
+   "scenicView": 0.5263,
+   "rowLabel": "Barisan tengah",
+   "dialogue": "Bensin habis bukan karena jalan.",
+   "playsStory": true
+  },
+  {
+   "id": 12,
+   "cuePatternId": "ritme",
+   "totalCues": 11,
+   "requiredHits": 7,
+   "scenicView": 0.5789,
+   "rowLabel": "Barisan tengah",
+   "dialogue": "Kita antre apa, sih?",
+   "playsStory": false
+  },
+  {
+   "id": 13,
+   "cuePatternId": "sela",
+   "totalCues": 12,
+   "requiredHits": 8,
+   "scenicView": 0.6316,
+   "rowLabel": "Barisan tengah",
+   "dialogue": "Sabar itu gratis, waktunya yang mahal.",
+   "playsStory": false
+  },
+  {
+   "id": 14,
+   "cuePatternId": "sela",
+   "totalCues": 12,
+   "requiredHits": 8,
+   "scenicView": 0.6842,
+   "rowLabel": "Barisan tengah",
+   "dialogue": "Panasnya ikut antre juga.",
+   "playsStory": false
+  },
+  {
+   "id": 15,
+   "cuePatternId": "ritme",
+   "totalCues": 13,
+   "requiredHits": 8,
+   "scenicView": 0.7368,
+   "rowLabel": "Barisan tengah",
+   "dialogue": "Dari sini depannya tidak kelihatan.",
+   "playsStory": false
+  },
+  {
+   "id": 16,
+   "cuePatternId": "padat",
+   "totalCues": 13,
+   "requiredHits": 9,
+   "scenicView": 0.7895,
+   "rowLabel": "Barisan belakang",
+   "dialogue": "Barisan belakang juga punya jadwal.",
+   "playsStory": false
+  },
+  {
+   "id": 17,
+   "cuePatternId": "padat",
+   "totalCues": 15,
+   "requiredHits": 10,
+   "scenicView": 0.8421,
+   "rowLabel": "Barisan belakang",
+   "dialogue": "Tadi pagi saya masih semangat.",
+   "playsStory": false
+  },
+  {
+   "id": 18,
+   "cuePatternId": "rapat",
+   "totalCues": 16,
+   "requiredHits": 11,
+   "scenicView": 0.8947,
+   "rowLabel": "Barisan belakang",
+   "dialogue": "Yang lewat cepat, yang menunggu lama.",
+   "playsStory": false
+  },
+  {
+   "id": 19,
+   "cuePatternId": "rapat",
+   "totalCues": 17,
+   "requiredHits": 12,
+   "scenicView": 0.9474,
+   "rowLabel": "Barisan belakang",
+   "dialogue": "Besok saya berangkat subuh saja.",
+   "playsStory": false
+  },
+  {
+   "id": 20,
+   "cuePatternId": "rapat",
+   "totalCues": 18,
+   "requiredHits": 13,
+   "scenicView": 1.0,
+   "rowLabel": "Barisan belakang",
+   "dialogue": "Akhirnya… eh, belum.",
+   "playsStory": false
+  }
+ ]
+}

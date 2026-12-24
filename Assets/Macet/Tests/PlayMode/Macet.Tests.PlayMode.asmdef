@@ -1,0 +1,9 @@
+{
+  "name": "Macet.Tests.PlayMode",
+  "rootNamespace": "Macet.Tests",
+  "references": ["Macet.Core", "Macet.Runtime", "UnityEngine.TestRunner", "UnityEditor.TestRunner", "UnityEngine.UI"],
+  "overrideReferences": true,
+  "precompiledReferences": ["nunit.framework.dll"],
+  "autoReferenced": false,
+  "defineConstraints": ["UNITY_INCLUDE_TESTS"]
+}

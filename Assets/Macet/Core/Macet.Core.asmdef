@@ -1,0 +1,7 @@
+{
+  "name": "Macet.Core",
+  "rootNamespace": "Macet.Core",
+  "references": [],
+  "autoReferenced": true,
+  "noEngineReferences": true
+}

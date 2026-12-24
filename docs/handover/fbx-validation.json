@@ -1,0 +1,36 @@
+{
+  "objects": 3887,
+  "mesh_instances": 3724,
+  "ambient_vehicles": [
+    "AmbientCar_0",
+    "AmbientCar_1",
+    "AmbientCar_2",
+    "AmbientCar_3",
+    "AmbientCar_4"
+  ],
+  "markers": {
+    "CameraFrontMarker": [
+      0.35,
+      -10.4,
+      1.7
+    ],
+    "CameraRearMarker": [
+      0.22,
+      -27.4,
+      1.72
+    ],
+    "LookFrontMarker": [
+      0.35,
+      2.8,
+      1.47
+    ],
+    "LookRearMarker": [
+      0.22,
+      1.5,
+      1.4
+    ]
+  },
+  "mesh_datablocks": 89,
+  "materials": 52,
+  "native_unity_tested": false
+}
