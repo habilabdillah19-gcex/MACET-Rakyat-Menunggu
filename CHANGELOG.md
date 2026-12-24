@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.6.0 (belum dirilis)
+
+- Iring-iringan kini bagian dari kesulitan. Mulai level 5, motor pengawal membawa tirai bertulisan "HARAP MAKLUM" di depan mobil target dan menghalangi lemparan. Di level 20 ada dua. Lempar lewat celahnya, atau dari atas tirai ke atap terbuka.
+- Rombongan bertambah konyol: mobil khusus payung (level 3), mobil khusus kursi (9), mobil cadangan (13), dan mobil cadangan untuk mobil cadangan (16). Kena mobil ini tidak mendapat poin dan tidak mengurangi skor. Level 1 dan 2 hanya satu sedan.
+- Pejabat melambai besar-besaran ke kiri dan kanan, seolah kemacetan itu pawai. Mode gerakan dikurangi memperkecil lambaiannya.
+- Pejabat menjawab setiap kena di gelembung dialog, dan ada jumpa pers di layar hasil. Semua kalimat karangan, bukan kutipan orang sungguhan.
+- Klakson bisa dibunyikan tanpa batas. Rombongan mengerem 1,8 detik, lalu kebal selama 5 detik.
+- Suara jalan: mesin motor dan bus, klakson bersahutan, gerutu orang, dan peluit. Sirene rombongan makin keras saat mendekat. Semua suara dihitung skrip, bukan rekaman.
+- Peta inset digambar dari data jalan yang sama dengan kotanya: simpang empat, gedung, lapisan kemacetan, dan titik biru posisi pemain.
+- Jatah sepatu dan lintasan ditambah di sebagian level supaya tetap adil dengan rintangan baru.
+
 ## 0.5.0 (belum dirilis)
 
 - Tombol **Klakson**: rombongan mengerem sekitar 2 detik. Jatahnya tiga kali per level.

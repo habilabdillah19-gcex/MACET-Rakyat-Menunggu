@@ -16,7 +16,7 @@ namespace Macet
         Button[] levelButtons;
         Text[] levelScores;
         Text menuPlay, storyCaption, readyTitle, readyRow, readyGoal, pausedTitle, stats, qualityText, motionText;
-        Text resultTitle, resultScore, resultDetail;
+        Text resultTitle, resultScore, resultDetail, resultPress;
         Button resultNext, pausedRetry;
         Image[] shoeCards;
 
@@ -162,9 +162,15 @@ namespace Macet
         void BuildResult()
         {
             result = Screen("Result", 0.72f);
-            resultTitle = UiKit.Display(UiKit.LabelAt("Title", result, "", 76, UiKit.Marigold, 0, 430, 820, 110));
-            resultScore = UiKit.Display(UiKit.LabelAt("Score", result, "", 130, UiKit.Cream, 0, 270, 800, 160));
-            resultDetail = UiKit.LabelAt("Detail", result, "", 34, UiKit.Cream, 0, 100, 780, 150, false);
+            resultTitle = UiKit.Display(UiKit.LabelAt("Title", result, "", 76, UiKit.Marigold, 0, 620, 820, 110));
+            resultScore = UiKit.Display(UiKit.LabelAt("Score", result, "", 130, UiKit.Cream, 0, 470, 800, 160));
+            resultDetail = UiKit.LabelAt("Detail", result, "", 34, UiKit.Cream, 0, 315, 780, 150, false);
+            Image press = UiKit.Capsule("Press", result, UiKit.Cream, 72);
+            UiKit.Center(press.rectTransform, 0, 90, 760, 210);
+            Image tag = UiKit.Capsule("Tag", press.transform, UiKit.Chili, 52);
+            UiKit.Center(tag.rectTransform, 0, 105, 400, 52);
+            UiKit.Label("Text", tag.transform, "Jumpa pers pejabat", 28, UiKit.Cream);
+            resultPress = UiKit.LabelAt("Quote", press.transform, "", 34, UiKit.Ink, 0, -12, 680, 150);
             resultNext = Action(result, "Level berikutnya", -90, true, () => session.NextLevel());
             Action(result, "Ulangi", -220, false, () => session.Retry());
             Action(result, "Pilih level", -350, false, () => session.OpenLevelSelect());
@@ -221,6 +227,7 @@ namespace Macet
                     resultDetail.text = "Kena " + r.Hits + " kali, target " + r.RequiredHits
                         + "\nKombo terbaik " + r.BestCombo + "\n"
                         + (r.NewBest ? "Skor terbaik baru!" : "Skor terbaik " + r.BestScore);
+                    resultPress.text = "“" + PressConference.Closing(r) + "”";
                     resultNext.gameObject.SetActive(r.HasNextLevel);
                     break;
             }

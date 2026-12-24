@@ -1,5 +1,7 @@
 using System.IO;
 using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
 using Macet.Core;
 using NUnit.Framework;
 
@@ -23,11 +25,24 @@ namespace Macet.Tests
                 Assert.Greater(catalog.Get(i).distance, catalog.Get(i - 1).distance);
         }
 
+        [Test]
+        public void ConvoyGrowsFromOneCarToSpareForTheSpare()
+        {
+            LevelCatalog catalog = Load();
+            Assert.AreEqual(0, catalog.Get(1).convoy + catalog.Get(1).escorts);
+            Assert.AreEqual(ConvoyCar.All.Length, catalog.Get(20).convoy);
+            for (int id = 2; id <= 20; id++)
+            {
+                Assert.GreaterOrEqual(catalog.Get(id).convoy, catalog.Get(id - 1).convoy);
+                Assert.GreaterOrEqual(catalog.Get(id).escorts, catalog.Get(id - 1).escorts);
+            }
+        }
+
         static double WinRate(LevelDefinition level, float timingError, float powerError, ShoeType shoe = null)
         {
             const int games = 200;
             int wins = 0;
-            for (int seed = 0; seed < games; seed++)
+            Parallel.For(0, games, seed =>
             {
                 var round = new ThrowRound(level, shoe ?? ShoeType.All[0]);
                 var bot = new Bot(level, timingError, powerError, seed);
@@ -37,8 +52,8 @@ namespace Macet.Tests
                     round.Tick(1f / 60f);
                 }
                 Assert.IsTrue(round.Finished, "level " + level.id + " never ends");
-                if (round.Hits >= level.requiredHits) wins++;
-            }
+                if (round.Hits >= level.requiredHits) Interlocked.Increment(ref wins);
+            });
             return (double)wins / games;
         }
 

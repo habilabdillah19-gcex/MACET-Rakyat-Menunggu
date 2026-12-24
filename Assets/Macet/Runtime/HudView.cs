@@ -9,15 +9,18 @@ namespace Macet
     /// <summary>Gameplay HUD: score, shoes, power meter and the hold-to-throw button.</summary>
     public sealed class HudView : MonoBehaviour
     {
-        const float ToastSeconds = 1.1f;
+        const float ToastSeconds = 1.1f, AnswerSeconds = 2.6f;
+        /// <summary>What Minimap.png shows, from render_minimap.py: metres across, and the metres ahead of the lane at its centre.</summary>
+        const float MapSpan = 150f, MapAhead = 8f, MapAside = 5f;
 
         GameSession session;
         Text score, level, objective, shoes, row, dialogue, toastTitle, toastNote, throwText;
         Text hornCount;
         Image throwFace, throwRing, powerFill, powerMark, hornRing;
         HitBurst burst;
-        RectTransform toast, minimap, povDot, powerTrack;
-        float toastLeft, clock;
+        RectTransform toast, povDot, povHalo, powerTrack;
+        float toastLeft, answerLeft, clock;
+        string answer;
 
         public HoldButton ThrowButton { get; private set; }
         public Button PauseButton { get; private set; }
@@ -85,13 +88,15 @@ namespace Macet
 
         void BuildFooter()
         {
-            minimap = Pill("Minimap", HudLayout.Minimap, UiKit.Panel).rectTransform;
-            UiKit.Ring("Ring", minimap, UiKit.Chili);
-            Image cross = UiKit.Capsule("CrossStreet", minimap, UiKit.Muted, 18);
-            UiKit.Center(cross.rectTransform, 0, 42, 136, 18);
-            Image road = UiKit.Capsule("Road", minimap, UiKit.Muted, 18);
-            UiKit.Center(road.rectTransform, 0, -14, 18, 112);
-            povDot = UiKit.Capsule("Position", minimap, UiKit.Chili, 22).rectTransform;
+            RectTransform minimap = UiKit.Node("Minimap", transform);
+            UiKit.Place(minimap, HudLayout.Minimap);
+            var map = minimap.gameObject.AddComponent<RawImage>();
+            map.texture = Resources.Load<Texture2D>("Macet/Minimap");
+            map.raycastTarget = false;
+            UiKit.Ring("Ring", minimap, UiKit.Cream);
+            povHalo = UiKit.Capsule("Accuracy", minimap, new Color(0.10f, 0.45f, 0.91f, 0.22f), 44).rectTransform;
+            povDot = UiKit.Capsule("Position", minimap, Color.white, 26).rectTransform;
+            UiKit.Center(UiKit.Capsule("Blue", povDot, new Color32(26, 115, 232, 255), 18).rectTransform, 0, 0, 18, 18);
 
             Image rowPill = Pill("Row", HudLayout.Row, UiKit.Panel);
             UiKit.LabelAt("Caption", rowPill.transform, "POSISI ANDA", 18, UiKit.Chili, 0, 20, 250, 24);
@@ -115,7 +120,7 @@ namespace Macet
             UiKit.Place((RectTransform)HornButton.transform, HudLayout.Horn);
             hornRing = UiKit.Ring("Ring", HornButton.transform, UiKit.Cream);
             UiKit.LabelAt("Text", HornButton.transform, "Klakson", 26, UiKit.Ink, 0, 14, 124, 38);
-            hornCount = UiKit.LabelAt("Count", HornButton.transform, "", 24, UiKit.Ink, 0, -22, 110, 32, false);
+            hornCount = UiKit.LabelAt("Count", HornButton.transform, "", 20, UiKit.Ink, 0, -20, 122, 32, false);
 
             dialogue = UiKit.Label("Text", Pill("Dialogue", HudLayout.Dialogue, UiKit.Panel).transform, "", 26, UiKit.Ink, false);
             dialogue.rectTransform.offsetMin = new Vector2(30, 6);
@@ -152,8 +157,15 @@ namespace Macet
 
         void ShowResult(ThrowResult r)
         {
+            if (r.Success)
+            {
+                answer = PressConference.Hit(session.Level.id, session.Round.Hits);
+                answerLeft = AnswerSeconds;
+            }
             switch (r.Outcome)
             {
+                case ThrowOutcome.Screened: Toast("Kena tirai!", "Lempar lewat celahnya", UiKit.Chili); break;
+                case ThrowOutcome.ConvoyCar: Toast("Bukan yang itu", ConvoyCar.All[r.Variant].Remark, UiKit.Chili); break;
                 case ThrowOutcome.Hit: Cheer("HIT!", r); break;
                 case ThrowOutcome.Bullseye: Cheer("TEPAT!", r); break;
                 case ThrowOutcome.Blocked: Toast("Terhalang", "Tunggu celahnya", UiKit.Chili); break;
@@ -170,7 +182,7 @@ namespace Macet
         /// <summary>Call when an attempt starts, so the last toast of the previous one is gone.</summary>
         public void ResetAttempt()
         {
-            toastLeft = 0f;
+            toastLeft = answerLeft = 0f;
             burst.Stop();
         }
 
@@ -186,9 +198,14 @@ namespace Macet
             objective.text = "Kena " + round.Hits + " dari " + current.requiredHits;
             shoes.text = round.Shoe.Name + " " + round.ShoesLeft;
             row.text = current.rowLabel;
-            dialogue.text = "“" + current.dialogue + "”";
-            float back = Mathf.InverseLerp(session.Catalog.NearestDistance, session.Catalog.FarthestDistance, current.distance);
-            UiKit.Center(povDot, 0, Mathf.Lerp(18f, -58f, back), 22, 22);
+            answerLeft = Mathf.Max(0f, answerLeft - dt);
+            dialogue.text = answerLeft > 0f ? "Pejabat: “" + answer + "”" : "“" + current.dialogue + "”";
+            dialogue.color = answerLeft > 0f ? UiKit.Chili : UiKit.Ink;
+            float mapScale = HudLayout.Minimap.W / MapSpan;
+            float mapX = -MapAside * mapScale, mapY = (-current.distance - MapAhead) * mapScale;
+            float pulse = settings.reducedMotion ? 44f : 44f + 8f * Mathf.Sin(clock * 2.5f);
+            UiKit.Center(povHalo, mapX, mapY, pulse, pulse);
+            UiKit.Center(povDot, mapX, mapY, 26, 26);
 
             bool ready = round.CanCharge || round.Charging;
             throwFace.color = ready ? UiKit.Chili : new Color(0.62f, 0.42f, 0.4f, 0.8f);
@@ -204,8 +221,8 @@ namespace Macet
             UiKit.Center(powerMark.rectTransform, 0, height * (power - 0.5f), 56, 8);
 
             bool honking = round.HornTime > 0f;
-            HornButton.interactable = !round.Finished && round.HornsLeft > 0 && !honking;
-            hornCount.text = honking ? "Tiin!" : "sisa " + round.HornsLeft;
+            HornButton.interactable = !round.Finished;
+            hornCount.text = honking ? "mereka kaget" : round.HornCalm > 0f ? "mereka kebal" : "bikin kaget";
             hornRing.transform.localScale = Vector3.one * (honking ? 1.15f + wave * 2f : 1.04f);
 
             burst.Render(dt, settings.reducedMotion);

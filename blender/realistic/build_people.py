@@ -2,7 +2,7 @@
 import sys, os
 sys.path.insert(0, os.path.dirname(__file__))
 from common import *
-from human import dress, helmet
+from human import dress, helmet, pose
 import numpy as np
 
 
@@ -107,6 +107,25 @@ def rider(name):
     return root
 
 
+def screen_rider():
+    """Outrider whose scooter carries a tall screen, so the official need not see the queue."""
+    from build_vehicles import text3
+    root = rider('Escort')
+    root.name = 'Escort_Screen'
+    m = Mesh()
+    for y in (-.62, .72):
+        for x in (-.05, .05):
+            m.tube([(x, y, .84), (x, y, 2.34)], .016, 'Chrome', 8)
+    m.box((0, .05, 2.03), (.05, 1.50, .62), 'Sign white')
+    for z in (1.71, 2.35):
+        m.box((0, .05, z), (.07, 1.54, .035), 'Cloth Maroon')
+    m.object('Screen', root)
+    for s in (-1, 1):
+        text3('HARAP', (s * .029, .05, 2.17), .25, 'Cloth Maroon', (math.pi / 2, 0, s * math.pi / 2), root)
+        text3('MAKLUM', (s * .029, .05, 1.90), .25, 'Cloth Maroon', (math.pi / 2, 0, s * math.pi / 2), root)
+    return root
+
+
 def walker(name):
     """Pedestrians: A strolls, B looks at a phone, C films the convoy, D cheers."""
     root = empty(name)
@@ -141,10 +160,22 @@ def walker(name):
 def passenger():
     """Anonymous fictional official: suit, sunglasses, waving. Origin at the cabin floor."""
     root = empty('Passenger')
-    h = {'R': ((-.40, -.20, 1.60), (-1, .3, -.6), (-.12, -.1, 1), (.15, -1, .1)), 'L': ((.30, -.24, 1.09), (1, .4, -.2), (-.3, -1, -.05), (0, 0, -1))}
+    h = {'R': ((-.46, -.17, 1.67), (-1, 0, -.5), (-.05, -.05, 1), (.1, -1, .05)), 'L': ((.30, -.24, 1.09), (1, .4, -.2), (-.3, -1, -.05), (0, 0, -1))}
     f = {'L': ((.12, 0, .085), (0, -1, 0), (.1, -1, 0)), 'R': ((-.12, 0, .085), (0, -1, 0), (-.1, -1, 0))}
-    o, hp, Rh = dress('male', dict(lean=3, hands=h, feet=f, curl={'L': 20, 'R': 6}, nod=3), dict(top='Cloth Suit', bottom='Cloth Suit', shoes='Cloth Black', skin='Skin 1', hair='Hair', suit=True), 'Official', 9000)
+    spec = dict(lean=3, hands=h, feet=f, curl={'L': 20, 'R': 4}, nod=-4)
+    wear = dict(top='Cloth Suit', bottom='Cloth Suit', shoes='Cloth Black', skin='Skin 1', hair='Hair', suit=True)
+    # The forearm is its own part, so the game can swing it at the elbow.
+    forearm = lambda regions: any(r.endswith('.R') and r.startswith(('lowerarm', 'wrist', 'finger', 'metacarpal')) for r in regions)
+    o, hp, Rh = dress('male', spec, wear, 'Official', 8000, lambda r: not forearm(r))
     o.parent = root
+    elbow = Vector(pose('male', spec)[4]['lowerarm01.R'])
+    arm = empty('WaveArm', elbow, root)
+    a, _, _ = dress('male', spec, wear, 'Forearm', 1600, forearm)
+    a.data.transform(Matrix.Translation(-elbow))
+    a.parent = arm
+    joint = Mesh()
+    joint.ellipsoid((0, 0, 0), (.060, .060, .060), 'Cloth Suit', 16, 10)
+    joint.object('Elbow', arm)
     m = Mesh()
     rot = Matrix([list(r) for r in Rh])
     hp = Vector(hp)
@@ -228,7 +259,7 @@ def cockpit():
         else:
             spec = dict(root=tuple(offset), lean=0, hands={'R': ((-.235, -.63, -.275), (-.9, .5, -.7), (.22, -1, .02), (1, .1, .30)), 'L': ((.3, -.2, -.6), (.8, .3, -.5), (0, -1, 0), (0, 0, -1))}, curl={'R': 40, 'L': 30})
         arm = lambda b, e='.' + side: b.endswith(e) and b.startswith(('lowerarm', 'wrist', 'metacarpal', 'finger'))
-        o, _, _ = dress('male', spec, dict(top='Cloth Denim', bottom='Cloth Black', shoes='Cloth Black', skin='Skin 0'), node, 60000, only=arm)
+        o, _, _ = dress('male', spec, dict(top='Cloth Denim', bottom='Cloth Black', shoes='Cloth Black', skin='Skin 0'), node, 60000, only=lambda regions: all(arm(r) for r in regions))
         # turn to look along +Y
         o.data.transform(Matrix.Rotation(math.pi, 4, 'Z'))
         o.parent = root
@@ -256,7 +287,7 @@ def cockpit():
 
 
 if __name__ == '__main__':
-    which = [a for a in sys.argv if a in RIDERS or a in ('Walker_A', 'Walker_B', 'Walker_C', 'Walker_D', 'Passenger', 'Cockpit')][0]
+    which = [a for a in sys.argv if a in RIDERS or a in ('Escort_Screen', 'Walker_A', 'Walker_B', 'Walker_C', 'Walker_D', 'Passenger', 'Cockpit')][0]
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    r = rider(which) if which in RIDERS else walker(which) if which.startswith('Walker') else passenger() if which == 'Passenger' else cockpit()
+    r = screen_rider() if which == 'Escort_Screen' else rider(which) if which in RIDERS else walker(which) if which.startswith('Walker') else passenger() if which == 'Passenger' else cockpit()
     export(which, [r])

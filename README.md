@@ -1,6 +1,6 @@
 # MACET: Rakyat Menunggu
 
-Game arcade satire 3D untuk Android, portrait, satu pemain, offline. Pemain adalah pengendara motor yang tertahan di simpang Thamrin–Kebon Sirih, Jakarta, sementara mobil pejabat fiktif melintas. Tahan tombol **Lempar** untuk mengisi tenaga, lepas pada saat yang tepat, dan sepatu terbang ke mobil itu. Tombol **Klakson** membuat rombongan mengerem sebentar, dan ada tiga jenis sepatu untuk dipilih.
+Game arcade satire 3D untuk Android, portrait, satu pemain, offline. Pemain adalah pengendara motor yang tertahan di simpang Thamrin–Kebon Sirih, Jakarta, sementara mobil pejabat fiktif melintas. Tahan tombol **Lempar** untuk mengisi tenaga, lepas pada saat yang tepat, dan sepatu terbang ke mobil itu. Tombol **Klakson** membuat rombongan mengerem sebentar, dan ada tiga jenis sepatu untuk dipilih. Rombongannya makin panjang dan makin konyol di tiap level, dan motor pengawal bertirai ikut menghalangi.
 
 ![Pratinjau](docs/previews/realistic-preview.jpg)
 

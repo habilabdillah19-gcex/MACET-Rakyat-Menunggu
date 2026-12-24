@@ -1,5 +1,5 @@
 """Cars and bus. Fictional designs, no real brand or emblem. Front faces -Y (Unity +Z).
-usage: build_vehicles.py <Car_Target|Car_Mpv|Car_Suv|Car_Taxi|Bus>"""
+usage: build_vehicles.py <Car_Target|Car_Mpv|Car_Suv|Car_Taxi|Car_Convoy|Bus>"""
 import sys, os
 sys.path.insert(0, os.path.dirname(__file__))
 from common import *
@@ -13,6 +13,10 @@ CARS = {
     'Car_Mpv': dict(L=4.40, W=1.73, H=1.68, paint='Paint Silver', belt=.98, hood=.92, nose=.76, sill=.24, base=-1.12, top=-.28, rtop=1.80, rbase=2.08, tailz=1.00, wheel=.315, wy=(-1.36, 1.38), roofw=.56, glass_end=1.68, arch=None, plate='Plate black'),
     'Car_Taxi': dict(L=4.55, W=1.72, H=1.48, paint='Paint Taxi', belt=.92, hood=.90, nose=.72, sill=.20, base=-.86, top=-.02, rtop=.98, rbase=1.62, tailz=1.02, wheel=.315, wy=(-1.38, 1.26), roofw=.52, glass_end=1.18, arch=None, plate='Plate'),
 }
+
+# the official's other sedans: same car, closed roof
+CARS['Car_Convoy'] = {k: v for k, v in CARS['Car_Target'].items() if k != 'roof_open'}
+SEDANS = ('Car_Target', 'Car_Convoy')
 
 
 def lerp(a, b, t):
@@ -287,7 +291,7 @@ def car(name, levels):
             skin.patch(m, s, [(yy - .11, hz - .025), (yy + .11, hz - .025), (yy + .10, hz + .028), (yy - .10, hz + .028)], 'Black plastic', .003, 4, 2)
             h = [skin.hit(s, yy + d, hz + .006, e) for d, e in ((-.10, .008), (-.07, .034), (.07, .034), (.10, .008))]
             if all(h):
-                m.tube(h, [.009, .012, .012, .009], 'Chrome' if name == 'Car_Target' else P, 8)
+                m.tube(h, [.009, .012, .012, .009], 'Chrome' if name in SEDANS else P, 8)
         # chrome belt line
         skin.line(m, s, [(c['base'] + .40, c['belt'] + .004), (mid, c['belt'] + .009), (c['glass_end'] + .02, c['belt'] + .02)], .016, 'Chrome' if name != 'Car_Mpv' else 'Trim', .006)
         # mirror
@@ -309,15 +313,15 @@ def car(name, levels):
             m.tube([a, (a + e) / 2 + Vector((0, 0, .02)), e], .008, 'Black plastic', 6)
     # grille
     gz0, gz1, gw = c['sill'] + .30, nz - .055, W * .47
-    if name == 'Car_Target':
+    if name in SEDANS:
         gz0, gz1, gw = c['sill'] + .20, nz - .045, W * .42
     skin.patch(m, 'front', [(-gw, gz0), (gw, gz0), (gw * 1.02, gz1), (-gw * 1.02, gz1)], 'Black plastic', .006, 14, 4)
-    n = 7 if name == 'Car_Target' else 4
+    n = 7 if name in SEDANS else 4
     for i in range(n):
         z = lerp(gz0 + .02, gz1 - .02, i / (n - 1))
         pts = [skin.hit('front', gw * u, z, .014) for u in (-.96, -.6, -.2, .2, .6, .96)]
         if all(pts):
-            m.tube(pts, .0075, 'Chrome' if name in ('Car_Target', 'Car_Suv') else 'Trim', 6)
+            m.tube(pts, .0075, 'Chrome' if name in (*SEDANS, 'Car_Suv') else 'Trim', 6)
     fr = [skin.hit('front', a, z, .012) for a, z in ((-gw, gz0), (-gw * .5, gz0), (0, gz0), (gw * .5, gz0), (gw, gz0), (gw * 1.02, (gz0 + gz1) / 2), (gw * 1.02, gz1), (gw * .5, gz1), (0, gz1), (-gw * .5, gz1), (-gw * 1.02, gz1), (-gw * 1.02, (gz0 + gz1) / 2), (-gw, gz0))]
     if all(fr):
         m.tube(fr, .013, 'Chrome', 8, False)
@@ -375,7 +379,7 @@ def text3(body_, loc, size, mat, rot, root):
 
 
 def text_plate(name, loc, ax, mat, root):
-    words = {'Car_Target': 'M 4 CET', 'Car_Suv': 'S 4 BAR', 'Car_Mpv': 'M 3 PET', 'Car_Taxi': 'T 4 KSI', 'Bus': 'B 1 S'}
+    words = {'Car_Target': 'M 4 CET', 'Car_Convoy': 'M 4 CET', 'Car_Suv': 'S 4 BAR', 'Car_Mpv': 'M 3 PET', 'Car_Taxi': 'T 4 KSI', 'Bus': 'B 1 S'}
     text3(words[name], loc, .105, mat, (math.pi / 2, 0, 0 if ax == 'front' else math.pi), root)
 
 
@@ -398,6 +402,56 @@ def escort_flags(m, skin, c):
         rows = [[h + Vector((s * .012 * math.sin(j * 1.3 + i), .035 * j, .24 + .12 * i * (1 - .045 * j))) for j in range(9)] for i in (0, 1)]
         m.grid(rows, 'Accent')
         m.grid(rows, 'Accent', flip=True)
+
+
+def convoy_loads(root):
+    """What each silly car of the convoy carries. The game shows one Load_ node, in the order of ConvoyCar.All."""
+    H = CARS['Car_Convoy']['H']
+    load = [empty(f'Load_{i}', (0, .45, H), root) for i in range(4)]
+    # 0: a parasol for the car itself, and a rack of spare umbrellas
+    m = Mesh()
+    m.tube([(0, 0, -.02), (0, 0, .97)], .022, 'Chrome', 10)
+    n = 32
+    rows = []
+    for i in range(7):
+        a = i / 6
+        r = 1.05 * math.sin(a * 1.25) / math.sin(1.25)
+        rows.append([(r * math.cos(t) * (1 - .05 * a * abs(math.sin(4 * t))), r * math.sin(t) * (1 - .05 * a * abs(math.sin(4 * t))), .95 - .36 * a * a) for t in (2 * math.pi * k / n for k in range(n))])
+    m.grid(rows, lambda i, j: 'Umbrella' if (j // 4) % 2 else 'Cloth Maroon', close=True)
+    m.grid(rows, 'Umbrella', close=True, flip=True)
+    for y in (-.42, .42):
+        m.box((0, y, .03), (1.05, .05, .05), 'Black plastic')
+    for i, x in enumerate((-.45, -.32, -.19, .19, .32, .45)):
+        c = ('Accent', 'Cloth Maroon', 'Umbrella')[i % 3]
+        m.tube([(x, -.62, .09), (x, -.50, .10), (x, .40, .10), (x, .52, .09)], [.012, .050, .032, .010], c, 10)
+        m.tube([(x, .52, .09), (x, .70, .09), (x + .04, .73, .09)], .011, 'Chrome', 6)
+    m.object('LoadMesh0', load[0])
+    # 1: a banquet throne, strapped down, facing the way the car goes
+    m = Mesh()
+    G, C = 'Accent', 'Cloth Maroon'
+    m.box((0, 0, .03), (1.0, .95, .05), 'Black plastic')
+    for x in (-.30, .30):
+        for y in (-.28, .28):
+            m.tube([(x * 1.08, y * 1.1, .05), (x, y, .20), (x, y, .36)], [.022, .034, .028], G, 10)
+        m.tube([(x, -.28, .36), (x, -.30, .60), (x, -.10, .64), (x, .27, .62)], .026, G, 10)
+        m.tube([(x, .28, .34), (x * .98, .33, .96)], .030, G, 10)
+        m.ellipsoid((x * .98, .34, 1.0), (.045, .045, .055), G, 12, 8)
+        m.tube([(x * 1.65, .1, .03), (x * .9, .02, .44), (0, 0, .50)], .010, 'Black plastic', 6)
+    m.box((0, 0, .37), (.66, .62, .07), G)
+    m.ellipsoid((0, -.01, .43), (.30, .28, .075), C, 20, 10)
+    m.ellipsoid((0, .29, .70), (.27, .05, .27), C, 20, 12)
+    m.tube([(-.29, .32, .90), (-.16, .34, 1.01), (0, .34, 1.05), (.16, .34, 1.01), (.29, .32, .90)], .034, G, 10)
+    m.object('LoadMesh1', load[1])
+    # 2 and 3: signs, readable from both sides of the street
+    for i, words, size, length in ((2, 'CADANGAN', .24, 1.55), (3, 'CADANGANNYA CADANGAN', .155, 2.34)):
+        m = Mesh()
+        for y in (-.5, .5):
+            m.box((0, y, .035), (.30, .06, .07), 'Black plastic')
+        m.box((0, 0, .21), (.14, length, .28), 'Sign white')
+        m.box((0, 0, .36), (.17, length + .04, .025), 'Accent')
+        m.object(f'LoadMesh{i}', load[i])
+        for s in (-1, 1):
+            text3(words, (s * .073, 0, .21), size, 'Cloth Maroon', (math.pi / 2, 0, s * math.pi / 2), load[i])
 
 
 def bus():
@@ -496,8 +550,10 @@ def bus():
 if __name__ == '__main__':
     name = next(a for a in sys.argv if a in CARS or a == 'Bus')
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    root = bus() if name == 'Bus' else car(name, 2 if name == 'Car_Target' else 1)
+    root = bus() if name == 'Bus' else car(name, 2 if name in SEDANS else 1)
     if name == 'Car_Target' and (MODELS / 'Passenger.fbx').exists():
         import attach_passenger
         attach_passenger.run(root)
+    if name == 'Car_Convoy':
+        convoy_loads(root)
     export(name, [root])

@@ -64,7 +64,40 @@ namespace Macet.Tests
 
         float Noise() { return (float)(Math.Sqrt(-2 * Math.Log(1 - random.NextDouble())) * Math.Cos(2 * Math.PI * random.NextDouble())); }
 
+        readonly Dictionary<int, float> seen = new Dictionary<int, float>();
+
+        /// <summary>
+        /// Watches where the outriders are drifting and picks the part of the car they will leave open,
+        /// in metres ahead of its centre.
+        /// </summary>
+        float ExposedEnd(ThrowRound round, Mover target, float lead, float dt)
+        {
+            float best = 0f, room = -1f;
+            foreach (float spot in new[] { 0f, 1.4f, -1.4f })
+            {
+                float free = 9f;
+                foreach (Mover m in round.Movers)
+                {
+                    if (m.Kind != MoverKind.Escort) continue;
+                    float offset = (m.X - target.X) * m.Direction, before;
+                    float drift = seen.TryGetValue(m.Id, out before) ? (offset - before) / dt : 0f;
+                    free = Math.Min(free, Math.Abs(offset + 0.7f * drift * lead - spot) - m.HalfLength);
+                }
+                if (free > 0.4f && room < 0.4f || free > room && room < 0.4f) { best = spot; room = free; }
+            }
+            return best;
+        }
+
         public void Act(ThrowRound round, float dt)
+        {
+            Aim(round, dt);
+            Mover target = null;
+            foreach (Mover m in round.Movers) if (m.Kind == MoverKind.Target) target = m;
+            foreach (Mover m in round.Movers)
+                if (m.Kind == MoverKind.Escort && target != null) seen[m.Id] = (m.X - target.X) * m.Direction;
+        }
+
+        void Aim(ThrowRound round, float dt)
         {
             if (round.Charging)
             {
@@ -84,7 +117,7 @@ namespace Macet.Tests
             }
             float arrival = -target.X * target.Direction / level.speed;
             float lead = level.chargeSeconds * round.Shoe.ChargeFactor * power + ThrowPhysics.TimeTo(level.distance, power);
-            if (arrival > lead + until - 1f) return;
+            if (arrival - ExposedEnd(round, target, lead, dt) / level.speed > lead + until - 1f) return;
             foreach (Mover m in round.Movers)
             {
                 // Like a person, it does not throw at a bus that will be in the way.
@@ -249,22 +282,88 @@ namespace Macet.Tests
         }
 
         [Test]
-        public void HornSlowsTheConvoyAndRunsOut()
+        public void HornNeverRunsOutButTheConvoyGetsUsedToIt()
         {
             LevelDefinition l = Make.Level();
             ThrowRound loud = WithTargetAt(-8f, l), quiet = WithTargetAt(-8f, l);
             Assert.IsTrue(loud.Horn());
-            Assert.IsFalse(loud.Horn(), "one horn at a time");
+            for (int i = 0; i < 50; i++) Assert.IsTrue(loud.Horn(), "it can always be heard");
             loud.Tick(1.5f);
             quiet.Tick(1.5f);
             Assert.Less(loud.Movers[0].X, quiet.Movers[0].X - 1.5f);
-            for (int i = 1; i < ThrowRound.HornsPerRound; i++)
+            loud.Tick(ThrowRound.HornSeconds);
+            Assert.IsTrue(loud.Horn());
+            Assert.AreEqual(0f, loud.HornTime, "no second brake right after the first");
+            loud.Tick(ThrowRound.HornCalmSeconds);
+            Assert.IsTrue(loud.Horn());
+            Assert.Greater(loud.HornTime, 0f, "startled again after a quiet while");
+        }
+
+        /// <summary>Throws at the moment the outrider will be at the given distance from the car's centre.</summary>
+        static ThrowOutcome ThrowPastOutrider(float height, bool covered)
+        {
+            LevelDefinition l = Make.Level();
+            l.escorts = 1;
+            l.passes = 40;
+            float power = ThrowPhysics.PowerFor(l.distance, height), lead = Lead(l, power);
+            var round = new ThrowRound(l);
+            for (int tries = 0; tries < 40; tries++)
             {
-                loud.Tick(ThrowRound.HornSeconds + 0.05f);
-                Assert.IsTrue(loud.Horn());
+                Func<MoverKind, Mover> find = kind => { foreach (Mover m in round.Movers) if (m.Kind == kind) return m; return null; };
+                while (find(MoverKind.Target) == null || find(MoverKind.Target).X < -lead) round.Tick(1f / 120f);
+                // Looks ahead in a second, identical round.
+                var future = new ThrowRound(l);
+                while (future.PassesStarted < round.PassesStarted) future.Tick(1f / 120f);
+                Func<MoverKind, Mover> later = kind => { foreach (Mover m in future.Movers) if (m.Kind == kind) return m; return null; };
+                while (later(MoverKind.Target).X < 0f) future.Tick(1f / 120f);
+                float gap = Math.Abs(later(MoverKind.Escort).X);
+                if (covered ? gap < 0.5f : gap > 1.8f) return Throw(round, l, power).Outcome;
+                while (find(MoverKind.Target) != null) round.Tick(1f / 120f);
             }
-            loud.Tick(ThrowRound.HornSeconds + 0.05f);
-            Assert.IsFalse(loud.Horn());
+            throw new InvalidOperationException("the outrider never got there");
+        }
+
+        [Test]
+        public void OutriderScreensTheCarUnlessThrownPastOrOver()
+        {
+            Assert.AreEqual(ThrowOutcome.Screened, ThrowPastOutrider(0.8f, true));
+            Assert.AreEqual(ThrowOutcome.Hit, ThrowPastOutrider(0.8f, false));
+            Assert.AreEqual(ThrowOutcome.Bullseye, ThrowPastOutrider(2.1f, true), "over the screen, into the roof");
+        }
+
+        [Test]
+        public void OwnCarsOfTheConvoyEarnNothingAndCostNothing()
+        {
+            LevelDefinition l = Make.Level();
+            l.convoy = ConvoyCar.All.Length;
+            l.passes = 20;
+            float power = ThrowPhysics.PowerFor(l.distance, 1f);
+            var round = new ThrowRound(l);
+            Mover car = null;
+            while (car == null || car.X < -Lead(l, power))
+            {
+                round.Tick(1f / 120f);
+                car = null;
+                foreach (Mover m in round.Movers) if (m.Kind == MoverKind.Convoy && m.X < 0f && (car == null || m.X > car.X)) car = m;
+            }
+            var kinds = new HashSet<int>();
+            foreach (Mover m in round.Movers) if (m.Kind == MoverKind.Convoy) kinds.Add(m.Variant);
+            Assert.AreEqual(l.convoy, kinds.Count, "every silly car drives along once");
+            ThrowResult r = Throw(round, l, power);
+            Assert.AreEqual(ThrowOutcome.ConvoyCar, r.Outcome);
+            Assert.AreEqual(car.Variant, r.Variant);
+            Assert.AreEqual(0, r.Points);
+        }
+
+        [Test]
+        public void OfficialAlwaysHasAnAnswerThatFits()
+        {
+            foreach (string line in PressConference.AfterHit) Assert.LessOrEqual(line.Length, 44, line);
+            foreach (string[] lines in new[] { PressConference.AfterPass, PressConference.AfterFail })
+                foreach (string line in lines) Assert.LessOrEqual(line.Length, 90, line);
+            Assert.AreNotEqual(PressConference.Hit(1, 1), PressConference.Hit(1, 2));
+            Assert.IsNotEmpty(PressConference.Closing(new LevelResult { Level = 20, Score = 2350, Passed = true }));
+            Assert.IsNotEmpty(PressConference.Closing(new LevelResult { Level = 20, Passed = false }));
         }
 
         [Test]

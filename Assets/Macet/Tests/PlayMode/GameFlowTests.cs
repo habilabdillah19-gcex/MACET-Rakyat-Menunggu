@@ -138,7 +138,7 @@ namespace Macet.Tests
             game.Session.Begin();
             yield return Until(() => game.world.VisibleVehicles > 0, 10f, "the convoy");
             Tap(game.Hud.HornButton);
-            Assert.AreEqual(ThrowRound.HornsPerRound - 1, game.Session.Round.HornsLeft);
+            Assert.Greater(game.Session.Round.HornTime, 0f);
             Tap(game.Hud.PauseButton);
             Assert.AreEqual(GamePhase.Paused, game.Session.Phase);
             Mover mover = game.Session.Round.Movers[0];

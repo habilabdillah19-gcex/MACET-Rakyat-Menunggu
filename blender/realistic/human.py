@@ -165,7 +165,8 @@ def pose(sex, spec):
 
 
 def dress(sex, spec, wear, name, tris=4500, only=None):
-    """wear: top, sleeve ('long'|'short'), bottom, shoes, skin, gloves, hair, suit."""
+    """only: keeps the faces whose list of vertex regions passes the test.
+    wear: top, sleeve ('long'|'short'), bottom, shoes, skin, gloves, hair, suit."""
     rest, v, faces, region, H, R, bones = pose(sex, spec)
     mats, fs = [], []
     top, bottom, skin = wear['top'], wear['bottom'], wear['skin']
@@ -216,7 +217,7 @@ def dress(sex, spec, wear, name, tris=4500, only=None):
             continue
         ks = [K[i] for i in f]
         m = max(set(ks), key=ks.count)
-        if only and not all(only(region[i]) for i in f):
+        if only and not only([region[i] for i in f]):
             continue
         for i in f:
             used.setdefault(i, len(used))

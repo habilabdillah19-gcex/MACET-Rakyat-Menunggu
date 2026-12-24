@@ -19,6 +19,10 @@ namespace Macet.Core
         public bool bothDirections;
         /// <summary>Ordinary cars in the same convoy that must not be hit.</summary>
         public int decoys;
+        /// <summary>How many kinds of the official's own silly cars drive along, in <see cref="ConvoyCar.All"/> order.</summary>
+        public int convoy;
+        /// <summary>Outriders that ride between the player and the target with a tall screen.</summary>
+        public int escorts;
         /// <summary>Share of the time a guard's umbrella covers the roof, 0 to 0.8.</summary>
         public float umbrellaShare;
         /// <summary>A bus passes on the nearer lane.</summary>
@@ -59,6 +63,7 @@ namespace Macet.Core
                 if (l.id != i + 1) throw new ArgumentException("Levels must be numbered 1, 2, 3 without gaps.");
                 if (l.requiredHits < 1 || l.requiredHits > l.shoes) throw new ArgumentException(name + " has an impossible objective.");
                 if (l.passes < 1 || !(l.speed > 0f) || !(l.chargeSeconds > 0f)) throw new ArgumentException(name + " never moves.");
+                if (l.convoy < 0 || l.convoy > ConvoyCar.All.Length || l.escorts < 0) throw new ArgumentException(name + " has an unknown convoy.");
                 if (ThrowPhysics.PowerFor(l.distance, 1f) < 0f) throw new ArgumentException(name + " is out of throwing range.");
             }
             levels = file.levels;

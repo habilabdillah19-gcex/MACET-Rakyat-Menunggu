@@ -36,12 +36,18 @@ namespace Macet
         public GameObject[] decoyPrefabs;
         public GameObject busPrefab;
         public GameObject escortPrefab;
+        /// <summary>The official's own silly cars: one model with a Load_ node per <see cref="ConvoyCar"/>.</summary>
+        public GameObject convoyPrefab;
+        /// <summary>Outrider with the tall screen that blocks the shoe.</summary>
+        public GameObject screenPrefab;
 
         sealed class Vehicle
         {
             public GameObject Object;
             public Transform Passenger, Umbrella;
             public GameObject[] Escorts;
+            public WavingOfficial Official;
+            public readonly List<Transform> Loads = new List<Transform>();
             public Vector3 PassengerRest;
             public Quaternion UmbrellaRest;
             public readonly List<Transform> Wheels = new List<Transform>();
@@ -63,6 +69,8 @@ namespace Macet
         public float CurrentDistance { get; private set; }
         public float TargetDistance { get; private set; }
         public int VisibleVehicles { get { return active.Count; } }
+        /// <summary>0 when the official is out of sight, 1 when he is right in front.</summary>
+        public float ConvoyNearness { get; private set; }
 
         void Awake()
         {
@@ -107,6 +115,7 @@ namespace Macet
             foreach (Transform s in shoes) s.gameObject.SetActive(false);
             path.positionCount = 0;
             landingRing.gameObject.SetActive(false);
+            ConvoyNearness = 0f;
         }
 
         public void Tick(float dt, bool reducedMotion)
@@ -121,9 +130,9 @@ namespace Macet
                 cockpit.position += Vector3.up * (Mathf.Sin(clock * 38f) * 0.0012f);
         }
 
-        public void Draw(ThrowRound round, LevelDefinition level, float dt)
+        public void Draw(ThrowRound round, LevelDefinition level, float dt, bool reducedMotion)
         {
-            DrawVehicles(round, dt);
+            DrawVehicles(round, level, dt, reducedMotion);
             DrawHand(round);
 
             int kind = (int)round.Shoe.Kind;
@@ -185,8 +194,9 @@ namespace Macet
             if (result.Success && !reducedMotion) shake = 1f;
         }
 
-        void DrawVehicles(ThrowRound round, float dt)
+        void DrawVehicles(ThrowRound round, LevelDefinition level, float dt, bool reducedMotion)
         {
+            ConvoyNearness = 0f;
             foreach (Mover m in round.Movers)
             {
                 Vehicle v;
@@ -201,9 +211,15 @@ namespace Macet
                 foreach (Transform wheel in v.Wheels) wheel.Rotate(v.Object.transform.right, roll, Space.World);
                 if (v.Escorts != null)
                     for (int i = 0; i < v.Escorts.Length; i++)
+                    {
+                        // The first levels have just the one sedan.
+                        v.Escorts[i].SetActive(level.convoy > 0);
                         v.Escorts[i].transform.position = ToWorld(m.X + m.Direction * (i == 0 ? EscortAhead : -EscortBehind), 0f, m.Z + EscortLane);
+                    }
+                if (m.Kind == MoverKind.Target) ConvoyNearness = 1f - Mathf.Clamp01(Mathf.Abs(m.X) / round.Edge);
                 if (v.Passenger != null)
                 {
+                    v.Official.Pose(clock + m.Id, -forward, reducedMotion);
                     float down = m.Ducking > 0f ? -0.62f : 0f;
                     Vector3 wanted = v.PassengerRest + v.Passenger.parent.InverseTransformVector(Vector3.up * down);
                     v.Passenger.localPosition = Vector3.Lerp(v.Passenger.localPosition, wanted, 1f - Mathf.Exp(-14f * dt));
@@ -238,8 +254,7 @@ namespace Macet
 
         Vehicle Take(Mover m)
         {
-            GameObject prefab = m.Kind == MoverKind.Target ? targetPrefab
-                : m.Kind == MoverKind.Blocker ? busPrefab : decoyPrefabs[m.Variant % decoyPrefabs.Length];
+            GameObject prefab = PrefabFor(m);
             Vehicle v = idle.Find(x => x.Pool == prefab.name);
             if (v != null) idle.Remove(v);
             else
@@ -247,8 +262,9 @@ namespace Macet
                 v = new Vehicle { Pool = prefab.name, Object = Instantiate(prefab, transform) };
                 foreach (Transform t in v.Object.GetComponentsInChildren<Transform>(true))
                 {
-                    if (t.name == "Passenger") { v.Passenger = t; v.PassengerRest = t.localPosition; }
+                    if (t.name == "Passenger") { v.Passenger = t; v.PassengerRest = t.localPosition; v.Official = new WavingOfficial(v.Object.transform, t); }
                     else if (t.name == "Umbrella") { v.Umbrella = t; v.UmbrellaRest = Quaternion.Inverse(v.Object.transform.rotation) * t.rotation; }
+                    else if (t.name.StartsWith("Load_", StringComparison.Ordinal)) v.Loads.Add(t);
                     else if (t.name.StartsWith("Wheel_", StringComparison.Ordinal)) v.Wheels.Add(t);
                 }
             }
@@ -258,11 +274,24 @@ namespace Macet
                 v.Escorts = new[] { Instantiate(escortPrefab, v.Object.transform), Instantiate(escortPrefab, v.Object.transform) };
                 foreach (GameObject e in v.Escorts) e.transform.rotation = v.Object.transform.rotation;
             }
+            foreach (Transform load in v.Loads) load.gameObject.SetActive(load.name == "Load_" + m.Variant);
             v.Object.SetActive(true);
             v.LastX = m.X;
             if (v.Passenger != null) v.Passenger.localPosition = v.PassengerRest;
             if (v.Umbrella != null) v.Umbrella.localScale = Vector3.one * 0.02f;
             return v;
+        }
+
+        GameObject PrefabFor(Mover m)
+        {
+            switch (m.Kind)
+            {
+                case MoverKind.Target: return targetPrefab;
+                case MoverKind.Blocker: return busPrefab;
+                case MoverKind.Convoy: return convoyPrefab;
+                case MoverKind.Escort: return screenPrefab;
+                default: return decoyPrefabs[m.Variant % decoyPrefabs.Length];
+            }
         }
 
         void Place(float distance)

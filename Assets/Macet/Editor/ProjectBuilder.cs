@@ -96,6 +96,8 @@ namespace Macet.Editor
             world.decoyPrefabs = new[] { Prefab("Car_Suv"), Prefab("Car_Mpv"), Prefab("Car_Taxi") };
             world.busPrefab = Prefab("Bus");
             world.escortPrefab = Prefab("Escort");
+            world.convoyPrefab = Prefab("Car_Convoy");
+            world.screenPrefab = Prefab("Escort_Screen");
             world.path = AddLine("FlightPath", root, DashMaterial(), 0.03f, 0.09f);
             world.landingRing = AddRing(root);
             world.impact = AddImpact(root);

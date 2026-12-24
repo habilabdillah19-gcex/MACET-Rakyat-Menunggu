@@ -19,6 +19,7 @@ namespace Macet
         ScreensView screens;
         StoryController story;
         AudioSource horn;
+        StreetSound street;
         Image curtain;
         readonly FrameStats frames = new FrameStats();
 
@@ -45,7 +46,10 @@ namespace Macet
             horn.playOnAwake = false;
             if (FindFirstObjectByType<AudioListener>() == null) gameObject.AddComponent<AudioListener>();
             horn.clip = HornSound.Create();
-            Session.HornSounded += () => horn.Play();
+            // Overlapping beeps: tap as fast as you like.
+            Session.HornSounded += () => horn.PlayOneShot(horn.clip);
+            street = gameObject.AddComponent<StreetSound>();
+            street.Build();
             Session.PhaseChanged += OnPhase;
             Session.ProgressChanged += SaveNow;
             Session.ThrowResolved += result => world.ShowResult(result, Settings.reducedMotion);
@@ -122,9 +126,10 @@ namespace Macet
                 if (world.gameObject.activeInHierarchy)
                 {
                     world.Tick(dt, Settings.reducedMotion);
-                    if (Session.Phase == GamePhase.Playing) world.Draw(Session.Round, Session.Level, dt);
+                    if (Session.Phase == GamePhase.Playing) world.Draw(Session.Round, Session.Level, dt, Settings.reducedMotion);
                 }
             }
+            street.Render(Session.Phase, Session.InStory ? 0.7f : world.ConvoyNearness, dt);
             if (hud.gameObject.activeSelf) hud.Render(stopped ? 0f : dt, Settings);
         }
 

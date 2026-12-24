@@ -15,7 +15,7 @@ namespace Macet
 
         readonly List<Transform> wheels = new List<Transform>();
         Vector3 forward, right;
-        Quaternion passengerRest;
+        WavingOfficial official;
 
         public float Clock { get; private set; }
 
@@ -24,7 +24,7 @@ namespace Macet
             forward = Vector3.ProjectOnPlane(lane.position - queue.position, Vector3.up).normalized;
             right = Vector3.Cross(Vector3.up, forward);
             car.rotation = Quaternion.LookRotation(right, Vector3.up);
-            passengerRest = passenger.rotation;
+            official = new WavingOfficial(car, passenger);
             foreach (Transform t in car.GetComponentsInChildren<Transform>())
                 if (t.name.StartsWith("Wheel_", StringComparison.Ordinal)) wheels.Add(t);
             Pose();
@@ -41,8 +41,7 @@ namespace Macet
         {
             float x = Speed * (Clock - Duration * 0.5f);
             car.position = lane.position + right * x;
-            // Turns toward the queue and sways a little while waving.
-            passenger.rotation = Quaternion.AngleAxis(48f + 7f * Mathf.Sin(Clock * 2.2f), Vector3.up) * passengerRest;
+            official.Pose(Clock, -forward, false);
             Vector3 eye = lane.position - forward * 6.6f + right * (x * 0.45f + 2.2f) + Vector3.up * 2f;
             Vector3 look = car.position + Vector3.up * 1.5f;
             view.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(look - eye, Vector3.up));

@@ -30,7 +30,7 @@ namespace Macet.Tests
             Assert.AreEqual(0f, lane.y, 0.01f, "road surface, Y up");
         }
 
-        [TestCase("Car_Target", 4), TestCase("Car_Suv", 4), TestCase("Car_Mpv", 4), TestCase("Car_Taxi", 4), TestCase("Bus", 4)]
+        [TestCase("Car_Target", 4), TestCase("Car_Suv", 4), TestCase("Car_Mpv", 4), TestCase("Car_Taxi", 4), TestCase("Car_Convoy", 4), TestCase("Bus", 4)]
         public void VehicleFacesForwardOnItsWheels(string model, int wheels)
         {
             Transform[] nodes = Nodes(model + ".fbx");
@@ -43,8 +43,10 @@ namespace Macet.Tests
         public void MovingPartsHaveTheirNames()
         {
             Transform[] car = Nodes("Car_Target.fbx"), cockpit = Nodes("Cockpit.fbx");
-            foreach (string part in new[] { "Passenger", "Umbrella" }) Assert.AreEqual(1, car.Count(t => t.name == part), part);
+            foreach (string part in new[] { "Passenger", "WaveArm", "Umbrella" }) Assert.AreEqual(1, car.Count(t => t.name == part), part);
             foreach (string part in new[] { "ThrowArm", "Held_Sneaker", "Held_Sandal", "Held_Boot" }) Assert.AreEqual(1, cockpit.Count(t => t.name == part), part);
+            Transform[] convoy = Nodes("Car_Convoy.fbx");
+            for (int i = 0; i < ConvoyCar.All.Length; i++) Assert.AreEqual(1, convoy.Count(t => t.name == "Load_" + i), "Load_" + i);
         }
 
         [Test]
@@ -56,7 +58,7 @@ namespace Macet.Tests
             Assert.IsNotNull(world);
             Assert.AreEqual(3, world.decoyPrefabs.Length);
             Assert.AreEqual(ShoeType.All.Length, world.shoes.Length);
-            foreach (Object part in new Object[] { world.city, world.cockpit, world.path, world.landingRing, world.impact, world.targetPrefab, world.busPrefab, world.escortPrefab })
+            foreach (Object part in new Object[] { world.city, world.cockpit, world.path, world.landingRing, world.impact, world.targetPrefab, world.busPrefab, world.escortPrefab, world.convoyPrefab, world.screenPrefab })
                 Assert.IsTrue(part != null);
             foreach (MeshRenderer r in Object.FindObjectsByType<MeshRenderer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                 foreach (Material m in r.sharedMaterials) Assert.IsTrue(m != null && m.shader.name == "Standard", r.name);
@@ -69,6 +71,14 @@ namespace Macet.Tests
             foreach (ShoeType shoe in ShoeType.All) Assert.IsNotNull(Resources.Load<Texture2D>("Macet/Shoes/" + shoe.Kind), shoe.Name);
             foreach (string font in new[] { "Bungee-Regular", "Archivo-Regular", "Archivo-Bold" })
                 Assert.IsNotNull(Resources.Load<Font>("Macet/Fonts/" + font), font);
+        }
+
+        [Test]
+        public void MapAndStreetSoundAreThere()
+        {
+            Assert.IsNotNull(Resources.Load<Texture2D>("Macet/Minimap"));
+            foreach (string clip in new[] { "Street", "Convoy" })
+                Assert.Greater(Resources.Load<AudioClip>("Macet/Audio/" + clip).length, 3f, clip);
         }
 
         [Test]

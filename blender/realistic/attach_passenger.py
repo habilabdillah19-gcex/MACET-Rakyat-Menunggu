@@ -7,18 +7,24 @@ def run(root):
     bpy.ops.import_scene.fbx(filepath=str(MODELS / 'Passenger.fbx'))
     new = set(bpy.data.objects) - before
     p = empty('Passenger_', (0, .52, .50), root)
+    pivot = next(o for o in new if o.name.split('.')[0] == 'WaveArm')
+    elbow = pivot.matrix_world.translation.copy()
+    arm = empty('WaveArm_', elbow, p)
     for o in new:
         if o.type == 'MESH':
             me = o.data.copy()
             me.transform(o.matrix_world)
+            swings = o.parent == pivot
+            if swings:
+                me.transform(Matrix.Translation(-elbow))
             for s in range(len(me.materials)):
                 n = me.materials[s].name.replace('imported ', '').split('.')[0]
                 me.materials[s] = material(n)
             q = link(bpy.data.objects.new(o.name.split('.')[0], me))
-            q.parent = p
+            q.parent = arm if swings else p
     for o in new:
         bpy.data.objects.remove(o)
-    p.name = 'Passenger'
+    p.name, arm.name = 'Passenger', 'WaveArm'
     u = empty('Umbrella', (.34, .56, 1.51), root)
     m = Mesh()
     m.tube([(0, 0, 0), (0, 0, 1.12)], .011, 'Chrome', 8)
