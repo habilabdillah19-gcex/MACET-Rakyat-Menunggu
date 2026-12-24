@@ -1,8 +1,7 @@
 # Pekerjaan berikutnya
 
-1. Jalankan Unity Editor sekali, perbaiki temuan, lalu commit scene dan file `.meta` hasil Unity.
-2. Ganti tangkapan pratinjau dengan tangkapan asli level 1 dan 20.
-3. Uji APK debug di ponsel dan tablet: catat FPS, P95, memori, suhu.
-4. Visual (P2): UV dan tekstur aspal, plester, dan trotoar; model motor dan pengendara lebih detail; animasi diam NPC; pindah ke URP dengan lightmap.
-5. Optimasi (P3): LOD pengendara, pemisahan NPC dinamis dari batch statis, anggaran tekstur.
-6. Audio belum ada.
+1. Isi tiga secret lisensi Unity supaya CI menjalankan tes Unity dan membuat APK. Perbaiki temuan pertama.
+2. Bandingkan tangkapan asli level 1, 10, dan 20 dengan pratinjau, lalu setel cahaya.
+3. Uji APK di ponsel dan tablet: FPS, P95, memori, suhu. Bila berat, mulai dari LOD pengendara dan jumlah pohon.
+4. Minta beberapa orang bermain, lalu setel kesulitan level dari hasilnya.
+5. Suara, getar saat kena, dan animasi diam pengendara.

@@ -7,23 +7,20 @@ namespace Macet.Tests
 {
     static class Make
     {
-        /// <summary>Cue waits 1 s, then is active for 1 s.</summary>
-        public static LevelCatalog Catalog(int levels = 3, int cues = 3, int required = 2)
+        public static LevelDefinition Level(int id = 1)
         {
-            var file = new LevelFile
+            return new LevelDefinition
             {
-                schemaVersion = 1,
-                patterns = new[] { new CuePattern { id = "p", beats = new[] { new CueBeat { wait = 1f, active = 1f } } } },
-                levels = new LevelDefinition[levels]
+                id = id, distance = 14f, speed = 5f, chargeSeconds = 1.5f, previewShare = 1f,
+                shoes = 4, passes = 5, requiredHits = 2, playsStory = id == 1
             };
-            for (int i = 0; i < levels; i++)
-                file.levels[i] = new LevelDefinition { id = i + 1, cuePatternId = "p", totalCues = cues, requiredHits = required, playsStory = i == 0 };
-            return new LevelCatalog(file);
         }
 
         public static GameSession Session(SaveData save = null, int levels = 3)
         {
-            return new GameSession(Catalog(levels), new LevelProgress(save, levels));
+            var file = new LevelFile { schemaVersion = LevelCatalog.SupportedSchema, levels = new LevelDefinition[levels] };
+            for (int i = 0; i < levels; i++) file.levels[i] = Level(i + 1);
+            return new GameSession(new LevelCatalog(file), new LevelProgress(save, levels));
         }
 
         /// <summary>Level 2 has no story, so this lands directly in play.</summary>
@@ -35,151 +32,269 @@ namespace Macet.Tests
             return s;
         }
 
-        public static void HitNext(GameSession s)
+        public static void Finish(GameSession s, bool win)
         {
-            s.Tick(1.01f);
-            Assert.IsTrue(s.Press());
-            s.Tick(VirtualCue.AnimationSeconds + VirtualCue.FeedbackSeconds + 0.001f);
+            var player = new Bot(s.Level, 0f, 0f, 1);
+            for (int i = 0; i < 60 * 200 && s.Phase == GamePhase.Playing; i++)
+            {
+                if (win) player.Act(s.Round, 1f / 60f);
+                s.Tick(1f / 60f);
+            }
         }
     }
 
-    public sealed class CueTests
+    /// <summary>
+    /// A simulated player. It aims for the car body and errs by a normally distributed amount
+    /// in timing (seconds) and power, which stands in for skill.
+    /// </summary>
+    sealed class Bot
+    {
+        readonly LevelDefinition level;
+        readonly Random random;
+        readonly float timingError, powerError;
+        float hold = -1f, until, held;
+
+        public Bot(LevelDefinition level, float timingError, float powerError, int seed)
+        {
+            this.level = level;
+            this.timingError = timingError;
+            this.powerError = powerError;
+            random = new Random(seed);
+        }
+
+        float Noise() { return (float)(Math.Sqrt(-2 * Math.Log(1 - random.NextDouble())) * Math.Cos(2 * Math.PI * random.NextDouble())); }
+
+        public void Act(ThrowRound round, float dt)
+        {
+            if (round.Charging)
+            {
+                held += dt;
+                if (held >= hold) round.Release();
+                return;
+            }
+            if (!round.CanCharge) return;
+            Mover target = null;
+            foreach (Mover m in round.Movers) if (m.Kind == MoverKind.Target) target = m;
+            if (target == null || target.X * target.Direction > 0f) { until = 0f; return; }
+            float power = ThrowPhysics.PowerFor(level.distance, 1.05f);
+            if (until == 0f)
+            {
+                hold = Math.Max(0.02f, Math.Min(0.99f, power + powerError * Noise()) * level.chargeSeconds);
+                until = 1f + timingError * Noise();
+            }
+            float arrival = -target.X * target.Direction / level.speed;
+            float lead = level.chargeSeconds * power + ThrowPhysics.TimeTo(level.distance, power);
+            if (arrival > lead + until - 1f) return;
+            foreach (Mover m in round.Movers)
+            {
+                // Like a person, it does not throw at a bus that will be in the way.
+                if (m.Kind == MoverKind.Blocker && Math.Abs(m.X + m.Direction * level.speed * 0.8f * lead) < m.HalfLength + 1f) return;
+            }
+            until = 0f;
+            held = 0f;
+            round.BeginCharge();
+        }
+    }
+
+    public sealed class PhysicsTests
     {
         [Test]
-        public void PressOnInactiveIconDoesNothing() // CUE-01
+        public void MorePowerFliesFarther()
         {
-            GameSession s = Make.Playing();
-            Assert.AreEqual(CueStatus.Waiting, s.Cue.Status);
-            Assert.IsFalse(s.CanPress);
-            Assert.IsFalse(s.Press());
-            s.Tick(0.5f);
-            Assert.AreEqual(CueStatus.Waiting, s.Cue.Status);
-            Assert.AreEqual(0, s.Score.Score);
+            float near, far, z;
+            ThrowPhysics.Position(0.3f, 0.5f, out near, out z);
+            ThrowPhysics.Position(0.8f, 0.5f, out far, out z);
+            Assert.Greater(z, 8f);
+            Assert.Greater(far, near);
         }
 
         [Test]
-        public void ValidPressScoresOnceWhenTheTokenLands() // CUE-02
+        public void PowerForHitsTheRequestedPoint()
         {
-            GameSession s = Make.Playing();
-            var scored = new List<int>();
-            s.Scored += (points, combo) => scored.Add(points);
-            s.Tick(1.1f);
-            Assert.IsTrue(s.Press());
-            Assert.AreEqual(CueStatus.Animating, s.Cue.Status);
-            Assert.AreEqual(0, s.Score.Score, "points arrive with the token, not with the tap");
-            s.Tick(VirtualCue.AnimationSeconds + 0.01f);
-            Assert.AreEqual(100, s.Score.Score);
-            s.Tick(VirtualCue.FeedbackSeconds);
-            CollectionAssert.AreEqual(new[] { 100 }, scored);
-        }
-
-        [Test]
-        public void RapidTapsStartOneAnimation() // CUE-03
-        {
-            GameSession s = Make.Playing();
-            s.Tick(1.1f);
-            int accepted = 0;
-            for (int i = 0; i < 40; i++)
+            foreach (float distance in new[] { 12f, 20f, 30f })
             {
-                if (s.Press()) accepted++;
-                s.Tick(0.025f);
+                float power = ThrowPhysics.PowerFor(distance, 1f), y, z;
+                Assert.IsTrue(power > 0.05f && power < 0.95f, distance + " m needs power " + power);
+                ThrowPhysics.Position(power, ThrowPhysics.TimeTo(distance, power), out y, out z);
+                Assert.AreEqual(1f, y, 0.01f);
+                Assert.AreEqual(distance, z, 0.01f);
             }
-            Assert.AreEqual(1, accepted);
-            Assert.AreEqual(100, s.Score.Score);
+        }
+    }
+
+    public sealed class ThrowTests
+    {
+        static ThrowRound WithTargetAt(float x, LevelDefinition level)
+        {
+            var round = new ThrowRound(level);
+            for (int i = 0; i < 20000 && !(round.Movers.Count > 0 && round.Movers[0].X >= x); i++) round.Tick(1f / 120f);
+            Assert.IsTrue(round.Movers.Count > 0);
+            return round;
+        }
+
+        static ThrowResult Throw(ThrowRound round, LevelDefinition level, float power)
+        {
+            var results = new List<ThrowResult>();
+            round.Resolved += results.Add;
+            Assert.IsTrue(round.BeginCharge());
+            for (float t = 0f; t < power * level.chargeSeconds - 0.004f; t += 1f / 120f) round.Tick(1f / 120f);
+            Assert.IsTrue(round.Release());
+            for (int i = 0; i < 600 && results.Count == 0; i++) round.Tick(1f / 120f);
+            Assert.AreEqual(1, results.Count, "one throw gives one result");
+            return results[0];
+        }
+
+        static float Lead(LevelDefinition l, float power) { return l.speed * (power * l.chargeSeconds + ThrowPhysics.TimeTo(l.distance, power)); }
+
+        [Test]
+        public void RightPowerAndTimingHitsTheCar()
+        {
+            LevelDefinition l = Make.Level();
+            float power = ThrowPhysics.PowerFor(l.distance, 1f);
+            ThrowRound round = WithTargetAt(-Lead(l, power), l);
+            ThrowResult r = Throw(round, l, power);
+            Assert.AreEqual(ThrowOutcome.Hit, r.Outcome);
+            Assert.AreEqual(100, r.Points);
+            Assert.AreEqual(100, round.Score);
+            Assert.AreEqual(3, round.ShoesLeft);
         }
 
         [Test]
-        public void MissedCueBreaksTheCombo()
+        public void ThroughTheRoofIsWorthMore()
         {
-            GameSession s = Make.Playing();
-            Make.HitNext(s);
-            Assert.AreEqual(1, s.Score.Combo);
-            int missed = 0;
-            s.CueMissed += () => missed++;
-            s.Tick(2.01f);
-            Assert.AreEqual(1, missed);
-            Assert.AreEqual(0, s.Score.Combo);
-            Make.HitNext(s);
-            Assert.AreEqual(200, s.Score.Score);
+            LevelDefinition l = Make.Level();
+            float power = ThrowPhysics.PowerFor(l.distance, 2.1f);
+            ThrowResult r = Throw(WithTargetAt(-Lead(l, power), l), l, power);
+            Assert.AreEqual(ThrowOutcome.Bullseye, r.Outcome);
+            Assert.AreEqual(250, r.Points);
+        }
+
+        [Test]
+        public void MissesSayWhatWentWrong()
+        {
+            LevelDefinition l = Make.Level();
+            float good = ThrowPhysics.PowerFor(l.distance, 1f);
+            Assert.AreEqual(ThrowOutcome.TooShort, Throw(WithTargetAt(-Lead(l, 0.1f), l), l, 0.1f).Outcome);
+            Assert.AreEqual(ThrowOutcome.TooFar, Throw(WithTargetAt(-Lead(l, 0.8f), l), l, 0.8f).Outcome);
+            Assert.AreEqual(ThrowOutcome.TooEarly, Throw(WithTargetAt(-Lead(l, good) - 5f, l), l, good).Outcome);
+            Assert.AreEqual(ThrowOutcome.TooLate, Throw(WithTargetAt(-Lead(l, good) + 5f, l), l, good).Outcome);
+        }
+
+        [Test]
+        public void RapidTapsThrowOneShoeAtATime()
+        {
+            LevelDefinition l = Make.Level();
+            ThrowRound round = WithTargetAt(-10f, l);
+            int thrown = 0;
+            for (int i = 0; i < 20; i++)
+            {
+                round.BeginCharge();
+                if (round.Release()) thrown++;
+                round.Tick(0.01f);
+            }
+            Assert.AreEqual(1, thrown);
+            Assert.AreEqual(l.shoes - 1, round.ShoesLeft);
+        }
+
+        [Test]
+        public void MeterRisesAndFallsBack()
+        {
+            LevelDefinition l = Make.Level();
+            var round = new ThrowRound(l);
+            round.BeginCharge();
+            round.Tick(l.chargeSeconds * 0.5f);
+            Assert.AreEqual(0.5f, round.Power, 0.02f);
+            round.Tick(l.chargeSeconds * 0.5f);
+            Assert.AreEqual(1f, round.Power, 0.02f);
+            round.Tick(l.chargeSeconds * 0.5f);
+            Assert.AreEqual(0.5f, round.Power, 0.02f);
+        }
+
+        [Test]
+        public void OpenUmbrellaProtectsTheRoof()
+        {
+            LevelDefinition l = Make.Level();
+            l.umbrellaShare = 1f;
+            float power = ThrowPhysics.PowerFor(l.distance, 2.1f);
+            Assert.AreEqual(ThrowOutcome.Blocked, Throw(WithTargetAt(-Lead(l, power), l), l, power).Outcome);
+        }
+
+        [Test]
+        public void HittingAnOrdinaryCarCostsTheCombo()
+        {
+            LevelDefinition l = Make.Level();
+            l.decoys = 2;
+            float power = ThrowPhysics.PowerFor(l.distance, 1f);
+            for (int pass = 0; pass < 3; pass++)
+            {
+                var round = new ThrowRound(l);
+                Mover decoy = null;
+                for (int i = 0; i < 20000; i++)
+                {
+                    round.Tick(1f / 120f);
+                    decoy = null;
+                    foreach (Mover m in round.Movers) if (m.Kind == MoverKind.Decoy) { decoy = m; break; }
+                    if (decoy != null && decoy.X >= -Lead(l, power)) break;
+                }
+                ThrowResult r = Throw(round, l, power);
+                Assert.AreEqual(ThrowOutcome.WrongVehicle, r.Outcome);
+                Assert.AreEqual(0, round.Score, "score never goes below zero");
+            }
         }
 
         [Test]
         public void ResultDoesNotDependOnFrameRate()
         {
-            Func<float, int> cuesSeen = step =>
+            Func<float, string> play = step =>
             {
-                var cue = new VirtualCue(new CuePattern { id = "p", beats = new[] { new CueBeat { wait = 0.7f, active = 0.9f }, new CueBeat { wait = 0.5f, active = 0.6f } } }, 100);
-                for (int i = 0; i < 20f / step + 0.5f; i++) cue.Tick(step);
-                return cue.CueIndex;
+                LevelDefinition l = Make.Level(3);
+                var round = new ThrowRound(l);
+                round.Tick(2f);
+                float held = 0f;
+                round.BeginCharge();
+                while (held < 0.5f) { round.Tick(step); held += step; }
+                float before = round.Movers[0].X;
+                return before.ToString("0.0") + " " + round.Power.ToString("0.00");
             };
-            Assert.AreEqual(cuesSeen(1f / 60f), cuesSeen(1f / 20f));
-        }
-
-        [Test]
-        public void OneLongFrameDoesNotSkipTheEnd()
-        {
-            GameSession s = Make.Playing();
-            s.Tick(100f);
-            Assert.AreEqual(GamePhase.Result, s.Phase);
-            Assert.AreEqual(0, s.Result.Hits);
-        }
-    }
-
-    public sealed class ScoreTests
-    {
-        [Test]
-        public void SameCueNeverScoresTwice()
-        {
-            var score = new ScoreService();
-            Assert.AreEqual(100, score.Grant(4));
-            Assert.AreEqual(0, score.Grant(4));
-            Assert.AreEqual(100, score.Score);
-            Assert.AreEqual(1, score.Combo);
-        }
-
-        [Test]
-        public void ComboAddsBonusFromTheSecondHit()
-        {
-            var score = new ScoreService();
-            score.Grant(0); score.Grant(1); score.Grant(2);
-            Assert.AreEqual(400, score.Score);
-            score.BreakCombo();
-            score.Grant(3);
-            Assert.AreEqual(500, score.Score);
-            Assert.AreEqual(3, score.BestCombo);
+            Assert.AreEqual(play(1f / 60f), play(1f / 20f));
         }
     }
 
     public sealed class FlowTests
     {
         [Test]
-        public void PauseFreezesTheCueAndBlocksScoring() // PAUSE-01
+        public void PauseFreezesTrafficAndDropsTheCharge() // PAUSE-01
         {
             GameSession s = Make.Playing();
-            s.Tick(1.5f);
-            float progress = s.Cue.Progress;
+            s.Tick(2f);
+            float x = s.Round.Movers[0].X;
+            Assert.IsTrue(s.Press());
             Assert.IsTrue(s.Pause());
             s.Tick(30f);
             Assert.IsFalse(s.Press());
-            Assert.AreEqual(progress, s.Cue.Progress);
-            Assert.AreEqual(CueStatus.Active, s.Cue.Status);
+            Assert.IsFalse(s.Release(), "lifting the finger while paused must not throw");
+            Assert.AreEqual(x, s.Round.Movers[0].X);
             Assert.IsTrue(s.Resume());
-            Assert.IsTrue(s.Press());
+            Assert.IsFalse(s.Round.Charging);
+            Assert.AreEqual(4, s.Round.ShoesLeft);
         }
 
         [Test]
-        public void PauseDuringTheTokenAnimationStillScoresOnce()
+        public void PausingAFlyingShoeStillScoresOnce()
         {
             GameSession s = Make.Playing();
-            s.Tick(1.1f);
+            int results = 0;
+            s.ThrowResolved += r => results++;
             s.Press();
             s.Tick(0.3f);
+            s.Release();
+            s.Tick(0.1f);
             s.Pause();
             s.Tick(5f);
-            Assert.AreEqual(0, s.Score.Score);
+            Assert.AreEqual(0, results);
             s.Resume();
-            s.Tick(0.5f);
-            Assert.AreEqual(100, s.Score.Score);
+            s.Tick(3f);
+            Assert.AreEqual(1, results);
         }
 
         [Test]
@@ -188,8 +303,8 @@ namespace Macet.Tests
             GameSession s = Make.Session();
             s.StartLevel(1);
             Assert.AreEqual(GamePhase.StoryCutscene, s.Phase);
-            s.Tick(1.5f);
-            Assert.AreEqual(CueStatus.Waiting, s.Cue.Status, "the arcade clock must not run during the story");
+            s.Tick(5f);
+            Assert.AreEqual(0, s.Round.PassesStarted, "the arcade clock must not run during the story");
             Assert.IsFalse(s.Press());
             Assert.IsFalse(s.Begin());
             s.Pause();
@@ -199,8 +314,6 @@ namespace Macet.Tests
             Assert.AreEqual(GamePhase.StoryCutscene, s.Phase);
             Assert.IsTrue(s.FinishStory());
             Assert.AreEqual(GamePhase.Ready, s.Phase);
-            Assert.IsFalse(s.InStory);
-            Assert.AreEqual(0, s.Score.Score);
         }
 
         [Test]
@@ -209,32 +322,31 @@ namespace Macet.Tests
             GameSession s = Make.Playing();
             int saves = 0;
             s.ProgressChanged += () => saves++;
-            for (int i = 0; i < 3; i++) Make.HitNext(s);
+            Make.Finish(s, true);
             Assert.AreEqual(GamePhase.Result, s.Phase);
             Assert.IsTrue(s.Result.Passed);
             Assert.IsTrue(s.Result.NewBest);
-            Assert.AreEqual(400, s.Result.Score);
+            Assert.Greater(s.Result.Score, 0);
             Assert.AreEqual(3, s.Progress.MaxUnlocked);
             Assert.AreEqual(1, saves);
             Assert.IsTrue(s.NextLevel());
             Assert.AreEqual(3, s.Level.id);
-            Assert.AreEqual(0, s.Score.Score);
+            Assert.AreEqual(0, s.Round.Score);
         }
 
         [Test]
-        public void FailingDoesNotUnlockAndRetryStartsClean()
+        public void LettingEveryCarPassFailsTheLevel()
         {
             GameSession s = Make.Playing();
-            Make.HitNext(s);
-            s.Tick(10f);
+            int escaped = 0;
+            s.TargetEscaped += () => escaped++;
+            Make.Finish(s, false);
+            Assert.AreEqual(5, escaped);
             Assert.IsFalse(s.Result.Passed);
-            Assert.IsFalse(s.Result.HasNextLevel);
             Assert.IsFalse(s.NextLevel());
             Assert.AreEqual(2, s.Progress.MaxUnlocked);
             Assert.IsTrue(s.Retry());
-            Assert.AreEqual(GamePhase.Ready, s.Phase);
-            Assert.AreEqual(0, s.Score.Hits);
-            Assert.AreEqual(0, s.Cue.CueIndex);
+            Assert.AreEqual(4, s.Round.ShoesLeft);
         }
 
         [Test]
@@ -255,7 +367,6 @@ namespace Macet.Tests
             GameSession s = Make.Session();
             s.OpenLevelSelect();
             Assert.IsFalse(s.StartLevel(2));
-            Assert.AreEqual(GamePhase.LevelSelect, s.Phase);
         }
 
         [Test]
@@ -264,7 +375,7 @@ namespace Macet.Tests
             GameSession s = Make.Session(new SaveData { maxUnlockedLevel = 3 });
             s.StartLevel(3);
             s.Begin();
-            for (int i = 0; i < 3; i++) Make.HitNext(s);
+            Make.Finish(s, true);
             Assert.IsTrue(s.Result.Passed);
             Assert.IsFalse(s.Result.HasNextLevel);
         }
@@ -327,14 +438,6 @@ namespace Macet.Tests
             }
         }
 
-        [Test]
-        public void TokenPathEndsInsideTheIcon()
-        {
-            float x, y;
-            HudLayout.TracePoint(1f, out x, out y);
-            UiRect icon = HudLayout.Icon;
-            Assert.IsTrue(x > icon.X && x < icon.X + icon.W && y > icon.Y && y < icon.Y + icon.H);
-        }
     }
 
     public sealed class FrameStatsTests

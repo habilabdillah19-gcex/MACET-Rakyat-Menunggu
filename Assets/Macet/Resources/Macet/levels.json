@@ -1,343 +1,385 @@
 {
- "schemaVersion": 1,
- "patterns": [
-  {
-   "id": "tutorial",
-   "beats": [
-    {
-     "wait": 1.6,
-     "active": 2.6
-    }
-   ]
-  },
-  {
-   "id": "tenang",
-   "beats": [
-    {
-     "wait": 1.5,
-     "active": 2.2
-    },
-    {
-     "wait": 1.2,
-     "active": 2.0
-    }
-   ]
-  },
-  {
-   "id": "berubah",
-   "beats": [
-    {
-     "wait": 1.4,
-     "active": 1.8
-    },
-    {
-     "wait": 0.9,
-     "active": 1.6
-    },
-    {
-     "wait": 1.8,
-     "active": 1.7
-    }
-   ]
-  },
-  {
-   "id": "jeda-panjang",
-   "beats": [
-    {
-     "wait": 2.4,
-     "active": 1.5
-    },
-    {
-     "wait": 0.9,
-     "active": 1.4
-    }
-   ]
-  },
-  {
-   "id": "ritme",
-   "beats": [
-    {
-     "wait": 0.8,
-     "active": 1.3
-    },
-    {
-     "wait": 0.8,
-     "active": 1.2
-    },
-    {
-     "wait": 2.0,
-     "active": 1.3
-    }
-   ]
-  },
-  {
-   "id": "sela",
-   "beats": [
-    {
-     "wait": 0.7,
-     "active": 1.1
-    },
-    {
-     "wait": 1.9,
-     "active": 1.2
-    },
-    {
-     "wait": 0.7,
-     "active": 1.0
-    },
-    {
-     "wait": 1.2,
-     "active": 1.1
-    }
-   ]
-  },
-  {
-   "id": "padat",
-   "beats": [
-    {
-     "wait": 0.7,
-     "active": 1.0
-    },
-    {
-     "wait": 0.6,
-     "active": 0.9
-    },
-    {
-     "wait": 1.7,
-     "active": 1.0
-    },
-    {
-     "wait": 0.6,
-     "active": 0.9
-    }
-   ]
-  },
-  {
-   "id": "rapat",
-   "beats": [
-    {
-     "wait": 0.6,
-     "active": 0.85
-    },
-    {
-     "wait": 1.5,
-     "active": 0.8
-    },
-    {
-     "wait": 0.5,
-     "active": 0.85
-    },
-    {
-     "wait": 2.1,
-     "active": 0.8
-    },
-    {
-     "wait": 0.6,
-     "active": 0.75
-    }
-   ]
-  }
- ],
+ "schemaVersion": 2,
  "levels": [
   {
    "id": 1,
-   "cuePatternId": "tutorial",
-   "totalCues": 6,
-   "requiredHits": 3,
-   "scenicView": 0.0,
    "rowLabel": "Barisan depan",
    "dialogue": "Saya telat kerja…",
-   "playsStory": true
+   "newThreat": "Tahan untuk tenaga, lepas untuk melempar.",
+   "playsStory": true,
+   "distance": 12.0,
+   "speed": 4.2,
+   "speedChange": 0,
+   "bothDirections": false,
+   "decoys": 0,
+   "umbrellaShare": 0,
+   "blockers": false,
+   "chargeSeconds": 1.7,
+   "previewShare": 1.0,
+   "requiredHits": 2,
+   "shoes": 6,
+   "passes": 7
   },
   {
    "id": 2,
-   "cuePatternId": "tutorial",
-   "totalCues": 6,
-   "requiredHits": 3,
-   "scenicView": 0.0526,
    "rowLabel": "Barisan depan",
    "dialogue": "Sudah berapa lama kita menunggu?",
-   "playsStory": false
+   "newThreat": "",
+   "playsStory": false,
+   "distance": 12.95,
+   "speed": 4.43,
+   "speedChange": 0,
+   "bothDirections": false,
+   "decoys": 0,
+   "umbrellaShare": 0,
+   "blockers": false,
+   "chargeSeconds": 1.67,
+   "previewShare": 0.97,
+   "requiredHits": 2,
+   "shoes": 5,
+   "passes": 6
   },
   {
    "id": 3,
-   "cuePatternId": "tenang",
-   "totalCues": 7,
-   "requiredHits": 4,
-   "scenicView": 0.1053,
    "rowLabel": "Barisan depan",
    "dialogue": "Semoga cepat jalan.",
-   "playsStory": false
+   "newThreat": "",
+   "playsStory": false,
+   "distance": 13.89,
+   "speed": 4.65,
+   "speedChange": 0,
+   "bothDirections": false,
+   "decoys": 0,
+   "umbrellaShare": 0,
+   "blockers": false,
+   "chargeSeconds": 1.63,
+   "previewShare": 0.93,
+   "requiredHits": 3,
+   "shoes": 6,
+   "passes": 7
   },
   {
    "id": 4,
-   "cuePatternId": "tenang",
-   "totalCues": 7,
-   "requiredHits": 4,
-   "scenicView": 0.1579,
    "rowLabel": "Barisan depan",
    "dialogue": "Kopi saya keburu dingin.",
-   "playsStory": false
+   "newThreat": "Rombongan bisa datang dari dua arah.",
+   "playsStory": false,
+   "distance": 14.84,
+   "speed": 4.88,
+   "speedChange": 0,
+   "bothDirections": true,
+   "decoys": 0,
+   "umbrellaShare": 0,
+   "blockers": false,
+   "chargeSeconds": 1.6,
+   "previewShare": 0.9,
+   "requiredHits": 3,
+   "shoes": 6,
+   "passes": 7
   },
   {
    "id": 5,
-   "cuePatternId": "tenang",
-   "totalCues": 8,
-   "requiredHits": 4,
-   "scenicView": 0.2105,
    "rowLabel": "Barisan depan",
    "dialogue": "Rapat jam delapan, sekarang jam berapa?",
-   "playsStory": false
+   "newThreat": "",
+   "playsStory": false,
+   "distance": 15.79,
+   "speed": 5.11,
+   "speedChange": 0,
+   "bothDirections": true,
+   "decoys": 0,
+   "umbrellaShare": 0,
+   "blockers": false,
+   "chargeSeconds": 1.56,
+   "previewShare": 0.86,
+   "requiredHits": 3,
+   "shoes": 6,
+   "passes": 7
   },
   {
    "id": 6,
-   "cuePatternId": "berubah",
-   "totalCues": 8,
-   "requiredHits": 5,
-   "scenicView": 0.2632,
    "rowLabel": "Barisan tengah",
    "dialogue": "Mesin sudah saya matikan dari tadi.",
-   "playsStory": false
+   "newThreat": "Awas mobil warga: jangan salah sasaran.",
+   "playsStory": false,
+   "distance": 16.74,
+   "speed": 5.33,
+   "speedChange": 0,
+   "bothDirections": true,
+   "decoys": 1,
+   "umbrellaShare": 0,
+   "blockers": false,
+   "chargeSeconds": 1.53,
+   "previewShare": 0.83,
+   "requiredHits": 3,
+   "shoes": 6,
+   "passes": 7
   },
   {
    "id": 7,
-   "cuePatternId": "berubah",
-   "totalCues": 9,
-   "requiredHits": 5,
-   "scenicView": 0.3158,
    "rowLabel": "Barisan tengah",
    "dialogue": "Lampunya hijau, jalannya tetap tutup.",
-   "playsStory": false
+   "newThreat": "",
+   "playsStory": false,
+   "distance": 17.68,
+   "speed": 5.56,
+   "speedChange": 0,
+   "bothDirections": true,
+   "decoys": 1,
+   "umbrellaShare": 0,
+   "blockers": false,
+   "chargeSeconds": 1.49,
+   "previewShare": 0.79,
+   "requiredHits": 3,
+   "shoes": 6,
+   "passes": 7
   },
   {
    "id": 8,
-   "cuePatternId": "jeda-panjang",
-   "totalCues": 9,
-   "requiredHits": 5,
-   "scenicView": 0.3684,
    "rowLabel": "Barisan tengah",
    "dialogue": "Anak saya sudah menunggu di sekolah.",
-   "playsStory": false
+   "newThreat": "Rombongan mulai mengubah kecepatan.",
+   "playsStory": false,
+   "distance": 18.63,
+   "speed": 5.78,
+   "speedChange": 0.15,
+   "bothDirections": true,
+   "decoys": 1,
+   "umbrellaShare": 0,
+   "blockers": false,
+   "chargeSeconds": 1.46,
+   "previewShare": 0.76,
+   "requiredHits": 4,
+   "shoes": 7,
+   "passes": 8
   },
   {
    "id": 9,
-   "cuePatternId": "jeda-panjang",
-   "totalCues": 10,
-   "requiredHits": 6,
-   "scenicView": 0.4211,
    "rowLabel": "Barisan tengah",
    "dialogue": "Katanya sebentar. Sebentar itu berapa lama?",
-   "playsStory": false
+   "newThreat": "",
+   "playsStory": false,
+   "distance": 19.58,
+   "speed": 6.01,
+   "speedChange": 0.17,
+   "bothDirections": true,
+   "decoys": 1,
+   "umbrellaShare": 0,
+   "blockers": false,
+   "chargeSeconds": 1.43,
+   "previewShare": 0.73,
+   "requiredHits": 4,
+   "shoes": 7,
+   "passes": 8
   },
   {
    "id": 10,
-   "cuePatternId": "berubah",
-   "totalCues": 10,
-   "requiredHits": 6,
-   "scenicView": 0.4737,
    "rowLabel": "Barisan tengah",
    "dialogue": "Pesanan saya sudah tiga kali ditelepon.",
-   "playsStory": false
+   "newThreat": "",
+   "playsStory": false,
+   "distance": 20.53,
+   "speed": 6.24,
+   "speedChange": 0.19,
+   "bothDirections": true,
+   "decoys": 1,
+   "umbrellaShare": 0,
+   "blockers": false,
+   "chargeSeconds": 1.39,
+   "previewShare": 0.69,
+   "requiredHits": 4,
+   "shoes": 7,
+   "passes": 8
   },
   {
    "id": 11,
-   "cuePatternId": "ritme",
-   "totalCues": 11,
-   "requiredHits": 7,
-   "scenicView": 0.5263,
    "rowLabel": "Barisan tengah",
    "dialogue": "Bensin habis bukan karena jalan.",
-   "playsStory": true
+   "newThreat": "Ajudan membuka payung. Tunggu payungnya turun.",
+   "playsStory": true,
+   "distance": 21.47,
+   "speed": 6.46,
+   "speedChange": 0.21,
+   "bothDirections": true,
+   "decoys": 1,
+   "umbrellaShare": 0.25,
+   "blockers": false,
+   "chargeSeconds": 1.36,
+   "previewShare": 0.66,
+   "requiredHits": 4,
+   "shoes": 7,
+   "passes": 8
   },
   {
    "id": 12,
-   "cuePatternId": "ritme",
-   "totalCues": 11,
-   "requiredHits": 7,
-   "scenicView": 0.5789,
    "rowLabel": "Barisan tengah",
    "dialogue": "Kita antre apa, sih?",
-   "playsStory": false
+   "newThreat": "",
+   "playsStory": false,
+   "distance": 22.42,
+   "speed": 6.69,
+   "speedChange": 0.23,
+   "bothDirections": true,
+   "decoys": 2,
+   "umbrellaShare": 0.27,
+   "blockers": false,
+   "chargeSeconds": 1.32,
+   "previewShare": 0.62,
+   "requiredHits": 4,
+   "shoes": 7,
+   "passes": 8
   },
   {
    "id": 13,
-   "cuePatternId": "sela",
-   "totalCues": 12,
-   "requiredHits": 8,
-   "scenicView": 0.6316,
    "rowLabel": "Barisan tengah",
    "dialogue": "Sabar itu gratis, waktunya yang mahal.",
-   "playsStory": false
+   "newThreat": "",
+   "playsStory": false,
+   "distance": 23.37,
+   "speed": 6.92,
+   "speedChange": 0.25,
+   "bothDirections": true,
+   "decoys": 2,
+   "umbrellaShare": 0.29,
+   "blockers": false,
+   "chargeSeconds": 1.29,
+   "previewShare": 0.59,
+   "requiredHits": 4,
+   "shoes": 7,
+   "passes": 8
   },
   {
    "id": 14,
-   "cuePatternId": "sela",
-   "totalCues": 12,
-   "requiredHits": 8,
-   "scenicView": 0.6842,
    "rowLabel": "Barisan tengah",
    "dialogue": "Panasnya ikut antre juga.",
-   "playsStory": false
+   "newThreat": "Bus lewat di jalur dekat dan menghalangi lemparan.",
+   "playsStory": false,
+   "distance": 24.32,
+   "speed": 7.14,
+   "speedChange": 0.28,
+   "bothDirections": true,
+   "decoys": 2,
+   "umbrellaShare": 0.32,
+   "blockers": true,
+   "chargeSeconds": 1.26,
+   "previewShare": 0.56,
+   "requiredHits": 4,
+   "shoes": 8,
+   "passes": 11
   },
   {
    "id": 15,
-   "cuePatternId": "ritme",
-   "totalCues": 13,
-   "requiredHits": 8,
-   "scenicView": 0.7368,
    "rowLabel": "Barisan tengah",
    "dialogue": "Dari sini depannya tidak kelihatan.",
-   "playsStory": false
+   "newThreat": "",
+   "playsStory": false,
+   "distance": 25.26,
+   "speed": 7.37,
+   "speedChange": 0.3,
+   "bothDirections": true,
+   "decoys": 2,
+   "umbrellaShare": 0.34,
+   "blockers": true,
+   "chargeSeconds": 1.22,
+   "previewShare": 0.52,
+   "requiredHits": 5,
+   "shoes": 9,
+   "passes": 12
   },
   {
    "id": 16,
-   "cuePatternId": "padat",
-   "totalCues": 13,
-   "requiredHits": 9,
-   "scenicView": 0.7895,
    "rowLabel": "Barisan belakang",
    "dialogue": "Barisan belakang juga punya jadwal.",
-   "playsStory": false
+   "newThreat": "",
+   "playsStory": false,
+   "distance": 26.21,
+   "speed": 7.59,
+   "speedChange": 0.32,
+   "bothDirections": true,
+   "decoys": 2,
+   "umbrellaShare": 0.36,
+   "blockers": true,
+   "chargeSeconds": 1.19,
+   "previewShare": 0.49,
+   "requiredHits": 5,
+   "shoes": 9,
+   "passes": 12
   },
   {
    "id": 17,
-   "cuePatternId": "padat",
-   "totalCues": 15,
-   "requiredHits": 10,
-   "scenicView": 0.8421,
    "rowLabel": "Barisan belakang",
    "dialogue": "Tadi pagi saya masih semangat.",
-   "playsStory": false
+   "newThreat": "Lintasan makin pendek. Andalkan perasaan.",
+   "playsStory": false,
+   "distance": 27.16,
+   "speed": 7.82,
+   "speedChange": 0.34,
+   "bothDirections": true,
+   "decoys": 2,
+   "umbrellaShare": 0.38,
+   "blockers": true,
+   "chargeSeconds": 1.15,
+   "previewShare": 0.45,
+   "requiredHits": 5,
+   "shoes": 10,
+   "passes": 13
   },
   {
    "id": 18,
-   "cuePatternId": "rapat",
-   "totalCues": 16,
-   "requiredHits": 11,
-   "scenicView": 0.8947,
    "rowLabel": "Barisan belakang",
    "dialogue": "Yang lewat cepat, yang menunggu lama.",
-   "playsStory": false
+   "newThreat": "",
+   "playsStory": false,
+   "distance": 28.11,
+   "speed": 8.05,
+   "speedChange": 0.36,
+   "bothDirections": true,
+   "decoys": 2,
+   "umbrellaShare": 0.41,
+   "blockers": true,
+   "chargeSeconds": 1.12,
+   "previewShare": 0.42,
+   "requiredHits": 5,
+   "shoes": 8,
+   "passes": 11
   },
   {
    "id": 19,
-   "cuePatternId": "rapat",
-   "totalCues": 17,
-   "requiredHits": 12,
-   "scenicView": 0.9474,
    "rowLabel": "Barisan belakang",
    "dialogue": "Besok saya berangkat subuh saja.",
-   "playsStory": false
+   "newThreat": "",
+   "playsStory": false,
+   "distance": 29.05,
+   "speed": 8.27,
+   "speedChange": 0.38,
+   "bothDirections": true,
+   "decoys": 2,
+   "umbrellaShare": 0.43,
+   "blockers": true,
+   "chargeSeconds": 1.08,
+   "previewShare": 0.38,
+   "requiredHits": 5,
+   "shoes": 8,
+   "passes": 11
   },
   {
    "id": 20,
-   "cuePatternId": "rapat",
-   "totalCues": 18,
-   "requiredHits": 13,
-   "scenicView": 1.0,
    "rowLabel": "Barisan belakang",
    "dialogue": "Akhirnya… eh, belum.",
-   "playsStory": false
+   "newThreat": "",
+   "playsStory": false,
+   "distance": 30.0,
+   "speed": 8.5,
+   "speedChange": 0.4,
+   "bothDirections": true,
+   "decoys": 2,
+   "umbrellaShare": 0.45,
+   "blockers": true,
+   "chargeSeconds": 1.05,
+   "previewShare": 0.35,
+   "requiredHits": 5,
+   "shoes": 10,
+   "passes": 13
   }
  ]
 }

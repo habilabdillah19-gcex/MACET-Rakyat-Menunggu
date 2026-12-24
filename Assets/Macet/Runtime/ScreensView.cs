@@ -59,7 +59,9 @@ namespace Macet
             UiKit.LabelAt("Tagline", menu, "Rakyat Menunggu", 52, UiKit.OffWhite, 0, 320, 800, 70);
             menuPlay = Action(menu, "Main", -60, true, () => session.StartLevel(session.Progress.MaxUnlocked)).GetComponentInChildren<Text>();
             Action(menu, "Pilih level", -190, false, () => session.OpenLevelSelect());
-            UiKit.LabelAt("Note", menu, "Semua tokoh, kendaraan, dan tempat di game ini fiktif.", 24, UiKit.Muted, 0, -640, 780, 40, false);
+            UiKit.LabelAt("Note", menu, "Semua tokoh, kendaraan, dan peristiwa di game ini fiktif.", 24, UiKit.Muted, 0, -600, 780, 40, false);
+            // CC BY and ODbL ask for this credit inside the game, see CREDITS.md.
+            UiKit.LabelAt("Credits", menu, "Peta © kontributor OpenStreetMap (ODbL), Overture Maps\nModel sepatu © 2021 Shopify (CC BY 4.0), diubah", 20, UiKit.Muted, 0, -670, 780, 64, false);
         }
 
         void BuildLevels()
@@ -179,8 +181,8 @@ namespace Macet
                 case GamePhase.Ready:
                     readyTitle.text = "Level " + level.id;
                     readyRow.text = level.rowLabel;
-                    readyGoal.text = "Tekan Protes! saat ikon satire menyala.\nKumpulkan " + level.requiredHits
-                        + " dari " + level.totalCues + " kesempatan.";
+                    readyGoal.text = "Kenai mobil rombongan " + level.requiredHits + " kali dengan " + level.shoes + " sepatu."
+                        + (string.IsNullOrEmpty(level.newThreat) ? "" : "\n\n" + level.newThreat);
                     break;
                 case GamePhase.Paused:
                     pausedTitle.text = session.InStory ? "Cerita dijeda" : "Jeda";
@@ -191,7 +193,7 @@ namespace Macet
                     LevelResult r = session.Result;
                     resultTitle.text = r.Passed ? "Level " + r.Level + " selesai" : "Belum cukup";
                     resultScore.text = r.Score.ToString();
-                    resultDetail.text = r.Hits + " dari " + r.TotalCues + " kesempatan, target " + r.RequiredHits
+                    resultDetail.text = "Kena " + r.Hits + " kali, target " + r.RequiredHits
                         + "\nKombo terbaik " + r.BestCombo + "\n"
                         + (r.NewBest ? "Skor terbaik baru!" : "Skor terbaik " + r.BestScore);
                     resultNext.gameObject.SetActive(r.HasNextLevel);

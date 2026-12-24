@@ -1,0 +1,33 @@
+"""Puts the passenger and a folded-away umbrella into the open roof of the fictional car."""
+from common import *
+
+
+def run(root):
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.fbx(filepath=str(MODELS / 'Passenger.fbx'))
+    new = set(bpy.data.objects) - before
+    p = empty('Passenger_', (0, .58, .74), root)
+    for o in new:
+        if o.type == 'MESH':
+            me = o.data.copy()
+            me.transform(o.matrix_world)
+            for s in range(len(me.materials)):
+                n = me.materials[s].name.replace('imported ', '').split('.')[0]
+                me.materials[s] = material(n)
+            q = link(bpy.data.objects.new(o.name.split('.')[0], me))
+            q.parent = p
+    for o in new:
+        bpy.data.objects.remove(o)
+    p.name = 'Passenger'
+    u = empty('Umbrella', (.34, .62, 1.75), root)
+    m = Mesh()
+    m.tube([(0, 0, 0), (0, 0, 1.12)], .011, 'Chrome', 8)
+    rows = []
+    n = 32
+    for i in range(7):
+        a = i / 6
+        r = .78 * math.sin(a * 1.25) / math.sin(1.25)
+        rows.append([(r * math.cos(t) * (1 - .05 * a * abs(math.sin(4 * t))), r * math.sin(t) * (1 - .05 * a * abs(math.sin(4 * t))), 1.10 - .30 * a * a) for t in (2 * math.pi * k / n for k in range(n))])
+    m.grid(rows, lambda i, j: 'Umbrella' if (j // 4) % 2 else 'Cloth Maroon', close=True)
+    m.grid(rows, 'Umbrella', close=True, flip=True)
+    m.object('UmbrellaMesh', u)

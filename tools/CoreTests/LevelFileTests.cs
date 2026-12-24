@@ -5,7 +5,7 @@ using NUnit.Framework;
 
 namespace Macet.Tests
 {
-    /// <summary>Checks the shipped level file itself.</summary>
+    /// <summary>Checks the shipped level file, including how hard it is for simulated players.</summary>
     public sealed class LevelFileTests
     {
         static LevelCatalog Load()
@@ -19,36 +19,46 @@ namespace Macet.Tests
         {
             LevelCatalog catalog = Load();
             Assert.AreEqual(20, catalog.Count);
-            Assert.AreEqual(0f, catalog.Get(1).scenicView);
-            Assert.AreEqual(1f, catalog.Get(20).scenicView);
             for (int i = 2; i <= 20; i++)
-                Assert.Greater(catalog.Get(i).scenicView, catalog.Get(i - 1).scenicView);
+                Assert.Greater(catalog.Get(i).distance, catalog.Get(i - 1).distance);
         }
 
-        /// <summary>A player who presses 0.35 s after the icon lights up can finish all 20 levels.</summary>
+        static double WinRate(LevelDefinition level, float timingError, float powerError)
+        {
+            const int games = 200;
+            int wins = 0;
+            for (int seed = 0; seed < games; seed++)
+            {
+                var round = new ThrowRound(level);
+                var bot = new Bot(level, timingError, powerError, seed);
+                for (int i = 0; i < 60 * 300 && !round.Finished; i++)
+                {
+                    bot.Act(round, 1f / 60f);
+                    round.Tick(1f / 60f);
+                }
+                Assert.IsTrue(round.Finished, "level " + level.id + " never ends");
+                if (round.Hits >= level.requiredHits) wins++;
+            }
+            return (double)wins / games;
+        }
+
         [Test]
-        public void EveryLevelCanBeFinishedInOrder()
+        public void DifficultyRisesAndStaysFair()
         {
             LevelCatalog catalog = Load();
-            var session = new GameSession(catalog, new LevelProgress(null, catalog.Count));
-            for (int id = 1; id <= catalog.Count; id++)
+            double early = 0, late = 0, hardest = 1;
+            for (int id = 1; id <= 20; id++)
             {
-                if (id == 1) Assert.IsTrue(session.StartLevel(1)); else Assert.IsTrue(session.NextLevel(), "level " + id);
-                session.FinishStory();
-                session.Begin();
-                float lit = 0f, total = 0f;
-                while (session.Phase == GamePhase.Playing)
-                {
-                    session.Tick(1f / 30f);
-                    total += 1f / 30f;
-                    lit = session.CanPress ? lit + 1f / 30f : 0f;
-                    if (lit >= 0.35f) session.Press();
-                    Assert.Less(total, 180f, "level " + id + " takes too long");
-                }
-                Assert.IsTrue(session.Result.Passed, "level " + id);
-                Assert.AreEqual(session.Level.totalCues, session.Result.Hits);
-                TestContext.WriteLine("Level {0}: {1:0} s, {2} points", id, total, session.Result.Score);
+                double beginner = WinRate(catalog.Get(id), 0.30f, 0.08f);
+                double skilled = WinRate(catalog.Get(id), 0.12f, 0.035f);
+                TestContext.WriteLine("Level {0,2}: beginner {1:P0}, skilled {2:P0}", id, beginner, skilled);
+                if (id <= 5) early += beginner / 5;
+                if (id > 15) late += beginner / 5;
+                hardest = System.Math.Min(hardest, skilled);
             }
+            Assert.GreaterOrEqual(hardest, 0.35, "a level is unfair even for a skilled player");
+            Assert.Greater(early, 0.75, "the first levels must welcome a beginner");
+            Assert.Less(late, 0.35, "the last levels must be hard for a beginner");
         }
     }
 }

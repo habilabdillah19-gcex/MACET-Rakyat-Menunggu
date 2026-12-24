@@ -1,10 +1,14 @@
 # MACET: Rakyat Menunggu
 
-Game arcade satire 3D untuk Android, portrait, satu pemain, offline. Pemain adalah pengendara motor yang menunggu di simpang T fiktif dan menekan **Protes!** saat ikon satire di layar menyala.
+Game arcade satire 3D untuk Android, portrait, satu pemain, offline. Pemain adalah pengendara motor yang tertahan di simpang Thamrin–Kebon Sirih, Jakarta, sementara mobil pejabat fiktif melintas. Tahan tombol **Lempar** untuk mengisi tenaga, lepas pada saat yang tepat, dan sepatu terbang ke mobil itu.
 
-Semua tokoh, kendaraan, dan tempat fiktif. Sasaran game hanya ikon antarmuka: skor tidak pernah membaca posisi orang atau kendaraan di dunia 3D. Batas desain lengkap ada di [handover](docs/handover/UNIFIED_HANDOVER.md).
+![Pratinjau](docs/previews/realistic-preview.jpg)
 
-**Status:** P0 sudah ditulis. Project ini belum pernah dibuka di Unity Editor dan belum ada APK. Rinciannya di [laporan uji](docs/TEST_REPORT.md).
+*Render Blender dari model game yang sama, dengan HUD menurut `HudLayout.cs`. Bukan tangkapan layar Unity.*
+
+Jalan dan tapak gedung diambil dari data peta. Pejabat, mobil, dan peristiwanya fiktif, tanpa wajah, merek, atau lambang asli. Kena lemparan hanya membuat penumpang menunduk, tidak ada cedera.
+
+**Status:** kode dan model sudah lengkap untuk dicoba, tetapi project ini belum pernah dibuka di Unity Editor dan belum ada APK. Rinciannya di [laporan uji](docs/TEST_REPORT.md).
 
 ## Membuka di Unity (Windows)
 
@@ -30,14 +34,16 @@ File `.ulf` muncul setelah lisensi Personal diaktifkan di Unity Hub lewat **Pref
 
 | Folder | Isi |
 |---|---|
-| `Assets/Macet/Core` | Aturan game tanpa Unity: alur layar, cue, skor, simpan, tata letak HUD |
+| `Assets/Macet/Core` | Aturan game tanpa Unity: alur layar, fisika lemparan, babak, skor, simpanan, tata letak HUD |
 | `Assets/Macet/Runtime` | Kamera dan lalu lintas, HUD, layar, adegan cerita, file simpanan |
 | `Assets/Macet/Editor` | Pembuat scene, pengaturan impor model, build APK |
-| `Assets/Macet/Resources/Macet/levels.json` | Data 20 level dan pola cue |
+| `Assets/Macet/Resources/Macet/levels.json` | Data 20 level |
 | `Assets/Macet/Tests` | Tes aturan, tes impor, tes Play Mode dengan tangkapan layar asli |
-| `blender/`, `art-source/` | Sumber model 3D dan skrip ekspor |
+| `Assets/Macet/Materials/materials.json` | Warna dan tekstur, dipakai Unity dan Blender |
+| `blender/realistic/` | Skrip pembuat semua model 3D ([cara pakai](blender/realistic/README.md)) |
+| `blender/*.py`, `art-source/` | Arsip simpang fiktif dari handover, tidak dipakai lagi |
 
-Compiler melarang `Core` memakai tipe Unity, jadi cue dan skor memang tidak bisa membaca dunia 3D.
+Aturan lemparan ada di `Core/ThrowRound.cs` dan diuji tanpa Unity. Tampilan 3D hanya menggambar hasilnya.
 
 ## Tes
 
@@ -47,8 +53,6 @@ dotnet test tools/CoreTests
 
 Tes Unity ada di **Window > General > Test Runner**. Tes Play Mode menyimpan tangkapan layar ke folder `Screenshots/`.
 
-## Mengekspor ulang model
+## Aset pihak ketiga
 
-```sh
-blender -b blender/MACET-Fictional-Intersection.blend --python blender/export_runtime_props.py
-```
+Daftar sumber dan lisensi ada di [CREDITS.md](CREDITS.md). Kredit untuk peta dan model sepatu wajib tetap tampil di dalam game.

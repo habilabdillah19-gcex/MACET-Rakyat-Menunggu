@@ -1,30 +1,26 @@
-# Laporan uji v0.3.0 (P0), 24 Desember 2026
+# Laporan uji v0.4.0, 24 Desember 2026
 
 ## Sudah diverifikasi
 
-- **Aturan game:** 24 dari 24 tes lulus dengan `dotnet test tools/CoreTests`. Satu tes memainkan ke-20 level dari awal sampai akhir dengan pemain simulasi yang menekan 0,35 detik setelah ikon menyala. Lama tiap level 18 sampai 44 detik.
-- **Kompilasi:** semua kode C# project, termasuk tes, lolos pemeriksaan compiler Roslyn terhadap DLL referensi Unity 6000.3.28f1 tanpa error. Kode starter dari handover juga lolos. Ini bukan build Unity.
-- **Model:** FBX mobile dibaca ulang di Blender 5.0.1: 265 mesh, 290.372 segitiga, 4 penanda kamera, 5 kelompok kendaraan. `Cockpit.fbx` 1.228 segitiga, `StoryScene.fbx` 95.076 segitiga.
-- **Komposisi gambar:** `docs/previews/hud-offline-preview.jpg` adalah render Blender dari FBX yang dipakai game, ditambah HUD yang digambar ulang dari angka di `HudLayout.cs`. Ini bukan tangkapan layar Unity.
+- **Aturan game:** 25 dari 25 tes lulus dengan `dotnet test tools/CoreTests`.
+- **Kesulitan level:** pemain simulasi memainkan tiap level berulang kali. "Pemula" meleset rata-rata 0,30 detik dan 8% tenaga, "mahir" 0,12 detik dan 3,5%. Ini perkiraan, belum pernah diuji dengan pemain sungguhan.
+
+| Level | Pemula menang | Mahir menang |
+|---|---|---|
+| 1 | 97% | 100% |
+| 5 | 84% | 100% |
+| 10 | 58% | 100% |
+| 14 | 21% | 88% |
+| 18 | 7% | 88% |
+| 20 | 10% | 55% |
+
+- **Kompilasi:** semua kode C#, termasuk tes, lolos pemeriksaan compiler Roslyn terhadap DLL referensi Unity 6000.3.28f1 tanpa error. Ini bukan build Unity.
+- **Model:** semua FBX diekspor dan dibaca ulang di Blender 5.0.1. City 53.924 segitiga, mobil pejabat 32.924, mobil lain sekitar 10.900, bus 4.485, motor dengan pengendara sekitar 9.100, kokpit 39.343.
+- **Gambar:** `docs/previews/` adalah render Cycles dari FBX dan tekstur yang dipakai game, ditambah HUD yang digambar dari angka di `HudLayout.cs`. Ini bukan tangkapan layar Unity. Cahaya di ponsel akan lebih sederhana.
 
 ## Belum diverifikasi
 
-- Membuka project di Unity Editor, impor FBX, pembuatan scene, dan tampilan asli. Penyebabnya: Editor perlu lisensi, dan lingkungan kerja ini tidak punya.
+- Membuka project di Unity Editor, impor FBX dan tekstur, pembuatan scene, dan tampilan asli. Editor perlu lisensi, dan lingkungan kerja ini tidak punya.
 - Tes Edit Mode dan Play Mode. Sudah ditulis dan lolos kompilasi, belum pernah dijalankan.
 - Build APK dan workflow Unity di GitHub Actions.
-- Pemasangan di ponsel, FPS, memori, dan suhu. Preset kualitas masih perkiraan.
-
-## Status rencana uji handover
-
-| ID | Status |
-|---|---|
-| MAP-01 | Lolos di Blender; tes Unity sudah ditulis, belum dijalankan |
-| CAM-01, CAM-02 | Data level lulus; gerak kamera menunggu tes Play Mode |
-| UI-01 | Tata letak lulus: tidak ada yang tumpang tindih, area sentuh minimal 48 dp pada layar 360 dp; tampilan asli belum dilihat |
-| CUE-01, CUE-02, CUE-03 | Lulus pada aturan game |
-| PAUSE-01 | Lulus pada aturan game; pembekuan dunia 3D menunggu tes Play Mode |
-| STORY-01 | Lulus pada aturan game |
-| STORY-02 | Tes sudah ditulis, belum dijalankan |
-| SAVE-01 | Aturan buka level dan skor terbaik lulus; penulisan file menunggu tes Play Mode |
-| PERF-01 | Belum. Build debug menampilkan FPS, P95, dan memori di layar jeda |
-| BUILD-01 | Belum |
+- Pemasangan di ponsel, FPS, memori, dan suhu. Kota baru jauh lebih berat daripada yang lama.

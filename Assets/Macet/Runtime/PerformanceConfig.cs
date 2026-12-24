@@ -11,7 +11,7 @@ namespace Macet
         {
             QualitySettings.vSyncCount = 0;
             QualitySettings.shadows = quality == 0 ? ShadowQuality.Disable : ShadowQuality.All;
-            QualitySettings.shadowDistance = quality == 2 ? 55f : 30f;
+            QualitySettings.shadowDistance = quality == 2 ? 80f : 50f;
             QualitySettings.shadowResolution = quality == 2 ? ShadowResolution.High : ShadowResolution.Medium;
             QualitySettings.shadowCascades = quality == 2 ? 2 : 1;
             QualitySettings.antiAliasing = quality == 0 ? 0 : quality == 1 ? 2 : 4;

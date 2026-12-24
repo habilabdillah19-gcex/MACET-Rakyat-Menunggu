@@ -1,0 +1,17 @@
+# Sumber aset dan lisensi
+
+Semua aset pihak ketiga di repo ini boleh dipakai dalam game komersial. Dua sumber **wajib disebut di dalam game** saat dirilis: sepatu dan data peta.
+
+| Aset | Sumber | Lisensi |
+|---|---|---|
+| Sepatu (`Shoe.fbx`, `Shoe.jpg`, `Shoe_N.jpg`) | [Materials Variants Shoe](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/MaterialsVariantsShoe), © 2021 Shopify, disederhanakan dan diputar | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Sumbu jalan dan tapak gedung (`thamrin_kebonsirih.json`, `City.fbx`) | [Overture Maps](https://overturemaps.org) rilis 2026-12-16.0, memuat data © [kontributor OpenStreetMap](https://www.openstreetmap.org/copyright) | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) |
+| Fasad gedung `Facade_*` | [ambientCG](https://ambientcg.com): Facade 001, 005, 006, 019A, 021A, 023A, 024A, 025A | CC0 |
+| Aspal, paving, beton, rumput, kain | [Poly Haven](https://polyhaven.com): clean_asphalt, concrete_pavers_02, concrete_wall_006, grass_medium_01, denim_fabric_03 | CC0 |
+| Langit `Sky.hdr`, `SkyReflection.hdr` | Poly Haven: kloofendal_48d_partly_cloudy_puresky | CC0 |
+| Batang dan daun pohon | Poly Haven: jacaranda_tree | CC0 |
+| Bentuk dasar tubuh manusia | [MakeHuman](https://github.com/makehumancommunity/makehuman) base mesh | CC0 |
+
+Mobil, bus, motor, kokpit, dan perlengkapan jalan dibuat khusus untuk game ini. Desainnya fiktif, tanpa merek dan lambang.
+
+Tinggi gedung sebagian besar perkiraan, karena data peta jarang memuatnya. Fasad gedung juga bukan foto gedung aslinya.

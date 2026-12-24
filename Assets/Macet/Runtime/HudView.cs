@@ -1,50 +1,46 @@
+using System;
 using Macet.Core;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace Macet
 {
-    /// <summary>
-    /// Gameplay HUD. Everything is drawn at fixed screen positions from <see cref="HudLayout"/>;
-    /// it has no reference to the 3D scene.
-    /// </summary>
+    /// <summary>Gameplay HUD: score, shoes, power meter and the hold-to-throw button.</summary>
     public sealed class HudView : MonoBehaviour
     {
-        const int DashCount = 9;
-        const float ToastSeconds = 0.8f;
+        const float ToastSeconds = 1.1f;
 
         GameSession session;
-        Text score, level, objective, cueLabel, row, dialogue, toastPoints, toastNote, exclamation;
-        Image iconRing, pulse, progress, protestFace, token, povDot, traceRing;
-        RectTransform toast, dashes, minimap;
-        Button protest;
-        float toastLeft, pulseClock;
+        Text score, level, objective, shoes, row, dialogue, toastTitle, toastNote, throwText;
+        Image throwFace, throwRing, powerFill, powerMark;
+        RectTransform toast, minimap, povDot, powerTrack;
+        float toastLeft, clock;
 
-        public Button ProtestButton { get { return protest; } }
+        public HoldButton ThrowButton { get; private set; }
         public Button PauseButton { get; private set; }
-        public bool TokenVisible { get { return token.gameObject.activeInHierarchy; } }
+        public string ToastTitle { get { return toastTitle.text; } }
 
-        public void Build(GameSession gameSession, Sprite tokenSprite, System.Action toggleTrace)
+        public void Build(GameSession gameSession)
         {
             session = gameSession;
             BuildHeader();
-            BuildIcon(tokenSprite);
-            BuildFooter(toggleTrace);
+            BuildFooter();
             BuildToast();
-            session.Scored += ShowScore;
-            session.CueMissed += ShowMiss;
+            session.ThrowResolved += ShowResult;
+            session.TargetEscaped += ShowEscape;
         }
 
         void OnDestroy()
         {
             if (session == null) return;
-            session.Scored -= ShowScore;
-            session.CueMissed -= ShowMiss;
+            session.ThrowResolved -= ShowResult;
+            session.TargetEscaped -= ShowEscape;
         }
 
         Image Pill(string label, UiRect rect, Color color)
         {
-            Image pill = UiKit.Capsule(label, transform, color, rect.H);
+            Image pill = UiKit.Capsule(label, transform, color, Mathf.Min(rect.W, rect.H));
             UiKit.Place(pill.rectTransform, rect);
             return pill;
         }
@@ -80,101 +76,76 @@ namespace Macet
             UiKit.Center(lamp.rectTransform, -152, 0, 18, 18);
             UiKit.LabelAt("Text", traffic.transform, "Lalu lintas berhenti", 26, UiKit.OffWhite, 16, 0, 296, 44, true, TextAnchor.MiddleLeft);
 
-            Image goal = Pill("Objective", HudLayout.Objective, UiKit.Ink);
-            objective = UiKit.LabelAt("Text", goal.transform, "", 24, UiKit.OffWhite, 0, 0, 330, 44);
+            objective = UiKit.LabelAt("Text", Pill("Objective", HudLayout.Objective, UiKit.Ink).transform, "", 26, UiKit.OffWhite, 0, 0, 330, 44);
+            shoes = UiKit.LabelAt("Text", Pill("Shoes", HudLayout.Shoes, UiKit.Ink).transform, "", 26, UiKit.Amber, 0, 0, 330, 44);
         }
 
-        void BuildIcon(Sprite tokenSprite)
+        void BuildFooter()
         {
-            Image caption = Pill("CueLabel", HudLayout.CueLabel, UiKit.Ink);
-            cueLabel = UiKit.Label("Text", caption.transform, "", 23, UiKit.Mint);
-
-            dashes = UiKit.Fill("Trace", transform);
-            for (int i = 0; i < DashCount; i++)
-            {
-                float t = (i + 0.5f) / DashCount;
-                float x0, y0, x1, y1;
-                HudLayout.TracePoint(t - 0.03f, out x0, out y0);
-                HudLayout.TracePoint(t + 0.03f, out x1, out y1);
-                Image dash = UiKit.Capsule("Dash", dashes, UiKit.Mint, 7);
-                UiKit.Place(dash.rectTransform, new UiRect((x0 + x1) / 2 - 12, (y0 + y1) / 2 - 3.5f, 24, 7));
-                dash.rectTransform.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(y0 - y1, x1 - x0) * Mathf.Rad2Deg);
-            }
-
-            RectTransform icon = UiKit.Node("SatireIcon", transform);
-            UiKit.Place(icon, HudLayout.Icon);
-            pulse = UiKit.Ring("Pulse", icon, UiKit.MintLight);
-            Image face = UiKit.Capsule("Face", icon, UiKit.Ink, HudLayout.Icon.H);
-            UiKit.Center(face.rectTransform, 0, 0, HudLayout.Icon.W, HudLayout.Icon.H);
-            iconRing = UiKit.Ring("Ring", icon, UiKit.Mint);
-            progress = UiKit.Ring("Progress", icon, UiKit.Amber);
-            progress.rectTransform.offsetMin = Vector2.one * 14;
-            progress.rectTransform.offsetMax = Vector2.one * -14;
-            progress.type = Image.Type.Filled;
-            progress.fillMethod = Image.FillMethod.Radial360;
-            progress.fillOrigin = (int)Image.Origin360.Top;
-            exclamation = UiKit.Label("Mark", icon, "!", 72, UiKit.Mint);
-
-            token = UiKit.Node("Token", transform).gameObject.AddComponent<Image>();
-            token.sprite = tokenSprite;
-            token.preserveAspect = true;
-            token.raycastTarget = false;
-        }
-
-        void BuildFooter(System.Action toggleTrace)
-        {
-            Image map = Pill("Minimap", HudLayout.Minimap, UiKit.Ink);
-            minimap = map.rectTransform;
+            minimap = Pill("Minimap", HudLayout.Minimap, UiKit.Ink).rectTransform;
             UiKit.Ring("Ring", minimap, UiKit.Mint);
             Image cross = UiKit.Capsule("CrossStreet", minimap, UiKit.Muted, 18);
             UiKit.Center(cross.rectTransform, 0, 42, 136, 18);
             Image road = UiKit.Capsule("Road", minimap, UiKit.Muted, 18);
             UiKit.Center(road.rectTransform, 0, -14, 18, 112);
-            povDot = UiKit.Capsule("Position", minimap, UiKit.Mint, 22);
+            povDot = UiKit.Capsule("Position", minimap, UiKit.Mint, 22).rectTransform;
 
             Image rowPill = Pill("Row", HudLayout.Row, UiKit.Ink);
             UiKit.LabelAt("Caption", rowPill.transform, "POSISI ANDA", 18, UiKit.Mint, 0, 20, 250, 24);
             row = UiKit.LabelAt("Value", rowPill.transform, "", 28, UiKit.OffWhite, 0, -14, 262, 38);
 
-            Button trace = UiKit.Button("TraceToggle", transform, null, UiKit.Ink, UiKit.Mint, HudLayout.Trace.H, 30, toggleTrace);
-            UiKit.Place((RectTransform)trace.transform, HudLayout.Trace);
-            traceRing = UiKit.Ring("Ring", trace.transform, UiKit.Mint);
-            UiKit.LabelAt("Text", trace.transform, "Jejak", 22, UiKit.OffWhite, 0, 0, 76, 30);
+            Image track = Pill("Power", HudLayout.Power, UiKit.Ink);
+            powerTrack = track.rectTransform;
+            powerFill = UiKit.Capsule("Fill", powerTrack, UiKit.Mint, 40);
+            powerMark = UiKit.Capsule("Mark", powerTrack, UiKit.OffWhite, 8);
 
-            protest = UiKit.Button("Protest", transform, null, UiKit.Mint, UiKit.InkText, HudLayout.Protest.H, 40, () => session.Press());
-            UiKit.Place((RectTransform)protest.transform, HudLayout.Protest);
-            protestFace = (Image)protest.targetGraphic;
-            UiKit.LabelAt("Mark", protest.transform, "!", 76, UiKit.InkText, 0, 22, 100, 90);
-            UiKit.LabelAt("Text", protest.transform, "Protes!", 30, UiKit.InkText, 0, -42, 140, 40);
+            ThrowButton = Pill("Throw", HudLayout.Throw, UiKit.Mint).gameObject.AddComponent<HoldButton>();
+            throwFace = ThrowButton.GetComponent<Image>();
+            throwFace.raycastTarget = true;
+            throwRing = UiKit.Ring("Ring", ThrowButton.transform, UiKit.OffWhite);
+            throwText = UiKit.LabelAt("Text", ThrowButton.transform, "Lempar", 38, UiKit.InkText, 0, 12, 170, 54);
+            UiKit.LabelAt("Hint", ThrowButton.transform, "tahan, lepas", 22, UiKit.InkText, 0, -30, 160, 32, false);
+            ThrowButton.Pressed += () => session.Press();
+            ThrowButton.Released += () => session.Release();
 
-            Image speech = Pill("Dialogue", HudLayout.Dialogue, UiKit.Forest);
-            dialogue = UiKit.Label("Text", speech.transform, "", 28, UiKit.OffWhite, false);
+            dialogue = UiKit.Label("Text", Pill("Dialogue", HudLayout.Dialogue, UiKit.Forest).transform, "", 26, UiKit.OffWhite, false);
             dialogue.rectTransform.offsetMin = new Vector2(30, 6);
             dialogue.rectTransform.offsetMax = new Vector2(-30, -6);
         }
 
         void BuildToast()
         {
-            Image pill = Pill("Toast", HudLayout.Toast, UiKit.Forest);
-            toast = pill.rectTransform;
-            toastPoints = UiKit.LabelAt("Points", toast, "", 60, UiKit.Mint, 0, 22, 360, 72);
-            toastNote = UiKit.LabelAt("Note", toast, "", 28, UiKit.OffWhite, 0, -42, 360, 40);
+            toast = Pill("Toast", HudLayout.Toast, UiKit.Forest).rectTransform;
+            toastTitle = UiKit.LabelAt("Title", toast, "", 72, UiKit.Mint, 0, 24, 460, 84);
+            toastNote = UiKit.LabelAt("Note", toast, "", 30, UiKit.OffWhite, 0, -46, 460, 44);
             toast.gameObject.SetActive(false);
         }
 
-        void ShowScore(int points, int combo)
+        void Toast(string title, string note, Color color)
         {
-            toastPoints.text = "+" + points;
-            toastNote.text = combo > 1 ? "Kombo " + combo : "Mantap!";
+            toastTitle.text = title;
+            toastTitle.color = color;
+            toastNote.text = note;
             toastLeft = ToastSeconds;
         }
 
-        void ShowMiss()
+        void ShowResult(ThrowResult r)
         {
-            toastPoints.text = "Lewat";
-            toastNote.text = "Kombo mulai lagi";
-            toastLeft = ToastSeconds;
+            string combo = r.Combo > 1 ? "  ·  kombo " + r.Combo : "";
+            switch (r.Outcome)
+            {
+                case ThrowOutcome.Hit: Toast("HIT!", "+" + r.Points + combo, UiKit.Mint); break;
+                case ThrowOutcome.Bullseye: Toast("TEPAT!", "Masuk lewat atap  +" + r.Points + combo, UiKit.Amber); break;
+                case ThrowOutcome.Blocked: Toast("Terhalang", "Tunggu celahnya", UiKit.Coral); break;
+                case ThrowOutcome.WrongVehicle: Toast("Salah mobil!", r.Points < 0 ? r.Points.ToString() : "Itu mobil warga", UiKit.Coral); break;
+                case ThrowOutcome.TooShort: Toast("Kurang kuat", "Tahan lebih lama", UiKit.OffWhite); break;
+                case ThrowOutcome.TooFar: Toast("Terlalu kuat", "Lepas lebih cepat", UiKit.OffWhite); break;
+                case ThrowOutcome.TooEarly: Toast("Terlalu cepat", "Tunggu mobil lebih dekat", UiKit.OffWhite); break;
+                case ThrowOutcome.TooLate: Toast("Terlambat", "Lempar lebih awal", UiKit.OffWhite); break;
+            }
         }
+
+        void ShowEscape() { Toast("Lolos", "Tunggu rombongan berikutnya", UiKit.OffWhite); }
 
         /// <summary>Call when an attempt starts, so the last toast of the previous one is gone.</summary>
         public void ResetAttempt() { toastLeft = 0f; }
@@ -182,54 +153,69 @@ namespace Macet
         /// <summary>dt is 0 while paused, which freezes every HUD animation.</summary>
         public void Render(float dt, GameSettings settings)
         {
-            VirtualCue cue = session.Cue;
+            ThrowRound round = session.Round;
             LevelDefinition current = session.Level;
-            bool active = cue.Status == CueStatus.Active;
-            bool animating = cue.Status == CueStatus.Animating;
+            clock += dt;
 
-            score.text = session.Score.Score.ToString();
+            score.text = round.Score.ToString();
             level.text = current.id.ToString("00");
-            objective.text = "Target " + session.Score.Hits + "/" + current.requiredHits
-                + " · Sisa " + (cue.Status == CueStatus.Finished ? 0 : cue.TotalCues - cue.CueIndex);
+            objective.text = "Kena " + round.Hits + " dari " + current.requiredHits;
+            shoes.text = "Sepatu " + round.ShoesLeft;
             row.text = current.rowLabel;
             dialogue.text = "“" + current.dialogue + "”";
-            UiKit.Center(povDot.rectTransform, 0, Mathf.Lerp(18f, -58f, current.scenicView), 22, 22);
+            float back = Mathf.InverseLerp(session.Catalog.NearestDistance, session.Catalog.FarthestDistance, current.distance);
+            UiKit.Center(povDot, 0, Mathf.Lerp(18f, -58f, back), 22, 22);
 
-            cueLabel.text = active ? "Ikon satire · aktif" : "Ikon satire · tunggu";
-            Color state = active ? UiKit.Mint : UiKit.Muted;
-            cueLabel.color = exclamation.color = iconRing.color = state;
-            progress.enabled = active;
-            progress.fillAmount = 1f - cue.Progress;
-            protest.interactable = session.CanPress;
+            bool ready = round.CanCharge || round.Charging;
+            throwFace.color = ready ? UiKit.Mint : new Color(0.35f, 0.55f, 0.5f, 0.75f);
+            throwText.text = round.Charging ? "Lepas!" : "Lempar";
+            float wave = settings.reducedMotion ? 0f : 0.03f * Mathf.Sin(clock * 7f);
+            throwRing.transform.localScale = Vector3.one * (round.Charging ? 1.12f + wave : 1.04f);
 
-            pulseClock += dt;
-            float wave = settings.reducedMotion ? 0f : 0.5f + 0.5f * Mathf.Sin(pulseClock * 5f);
-            float burst = cue.Status == CueStatus.Feedback ? cue.Progress : -1f;
-            if (burst >= 0f)
-            {
-                pulse.transform.localScale = Vector3.one * (settings.reducedMotion ? 1.15f : 1f + 0.8f * burst);
-                pulse.color = new Color(UiKit.MintLight.r, UiKit.MintLight.g, UiKit.MintLight.b, 1f - burst);
-            }
-            else
-            {
-                pulse.transform.localScale = Vector3.one * (1.08f + 0.08f * wave);
-                pulse.color = new Color(UiKit.Mint.r, UiKit.Mint.g, UiKit.Mint.b, active ? 0.45f : 0f);
-            }
-
-            bool trace = settings.showTrace;
-            dashes.gameObject.SetActive(trace);
-            traceRing.color = trace ? UiKit.Mint : UiKit.Muted;
-            token.gameObject.SetActive(trace || animating);
-            float x, y, t = animating ? cue.Progress : 0f;
-            HudLayout.TracePoint(t, out x, out y);
-            UiKit.Place(token.rectTransform, new UiRect(x - 42, y - 42, 84, 84));
-            token.rectTransform.localScale = Vector3.one * Mathf.Lerp(1f, 0.55f, t);
-            token.rectTransform.localRotation = Quaternion.Euler(0, 0, settings.reducedMotion ? 0f : -220f * t);
+            float height = HudLayout.Power.H - 16f, power = round.Power;
+            float fill = Mathf.Max(40f, height * power);
+            UiKit.Center(powerFill.rectTransform, 0, (fill - height) / 2f, 40, fill);
+            powerFill.enabled = round.Charging;
+            powerFill.color = Color.Lerp(UiKit.Mint, UiKit.Coral, Mathf.InverseLerp(0.55f, 1f, power));
+            UiKit.Center(powerMark.rectTransform, 0, height * (power - 0.5f), 56, 8);
 
             toastLeft = Mathf.Max(0f, toastLeft - dt);
             toast.gameObject.SetActive(toastLeft > 0f);
-            float pop = settings.reducedMotion ? 1f : Mathf.Lerp(1f, 1.12f, Mathf.InverseLerp(ToastSeconds - 0.15f, ToastSeconds, toastLeft));
+            float pop = settings.reducedMotion ? 1f : Mathf.Lerp(1f, 1.25f, Mathf.InverseLerp(ToastSeconds - 0.15f, ToastSeconds, toastLeft));
             toast.localScale = Vector3.one * pop;
+        }
+    }
+
+    /// <summary>Reports finger down and up. Sliding off the button still counts as a release.</summary>
+    public sealed class HoldButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
+    {
+        int finger;
+        bool held;
+
+        public event Action Pressed;
+        public event Action Released;
+
+        public void OnPointerDown(PointerEventData e)
+        {
+            if (held) return;
+            held = true;
+            finger = e.pointerId;
+            transform.localScale = Vector3.one * 0.95f;
+            if (Pressed != null) Pressed();
+        }
+
+        public void OnPointerUp(PointerEventData e)
+        {
+            if (!held || e.pointerId != finger) return;
+            held = false;
+            transform.localScale = Vector3.one;
+            if (Released != null) Released();
+        }
+
+        void OnDisable()
+        {
+            held = false;
+            transform.localScale = Vector3.one;
         }
     }
 }

@@ -1,5 +1,6 @@
 using System.Linq;
 using Macet.Core;
+using Macet.Editor;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -17,35 +18,47 @@ namespace Macet.Tests
         }
 
         [Test]
-        public void CityHasMarkersTrafficAndGeometry() // MAP-01
+        public void CityHasMarkersAndScenery() // MAP-01
         {
-            Transform[] nodes = Nodes("FictionalIntersection-Mobile.fbx");
-            foreach (string marker in new[] { "CameraFrontMarker", "CameraRearMarker", "LookFrontMarker", "LookRearMarker" })
-                Assert.AreEqual(1, nodes.Count(t => t.name == marker), marker);
-            Assert.AreEqual(5, nodes.Count(t => t.name.StartsWith("AmbientCar_")));
-            Assert.AreEqual(265, nodes.Count(t => t.GetComponent<MeshRenderer>() != null));
+            Transform[] nodes = Nodes("City.fbx");
+            foreach (string name in new[] { "LaneMarker", "QueueMarker", "Ground", "Buildings", "Furniture" })
+                Assert.AreEqual(1, nodes.Count(t => t.name == name), name);
+            Assert.Greater(nodes.Count(t => t.name.StartsWith("Spawn_Tree_")), 80);
+            Vector3 lane = nodes.First(t => t.name == "LaneMarker").position;
+            Vector3 queue = nodes.First(t => t.name == "QueueMarker").position;
+            Assert.AreEqual(12f, Vector3.Distance(lane, queue), 0.05f, "metres");
+            Assert.AreEqual(0f, lane.y, 0.01f, "road surface, Y up");
+        }
 
-            Vector3 front = nodes.First(t => t.name == "CameraFrontMarker").position;
-            Vector3 rear = nodes.First(t => t.name == "CameraRearMarker").position;
-            Assert.AreEqual(1.7f, front.y, 0.05f, "eye height in metres, Y up");
-            Assert.AreEqual(17f, Vector3.Distance(front, rear), 0.1f);
+        [TestCase("Car_Target", 4), TestCase("Car_Suv", 4), TestCase("Car_Mpv", 4), TestCase("Car_Taxi", 4), TestCase("Bus", 4)]
+        public void VehicleFacesForwardOnItsWheels(string model, int wheels)
+        {
+            Transform[] nodes = Nodes(model + ".fbx");
+            Assert.AreEqual(wheels, nodes.Count(t => t.name.StartsWith("Wheel_")));
+            float front = nodes.First(t => t.name == "Wheel_FL").position.z, rear = nodes.First(t => t.name == "Wheel_RL").position.z;
+            Assert.Greater(front, rear + 2f, "front is +Z");
         }
 
         [Test]
-        public void StoryModelHasItsParts()
+        public void MovingPartsHaveTheirNames()
         {
-            Transform[] nodes = Nodes("StoryScene.fbx");
-            foreach (string part in new[] { "StoryCamStart", "StoryCamEnd", "StoryCamLook", "GreetingArm", "GreetingForearm" })
-                Assert.AreEqual(1, nodes.Count(t => t.name == part), part);
+            Transform[] car = Nodes("Car_Target.fbx"), cockpit = Nodes("Cockpit.fbx");
+            foreach (string part in new[] { "Passenger", "Umbrella" }) Assert.AreEqual(1, car.Count(t => t.name == part), part);
+            foreach (string part in new[] { "ThrowArm", "HeldShoe" }) Assert.AreEqual(1, cockpit.Count(t => t.name == part), part);
         }
 
         [Test]
-        public void GameSceneContainsNothingFromTheStory() // STORY-02
+        public void ScenesBuildCompletely()
         {
-            Macet.Editor.ProjectBuilder.EnsureScenes();
-            EditorSceneManager.OpenScene(Macet.Editor.ProjectBuilder.GameScene);
-            Transform[] all = Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None);
-            Assert.IsFalse(all.Any(t => t.name.StartsWith("Story") || t.name.StartsWith("Fictional_civic") || t.name.StartsWith("Greeting")));
+            ProjectBuilder.EnsureScenes();
+            EditorSceneManager.OpenScene(ProjectBuilder.GameScene);
+            var world = Object.FindFirstObjectByType<WorldSceneController>();
+            Assert.IsNotNull(world);
+            Assert.AreEqual(3, world.decoyPrefabs.Length);
+            foreach (Object part in new Object[] { world.city, world.cockpit, world.shoe, world.path, world.landingRing, world.impact, world.targetPrefab, world.busPrefab })
+                Assert.IsTrue(part != null);
+            foreach (MeshRenderer r in Object.FindObjectsByType<MeshRenderer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                foreach (Material m in r.sharedMaterials) Assert.IsTrue(m != null && m.shader.name == "Standard", r.name);
             Assert.AreEqual(1, Object.FindObjectsByType<GameController>(FindObjectsSortMode.None).Length);
         }
 

@@ -13,7 +13,6 @@ namespace Macet
         public static string SavePathOverride;
 
         public WorldSceneController world;
-        public Texture2D tokenArt;
 
         SaveStore store;
         HudView hud;
@@ -43,11 +42,12 @@ namespace Macet
 
             Session.PhaseChanged += OnPhase;
             Session.ProgressChanged += SaveNow;
+            Session.ThrowResolved += result => world.ShowResult(result, Settings.reducedMotion);
         }
 
         void Start()
         {
-            world.SetView(Session.Level.scenicView, true);
+            world.SetDistance(Session.Level.distance, true);
             OnPhase(Session.Phase);
         }
 
@@ -73,9 +73,8 @@ namespace Macet
             column.anchorMax = new Vector2(0.5f, 1f);
             column.sizeDelta = new Vector2(HudLayout.Width, 0f);
 
-            var sprite = Sprite.Create(tokenArt, new Rect(0, 0, tokenArt.width, tokenArt.height), new Vector2(0.5f, 0.5f));
             hud = UiKit.Fill("Hud", column).gameObject.AddComponent<HudView>();
-            hud.Build(Session, sprite, ToggleTrace);
+            hud.Build(Session);
             screens = UiKit.Fill("Screens", column).gameObject.AddComponent<ScreensView>();
             screens.Build(Session, ApplySettings);
 
@@ -89,7 +88,8 @@ namespace Macet
             if (phase == GamePhase.Ready)
             {
                 hud.ResetAttempt();
-                world.SetView(Session.Level.scenicView, Settings.reducedMotion);
+                world.ClearRound();
+                world.SetDistance(Session.Level.distance, Settings.reducedMotion);
             }
             bool playing = !Session.InStory && (phase == GamePhase.Ready || phase == GamePhase.Playing || phase == GamePhase.Paused);
             hud.gameObject.SetActive(playing);
@@ -104,7 +104,7 @@ namespace Macet
             if (Session.Phase == GamePhase.Playing) frames.Add(Time.unscaledDeltaTime);
         }
 
-        /// <summary>Advances everything by dt. Pausing freezes the cue, the HUD and the scenery.</summary>
+        /// <summary>Advances everything by dt. Pausing freezes the round, the HUD and the scenery.</summary>
         void Step(float dt)
         {
             bool stopped = Session.Phase == GamePhase.Paused;
@@ -112,8 +112,12 @@ namespace Macet
             if (!stopped)
             {
                 if (Session.Phase == GamePhase.StoryCutscene) story.Tick(dt);
-                else if (world.gameObject.activeInHierarchy) world.Tick(dt, Settings.reducedMotion);
                 Session.Tick(dt);
+                if (world.gameObject.activeInHierarchy)
+                {
+                    world.Tick(dt, Settings.reducedMotion);
+                    if (Session.Phase == GamePhase.Playing) world.Draw(Session.Round, Session.Level, dt);
+                }
             }
             if (hud.gameObject.activeSelf) hud.Render(stopped ? 0f : dt, Settings);
         }
@@ -135,12 +139,6 @@ namespace Macet
         void OnApplicationPause(bool inBackground)
         {
             if (inBackground && Session != null) Session.Pause();
-        }
-
-        void ToggleTrace()
-        {
-            Settings.showTrace = !Settings.showTrace;
-            SaveNow();
         }
 
         void ApplySettings()

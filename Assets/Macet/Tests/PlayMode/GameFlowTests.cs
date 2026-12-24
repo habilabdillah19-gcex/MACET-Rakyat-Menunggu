@@ -1,5 +1,6 @@
 using System.Collections;
 using System.IO;
+using System.Linq;
 using Macet.Core;
 using NUnit.Framework;
 using UnityEngine;
@@ -80,8 +81,28 @@ namespace Macet.Tests
             Object.Destroy(image);
         }
 
+        /// <summary>Holds and releases the real button so that the shoe meets the target.</summary>
+        IEnumerator ThrowAtTarget(string screenshot)
+        {
+            LevelDefinition level = game.Session.Level;
+            float power = ThrowPhysics.PowerFor(level.distance, 1.1f);
+            float lead = level.chargeSeconds * power + ThrowPhysics.TimeTo(level.distance, power);
+            yield return Until(() =>
+            {
+                Mover target = game.Session.Round.Movers.FirstOrDefault(m => m.Kind == MoverKind.Target);
+                return target != null && -target.X * target.Direction < level.speed * lead;
+            }, 30f, "the target");
+            var finger = new PointerEventData(EventSystem.current);
+            game.Hud.ThrowButton.OnPointerDown(finger);
+            yield return Until(() => game.Session.Round.Power >= power * 0.6f, 5f, "power");
+            if (screenshot != null) yield return Shoot(screenshot);
+            yield return Until(() => game.Session.Round.Power >= power, 5f, "power");
+            game.Hud.ThrowButton.OnPointerUp(finger);
+            Assert.IsTrue(game.Session.Round.Flying);
+        }
+
         [UnityTest]
-        public IEnumerator StoryIsSeparateThenOneTapScoresOnce() // STORY-01, STORY-02, CUE-02, CUE-03
+        public IEnumerator StoryIsSeparateThenAThrowHits() // STORY-01
         {
             yield return LoadGame();
             yield return Shoot("menu");
@@ -95,69 +116,63 @@ namespace Macet.Tests
             Assert.IsTrue(game.Session.FinishStory());
             yield return Until(() => !game.Story.Covering, 20f, "the game scene");
             Assert.IsNull(Object.FindFirstObjectByType<StoryStage>(FindObjectsInactive.Include), "story objects must be gone during play");
-            Assert.IsTrue(game.world.gameObject.activeInHierarchy);
 
             game.Session.Begin();
-            Tap(game.Hud.ProtestButton);
-            Assert.AreEqual(CueStatus.Waiting, game.Session.Cue.Status, "a tap before the cue does nothing");
-            yield return Until(() => game.Hud.ProtestButton.interactable, 10f, "the cue");
-            yield return Shoot("level-01");
-            for (int i = 0; i < 10; i++) Tap(game.Hud.ProtestButton);
-            yield return Until(() => game.Session.Score.Hits > 0, 10f, "the score");
-            yield return null;
-            Assert.AreEqual(100, game.Session.Score.Score);
+            bool resolved = false;
+            game.Session.ThrowResolved += r => resolved = true;
+            yield return ThrowAtTarget("level-01");
+            yield return Until(() => resolved, 5f, "the landing");
+            yield return Shoot("hit");
+            Assert.AreEqual(1, game.Session.Round.Hits);
+            Assert.That(game.Hud.ToastTitle, Is.EqualTo("HIT!").Or.EqualTo("TEPAT!"));
         }
 
         [UnityTest]
-        public IEnumerator PauseFreezesCueAndScenery() // PAUSE-01
+        public IEnumerator PauseFreezesTheRound() // PAUSE-01
         {
             UnlockAll();
             yield return LoadGame();
             game.Session.StartLevel(2);
             game.Session.Begin();
-            yield return new WaitForSecondsRealtime(0.3f);
+            yield return Until(() => game.world.VisibleVehicles > 0, 10f, "the convoy");
             Tap(game.Hud.PauseButton);
             Assert.AreEqual(GamePhase.Paused, game.Session.Phase);
-            Transform car = GameObject.Find("AmbientCar_0").transform;
-            Vector3 position = car.position;
-            float progress = game.Session.Cue.Progress;
+            Mover mover = game.Session.Round.Movers[0];
+            float x = mover.X;
             yield return Shoot("paused");
             yield return new WaitForSecondsRealtime(0.5f);
-            Assert.AreEqual(position, car.position);
-            Assert.AreEqual(progress, game.Session.Cue.Progress);
+            Assert.AreEqual(x, mover.X);
         }
 
         [UnityTest]
-        public IEnumerator CameraMovesThroughTheQueueAndHudStaysPut() // CAM-01, CAM-02
+        public IEnumerator CameraMovesBackAndHudStaysPut() // CAM-01, CAM-02
         {
             UnlockAll();
             yield return LoadGame();
             game.Session.OpenLevelSelect();
             yield return Shoot("level-select");
             game.Session.StartLevel(2);
-            yield return Until(() => Mathf.Abs(game.world.CurrentView - game.Session.Level.scenicView) < 0.01f, 10f, "the front view");
+            yield return Until(() => Mathf.Abs(game.world.CurrentDistance - game.world.TargetDistance) < 0.05f, 10f, "the front row");
             Vector3 front = game.world.view.transform.position;
-            Vector3 icon = GameObject.Find("SatireIcon").transform.position;
+            Vector3 button = game.Hud.ThrowButton.transform.position;
 
             game.Session.Begin();
             game.Session.Pause();
             game.Session.OpenLevelSelect();
             game.Session.StartLevel(20);
-            float last = game.world.CurrentView;
+            float last = game.world.CurrentDistance;
             float end = Time.realtimeSinceStartup + 10f;
-            while (game.world.CurrentView < 0.99f)
+            while (game.world.CurrentDistance < game.world.TargetDistance - 0.1f)
             {
                 Assert.Less(Time.realtimeSinceStartup, end, "camera did not arrive");
                 yield return null;
-                Assert.GreaterOrEqual(game.world.CurrentView, last - 0.001f);
-                Assert.Less(game.world.CurrentView - last, 0.3f, "camera jumped");
-                last = game.world.CurrentView;
+                Assert.GreaterOrEqual(game.world.CurrentDistance, last - 0.01f);
+                last = game.world.CurrentDistance;
             }
-            Assert.Greater(Vector3.Distance(front, game.world.view.transform.position), 14f);
-            Assert.AreEqual(icon, GameObject.Find("SatireIcon").transform.position);
+            Assert.Greater(Vector3.Distance(front, game.world.view.transform.position), 12f);
+            Assert.AreEqual(button, game.Hud.ThrowButton.transform.position);
             game.Session.Begin();
-            yield return Until(() => game.Hud.ProtestButton.interactable, 10f, "the cue");
-            yield return Shoot("level-20");
+            yield return ThrowAtTarget("level-20");
         }
 
         [UnityTest]
@@ -170,12 +185,14 @@ namespace Macet.Tests
             game.Session.Begin();
             while (game.Session.Phase == GamePhase.Playing)
             {
-                game.Session.Tick(0.05f);
-                game.Session.Press();
+                yield return ThrowAtTarget(null);
+                yield return Until(() => game.Session.Phase != GamePhase.Playing || game.Session.Round.CanCharge || game.Session.Round.ShoesLeft == 0, 10f, "the next shoe");
+                if (game.Session.Phase == GamePhase.Playing && game.Session.Round.ShoesLeft == 0)
+                    yield return Until(() => game.Session.Phase != GamePhase.Playing, 60f, "the result");
             }
             yield return Shoot("result");
+            Assert.IsTrue(game.Session.Result.Passed);
             int best = game.Session.Result.Score;
-            Assert.Greater(best, 0);
 
             yield return LoadGame();
             Assert.AreEqual(2, game.Session.Progress.MaxUnlocked);

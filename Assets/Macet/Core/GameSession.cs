@@ -13,7 +13,7 @@ namespace Macet.Core
         public bool NewBest;
         public int Hits;
         public int RequiredHits;
-        public int TotalCues;
+        public int Shoes;
         public int BestCombo;
         public bool HasNextLevel;
     }
@@ -38,8 +38,7 @@ namespace Macet.Core
         public LevelProgress Progress { get; private set; }
         public GamePhase Phase { get; private set; }
         public LevelDefinition Level { get; private set; }
-        public VirtualCue Cue { get; private set; }
-        public ScoreService Score { get; private set; }
+        public ThrowRound Round { get; private set; }
         public LevelResult Result { get; private set; }
 
         /// <summary>True while the story owns the screen, including when the story is paused.</summary>
@@ -48,12 +47,9 @@ namespace Macet.Core
             get { return Phase == GamePhase.StoryCutscene || (Phase == GamePhase.Paused && resumePhase == GamePhase.StoryCutscene); }
         }
 
-        public bool CanPress { get { return Phase == GamePhase.Playing && Cue.Status == CueStatus.Active; } }
-
         public event Action<GamePhase> PhaseChanged;
-        /// <summary>Arguments: points added, combo length.</summary>
-        public event Action<int, int> Scored;
-        public event Action CueMissed;
+        public event Action<ThrowResult> ThrowResolved;
+        public event Action TargetEscaped;
         /// <summary>The save data changed and should be written.</summary>
         public event Action ProgressChanged;
 
@@ -110,6 +106,7 @@ namespace Macet.Core
         {
             if (Phase != GamePhase.Playing && Phase != GamePhase.StoryCutscene) return false;
             resumePhase = Phase;
+            Round.CancelCharge();
             Go(GamePhase.Paused);
             return true;
         }
@@ -121,13 +118,17 @@ namespace Macet.Core
             return true;
         }
 
-        public bool Press() { return Phase == GamePhase.Playing && Cue.TryPress(); }
+        /// <summary>Finger down: start charging.</summary>
+        public bool Press() { return Phase == GamePhase.Playing && Round.BeginCharge(); }
+
+        /// <summary>Finger up: throw.</summary>
+        public bool Release() { return Phase == GamePhase.Playing && Round.Release(); }
 
         public void Tick(float dt)
         {
             if (Phase != GamePhase.Playing) return;
-            Cue.Tick(dt);
-            if (Cue.Status == CueStatus.Finished) Finish();
+            Round.Tick(dt);
+            if (Round.Finished) Finish();
         }
 
         bool Prepare(int id, bool withStory)
@@ -142,39 +143,26 @@ namespace Macet.Core
         void ResetAttempt()
         {
             Result = null;
-            Score = new ScoreService();
-            Cue = new VirtualCue(Catalog.PatternOf(Level), Level.totalCues);
-            Cue.Landed += OnLanded;
-            Cue.Missed += OnMissed;
-        }
-
-        void OnLanded(int cueIndex)
-        {
-            int points = Score.Grant(cueIndex);
-            if (points > 0 && Scored != null) Scored(points, Score.Combo);
-        }
-
-        void OnMissed(int cueIndex)
-        {
-            Score.BreakCombo();
-            if (CueMissed != null) CueMissed();
+            Round = new ThrowRound(Level);
+            Round.Resolved += result => { if (ThrowResolved != null) ThrowResolved(result); };
+            Round.TargetEscaped += () => { if (TargetEscaped != null) TargetEscaped(); };
         }
 
         void Finish()
         {
-            bool passed = Score.Hits >= Level.requiredHits;
-            bool newBest = Progress.Record(Level.id, Score.Score, passed);
+            bool passed = Round.Hits >= Level.requiredHits;
+            bool newBest = Progress.Record(Level.id, Round.Score, passed);
             Result = new LevelResult
             {
                 Level = Level.id,
                 Passed = passed,
-                Score = Score.Score,
+                Score = Round.Score,
                 BestScore = Progress.BestScore(Level.id),
                 NewBest = newBest,
-                Hits = Score.Hits,
+                Hits = Round.Hits,
                 RequiredHits = Level.requiredHits,
-                TotalCues = Level.totalCues,
-                BestCombo = Score.BestCombo,
+                Shoes = Level.shoes,
+                BestCombo = Round.BestCombo,
                 HasNextLevel = Level.id < Catalog.Count && Progress.IsUnlocked(Level.id + 1)
             };
             if (ProgressChanged != null) ProgressChanged();

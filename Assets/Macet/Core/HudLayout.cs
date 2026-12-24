@@ -27,34 +27,22 @@ namespace Macet.Core
         public static readonly UiRect Pause = new UiRect(776, 22, 96, 96);
         public static readonly UiRect Traffic = new UiRect(28, 132, 370, 56);
         public static readonly UiRect Objective = new UiRect(28, 204, 370, 56);
-        public static readonly UiRect CueLabel = new UiRect(584, 268, 260, 50);
-        public static readonly UiRect Icon = new UiRect(642, 336, 144, 144);
-        public static readonly UiRect Toast = new UiRect(250, 690, 400, 150);
-        public static readonly UiRect Dialogue = new UiRect(130, 1060, 640, 84);
+        public static readonly UiRect Shoes = new UiRect(28, 276, 370, 56);
+        public static readonly UiRect Toast = new UiRect(200, 380, 500, 170);
+        public static readonly UiRect Dialogue = new UiRect(28, 1190, 520, 84);
 
         public static readonly UiRect Minimap = new UiRect(32, 1316, 196, 196);
         public static readonly UiRect Row = new UiRect(246, 1370, 300, 88);
-        public static readonly UiRect Trace = new UiRect(566, 1366, 96, 96);
-        public static readonly UiRect Protest = new UiRect(690, 1312, 180, 180);
-
-        /// <summary>Fixed path of the token, from its rest position to the icon, on the HUD layer.</summary>
-        public static readonly float[] TracePath = { 800f, 740f, 880f, 520f, 756f, 440f };
+        public static readonly UiRect Power = new UiRect(816, 872, 56, 392);
+        public static readonly UiRect Throw = new UiRect(670, 1292, 200, 200);
 
         /// <summary>Elements that take taps.</summary>
-        public static readonly UiRect[] TouchTargets = { Pause, Trace, Protest };
+        public static readonly UiRect[] TouchTargets = { Pause, Throw };
         /// <summary>Elements that are always visible while playing.</summary>
         public static readonly UiRect[] Persistent =
-            { Title, Score, Level, Pause, Traffic, Objective, CueLabel, Icon, Minimap, Row, Trace, Protest };
+            { Title, Score, Level, Pause, Traffic, Objective, Shoes, Minimap, Row, Power, Throw };
 
         /// <summary>Invisible margin a button of this size needs on each side.</summary>
         public static float TouchMargin(float size) { return size < MinTouch ? (MinTouch - size) / 2f : 0f; }
-
-        /// <summary>Quadratic curve through <see cref="TracePath"/>. t runs from 0 to 1.</summary>
-        public static void TracePoint(float t, out float x, out float y)
-        {
-            float a = (1 - t) * (1 - t), b = 2 * (1 - t) * t, c = t * t;
-            x = a * TracePath[0] + b * TracePath[2] + c * TracePath[4];
-            y = a * TracePath[1] + b * TracePath[3] + c * TracePath[5];
-        }
     }
 }

@@ -7,7 +7,7 @@ namespace Macet
 {
     /// <summary>
     /// Swaps the gameplay world for the story scene and back. The two are never visible together,
-    /// so the story character and vehicle do not exist during gameplay.
+    /// and the story has no input, throw or score.
     /// </summary>
     public sealed class StoryController : MonoBehaviour
     {

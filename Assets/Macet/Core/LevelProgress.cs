@@ -8,7 +8,6 @@ namespace Macet.Core
         /// <summary>0 = low, 1 = medium, 2 = high.</summary>
         public int quality = 1;
         public bool reducedMotion;
-        public bool showTrace = true;
     }
 
     /// <summary>Local save. Holds no personal data.</summary>

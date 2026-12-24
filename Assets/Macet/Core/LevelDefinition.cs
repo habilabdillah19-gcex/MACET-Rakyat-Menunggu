@@ -1,96 +1,83 @@
 using System;
-using System.Collections.Generic;
 
 namespace Macet.Core
 {
-    /// <summary>One step of a cue pattern: how long the icon waits, then how long it stays active.</summary>
-    [Serializable]
-    public sealed class CueBeat
-    {
-        public float wait;
-        public float active;
-    }
-
-    [Serializable]
-    public sealed class CuePattern
-    {
-        public string id;
-        public CueBeat[] beats;
-    }
-
-    /// <summary>
-    /// Level data. scenicView only moves the camera; difficulty comes from the cue pattern alone.
-    /// </summary>
     [Serializable]
     public sealed class LevelDefinition
     {
         public int id;
-        public string cuePatternId;
-        public int totalCues;
-        public int requiredHits;
-        /// <summary>0 = front of the queue, 1 = back of the queue.</summary>
-        public float scenicView;
         public string rowLabel;
         public string dialogue;
+        public string newThreat;
         public bool playsStory;
+        /// <summary>Metres from the player to the target's lane. Also places the camera in the queue.</summary>
+        public float distance;
+        /// <summary>Target speed in metres per second.</summary>
+        public float speed;
+        /// <summary>How much the speed swings around its average, 0 to 0.6.</summary>
+        public float speedChange;
+        public bool bothDirections;
+        /// <summary>Ordinary cars in the same convoy that must not be hit.</summary>
+        public int decoys;
+        /// <summary>Share of the time a guard's umbrella covers the roof, 0 to 0.8.</summary>
+        public float umbrellaShare;
+        /// <summary>A bus passes on the nearer lane.</summary>
+        public bool blockers;
+        /// <summary>Seconds for the power meter to go from empty to full.</summary>
+        public float chargeSeconds;
+        /// <summary>Share of the flight path that is shown while charging.</summary>
+        public float previewShare;
+        public int shoes;
+        public int passes;
+        public int requiredHits;
     }
 
     [Serializable]
     public sealed class LevelFile
     {
         public int schemaVersion;
-        public CuePattern[] patterns;
         public LevelDefinition[] levels;
     }
 
     /// <summary>Validated, read-only access to the level file.</summary>
     public sealed class LevelCatalog
     {
-        public const int SupportedSchema = 1;
+        public const int SupportedSchema = 2;
 
         readonly LevelDefinition[] levels;
-        readonly Dictionary<string, CuePattern> patterns = new Dictionary<string, CuePattern>();
 
         public LevelCatalog(LevelFile file)
         {
-            if (file == null || file.levels == null || file.patterns == null)
+            if (file == null || file.levels == null || file.levels.Length == 0)
                 throw new ArgumentException("Level file is empty.");
             if (file.schemaVersion != SupportedSchema)
                 throw new ArgumentException("Unsupported level schema " + file.schemaVersion + ".");
-            foreach (CuePattern p in file.patterns)
-            {
-                if (string.IsNullOrEmpty(p.id) || p.beats == null || p.beats.Length == 0)
-                    throw new ArgumentException("Cue pattern '" + p.id + "' has no beats.");
-                foreach (CueBeat b in p.beats)
-                    if (!(b.wait > 0f) || !(b.active > 0f))
-                        throw new ArgumentException("Cue pattern '" + p.id + "' has a beat without duration.");
-                patterns.Add(p.id, p);
-            }
             for (int i = 0; i < file.levels.Length; i++)
             {
                 LevelDefinition l = file.levels[i];
-                if (l.id != i + 1)
-                    throw new ArgumentException("Levels must be numbered 1, 2, 3 without gaps.");
-                if (string.IsNullOrEmpty(l.cuePatternId) || !patterns.ContainsKey(l.cuePatternId))
-                    throw new ArgumentException("Level " + l.id + " uses unknown pattern '" + l.cuePatternId + "'.");
-                if (l.requiredHits < 1 || l.requiredHits > l.totalCues)
-                    throw new ArgumentException("Level " + l.id + " has an impossible objective.");
-                if (l.scenicView < 0f || l.scenicView > 1f)
-                    throw new ArgumentException("Level " + l.id + " has a camera position outside the queue.");
+                string name = "Level " + l.id;
+                if (l.id != i + 1) throw new ArgumentException("Levels must be numbered 1, 2, 3 without gaps.");
+                if (l.requiredHits < 1 || l.requiredHits > l.shoes) throw new ArgumentException(name + " has an impossible objective.");
+                if (l.passes < 1 || !(l.speed > 0f) || !(l.chargeSeconds > 0f)) throw new ArgumentException(name + " never moves.");
+                if (ThrowPhysics.PowerFor(l.distance, 1f) < 0f) throw new ArgumentException(name + " is out of throwing range.");
             }
-            if (file.levels.Length == 0)
-                throw new ArgumentException("Level file has no levels.");
             levels = file.levels;
+            NearestDistance = FarthestDistance = levels[0].distance;
+            foreach (LevelDefinition l in levels)
+            {
+                NearestDistance = Math.Min(NearestDistance, l.distance);
+                FarthestDistance = Math.Max(FarthestDistance, l.distance);
+            }
         }
 
         public int Count { get { return levels.Length; } }
+        public float NearestDistance { get; private set; }
+        public float FarthestDistance { get; private set; }
 
         public LevelDefinition Get(int id)
         {
             if (id < 1 || id > levels.Length) throw new ArgumentOutOfRangeException("id");
             return levels[id - 1];
         }
-
-        public CuePattern PatternOf(LevelDefinition level) { return patterns[level.cuePatternId]; }
     }
 }
