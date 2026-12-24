@@ -26,11 +26,11 @@ namespace Macet.Tests
         }
 
         [Test]
-        public void ConvoyGrowsFromOneCarToSpareForTheSpare()
+        public void ConvoyGrowsFromOneCar()
         {
             LevelCatalog catalog = Load();
             Assert.AreEqual(0, catalog.Get(1).convoy + catalog.Get(1).escorts);
-            Assert.AreEqual(ConvoyCar.All.Length, catalog.Get(20).convoy);
+            Assert.Greater(catalog.Get(20).convoy + catalog.Get(20).escorts, 2);
             for (int id = 2; id <= 20; id++)
             {
                 Assert.GreaterOrEqual(catalog.Get(id).convoy, catalog.Get(id - 1).convoy);
@@ -66,7 +66,7 @@ namespace Macet.Tests
                 {
                     double skilled = WinRate(catalog.Get(id), 0.12f, 0.035f, shoe);
                     TestContext.WriteLine("Level {0,2} {1}: skilled {2:P0}", id, shoe.Kind, skilled);
-                    Assert.GreaterOrEqual(skilled, 0.35, shoe.Kind + " on level " + id);
+                    Assert.GreaterOrEqual(skilled, 0.7, shoe.Kind + " on level " + id);
                 }
         }
 
@@ -84,9 +84,9 @@ namespace Macet.Tests
                 if (id > 15) late += beginner / 5;
                 hardest = System.Math.Min(hardest, skilled);
             }
-            Assert.GreaterOrEqual(hardest, 0.35, "a level is unfair even for a skilled player");
-            Assert.Greater(early, 0.75, "the first levels must welcome a beginner");
-            Assert.Less(late, 0.35, "the last levels must be hard for a beginner");
+            Assert.GreaterOrEqual(hardest, 0.8, "a level is unfair even for a skilled player");
+            Assert.Greater(early, 0.9, "the first levels must welcome a beginner");
+            Assert.IsTrue(late > 0.4 && late < 0.8, "the last levels are a challenge for a beginner, not a wall");
         }
     }
 }

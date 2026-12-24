@@ -20,7 +20,7 @@ namespace Macet
         HitBurst burst;
         RectTransform toast, povDot, povHalo, powerTrack;
         float toastLeft, answerLeft, clock;
-        string answer;
+        GameObject answerPill;
 
         public HoldButton ThrowButton { get; private set; }
         public Button PauseButton { get; private set; }
@@ -57,8 +57,7 @@ namespace Macet
             Image badge = UiKit.Capsule("Badge", title.transform, UiKit.Chili, 56);
             UiKit.Center(badge.rectTransform, -178, 0, 56, 56);
             UiKit.Label("Mark", badge.transform, "!", 38, UiKit.Cream);
-            UiKit.LabelAt("Name", title.transform, "MACET", 24, UiKit.Chili, 36, 18, 340, 32, true, TextAnchor.MiddleLeft);
-            UiKit.LabelAt("Tagline", title.transform, "Rakyat Menunggu", 28, UiKit.Ink, 36, -14, 340, 38, true, TextAnchor.MiddleLeft);
+            UiKit.Display(UiKit.LabelAt("Name", title.transform, "Nimpuk-Nimpuk", 32, UiKit.Chili, 36, 0, 344, 56, true, TextAnchor.MiddleLeft));
 
             Image scorePill = Pill("Score", HudLayout.Score, UiKit.Panel);
             UiKit.LabelAt("Caption", scorePill.transform, "SKOR", 18, UiKit.Muted, 0, 22, 130, 24);
@@ -122,7 +121,8 @@ namespace Macet
             UiKit.LabelAt("Text", HornButton.transform, "Klakson", 26, UiKit.Ink, 0, 14, 124, 38);
             hornCount = UiKit.LabelAt("Count", HornButton.transform, "", 20, UiKit.Ink, 0, -20, 122, 32, false);
 
-            dialogue = UiKit.Label("Text", Pill("Dialogue", HudLayout.Dialogue, UiKit.Panel).transform, "", 26, UiKit.Ink, false);
+            answerPill = Pill("Answer", HudLayout.Dialogue, UiKit.Panel).gameObject;
+            dialogue = UiKit.Label("Text", answerPill.transform, "", 26, UiKit.Chili, false);
             dialogue.rectTransform.offsetMin = new Vector2(30, 6);
             dialogue.rectTransform.offsetMax = new Vector2(-30, -6);
         }
@@ -159,17 +159,16 @@ namespace Macet
         {
             if (r.Success)
             {
-                answer = PressConference.Hit(session.Level.id, session.Round.Hits);
+                dialogue.text = "Pejabat: “" + PressConference.Hit(session.Level.id, session.Round.Hits) + "”";
                 answerLeft = AnswerSeconds;
             }
             switch (r.Outcome)
             {
-                case ThrowOutcome.Screened: Toast("Kena tirai!", "Lempar lewat celahnya", UiKit.Chili); break;
-                case ThrowOutcome.ConvoyCar: Toast("Bukan yang itu", ConvoyCar.All[r.Variant].Remark, UiKit.Chili); break;
+                case ThrowOutcome.Guarded: Toast("Ditangkis!", "Lempar melewati pengawal", UiKit.Chili); break;
+                case ThrowOutcome.EscortCar: Toast("Bukan yang itu", "Itu mobil pengawal", UiKit.Chili); break;
                 case ThrowOutcome.Hit: Cheer("HIT!", r); break;
                 case ThrowOutcome.Bullseye: Cheer("TEPAT!", r); break;
                 case ThrowOutcome.Blocked: Toast("Terhalang", "Tunggu celahnya", UiKit.Chili); break;
-                case ThrowOutcome.WrongVehicle: Toast("Salah mobil!", r.Points < 0 ? r.Points.ToString() : "Itu mobil warga", UiKit.Chili); break;
                 case ThrowOutcome.TooShort: Toast("Kurang kuat", "Tahan lebih lama", UiKit.Ink); break;
                 case ThrowOutcome.TooFar: Toast("Terlalu kuat", "Lepas lebih cepat", UiKit.Ink); break;
                 case ThrowOutcome.TooEarly: Toast("Terlalu cepat", "Tunggu mobil lebih dekat", UiKit.Ink); break;
@@ -199,8 +198,7 @@ namespace Macet
             shoes.text = round.Shoe.Name + " " + round.ShoesLeft;
             row.text = current.rowLabel;
             answerLeft = Mathf.Max(0f, answerLeft - dt);
-            dialogue.text = answerLeft > 0f ? "Pejabat: “" + answer + "”" : "“" + current.dialogue + "”";
-            dialogue.color = answerLeft > 0f ? UiKit.Chili : UiKit.Ink;
+            answerPill.SetActive(answerLeft > 0f);
             float mapScale = HudLayout.Minimap.W / MapSpan;
             float mapX = -MapAside * mapScale, mapY = (-current.distance - MapAhead) * mapScale;
             float pulse = settings.reducedMotion ? 44f : 44f + 8f * Mathf.Sin(clock * 2.5f);

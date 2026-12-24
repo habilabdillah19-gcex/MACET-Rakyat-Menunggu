@@ -8,8 +8,8 @@ SHOTS = dict(
     # distance, target x, direction, extra vehicles (model, x), sample, options
     level1=dict(d=12, target=(1.1, 1), duck=0, flight=None, power=True),
     hit=dict(d=15, target=(0.35, 1), flight=.955, aim=1.25, power=False),
-    level10=dict(d=22, target=(2.6, -1), others=[('Car_Mpv', -4.6, -1)], power=True),
-    level18=dict(d=28, target=(-2.2, 1), others=[('Car_Taxi', 5.2, 1), ('Car_Suv', -9.4, 1)], bus=9.5, umbrella=True, power=True),
+    level10=dict(d=22, target=(2.6, -1), others=[('Car_Convoy', 9.4, -1)], power=True),
+    level18=dict(d=28, target=(-2.2, 1), others=[('Car_Convoy', -9, 1), ('Car_Convoy', 4.6, 1)], umbrella=True, power=True),
 )
 args = sys.argv[-3:] if sys.argv[-1].isdigit() else sys.argv[-2:] + ['48']
 shot, out, samples = args[0], args[1], int(args[2])
@@ -39,7 +39,7 @@ def load(name):
             for o in [o for o in col.objects if o.name.split('.')[0] == 'Umbrella']:
                 o.matrix_world = o.matrix_world @ Matrix.Rotation(math.radians(-50), 4, 'Y')
         if name == 'Cockpit':
-            hidden = 'Held' if SHOTS.get(shot, {}).get('flight') else ('HeldSandal', 'HeldBoot')     # sneakers in hand
+            hidden = 'Held' if SHOTS.get(shot, {}).get('flight') else ('HeldSandal', 'HeldBoot', 'HeldClog', 'HeldLoafer', 'HeldHeel')     # sneakers in hand
             for o in [o for o in col.objects if o.name.startswith(hidden)]:
                 o.hide_render = True
         LIB[name] = col
@@ -93,8 +93,6 @@ elif not shot.startswith('free'):
     place('Car_Target', Matrix.Translation((x, 0, 0)) @ spin(di))
     for m, x, di in S.get('others', []):
         place(m, Matrix.Translation((x, 0, 0)) @ spin(di))
-    if S.get('bus'):
-        place('Bus', Matrix.Translation((S['bus'], -4.2, 0)) @ spin(1))
     place('Cockpit', Matrix.Translation(eye) @ Matrix.Diagonal((zoom, 1, zoom, 1)))
     G, H, EL = 9.81, 1.55, math.radians(22)
 

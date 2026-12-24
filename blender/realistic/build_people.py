@@ -107,25 +107,6 @@ def rider(name):
     return root
 
 
-def screen_rider():
-    """Outrider whose scooter carries a tall screen, so the official need not see the queue."""
-    from build_vehicles import text3
-    root = rider('Escort')
-    root.name = 'Escort_Screen'
-    m = Mesh()
-    for y in (-.62, .72):
-        for x in (-.05, .05):
-            m.tube([(x, y, .84), (x, y, 2.34)], .016, 'Chrome', 8)
-    m.box((0, .05, 2.03), (.05, 1.50, .62), 'Sign white')
-    for z in (1.71, 2.35):
-        m.box((0, .05, z), (.07, 1.54, .035), 'Cloth Maroon')
-    m.object('Screen', root)
-    for s in (-1, 1):
-        text3('HARAP', (s * .029, .05, 2.17), .25, 'Cloth Maroon', (math.pi / 2, 0, s * math.pi / 2), root)
-        text3('MAKLUM', (s * .029, .05, 1.90), .25, 'Cloth Maroon', (math.pi / 2, 0, s * math.pi / 2), root)
-    return root
-
-
 def walker(name):
     """Pedestrians: A strolls, B looks at a phone, C films the convoy, D cheers."""
     root = empty(name)
@@ -267,7 +248,7 @@ def cockpit():
         s.levels = 1
         bpy.context.view_layer.objects.active = o
         bpy.ops.object.modifier_apply(modifier='s')
-    for model in ('Sneaker', 'Sandal', 'Boot'):
+    for model in ('Sneaker', 'Sandal', 'Boot', 'Clog', 'Loafer', 'Heel'):
         before = set(bpy.data.objects)
         bpy.ops.import_scene.fbx(filepath=str(MODELS / ('Shoe_' + model + '.fbx')))
         new = set(bpy.data.objects) - before
@@ -287,7 +268,7 @@ def cockpit():
 
 
 if __name__ == '__main__':
-    which = [a for a in sys.argv if a in RIDERS or a in ('Escort_Screen', 'Walker_A', 'Walker_B', 'Walker_C', 'Walker_D', 'Passenger', 'Cockpit')][0]
+    which = [a for a in sys.argv if a in RIDERS or a in ('Walker_A', 'Walker_B', 'Walker_C', 'Walker_D', 'Passenger', 'Cockpit')][0]
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    r = screen_rider() if which == 'Escort_Screen' else rider(which) if which in RIDERS else walker(which) if which.startswith('Walker') else passenger() if which == 'Passenger' else cockpit()
+    r = rider(which) if which in RIDERS else walker(which) if which.startswith('Walker') else passenger() if which == 'Passenger' else cockpit()
     export(which, [r])

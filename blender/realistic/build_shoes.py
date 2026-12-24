@@ -1,4 +1,4 @@
-"""Rubber sandal and rubber boot. Toe along -Y, centred like the sneaker. usage: build_shoes.py"""
+"""Sandal, rubber boot, wooden clog, loafer and high heel. Toe along -Y, centred like the sneaker. usage: build_shoes.py [Shoe_Clog ...]"""
 import sys, os
 sys.path.insert(0, os.path.dirname(__file__))
 from common import *
@@ -80,6 +80,110 @@ def boot():
     export('Shoe_Boot', [root])
 
 
-for make in (sandal, boot):
+def clog():
+    """Bakiak: a carved wooden block with one rubber strap."""
+    root = empty('Shoe_Clog')
+    m = Mesh()
+    slab(m, -.012, .012, 'Clog wood', 1.04, curl=.004, r=.006)
+    for y0, y1 in ((-.095, -.045), (.045, .105)):       # the two blocks that make it clatter
+        rows = [[(x * k, y, z) for x, y in ((-.044, y0 + d), (.044, y0 + d), (.044, y1 - d), (-.044, y1 - d))] for z, k, d in ((-.052, .90, .007), (-.047, .94, .003), (-.011, 1, 0))]
+        m.grid(rows, 'Clog wood', close=True, smooth=False)
+        m.face(rows[0][::-1], 'Clog wood')
+    rows = []
+    for i in range(17):
+        a = math.pi * i / 16
+        x, z = -.053 * math.cos(a), -.002 + .056 * math.sin(a) ** .8
+        out = Vector((-math.cos(a), 0, math.sin(a)))
+        c = Vector((x, -.040 - .012 * math.sin(a), z))
+        rows.append([c + Vector((0, w, 0)) + out * h for w, h in ((-.031, 0), (-.030, .004), (0, .0055), (.030, .004), (.031, 0), (0, -.001))])
+    m.grid(rows, 'Clog strap', close=True)
+    for s in (-1, 1):
+        for y in (-.060, -.040, -.020):
+            m.lathe((s * .0545, y, .002), (s, 0, 0), [(0, .004), (.0025, .0035), (.0035, 0)], 'Steel', 8)
+    o = m.object('ClogMesh', root)
+    fix_normals(o)
+    export('Shoe_Clog', [root])
+
+
+def upper(m, leather, inside, floor, rim, mouth, point, lift):
+    """Closed leather shoe: rings from the sole edge up to the opening.
+    floor(y): height of the foot bed. rim: height of the opening. mouth: (centre y, half width, half length)."""
+    o = outline(n=48)
+    cy, mw, ml = mouth
+    n = len(o)
+    rows = []
+    for k in range(9):
+        t = k / 8
+        row = []
+        for i, (x, y) in enumerate(o):
+            a = 2 * math.pi * i / n
+            narrow = 1 - point * max(0, (-y - .04) / .10) ** 1.5
+            ex, ey = mw * math.sin(a), cy - ml * math.cos(a)
+            bulge = math.sin(math.pi * t) * .10 * (1 - t)
+            u = t ** 1.25
+            px = (x * narrow) * (1 - u) * (1 + bulge) + ex * u
+            py = y * (1 - u) + ey * u
+            top = rim + lift * max(0, py - cy) / ml
+            z0 = floor(y)
+            z = z0 + (floor(py) + top - z0) * math.sin(t * math.pi / 2) ** .75
+            row.append((px, py, z))
+        rows.append(row)
+    m.grid(rows, leather, close=True)
+    last = rows[-1]
+    inner = [[(x * k, cy + (y - cy) * k, floor(cy + (y - cy) * k) + (z - floor(y)) * h) for x, y, z in last] for k, h in ((1, 1), (.93, 1.0), (.90, .5), (.86, .06))]
+    m.grid(inner, inside, close=True)
+    m.face(inner[-1], inside)
+
+
+def soled(m, floor, thick, mat, point, edge=1.03):
+    o = [(x * (1 - point * max(0, (-y - .04) / .10) ** 1.5), y) for x, y in outline(n=48)]
+    rows = [[(x * k, y * k, floor(y) + z) for x, y in o] for k, z in ((.92, -thick), (edge, -thick + .001), (edge, 0), (.97, .002))]
+    m.grid(rows, mat, close=True)
+    m.face(rows[0][::-1], mat)
+
+
+def loafer():
+    root = empty('Shoe_Loafer')
+    m = Mesh()
+    floor = lambda y: -.030 + .006 * max(0, (-y - .06) / .08) ** 2
+    upper(m, 'Loafer leather', 'Insole', floor, .046, (.045, .031, .072), .16, .016)
+    soled(m, floor, .008, 'Loafer sole', .16, 1.05)
+    heel = [[(x * k, y, z) for x, y in outline(n=48) if y > .045] for k, z in ((1.03, -.037), (1.0, -.058))]
+    m.grid(heel, 'Loafer sole', close=True)
+    m.face(heel[-1][::-1], 'Loafer sole')
+    # saddle strap with the slot
+    rows = []
+    for i in range(15):
+        a = math.pi * i / 14
+        c = Vector((-.041 * math.cos(a), -.040, -.018 + .046 * math.sin(a) ** .85))
+        out = Vector((-math.cos(a), 0, math.sin(a)))
+        rows.append([c + Vector((0, w, 0)) + out * h for w, h in ((-.013, 0), (-.012, .004), (.012, .004), (.013, 0))])
+    m.grid(rows, 'Loafer leather', close=True)
+    m.box((0, -.041, .0325), (.026, .007, .003), 'Loafer sole')
+    o = m.object('LoaferMesh', root)
+    fix_normals(o)
+    export('Shoe_Loafer', [root])
+
+
+def heel():
+    root = empty('Shoe_Heel')
+    m = Mesh()
+
+    def floor(y):
+        """Flat under the toes, then up to the heel."""
+        t = min(1, max(0, (y + .055) / .135))
+        return -.050 + .072 * t * t * (3 - 2 * t)
+    upper(m, 'Heel leather', 'Insole', floor, .030, (.030, .030, .088), .55, .014)
+    soled(m, floor, .005, 'Loafer sole', .55, 1.0)
+    rows = [[(r * math.sin(a), y - r * 1.1 * math.cos(a), z) for a in (2 * math.pi * i / 18 for i in range(18))] for r, y, z in ((.030, .106, .016), (.022, .110, .002), (.012, .116, -.018), (.0065, .119, -.040), (.006, .120, -.056))]
+    m.grid(rows, 'Heel leather', close=True, flip=True)
+    m.face(rows[-1], 'Loafer sole')
+    o = m.object('HeelMesh', root)
+    fix_normals(o)
+    export('Shoe_Heel', [root])
+
+
+which = sys.argv[1:] and [f for f in (sandal, boot, clog, loafer, heel) if 'Shoe_' + f.__name__.title() in sys.argv]
+for make in which or (sandal, boot, clog, loafer, heel):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     make()

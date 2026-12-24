@@ -33,8 +33,8 @@ namespace Macet.Core
         {
             "Lihat, tidak ada yang kena. Artinya rakyat puas.",
             "Yang macet itu perasaan. Jalan saya lancar.",
-            "Mobil cadangan untuk mobil cadangan itu bentuk penghematan.",
-            "Kursi saya butuh mobil sendiri. Kursinya mudah mabuk darat.",
+            "Pengawal sebanyak ini demi kenyamanan rakyat. Rakyat yang mana, sedang didata.",
+            "Jalan ini kami tutup supaya tidak macet. Lihat, jalan yang ditutup lancar.",
             "Kalau menunggu satu jam, anggap saja bonus waktu bersama keluarga.",
             "Kami mendengar klakson Anda. Nadanya bagus."
         };

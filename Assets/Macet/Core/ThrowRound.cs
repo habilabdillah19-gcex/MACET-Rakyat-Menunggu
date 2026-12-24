@@ -5,10 +5,10 @@ namespace Macet.Core
 {
     public enum MoverKind
     {
-        Target, Decoy, Blocker,
-        /// <summary>One of the official's other cars, see <see cref="ConvoyCar"/>.</summary>
+        Target,
+        /// <summary>A black escort car in the same row.</summary>
         Convoy,
-        /// <summary>An outrider with a tall screen, weaving in front of the target.</summary>
+        /// <summary>An escort motorbike on the side of the player.</summary>
         Escort
     }
 
@@ -17,8 +17,6 @@ namespace Macet.Core
     {
         public int Id;
         public MoverKind Kind;
-        /// <summary>Which model to show for this kind.</summary>
-        public int Variant;
         public float X, Z;
         public float HalfLength, HalfWidth, Height;
         /// <summary>+1 drives to the right, -1 to the left.</summary>
@@ -26,13 +24,27 @@ namespace Macet.Core
         /// <summary>Target only: seconds left in which the passenger ducks.</summary>
         public float Ducking;
         public bool UmbrellaOpen;
-        /// <summary>Convoy only: height of the load in the middle of the roof.</summary>
-        public float LoadTop;
         /// <summary>Escort only: where in its weave it started.</summary>
         internal float Phase;
     }
 
-    public enum ThrowOutcome { Hit, Bullseye, Blocked, Screened, ConvoyCar, WrongVehicle, TooShort, TooFar, TooEarly, TooLate }
+    public enum ThrowOutcome { Hit, Bullseye, Blocked, Guarded, EscortCar, TooShort, TooFar, TooEarly, TooLate }
+
+    /// <summary>The end of a planned throw, for the line the player sees.</summary>
+    public struct AimPoint
+    {
+        public readonly float Time, Y, Z;
+        public readonly bool OnTarget, ThroughRoof;
+
+        public AimPoint(float time, float y, float z, bool onTarget, bool throughRoof)
+        {
+            Time = time;
+            Y = y;
+            Z = z;
+            OnTarget = onTarget;
+            ThroughRoof = throughRoof;
+        }
+    }
 
     public struct ThrowResult
     {
@@ -41,8 +53,6 @@ namespace Macet.Core
         public int Combo;
         public float X, Y, Z;
         public int MoverId;
-        /// <summary>Which model was hit, as in <see cref="Mover.Variant"/>.</summary>
-        public int Variant;
         public bool Success { get { return Outcome == ThrowOutcome.Hit || Outcome == ThrowOutcome.Bullseye; } }
     }
 
@@ -57,7 +67,6 @@ namespace Macet.Core
         public const int BullseyeScore = 250;
         public const int ComboBonus = 50;
         public const int SpareShoeBonus = 50;
-        public const int WrongVehiclePenalty = 50;
         const float Step = 1f / 120f;
         /// <summary>
         /// The horn can sound as often as the player likes. It startles the convoy into braking, and
@@ -67,10 +76,11 @@ namespace Macet.Core
         const float HornSpeed = 0.45f, BrakePerSecond = 2.2f;
 
         /// <summary>The passenger standing in the open roof, relative to the target's centre.</summary>
-        public const float RoofOpeningHalfLength = 0.55f, RoofOpeningTop = 2.21f, CarHeight = 1.48f;
-        /// <summary>The outrider's screen. A steep throw still drops behind it into the open roof.</summary>
-        public const float ScreenTop = 2.35f, ScreenHalfLength = 0.75f, ScreenGap = 1.75f;
-        const float WeaveReach = 3f, WeaveRate = 0.7f, LoadHalfLength = 0.8f;
+        public const float RoofOpeningHalfLength = 0.55f, RoofOpeningTop = 2.45f, CarHeight = 1.72f;
+        const float CarHalfLength = 2.42f, CarHalfWidth = 0.96f, EscortCarHeight = 1.48f, CarSpacing = 7.2f;
+        /// <summary>Rider and motorbike. Only a low throw is caught, a normal arc goes over the helmet.</summary>
+        public const float RiderHeight = 1.65f, RiderHalfLength = 0.95f, RiderGap = 1.75f;
+        const float WeaveReach = 3f, WeaveRate = 0.7f;
 
         readonly LevelDefinition level;
         readonly List<Mover> movers = new List<Mover>();
@@ -191,7 +201,7 @@ namespace Macet.Core
             {
                 Mover m = movers[i];
                 if (m.Kind == MoverKind.Escort) m.X += Weave(m, clock) - Weave(m, clock - Step);
-                m.X += m.Direction * (m.Kind == MoverKind.Blocker ? level.speed * 0.8f : speed) * Step;
+                m.X += m.Direction * speed * Step;
                 if (m.Ducking > 0f) m.Ducking -= Step;
                 if (m.Kind == MoverKind.Target)
                     m.UmbrellaOpen = level.umbrellaShare > 0f && clock * 0.55f % 1f < level.umbrellaShare;
@@ -218,35 +228,27 @@ namespace Macet.Core
             PassesStarted++;
             passGap = 1.1f;
             int direction = level.bothDirections && random.Next(2) == 0 ? -1 : 1;
-            int slots = 1 + level.decoys + level.convoy;
+            // Only the official and his escort: the police keep everybody else waiting.
+            int slots = 1 + level.convoy;
             int targetSlot = random.Next(slots);
-            // Every other place in the row goes to a random one of the remaining cars.
-            var others = new List<int>();
-            for (int i = 0; i < slots - 1; i++) others.Add(i);
             for (int i = 0; i < slots; i++)
             {
-                float x = -direction * (Edge + i * 7.2f);
-                if (i == targetSlot)
+                float x = -direction * (Edge + i * CarSpacing);
+                if (i != targetSlot)
                 {
-                    Mover target = Add(MoverKind.Target, random.Next(3), direction, x, level.distance, 2.35f, 0.95f, CarHeight);
-                    for (int e = 0; e < level.escorts; e++) AddEscort(target, e);
+                    Add(MoverKind.Convoy, direction, x, level.distance, CarHalfLength, CarHalfWidth, EscortCarHeight);
                     continue;
                 }
-                int pick = random.Next(others.Count), other = others[pick];
-                others.RemoveAt(pick);
-                if (other >= level.convoy) Add(MoverKind.Decoy, random.Next(3), direction, x, level.distance, 2.35f, 0.95f, 1.7f);
-                else Add(MoverKind.Convoy, other, direction, x, level.distance, 2.35f, 0.95f, CarHeight).LoadTop = ConvoyCar.All[other].LoadTop;
+                Mover target = Add(MoverKind.Target, direction, x, level.distance, CarHalfLength, CarHalfWidth, CarHeight);
+                for (int e = 0; e < level.escorts; e++) AddEscort(target, e);
             }
-            // The bus comes every second pass. It sometimes covers the target and sometimes clears the lane just in time.
-            if (level.blockers && PassesStarted % 2 == 0)
-                Add(MoverKind.Blocker, 0, -direction, direction * (Edge + 5f - (float)random.NextDouble() * 24f), level.distance - 4.2f, 5.6f, 1.25f, 3.1f);
         }
 
         void AddEscort(Mover target, int number)
         {
-            Mover m = Add(MoverKind.Escort, number, target.Direction, target.X, target.Z - ScreenGap, ScreenHalfLength, 0.3f, ScreenTop);
+            Mover m = Add(MoverKind.Escort, target.Direction, target.X, target.Z - RiderGap, RiderHalfLength, 0.3f, RiderHeight);
             m.Phase = (float)random.NextDouble() * 6.28f;
-            // Two outriders are half a sway apart, so they never cover the car as one wall for long.
+            // Two outriders are half a sway apart, so they never ride as one wall for long.
             if (number > 0) m.Phase = movers[movers.Count - 2].Phase + 3.14f;
             m.X += Weave(m, clock);
         }
@@ -254,11 +256,11 @@ namespace Macet.Core
         /// <summary>Metres an outrider is ahead of or behind the car it guards.</summary>
         static float Weave(Mover m, float time) { return WeaveReach * (float)Math.Sin(time * WeaveRate + m.Phase); }
 
-        Mover Add(MoverKind kind, int variant, int direction, float x, float z, float halfLength, float halfWidth, float height)
+        Mover Add(MoverKind kind, int direction, float x, float z, float halfLength, float halfWidth, float height)
         {
             var mover = new Mover
             {
-                Id = ++nextId, Kind = kind, Variant = variant, Direction = direction, X = x, Z = z,
+                Id = ++nextId, Kind = kind, Direction = direction, X = x, Z = z,
                 HalfLength = halfLength, HalfWidth = halfWidth, Height = height
             };
             movers.Add(mover);
@@ -275,22 +277,46 @@ namespace Macet.Core
             foreach (Mover m in movers)
             {
                 float dz = Math.Abs(z - m.Z), dx = Math.Abs(m.X);
-                if (m.UmbrellaOpen && !Shoe.PiercesUmbrella && dx < 1.05f && Math.Abs(z - (m.Z - 0.75f)) < 0.35f && y > 1.21f && y < 2.66f)
+                if (m.UmbrellaOpen && !Shoe.PiercesUmbrella && dx < 1.05f && Math.Abs(z - (m.Z - 0.75f)) < 0.35f && y > 1.45f && y < 2.9f)
                 {
                     Resolve(ThrowOutcome.Blocked, m);
                     return;
                 }
-                if (m.Kind == MoverKind.Target && dx < RoofOpeningHalfLength && dz < 0.6f && y > CarHeight && y < RoofOpeningTop)
+                if (m.Kind == MoverKind.Target && ThroughRoof(dx, dz, y))
                 {
                     Resolve(ThrowOutcome.Bullseye, m);
                     return;
                 }
-                float top = dx < LoadHalfLength ? Math.Max(m.Height, m.LoadTop) : m.Height;
-                if (dx >= m.HalfLength + Shoe.Radius || dz >= m.HalfWidth + Shoe.Radius || y >= top + Shoe.Radius) continue;
+                if (dx >= m.HalfLength + Shoe.Radius || dz >= m.HalfWidth + Shoe.Radius || y >= m.Height + Shoe.Radius) continue;
                 Resolve(OutcomeOf(m.Kind), m);
                 return;
             }
             if (y <= 0.05f) Resolve(Diagnose(z), null);
+        }
+
+        static bool ThroughRoof(float dx, float dz, float y)
+        {
+            return dx < RoofOpeningHalfLength && dz < 0.6f && y > CarHeight && y < RoofOpeningTop;
+        }
+
+        /// <summary>Power of the throw that is being aimed or is in the air, or -1.</summary>
+        public float AimPower { get { return Charging ? Power : Flying ? shoePower : -1f; } }
+
+        /// <summary>
+        /// Where a throw of this power ends if the official's car is in front at that moment. Uses the same
+        /// steps and the same shapes as the real flight, so the drawn line cannot promise something else.
+        /// </summary>
+        public AimPoint Aim(float power)
+        {
+            for (float t = Step; ; t += Step)
+            {
+                float y, z;
+                ThrowPhysics.Position(power, t, out y, out z);
+                float dz = Math.Abs(z - level.distance);
+                bool roof = ThroughRoof(0f, dz, y);
+                if (roof || dz < CarHalfWidth + Shoe.Radius && y < CarHeight + Shoe.Radius) return new AimPoint(t, y, z, true, roof);
+                if (y <= 0.05f) return new AimPoint(t, y, z, false, false);
+            }
         }
 
         static ThrowOutcome OutcomeOf(MoverKind kind)
@@ -298,10 +324,8 @@ namespace Macet.Core
             switch (kind)
             {
                 case MoverKind.Target: return ThrowOutcome.Hit;
-                case MoverKind.Decoy: return ThrowOutcome.WrongVehicle;
-                case MoverKind.Convoy: return ThrowOutcome.ConvoyCar;
-                case MoverKind.Escort: return ThrowOutcome.Screened;
-                default: return ThrowOutcome.Blocked;
+                case MoverKind.Convoy: return ThrowOutcome.EscortCar;
+                default: return ThrowOutcome.Guarded;
             }
         }
 
@@ -327,20 +351,19 @@ namespace Macet.Core
                 Hits++;
                 Combo++;
                 BestCombo = Math.Max(BestCombo, Combo);
-                points = (outcome == ThrowOutcome.Bullseye ? BullseyeScore : HitScore) + (Combo - 1) * ComboBonus;
+                points = (outcome == ThrowOutcome.Bullseye ? BullseyeScore * Shoe.BullseyeFactor : HitScore) + Shoe.HitBonus + (Combo - 1) * ComboBonus;
                 mover.Ducking = 1.4f;
                 wasHit.Add(mover.Id);
             }
             else
             {
                 Combo = 0;
-                if (outcome == ThrowOutcome.WrongVehicle) points = -Math.Min(Score, WrongVehiclePenalty);
             }
             Score += points;
             var result = new ThrowResult
             {
                 Outcome = outcome, Points = points, Combo = Combo, X = 0f, Y = ShoeY, Z = ShoeZ,
-                MoverId = mover == null ? 0 : mover.Id, Variant = mover == null ? 0 : mover.Variant
+                MoverId = mover == null ? 0 : mover.Id
             };
             if (Resolved != null) Resolved(result);
             if (Hits >= level.requiredHits) End();

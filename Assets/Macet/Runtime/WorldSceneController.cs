@@ -21,6 +21,8 @@ namespace Macet
         /// <summary>The shoe is drawn larger as it flies away, or it would be a dot at the lane.</summary>
         const float FlightGrowth = 1.9f;
         const float EscortAhead = 5f, EscortBehind = 4.6f, EscortLane = 2.3f;
+        const float PathStart = 0.06f;
+        static readonly Color OnTarget = new Color(0.16f, 0.85f, 0.36f), OffTarget = new Color(1f, 0.76f, 0.1f);
         const float NearDistance = 12f, FarDistance = 30f;
         const float NearFieldOfView = 58f, FarFieldOfView = 44f;
 
@@ -33,13 +35,9 @@ namespace Macet
         public Transform landingRing;
         public ParticleSystem impact;
         public GameObject targetPrefab;
-        public GameObject[] decoyPrefabs;
-        public GameObject busPrefab;
         public GameObject escortPrefab;
-        /// <summary>The official's own silly cars: one model with a Load_ node per <see cref="ConvoyCar"/>.</summary>
+        /// <summary>Black escort car.</summary>
         public GameObject convoyPrefab;
-        /// <summary>Outrider with the tall screen that blocks the shoe.</summary>
-        public GameObject screenPrefab;
 
         sealed class Vehicle
         {
@@ -47,7 +45,6 @@ namespace Macet
             public Transform Passenger, Umbrella;
             public GameObject[] Escorts;
             public WavingOfficial Official;
-            public readonly List<Transform> Loads = new List<Transform>();
             public Vector3 PassengerRest;
             public Quaternion UmbrellaRest;
             public readonly List<Transform> Wheels = new List<Transform>();
@@ -62,6 +59,7 @@ namespace Macet
         readonly Vector3[] points = new Vector3[PathPoints];
         Vector3 lane, forward, right, armRest;
         Transform throwArm;
+        LineRenderer ring;
         Transform[] heldShoes;
         float velocity, clock, shake;
 
@@ -89,6 +87,7 @@ namespace Macet
                 shoeScale[i] = shoes[i].localScale;
             }
             armRest = throwArm.localPosition;
+            ring = landingRing.GetComponent<LineRenderer>();
             path.positionCount = 0;
             Place(NearDistance);
         }
@@ -145,24 +144,34 @@ namespace Macet
                 shoe.Rotate(right, 720f * dt, Space.World);
             }
 
-            path.positionCount = round.Charging ? PathPoints : 0;
-            landingRing.gameObject.SetActive(round.Charging);
-            if (!round.Charging) return;
-            float power = round.Power;
-            float landing = LandingTime(power);
+            DrawAim(round);
+        }
+
+        /// <summary>
+        /// The whole flight, from the hand to the point where it ends. It stays while the shoe is in the air,
+        /// and turns green when the power is right for the official's car.
+        /// </summary>
+        void DrawAim(ThrowRound round)
+        {
+            float power = round.AimPower;
+            path.positionCount = power >= 0f ? PathPoints : 0;
+            landingRing.gameObject.SetActive(power >= 0f);
+            if (power < 0f) return;
+            AimPoint end = round.Aim(power);
             float y, z;
             for (int i = 0; i < PathPoints; i++)
             {
                 // Starts a little ahead of the eye so the line does not fill the screen.
-                float t = landing * Mathf.Lerp(0.06f, level.previewShare, i / (PathPoints - 1f));
-                ThrowPhysics.Position(power, t, out y, out z);
+                ThrowPhysics.Position(power, end.Time * Mathf.Lerp(PathStart, 1f, i / (PathPoints - 1f)), out y, out z);
                 points[i] = ToWorld(HandX(z), y, z);
             }
             path.SetPositions(points);
+            path.startColor = path.endColor = end.OnTarget ? OnTarget : OffTarget;
             path.material.mainTextureOffset = new Vector2(-clock * 1.5f, 0f);
-            // The ring shows where the visible part ends: on the road at first, in the air later.
-            landingRing.position = points[PathPoints - 1] + Vector3.up * 0.04f;
-            landingRing.rotation = Quaternion.LookRotation(forward, Vector3.up);
+            ring.startColor = ring.endColor = path.startColor;
+            // Upright on the car, flat on the road.
+            landingRing.position = points[PathPoints - 1] + (end.OnTarget ? -forward : Vector3.up) * 0.04f;
+            landingRing.rotation = Quaternion.LookRotation(end.OnTarget ? forward : Vector3.up, end.OnTarget ? Vector3.up : forward);
         }
 
         float HandX(float z) { return HandOffset * Mathf.Max(0f, 1f - z / CurrentDistance); }
@@ -178,13 +187,6 @@ namespace Macet
                 heldShoes[i].gameObject.SetActive(i == (int)round.Shoe.Kind && !round.Flying && round.ShoesLeft > 0);
                 heldShoes[i].localPosition = heldRest[i] + heldShoes[i].parent.InverseTransformVector(pull);
             }
-        }
-
-        static float LandingTime(float power)
-        {
-            float t = 0f, y, z;
-            do { t += 0.01f; ThrowPhysics.Position(power, t, out y, out z); } while (y > 0.03f);
-            return t;
         }
 
         public void ShowResult(ThrowResult result, bool reducedMotion)
@@ -212,8 +214,8 @@ namespace Macet
                 if (v.Escorts != null)
                     for (int i = 0; i < v.Escorts.Length; i++)
                     {
-                        // The first levels have just the one sedan.
-                        v.Escorts[i].SetActive(level.convoy > 0);
+                        // The first levels have just the one car.
+                        v.Escorts[i].SetActive(level.convoy + level.escorts > 0);
                         v.Escorts[i].transform.position = ToWorld(m.X + m.Direction * (i == 0 ? EscortAhead : -EscortBehind), 0f, m.Z + EscortLane);
                     }
                 if (m.Kind == MoverKind.Target) ConvoyNearness = 1f - Mathf.Clamp01(Mathf.Abs(m.X) / round.Edge);
@@ -254,7 +256,7 @@ namespace Macet
 
         Vehicle Take(Mover m)
         {
-            GameObject prefab = PrefabFor(m);
+            GameObject prefab = m.Kind == MoverKind.Target ? targetPrefab : m.Kind == MoverKind.Convoy ? convoyPrefab : escortPrefab;
             Vehicle v = idle.Find(x => x.Pool == prefab.name);
             if (v != null) idle.Remove(v);
             else
@@ -264,7 +266,6 @@ namespace Macet
                 {
                     if (t.name == "Passenger") { v.Passenger = t; v.PassengerRest = t.localPosition; v.Official = new WavingOfficial(v.Object.transform, t); }
                     else if (t.name == "Umbrella") { v.Umbrella = t; v.UmbrellaRest = Quaternion.Inverse(v.Object.transform.rotation) * t.rotation; }
-                    else if (t.name.StartsWith("Load_", StringComparison.Ordinal)) v.Loads.Add(t);
                     else if (t.name.StartsWith("Wheel_", StringComparison.Ordinal)) v.Wheels.Add(t);
                 }
             }
@@ -274,24 +275,11 @@ namespace Macet
                 v.Escorts = new[] { Instantiate(escortPrefab, v.Object.transform), Instantiate(escortPrefab, v.Object.transform) };
                 foreach (GameObject e in v.Escorts) e.transform.rotation = v.Object.transform.rotation;
             }
-            foreach (Transform load in v.Loads) load.gameObject.SetActive(load.name == "Load_" + m.Variant);
             v.Object.SetActive(true);
             v.LastX = m.X;
             if (v.Passenger != null) v.Passenger.localPosition = v.PassengerRest;
             if (v.Umbrella != null) v.Umbrella.localScale = Vector3.one * 0.02f;
             return v;
-        }
-
-        GameObject PrefabFor(Mover m)
-        {
-            switch (m.Kind)
-            {
-                case MoverKind.Target: return targetPrefab;
-                case MoverKind.Blocker: return busPrefab;
-                case MoverKind.Convoy: return convoyPrefab;
-                case MoverKind.Escort: return screenPrefab;
-                default: return decoyPrefabs[m.Variant % decoyPrefabs.Length];
-            }
         }
 
         void Place(float distance)

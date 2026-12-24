@@ -13,7 +13,7 @@ PlayerSettings:
   useOnDemandResources: 0
   accelerometerFrequency: 60
   companyName: Habil Abdillah
-  productName: MACET
+  productName: Nimpuk-Nimpuk
   defaultCursor: {fileID: 0}
   cursorHotspot: {x: 0, y: 0}
   m_SplashScreenBackgroundColor: {r: 0.13725491, g: 0.12156863, b: 0.1254902, a: 1}
@@ -134,7 +134,7 @@ PlayerSettings:
     16:10: 1
     16:9: 1
     Others: 1
-  bundleVersion: 0.6.0
+  bundleVersion: 0.7.0
   preloadedAssets: []
   metroInputSource: 0
   wsaTransparentSwapchain: 0
@@ -155,9 +155,9 @@ PlayerSettings:
   androidSupportedAspectRatio: 1
   androidMaxAspectRatio: 2.1
   applicationIdentifier:
-    Android: com.habilabdillah.macet
-    Standalone: com.habilabdillah.macet
-    iPhone: com.habilabdillah.macet
+    Android: com.habilabdillah.nimpuk
+    Standalone: com.habilabdillah.nimpuk
+    iPhone: com.habilabdillah.nimpuk
   buildNumber:
     Standalone: 0
     iPhone: 0
@@ -794,14 +794,14 @@ PlayerSettings:
   apiCompatibilityLevelPerPlatform: {}
   m_RenderingPath: 1
   m_MobileRenderingPath: 1
-  metroPackageName: MACET
+  metroPackageName: NimpukNimpuk
   metroPackageVersion: 
   metroCertificatePath: 
   metroCertificatePassword: 
   metroCertificateSubject: 
   metroCertificateIssuer: 
   metroCertificateNotAfter: 0000000000000000
-  metroApplicationDescription: MACET
+  metroApplicationDescription: Nimpuk-Nimpuk
   wsaImages: {}
   metroTileShortName: 
   metroTileShowName: 0

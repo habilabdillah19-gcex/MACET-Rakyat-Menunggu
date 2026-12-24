@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.7.0 (belum dirilis)
+
+- Nama game menjadi **Nimpuk-Nimpuk**. ID aplikasi menjadi `com.habilabdillah.nimpuk`.
+- Yang melintas hanya pejabat dan pengawalnya: mobil target, sedan pengawal hitam, dan motor pengawal. Mobil warga, bus, tirai, mobil payung, mobil kursi, dan mobil cadangan dihapus.
+- Mobil target kembali menjadi SUV hitam fiktif. Batas kena, atap, dan payung mengikuti tinggi SUV.
+- Lebih mudah: laju, pengisian tenaga, target kena, dan jatah lemparan diatur ulang di semua level.
+- Garis lemparan ditarik penuh dari tangan sampai titik jatuh di semua level dan tetap terlihat saat sepatu terbang. Garis dan sepatu memakai hitungan yang sama. Hijau berarti tenaganya pas.
+- Balon dialog antrean dihapus. Jawaban pejabat hanya muncul sebentar setelah kena.
+- Tiga sepatu baru: bakiak, pantofel, dan hak tinggi.
+
 ## 0.6.0 (belum dirilis)
 
 - Iring-iringan kini bagian dari kesulitan. Mulai level 5, motor pengawal membawa tirai bertulisan "HARAP MAKLUM" di depan mobil target dan menghalangi lemparan. Di level 20 ada dua. Lempar lewat celahnya, atau dari atas tirai ke atap terbuka.

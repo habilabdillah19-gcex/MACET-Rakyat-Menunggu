@@ -16,6 +16,6 @@ Semua aset pihak ketiga di repo ini boleh dipakai dalam game komersial. Dua sumb
 
 Suara jalan dan sirene dihitung oleh `tools/audio/make_street_sound.py`, tanpa rekaman.
 
-Sandal, sepatu bot, mobil, bus, motor, kokpit, dan perlengkapan jalan dibuat khusus untuk game ini. Desainnya fiktif, tanpa merek dan lambang.
+Sandal, sepatu bot, bakiak, pantofel, hak tinggi, mobil, bus, motor, kokpit, dan perlengkapan jalan dibuat khusus untuk game ini. Desainnya fiktif, tanpa merek dan lambang.
 
 Tinggi gedung sebagian besar perkiraan, karena data peta jarang memuatnya. Fasad gedung juga bukan foto gedung aslinya.

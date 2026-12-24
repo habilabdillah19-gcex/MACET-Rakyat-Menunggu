@@ -1,4 +1,6 @@
 using System;
+using Macet.Core;
+using System.Linq;
 using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
@@ -91,13 +93,10 @@ namespace Macet.Editor
             var world = root.gameObject.AddComponent<WorldSceneController>();
             world.city = BuildCity(root);
             world.cockpit = Place("Cockpit", root);
-            world.shoes = new[] { Place("Shoe_Sneaker", root), Place("Shoe_Sandal", root), Place("Shoe_Boot", root) };
+            world.shoes = ShoeType.All.Select(shoe => Place("Shoe_" + shoe.Kind, root)).ToArray();
             world.targetPrefab = Prefab("Car_Target");
-            world.decoyPrefabs = new[] { Prefab("Car_Suv"), Prefab("Car_Mpv"), Prefab("Car_Taxi") };
-            world.busPrefab = Prefab("Bus");
             world.escortPrefab = Prefab("Escort");
             world.convoyPrefab = Prefab("Car_Convoy");
-            world.screenPrefab = Prefab("Escort_Screen");
             world.path = AddLine("FlightPath", root, DashMaterial(), 0.03f, 0.09f);
             world.landingRing = AddRing(root);
             world.impact = AddImpact(root);

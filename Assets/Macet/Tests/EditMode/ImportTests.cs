@@ -44,9 +44,7 @@ namespace Macet.Tests
         {
             Transform[] car = Nodes("Car_Target.fbx"), cockpit = Nodes("Cockpit.fbx");
             foreach (string part in new[] { "Passenger", "WaveArm", "Umbrella" }) Assert.AreEqual(1, car.Count(t => t.name == part), part);
-            foreach (string part in new[] { "ThrowArm", "Held_Sneaker", "Held_Sandal", "Held_Boot" }) Assert.AreEqual(1, cockpit.Count(t => t.name == part), part);
-            Transform[] convoy = Nodes("Car_Convoy.fbx");
-            for (int i = 0; i < ConvoyCar.All.Length; i++) Assert.AreEqual(1, convoy.Count(t => t.name == "Load_" + i), "Load_" + i);
+            foreach (string part in ShoeType.All.Select(shoe => "Held_" + shoe.Kind).Concat(new[] { "ThrowArm" })) Assert.AreEqual(1, cockpit.Count(t => t.name == part), part);
         }
 
         [Test]
@@ -56,9 +54,8 @@ namespace Macet.Tests
             EditorSceneManager.OpenScene(ProjectBuilder.GameScene);
             var world = Object.FindFirstObjectByType<WorldSceneController>();
             Assert.IsNotNull(world);
-            Assert.AreEqual(3, world.decoyPrefabs.Length);
             Assert.AreEqual(ShoeType.All.Length, world.shoes.Length);
-            foreach (Object part in new Object[] { world.city, world.cockpit, world.path, world.landingRing, world.impact, world.targetPrefab, world.busPrefab, world.escortPrefab, world.convoyPrefab, world.screenPrefab })
+            foreach (Object part in new Object[] { world.city, world.cockpit, world.path, world.landingRing, world.impact, world.targetPrefab, world.escortPrefab, world.convoyPrefab })
                 Assert.IsTrue(part != null);
             foreach (MeshRenderer r in Object.FindObjectsByType<MeshRenderer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                 foreach (Material m in r.sharedMaterials) Assert.IsTrue(m != null && m.shader.name == "Standard", r.name);

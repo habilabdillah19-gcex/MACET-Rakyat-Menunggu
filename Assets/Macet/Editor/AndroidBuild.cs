@@ -10,7 +10,7 @@ namespace Macet.Editor
     /// <summary>Debug APK, from the menu or from CI. Release signing is deliberately not handled here.</summary>
     public static class AndroidBuild
     {
-        const string DefaultPath = "build/Android/MACET-debug.apk";
+        const string DefaultPath = "build/Android/Nimpuk-Nimpuk-debug.apk";
 
         [MenuItem("MACET/Build Debug APK")]
         static void FromMenu()

@@ -31,6 +31,7 @@ namespace Macet.Core
         public static readonly UiRect Toast = new UiRect(200, 380, 500, 170);
         /// <summary>Under the left thumb, so it can be used while the right one holds the throw.</summary>
         public static readonly UiRect Horn = new UiRect(28, 1032, 140, 140);
+        /// <summary>The official's answer, only for a moment after a hit.</summary>
         public static readonly UiRect Dialogue = new UiRect(28, 1190, 520, 84);
 
         public static readonly UiRect Minimap = new UiRect(32, 1316, 196, 196);

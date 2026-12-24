@@ -32,6 +32,8 @@ namespace Macet
             BuildResult();
         }
 
+        const int ShoesPerRow = 3;
+
         RectTransform Screen(string label, float scrim)
         {
             RectTransform screen = UiKit.Fill(label, transform);
@@ -56,8 +58,8 @@ namespace Macet
         void BuildMenu()
         {
             menu = Screen("MainMenu", 0.42f);
-            UiKit.Display(UiKit.LabelAt("Name", menu, "MACET", 150, UiKit.Marigold, 0, 430, 800, 180));
-            UiKit.LabelAt("Tagline", menu, "Rakyat Menunggu", 52, UiKit.Cream, 0, 320, 800, 70);
+            UiKit.Display(UiKit.LabelAt("Name", menu, "NIMPUK-\nNIMPUK", 130, UiKit.Marigold, 0, 420, 840, 330));
+            UiKit.LabelAt("Tagline", menu, "Game satire jalanan", 44, UiKit.Cream, 0, 220, 800, 60);
             menuPlay = Action(menu, "Main", -60, true, () => session.StartLevel(session.Progress.MaxUnlocked)).GetComponentInChildren<Text>();
             Action(menu, "Pilih level", -190, false, () => session.OpenLevelSelect());
             UiKit.LabelAt("Note", menu, "Semua tokoh, kendaraan, dan peristiwa di game ini fiktif.", 24, UiKit.MutedOnDark, 0, -600, 780, 40, false);
@@ -103,17 +105,17 @@ namespace Macet
         void BuildReady()
         {
             ready = Screen("Ready", 0.6f);
-            readyTitle = UiKit.Display(UiKit.LabelAt("Title", ready, "", 84, UiKit.Marigold, 0, 480, 800, 110));
-            readyRow = UiKit.LabelAt("Row", ready, "", 38, UiKit.Cream, 0, 396, 800, 56);
-            readyGoal = UiKit.LabelAt("Goal", ready, "", 34, UiKit.Cream, 0, 270, 720, 180, false);
-            UiKit.LabelAt("ShoeTitle", ready, "Pilih sepatu", 34, UiKit.Cream, 0, 130, 700, 48);
+            readyTitle = UiKit.Display(UiKit.LabelAt("Title", ready, "", 84, UiKit.Marigold, 0, 640, 800, 110));
+            readyRow = UiKit.LabelAt("Row", ready, "", 38, UiKit.Cream, 0, 560, 800, 56);
+            readyGoal = UiKit.LabelAt("Goal", ready, "", 34, UiKit.Cream, 0, 440, 720, 170, false);
+            UiKit.LabelAt("ShoeTitle", ready, "Pilih sepatu", 34, UiKit.Cream, 0, 318, 700, 48);
             int count = ShoeType.All.Length;
             shoeCards = new Image[count];
             for (int i = 0; i < count; i++)
             {
                 ShoeType shoe = ShoeType.All[i];
                 Button card = UiKit.Button("Shoe " + shoe.Kind, ready, null, UiKit.Cream, UiKit.Ink, 72, 30, () => { session.ChooseShoe(shoe.Kind); ShowShoe(); });
-                UiKit.Center((RectTransform)card.transform, (i - (count - 1) / 2f) * 276f, -60, 260, 310);
+                UiKit.Center((RectTransform)card.transform, (i % ShoesPerRow - 1) * 276f, 130 - i / ShoesPerRow * 326f, 260, 310);
                 var picture = UiKit.Node("Picture", card.transform).gameObject.AddComponent<RawImage>();
                 picture.texture = Resources.Load<Texture2D>("Macet/Shoes/" + shoe.Kind);
                 picture.raycastTarget = false;
@@ -122,7 +124,7 @@ namespace Macet
                 UiKit.LabelAt("Note", card.transform, shoe.Note, 22, UiKit.Ink, 0, -104, 226, 62, false);
                 shoeCards[i] = card.GetComponent<Image>();
             }
-            Action(ready, "Mulai", -310, true, () => session.Begin());
+            Action(ready, "Mulai", -460, true, () => session.Begin());
         }
 
         void ShowShoe()

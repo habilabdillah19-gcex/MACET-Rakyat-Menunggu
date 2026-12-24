@@ -1,6 +1,8 @@
-# MACET: Rakyat Menunggu
+# Nimpuk-Nimpuk
 
-Game arcade satire 3D untuk Android, portrait, satu pemain, offline. Pemain adalah pengendara motor yang tertahan di simpang Thamrin–Kebon Sirih, Jakarta, sementara mobil pejabat fiktif melintas. Tahan tombol **Lempar** untuk mengisi tenaga, lepas pada saat yang tepat, dan sepatu terbang ke mobil itu. Tombol **Klakson** membuat rombongan mengerem sebentar, dan ada tiga jenis sepatu untuk dipilih. Rombongannya makin panjang dan makin konyol di tiap level, dan motor pengawal bertirai ikut menghalangi.
+Game arcade satire 3D untuk Android, portrait, satu pemain, offline. Pemain adalah pengendara motor yang tertahan di simpang Thamrin–Kebon Sirih, Jakarta, sementara mobil pejabat fiktif melintas. Tahan tombol **Lempar** untuk mengisi tenaga, lepas pada saat yang tepat, dan sepatu terbang ke mobil itu. Tombol **Klakson** membuat rombongan mengerem sebentar, dan ada enam jenis sepatu untuk dipilih. Garis lemparan berubah hijau saat tenaganya pas.
+
+Nama lama game ini MACET: Rakyat Menunggu. Nama itu masih dipakai di kode, menu Editor, dan nama repo.
 
 ![Pratinjau](docs/previews/realistic-preview.jpg)
 
@@ -16,7 +18,7 @@ Jalan dan tapak gedung diambil dari data peta. Pejabat, mobil, dan peristiwanya 
 2. **Add project from disk**, lalu pilih folder repo ini. Impor pertama perlu beberapa menit.
 3. Scene `Game` dan `Story` dibuat otomatis saat project pertama kali dibuka. Kalau tidak muncul, pilih menu **MACET > Open Game Scene**.
 4. Atur Game view ke 900 x 1600, lalu tekan Play.
-5. Untuk APK uji: **MACET > Build Debug APK**. Hasilnya di `build/Android/MACET-debug.apk`.
+5. Untuk APK uji: **MACET > Build Debug APK**. Hasilnya di `build/Android/Nimpuk-Nimpuk-debug.apk`.
 
 ## Build APK di GitHub Actions
 

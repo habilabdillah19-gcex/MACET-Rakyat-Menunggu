@@ -895,6 +895,66 @@
    "metallic": 0,
    "albedo": "Shoe.jpg",
    "normal": "Shoe_N.jpg"
+  },
+  {
+   "name": "Clog wood",
+   "color": [
+    0.42,
+    0.2,
+    0.07
+   ],
+   "smoothness": 0.35,
+   "metallic": 0
+  },
+  {
+   "name": "Clog strap",
+   "color": [
+    0.03,
+    0.03,
+    0.03
+   ],
+   "smoothness": 0.35,
+   "metallic": 0
+  },
+  {
+   "name": "Loafer leather",
+   "color": [
+    0.1,
+    0.035,
+    0.015
+   ],
+   "smoothness": 0.82,
+   "metallic": 0
+  },
+  {
+   "name": "Loafer sole",
+   "color": [
+    0.02,
+    0.015,
+    0.01
+   ],
+   "smoothness": 0.4,
+   "metallic": 0
+  },
+  {
+   "name": "Heel leather",
+   "color": [
+    0.62,
+    0.01,
+    0.03
+   ],
+   "smoothness": 0.88,
+   "metallic": 0
+  },
+  {
+   "name": "Insole",
+   "color": [
+    0.7,
+    0.52,
+    0.34
+   ],
+   "smoothness": 0.3,
+   "metallic": 0
   }
  ]
 }

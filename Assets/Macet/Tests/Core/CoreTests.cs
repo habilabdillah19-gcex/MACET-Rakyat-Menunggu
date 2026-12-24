@@ -11,7 +11,7 @@ namespace Macet.Tests
         {
             return new LevelDefinition
             {
-                id = id, distance = 14f, speed = 5f, chargeSeconds = 1.5f, previewShare = 1f,
+                id = id, distance = 14f, speed = 5f, chargeSeconds = 1.5f,
                 shoes = 4, passes = 5, requiredHits = 2, playsStory = id == 1
             };
         }
@@ -118,11 +118,6 @@ namespace Macet.Tests
             float arrival = -target.X * target.Direction / level.speed;
             float lead = level.chargeSeconds * round.Shoe.ChargeFactor * power + ThrowPhysics.TimeTo(level.distance, power);
             if (arrival - ExposedEnd(round, target, lead, dt) / level.speed > lead + until - 1f) return;
-            foreach (Mover m in round.Movers)
-            {
-                // Like a person, it does not throw at a bus that will be in the way.
-                if (m.Kind == MoverKind.Blocker && Math.Abs(m.X + m.Direction * level.speed * 0.8f * lead) < m.HalfLength + 1f) return;
-            }
             until = 0f;
             held = 0f;
             round.BeginCharge();
@@ -196,7 +191,7 @@ namespace Macet.Tests
         public void ThroughTheRoofIsWorthMore()
         {
             LevelDefinition l = Make.Level();
-            float power = ThrowPhysics.PowerFor(l.distance, 1.86f);
+            float power = ThrowPhysics.PowerFor(l.distance, 2.05f);
             ThrowResult r = Throw(WithTargetAt(-Lead(l, power), l), l, power);
             Assert.AreEqual(ThrowOutcome.Bullseye, r.Outcome);
             Assert.AreEqual(250, r.Points);
@@ -248,7 +243,7 @@ namespace Macet.Tests
         {
             LevelDefinition l = Make.Level();
             l.umbrellaShare = 1f;
-            float power = ThrowPhysics.PowerFor(l.distance, 1.86f);
+            float power = ThrowPhysics.PowerFor(l.distance, 2.05f);
             Assert.AreEqual(ThrowOutcome.Blocked, Throw(WithTargetAt(-Lead(l, power), l), l, power).Outcome);
         }
 
@@ -258,7 +253,7 @@ namespace Macet.Tests
             LevelDefinition l = Make.Level();
             l.umbrellaShare = 1f;
             ShoeType boot = ShoeType.All[(int)ShoeKind.Boot];
-            float power = ThrowPhysics.PowerFor(l.distance, 1.86f);
+            float power = ThrowPhysics.PowerFor(l.distance, 2.05f);
             float charge = l.chargeSeconds * boot.ChargeFactor;
             var round = new ThrowRound(l, boot);
             float start = -l.speed * (power * charge + ThrowPhysics.TimeTo(l.distance, power));
@@ -315,7 +310,8 @@ namespace Macet.Tests
                 var future = new ThrowRound(l);
                 while (future.PassesStarted < round.PassesStarted) future.Tick(1f / 120f);
                 Func<MoverKind, Mover> later = kind => { foreach (Mover m in future.Movers) if (m.Kind == kind) return m; return null; };
-                while (later(MoverKind.Target).X < 0f) future.Tick(1f / 120f);
+                // The shoe passes the rider a moment before it reaches the car.
+                while (later(MoverKind.Target).X < -0.7f) future.Tick(1f / 120f);
                 float gap = Math.Abs(later(MoverKind.Escort).X);
                 if (covered ? gap < 0.5f : gap > 1.8f) return Throw(round, l, power).Outcome;
                 while (find(MoverKind.Target) != null) round.Tick(1f / 120f);
@@ -324,18 +320,18 @@ namespace Macet.Tests
         }
 
         [Test]
-        public void OutriderScreensTheCarUnlessThrownPastOrOver()
+        public void EscortRiderCatchesOnlyLowThrows()
         {
-            Assert.AreEqual(ThrowOutcome.Screened, ThrowPastOutrider(0.8f, true));
-            Assert.AreEqual(ThrowOutcome.Hit, ThrowPastOutrider(0.8f, false));
-            Assert.AreEqual(ThrowOutcome.Bullseye, ThrowPastOutrider(2.1f, true), "over the screen, into the roof");
+            Assert.AreEqual(ThrowOutcome.Guarded, ThrowPastOutrider(0.3f, true));
+            Assert.AreEqual(ThrowOutcome.Hit, ThrowPastOutrider(0.3f, false));
+            Assert.AreEqual(ThrowOutcome.Hit, ThrowPastOutrider(1.4f, true), "over the helmet");
         }
 
         [Test]
-        public void OwnCarsOfTheConvoyEarnNothingAndCostNothing()
+        public void OnlyTheOfficialAndHisEscortPass()
         {
             LevelDefinition l = Make.Level();
-            l.convoy = ConvoyCar.All.Length;
+            l.convoy = 3;
             l.passes = 20;
             float power = ThrowPhysics.PowerFor(l.distance, 1f);
             var round = new ThrowRound(l);
@@ -346,13 +342,57 @@ namespace Macet.Tests
                 car = null;
                 foreach (Mover m in round.Movers) if (m.Kind == MoverKind.Convoy && m.X < 0f && (car == null || m.X > car.X)) car = m;
             }
-            var kinds = new HashSet<int>();
-            foreach (Mover m in round.Movers) if (m.Kind == MoverKind.Convoy) kinds.Add(m.Variant);
-            Assert.AreEqual(l.convoy, kinds.Count, "every silly car drives along once");
+            Assert.AreEqual(4, round.Movers.Count);
             ThrowResult r = Throw(round, l, power);
-            Assert.AreEqual(ThrowOutcome.ConvoyCar, r.Outcome);
-            Assert.AreEqual(car.Variant, r.Variant);
+            Assert.AreEqual(ThrowOutcome.EscortCar, r.Outcome);
             Assert.AreEqual(0, r.Points);
+        }
+
+        [Test]
+        public void TheDrawnLineEndsWhereTheShoeEnds()
+        {
+            LevelDefinition l = Make.Level();
+            int hits = 0, roofs = 0, misses = 0;
+            foreach (ShoeType shoe in ShoeType.All)
+                for (float power = 0.05f; power < 1f; power += 0.05f)
+                {
+                    float charge = power * l.chargeSeconds * shoe.ChargeFactor;
+                    float lead = l.speed * (charge + ThrowPhysics.TimeTo(l.distance, power));
+                    var round = new ThrowRound(l, shoe);
+                    while (round.Movers.Count == 0 || round.Movers[0].X < -lead) round.Tick(1f / 120f);
+                    ThrowResult result = default(ThrowResult);
+                    round.Resolved += r => result = r;
+                    round.BeginCharge();
+                    for (float t = 0f; t < charge - 0.004f; t += 1f / 120f) round.Tick(1f / 120f);
+                    round.Release();
+                    AimPoint end = round.Aim(round.AimPower);
+                    for (int i = 0; i < 900 && round.Flying; i++) round.Tick(1f / 120f);
+                    string name = shoe.Kind + " at " + power;
+                    Assert.AreEqual(end.Z, result.Z, 0.15f, name);
+                    Assert.AreEqual(end.Y, result.Y, 0.15f, name);
+                    Assert.AreEqual(end.OnTarget, result.Success, name);
+                    Assert.AreEqual(end.ThroughRoof, result.Outcome == ThrowOutcome.Bullseye, name);
+                    if (end.ThroughRoof) roofs++; else if (end.OnTarget) hits++; else misses++;
+                }
+            Assert.IsTrue(hits > 0 && roofs > 0 && misses > 0, hits + " " + roofs + " " + misses);
+        }
+
+        [Test]
+        public void SomeShoesEarnMore()
+        {
+            LevelDefinition l = Make.Level();
+            Assert.AreEqual(150, PointsWith(l, ShoeKind.Clog, 1f));
+            Assert.AreEqual(500, PointsWith(l, ShoeKind.Heel, 2.05f));
+            Assert.AreEqual(100, PointsWith(l, ShoeKind.Loafer, 1f));
+        }
+
+        static int PointsWith(LevelDefinition l, ShoeKind kind, float height)
+        {
+            var round = new ThrowRound(l, ShoeType.All[(int)kind]);
+            float power = ThrowPhysics.PowerFor(l.distance, height);
+            float lead = l.speed * (power * l.chargeSeconds * round.Shoe.ChargeFactor + ThrowPhysics.TimeTo(l.distance, power));
+            while (round.Movers.Count == 0 || round.Movers[0].X < -lead) round.Tick(1f / 120f);
+            return Throw(round, l, power).Points;
         }
 
         [Test]
@@ -364,29 +404,6 @@ namespace Macet.Tests
             Assert.AreNotEqual(PressConference.Hit(1, 1), PressConference.Hit(1, 2));
             Assert.IsNotEmpty(PressConference.Closing(new LevelResult { Level = 20, Score = 2350, Passed = true }));
             Assert.IsNotEmpty(PressConference.Closing(new LevelResult { Level = 20, Passed = false }));
-        }
-
-        [Test]
-        public void HittingAnOrdinaryCarCostsTheCombo()
-        {
-            LevelDefinition l = Make.Level();
-            l.decoys = 2;
-            float power = ThrowPhysics.PowerFor(l.distance, 1f);
-            for (int pass = 0; pass < 3; pass++)
-            {
-                var round = new ThrowRound(l);
-                Mover decoy = null;
-                for (int i = 0; i < 20000; i++)
-                {
-                    round.Tick(1f / 120f);
-                    decoy = null;
-                    foreach (Mover m in round.Movers) if (m.Kind == MoverKind.Decoy) { decoy = m; break; }
-                    if (decoy != null && decoy.X >= -Lead(l, power)) break;
-                }
-                ThrowResult r = Throw(round, l, power);
-                Assert.AreEqual(ThrowOutcome.WrongVehicle, r.Outcome);
-                Assert.AreEqual(0, round.Score, "score never goes below zero");
-            }
         }
 
         [Test]
