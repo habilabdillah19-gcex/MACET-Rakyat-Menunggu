@@ -242,7 +242,9 @@ def car(name, levels):
     P = c['paint']
     # wheel arch linings and lips
     for y in c['wy']:
-        m.box((0, y, r + .06), (W * 1.12, 2 * r + .10, 2 * r + .02), 'Black plastic')
+        # Ends at the sill, so nothing hangs below the body.
+        low, high = c['sill'] + .02, 2 * r + .07
+        m.box((0, y, (low + high) / 2), (W * 1.12, 2 * r + .10, high - low), 'Black plastic')
         for s in (-1, 1):
             R = r + .062
             seg = [math.pi * k / 18 for k in range(-2, 21)]
