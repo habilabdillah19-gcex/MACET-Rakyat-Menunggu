@@ -18,6 +18,8 @@ namespace Macet
         /// <summary>The throw is drawn from the right hand and meets the aim line at the lane.</summary>
         const float HandOffset = 0.26f;
         const float UmbrellaLean = 50f;
+        /// <summary>The shoe is drawn larger as it flies away, or it would be a dot at the lane.</summary>
+        const float FlightGrowth = 1.9f;
         const float EscortAhead = 5f, EscortBehind = 4.6f, EscortLane = 2.3f;
         const float NearDistance = 12f, FarDistance = 30f;
         const float NearFieldOfView = 58f, FarFieldOfView = 44f;
@@ -50,7 +52,7 @@ namespace Macet
         readonly Dictionary<int, Vehicle> active = new Dictionary<int, Vehicle>();
         readonly List<Vehicle> idle = new List<Vehicle>();
         readonly List<int> gone = new List<int>();
-        Vector3[] heldRest;
+        Vector3[] heldRest, shoeScale;
         readonly Vector3[] points = new Vector3[PathPoints];
         Vector3 lane, forward, right, armRest;
         Transform throwArm;
@@ -71,10 +73,12 @@ namespace Macet
             throwArm = Require(cockpit, "ThrowArm");
             heldShoes = new Transform[shoes.Length];
             heldRest = new Vector3[shoes.Length];
+            shoeScale = new Vector3[shoes.Length];
             for (int i = 0; i < shoes.Length; i++)
             {
                 heldShoes[i] = Require(cockpit, "Held_" + (ShoeKind)i);
                 heldRest[i] = heldShoes[i].localPosition;
+                shoeScale[i] = shoes[i].localScale;
             }
             armRest = throwArm.localPosition;
             path.positionCount = 0;
@@ -128,6 +132,7 @@ namespace Macet
             {
                 Transform shoe = shoes[kind];
                 shoe.position = ToWorld(HandX(round.ShoeZ), round.ShoeY, round.ShoeZ);
+                shoe.localScale = shoeScale[kind] * Mathf.Lerp(1f, FlightGrowth, 2f * round.ShoeZ / CurrentDistance);
                 shoe.Rotate(right, 720f * dt, Space.World);
             }
 
