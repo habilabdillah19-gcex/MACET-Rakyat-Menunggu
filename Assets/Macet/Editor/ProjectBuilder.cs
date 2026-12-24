@@ -91,10 +91,11 @@ namespace Macet.Editor
             var world = root.gameObject.AddComponent<WorldSceneController>();
             world.city = BuildCity(root);
             world.cockpit = Place("Cockpit", root);
-            world.shoe = Place("Shoe", root);
+            world.shoes = new[] { Place("Shoe_Sneaker", root), Place("Shoe_Sandal", root), Place("Shoe_Boot", root) };
             world.targetPrefab = Prefab("Car_Target");
             world.decoyPrefabs = new[] { Prefab("Car_Suv"), Prefab("Car_Mpv"), Prefab("Car_Taxi") };
             world.busPrefab = Prefab("Bus");
+            world.escortPrefab = Prefab("Escort");
             world.path = AddLine("FlightPath", root, DashMaterial(), 0.03f, 0.09f);
             world.landingRing = AddRing(root);
             world.impact = AddImpact(root);
@@ -249,7 +250,7 @@ namespace Macet.Editor
             return old;
         }
 
-        static readonly Color Mint = new Color(0.35f, 0.99f, 0.84f);
+        static readonly Color Accent = new Color(1f, 0.76f, 0.1f);
 
         static Material DashMaterial()
         {
@@ -273,7 +274,7 @@ namespace Macet.Editor
             var line = new GameObject(name).AddComponent<LineRenderer>();
             line.transform.SetParent(parent, false);
             line.sharedMaterial = material;
-            line.startColor = line.endColor = Mint;
+            line.startColor = line.endColor = Accent;
             line.startWidth = startWidth;
             line.endWidth = endWidth;
             line.textureMode = LineTextureMode.Tile;
@@ -312,7 +313,7 @@ namespace Macet.Editor
             main.startLifetime = new ParticleSystem.MinMaxCurve(0.3f, 0.7f);
             main.startSpeed = new ParticleSystem.MinMaxCurve(1.5f, 4.5f);
             main.startSize = new ParticleSystem.MinMaxCurve(0.05f, 0.16f);
-            main.startColor = new ParticleSystem.MinMaxGradient(Mint, new Color(0.93f, 0.78f, 0.40f));
+            main.startColor = new ParticleSystem.MinMaxGradient(Accent, new Color(0.91f, 0.21f, 0.17f));
             main.gravityModifier = 0.8f;
             main.simulationSpace = ParticleSystemSimulationSpace.World;
             main.maxParticles = 60;

@@ -39,6 +39,7 @@ namespace Macet.Core
         public GamePhase Phase { get; private set; }
         public LevelDefinition Level { get; private set; }
         public ThrowRound Round { get; private set; }
+        public ShoeType Shoe { get { return ShoeType.Get(Progress.Data.settings.shoe); } }
         public LevelResult Result { get; private set; }
 
         /// <summary>True while the story owns the screen, including when the story is paused.</summary>
@@ -50,6 +51,7 @@ namespace Macet.Core
         public event Action<GamePhase> PhaseChanged;
         public event Action<ThrowResult> ThrowResolved;
         public event Action TargetEscaped;
+        public event Action HornSounded;
         /// <summary>The save data changed and should be written.</summary>
         public event Action ProgressChanged;
 
@@ -92,6 +94,23 @@ namespace Macet.Core
         {
             if (Phase != GamePhase.StoryCutscene) return false;
             Go(GamePhase.Ready);
+            return true;
+        }
+
+        /// <summary>Picks what to throw. Only before the level starts, and it is remembered.</summary>
+        public bool ChooseShoe(ShoeKind kind)
+        {
+            if (Phase != GamePhase.Ready) return false;
+            Progress.Data.settings.shoe = (int)kind;
+            ResetAttempt();
+            if (ProgressChanged != null) ProgressChanged();
+            return true;
+        }
+
+        public bool Horn()
+        {
+            if (Phase != GamePhase.Playing || !Round.Horn()) return false;
+            if (HornSounded != null) HornSounded();
             return true;
         }
 
@@ -143,7 +162,7 @@ namespace Macet.Core
         void ResetAttempt()
         {
             Result = null;
-            Round = new ThrowRound(Level);
+            Round = new ThrowRound(Level, Shoe);
             Round.Resolved += result => { if (ThrowResolved != null) ThrowResolved(result); };
             Round.TargetEscaped += () => { if (TargetEscaped != null) TargetEscaped(); };
         }

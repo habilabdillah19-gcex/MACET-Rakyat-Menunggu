@@ -23,13 +23,13 @@ namespace Macet.Tests
                 Assert.Greater(catalog.Get(i).distance, catalog.Get(i - 1).distance);
         }
 
-        static double WinRate(LevelDefinition level, float timingError, float powerError)
+        static double WinRate(LevelDefinition level, float timingError, float powerError, ShoeType shoe = null)
         {
             const int games = 200;
             int wins = 0;
             for (int seed = 0; seed < games; seed++)
             {
-                var round = new ThrowRound(level);
+                var round = new ThrowRound(level, shoe ?? ShoeType.All[0]);
                 var bot = new Bot(level, timingError, powerError, seed);
                 for (int i = 0; i < 60 * 300 && !round.Finished; i++)
                 {
@@ -40,6 +40,19 @@ namespace Macet.Tests
                 if (round.Hits >= level.requiredHits) wins++;
             }
             return (double)wins / games;
+        }
+
+        [Test]
+        public void EveryShoeIsWorthTaking()
+        {
+            LevelCatalog catalog = Load();
+            foreach (int id in new[] { 5, 11, 17 })
+                foreach (ShoeType shoe in ShoeType.All)
+                {
+                    double skilled = WinRate(catalog.Get(id), 0.12f, 0.035f, shoe);
+                    TestContext.WriteLine("Level {0,2} {1}: skilled {2:P0}", id, shoe.Kind, skilled);
+                    Assert.GreaterOrEqual(skilled, 0.35, shoe.Kind + " on level " + id);
+                }
         }
 
         [Test]

@@ -8,7 +8,7 @@ namespace Macet
     public sealed class StoryStage : MonoBehaviour
     {
         public const float Duration = 7f;
-        const float Speed = 1.6f, WheelRadius = 0.375f;
+        const float Speed = 1.6f, WheelRadius = 0.345f;
 
         public Camera view;
         public Transform lane, queue, car, passenger;
@@ -44,7 +44,7 @@ namespace Macet
             // Turns toward the queue and sways a little while waving.
             passenger.rotation = Quaternion.AngleAxis(48f + 7f * Mathf.Sin(Clock * 2.2f), Vector3.up) * passengerRest;
             Vector3 eye = lane.position - forward * 6.6f + right * (x * 0.45f + 2.2f) + Vector3.up * 2f;
-            Vector3 look = car.position + Vector3.up * 1.75f;
+            Vector3 look = car.position + Vector3.up * 1.5f;
             view.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(look - eye, Vector3.up));
         }
     }

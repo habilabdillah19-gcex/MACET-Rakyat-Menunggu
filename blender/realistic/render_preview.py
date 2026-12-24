@@ -38,8 +38,9 @@ def load(name):
         elif name == 'Car_Target':
             for o in [o for o in col.objects if o.name.split('.')[0] == 'Umbrella']:
                 o.matrix_world = o.matrix_world @ Matrix.Rotation(math.radians(-50), 4, 'Y')
-        if name == 'Cockpit' and SHOTS.get(shot, {}).get('flight'):
-            for o in [o for o in col.objects if o.name.startswith('HeldShoe')]:
+        if name == 'Cockpit':
+            hidden = 'Held' if SHOTS.get(shot, {}).get('flight') else ('HeldSandal', 'HeldBoot')     # sneakers in hand
+            for o in [o for o in col.objects if o.name.startswith(hidden)]:
                 o.hide_render = True
         LIB[name] = col
     return LIB[name]
@@ -109,7 +110,7 @@ elif not shot.startswith('free'):
             y, _z = pos(p, d / (v * math.cos(EL)))
             a, b = (p, b) if y < h else (a, p)
         return p
-    p = power_for(S['d'], S.get('aim', 2.05))
+    p = power_for(S['d'], S.get('aim', 1.81))
     v = 8 + 17 * p
     T = S['d'] / (v * math.cos(EL))
     side = lambda z: .26 * max(0, 1 - z / S['d']) ** 1.0   # drawn from the hand, meets the aim line at the lane
@@ -120,16 +121,16 @@ elif not shot.startswith('free'):
         for i in range(0, 60, 2):
             a, b = pts[i], pts[i + 1]
             w = .014 + .03 * i / 60
-            path.tube([(side(a[1]), a[1] - S['d'], a[0]), (side(b[1]), b[1] - S['d'], b[0])], w, 'Mint', 8)
+            path.tube([(side(a[1]), a[1] - S['d'], a[0]), (side(b[1]), b[1] - S['d'], b[0])], w, 'Accent', 8)
         o = path.object('path', weld=False)
         o.visible_shadow = False
         e = pts[-1]
         ring = Mesh()
-        ring.tube([(side(e[1]) + math.cos(a) * .42, e[1] - S['d'], e[0] + math.sin(a) * .42) for a in (2 * math.pi * k / 40 for k in range(41))], .03, 'Mint', 6, False)
+        ring.tube([(side(e[1]) + math.cos(a) * .42, e[1] - S['d'], e[0] + math.sin(a) * .42) for a in (2 * math.pi * k / 40 for k in range(41))], .03, 'Accent', 6, False)
         ring.object('ring').visible_shadow = False
     if S.get('flight'):
         y, z = pos(p, T * S['flight'])
-        place('Shoe', Matrix.Translation((side(z), z - S['d'], y)) @ Matrix.Rotation(1.0, 4, 'X') @ Matrix.Rotation(.5, 4, 'Z'))
+        place('Shoe_Sneaker', Matrix.Translation((side(z), z - S['d'], y)) @ Matrix.Rotation(1.0, 4, 'X') @ Matrix.Rotation(.5, 4, 'Z'))
 
 # sky: real HDR photo for light and reflections, same file as the Unity skybox
 w = bpy.data.worlds.new('w')

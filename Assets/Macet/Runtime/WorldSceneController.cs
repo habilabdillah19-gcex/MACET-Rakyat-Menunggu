@@ -14,27 +14,32 @@ namespace Macet
         const float CameraSmoothTime = 0.55f;
         const float EyeHeight = 1.7f;
         const int PathPoints = 40;
+        const float ReferenceAspect = HudLayout.Width / HudLayout.Height;
         /// <summary>The throw is drawn from the right hand and meets the aim line at the lane.</summary>
         const float HandOffset = 0.26f;
         const float UmbrellaLean = 50f;
+        const float EscortAhead = 5f, EscortBehind = 4.6f, EscortLane = 2.3f;
         const float NearDistance = 12f, FarDistance = 30f;
         const float NearFieldOfView = 58f, FarFieldOfView = 44f;
 
         public Transform city;
         public Camera view;
         public Transform cockpit;
-        public Transform shoe;
+        /// <summary>One flying shoe per <see cref="ShoeKind"/>, in that order.</summary>
+        public Transform[] shoes;
         public LineRenderer path;
         public Transform landingRing;
         public ParticleSystem impact;
         public GameObject targetPrefab;
         public GameObject[] decoyPrefabs;
         public GameObject busPrefab;
+        public GameObject escortPrefab;
 
         sealed class Vehicle
         {
             public GameObject Object;
             public Transform Passenger, Umbrella;
+            public GameObject[] Escorts;
             public Vector3 PassengerRest;
             public Quaternion UmbrellaRest;
             public readonly List<Transform> Wheels = new List<Transform>();
@@ -45,9 +50,11 @@ namespace Macet
         readonly Dictionary<int, Vehicle> active = new Dictionary<int, Vehicle>();
         readonly List<Vehicle> idle = new List<Vehicle>();
         readonly List<int> gone = new List<int>();
+        Vector3[] heldRest;
         readonly Vector3[] points = new Vector3[PathPoints];
-        Vector3 lane, forward, right, armRest, shoeRest;
-        Transform throwArm, heldShoe;
+        Vector3 lane, forward, right, armRest;
+        Transform throwArm;
+        Transform[] heldShoes;
         float velocity, clock, shake;
 
         /// <summary>Metres between the camera and the target's lane.</summary>
@@ -62,9 +69,14 @@ namespace Macet
             forward = Vector3.ProjectOnPlane(lane - queueMarker.position, Vector3.up).normalized;
             right = Vector3.Cross(Vector3.up, forward);
             throwArm = Require(cockpit, "ThrowArm");
-            heldShoe = Require(cockpit, "HeldShoe");
+            heldShoes = new Transform[shoes.Length];
+            heldRest = new Vector3[shoes.Length];
+            for (int i = 0; i < shoes.Length; i++)
+            {
+                heldShoes[i] = Require(cockpit, "Held_" + (ShoeKind)i);
+                heldRest[i] = heldShoes[i].localPosition;
+            }
             armRest = throwArm.localPosition;
-            shoeRest = heldShoe.localPosition;
             path.positionCount = 0;
             Place(NearDistance);
         }
@@ -88,7 +100,7 @@ namespace Macet
         {
             foreach (Vehicle v in active.Values) Park(v);
             active.Clear();
-            shoe.gameObject.SetActive(false);
+            foreach (Transform s in shoes) s.gameObject.SetActive(false);
             path.positionCount = 0;
             landingRing.gameObject.SetActive(false);
         }
@@ -110,9 +122,11 @@ namespace Macet
             DrawVehicles(round, dt);
             DrawHand(round);
 
-            shoe.gameObject.SetActive(round.Flying);
+            int kind = (int)round.Shoe.Kind;
+            for (int i = 0; i < shoes.Length; i++) shoes[i].gameObject.SetActive(round.Flying && i == kind);
             if (round.Flying)
             {
+                Transform shoe = shoes[kind];
                 shoe.position = ToWorld(HandX(round.ShoeZ), round.ShoeY, round.ShoeZ);
                 shoe.Rotate(right, 720f * dt, Space.World);
             }
@@ -142,11 +156,14 @@ namespace Macet
         /// <summary>Pulls the arm back while power builds. The shoe leaves the hand and returns after the throw.</summary>
         void DrawHand(ThrowRound round)
         {
-            heldShoe.gameObject.SetActive(!round.Flying && round.ShoesLeft > 0);
             Vector3 pull = (Vector3.down * 0.05f - forward * 0.10f) * round.Power;
             if (round.Flying) pull = forward * 0.12f + Vector3.up * 0.04f;
             throwArm.localPosition = armRest + throwArm.parent.InverseTransformVector(pull);
-            heldShoe.localPosition = shoeRest + heldShoe.parent.InverseTransformVector(pull);
+            for (int i = 0; i < heldShoes.Length; i++)
+            {
+                heldShoes[i].gameObject.SetActive(i == (int)round.Shoe.Kind && !round.Flying && round.ShoesLeft > 0);
+                heldShoes[i].localPosition = heldRest[i] + heldShoes[i].parent.InverseTransformVector(pull);
+            }
         }
 
         static float LandingTime(float power)
@@ -177,6 +194,9 @@ namespace Macet
                 float roll = Mathf.Abs(m.X - v.LastX) / 0.33f * Mathf.Rad2Deg;
                 v.LastX = m.X;
                 foreach (Transform wheel in v.Wheels) wheel.Rotate(v.Object.transform.right, roll, Space.World);
+                if (v.Escorts != null)
+                    for (int i = 0; i < v.Escorts.Length; i++)
+                        v.Escorts[i].transform.position = ToWorld(m.X + m.Direction * (i == 0 ? EscortAhead : -EscortBehind), 0f, m.Z + EscortLane);
                 if (v.Passenger != null)
                 {
                     float down = m.Ducking > 0f ? -0.62f : 0f;
@@ -227,6 +247,12 @@ namespace Macet
                     else if (t.name.StartsWith("Wheel_", StringComparison.Ordinal)) v.Wheels.Add(t);
                 }
             }
+            if (m.Kind == MoverKind.Target && v.Escorts == null)
+            {
+                // Outriders on the lane behind. Scenery only: the rules never see them.
+                v.Escorts = new[] { Instantiate(escortPrefab, v.Object.transform), Instantiate(escortPrefab, v.Object.transform) };
+                foreach (GameObject e in v.Escorts) e.transform.rotation = v.Object.transform.rotation;
+            }
             v.Object.SetActive(true);
             v.LastX = m.X;
             if (v.Passenger != null) v.Passenger.localPosition = v.PassengerRest;
@@ -243,10 +269,24 @@ namespace Macet
             view.transform.SetPositionAndRotation(position, Quaternion.LookRotation(look - position, Vector3.up));
             float far = Mathf.InverseLerp(NearDistance, FarDistance, distance);
             view.fieldOfView = Mathf.Lerp(NearFieldOfView, FarFieldOfView, far);
+            ShowMoreSky();
             // The lens narrows with distance; scaling the cockpit keeps it the same size on screen.
             float zoom = Mathf.Tan(view.fieldOfView * 0.5f * Mathf.Deg2Rad) / Mathf.Tan(NearFieldOfView * 0.5f * Mathf.Deg2Rad);
             cockpit.position = position;
             cockpit.localScale = new Vector3(zoom, zoom, 1f);
+        }
+
+        /// <summary>Phones taller than 9:16 keep the full street width and gain sky, instead of losing the sides.</summary>
+        void ShowMoreSky()
+        {
+            if (view.aspect >= ReferenceAspect)
+            {
+                view.ResetProjectionMatrix();
+                return;
+            }
+            float bottom = Mathf.Tan(view.fieldOfView * 0.5f * Mathf.Deg2Rad) * view.nearClipPlane;
+            float side = bottom * ReferenceAspect;
+            view.projectionMatrix = Matrix4x4.Frustum(-side, side, -bottom, 2f * side / view.aspect - bottom, view.nearClipPlane, view.farClipPlane);
         }
 
         static Transform Require(Transform model, string label)

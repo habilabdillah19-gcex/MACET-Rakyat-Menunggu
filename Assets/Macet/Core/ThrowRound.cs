@@ -46,28 +46,39 @@ namespace Macet.Core
         public const int SpareShoeBonus = 50;
         public const int WrongVehiclePenalty = 50;
         const float Step = 1f / 120f;
-        const float ShoeRadius = 0.14f;
+        /// <summary>The horn makes the convoy brake for a moment.</summary>
+        public const int HornsPerRound = 3;
+        public const float HornSeconds = 1.8f;
+        const float HornSpeed = 0.45f, BrakePerSecond = 2.2f;
 
         /// <summary>The passenger standing in the open roof, relative to the target's centre.</summary>
-        public const float RoofOpeningHalfLength = 0.55f, RoofOpeningTop = 2.45f, CarHeight = 1.72f;
+        public const float RoofOpeningHalfLength = 0.55f, RoofOpeningTop = 2.21f, CarHeight = 1.48f;
 
         readonly LevelDefinition level;
         readonly List<Mover> movers = new List<Mover>();
         readonly Random random;
         float accumulator, chargeTime, reload, flight, passGap, clock;
-        float shoePower;
+        float shoePower, pace = 1f;
         int nextId;
 
-        public ThrowRound(LevelDefinition level)
+        public ThrowRound(LevelDefinition level) : this(level, ShoeType.All[0]) { }
+
+        public ThrowRound(LevelDefinition level, ShoeType shoe)
         {
             this.level = level;
+            Shoe = shoe;
             random = new Random(level.id * 7919);
-            ShoesLeft = level.shoes;
+            ShoesLeft = Math.Max(level.requiredHits, level.shoes + shoe.ExtraThrows);
+            HornsLeft = HornsPerRound;
             passGap = 0.8f;
         }
 
         public IList<Mover> Movers { get { return movers; } }
+        public ShoeType Shoe { get; private set; }
         public int ShoesLeft { get; private set; }
+        public int HornsLeft { get; private set; }
+        /// <summary>Seconds the horn still slows the convoy.</summary>
+        public float HornTime { get; private set; }
         public int PassesStarted { get; private set; }
         public int Hits { get; private set; }
         public int Score { get; private set; }
@@ -91,7 +102,7 @@ namespace Macet.Core
 
         float PowerAfter(float held)
         {
-            float phase = held / level.chargeSeconds % 2f;
+            float phase = held / (level.chargeSeconds * Shoe.ChargeFactor) % 2f;
             return phase <= 1f ? phase : 2f - phase;
         }
 
@@ -100,6 +111,15 @@ namespace Macet.Core
             if (!CanCharge) return false;
             Charging = true;
             chargeTime = 0f;
+            return true;
+        }
+
+        /// <summary>Sounds the horn. Works while charging too, so both thumbs have a job.</summary>
+        public bool Horn()
+        {
+            if (Finished || HornsLeft == 0 || HornTime > 0f) return false;
+            HornsLeft--;
+            HornTime = HornSeconds;
             return true;
         }
 
@@ -143,7 +163,10 @@ namespace Macet.Core
 
         void MoveTraffic()
         {
-            float speed = level.speed * (1f + level.speedChange * (float)Math.Sin(clock * 1.9f));
+            HornTime = Math.Max(0f, HornTime - Step);
+            float wanted = HornTime > 0f ? HornSpeed : 1f;
+            pace += Math.Max(-BrakePerSecond * Step, Math.Min(BrakePerSecond * Step, wanted - pace));
+            float speed = pace * level.speed * (1f + level.speedChange * (float)Math.Sin(clock * 1.9f));
             for (int i = movers.Count - 1; i >= 0; i--)
             {
                 Mover m = movers[i];
@@ -206,7 +229,7 @@ namespace Macet.Core
             foreach (Mover m in movers)
             {
                 float dz = Math.Abs(z - m.Z), dx = Math.Abs(m.X);
-                if (m.UmbrellaOpen && dx < 1.05f && Math.Abs(z - (m.Z - 0.75f)) < 0.35f && y > 1.45f && y < 2.9f)
+                if (m.UmbrellaOpen && !Shoe.PiercesUmbrella && dx < 1.05f && Math.Abs(z - (m.Z - 0.75f)) < 0.35f && y > 1.21f && y < 2.66f)
                 {
                     Resolve(ThrowOutcome.Blocked, m);
                     return;
@@ -216,7 +239,7 @@ namespace Macet.Core
                     Resolve(ThrowOutcome.Bullseye, m);
                     return;
                 }
-                if (dx >= m.HalfLength + ShoeRadius || dz >= m.HalfWidth + ShoeRadius || y >= m.Height + ShoeRadius) continue;
+                if (dx >= m.HalfLength + Shoe.Radius || dz >= m.HalfWidth + Shoe.Radius || y >= m.Height + Shoe.Radius) continue;
                 Resolve(m.Kind == MoverKind.Target ? ThrowOutcome.Hit : m.Kind == MoverKind.Decoy ? ThrowOutcome.WrongVehicle : ThrowOutcome.Blocked, m);
                 return;
             }

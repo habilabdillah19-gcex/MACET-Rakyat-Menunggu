@@ -80,6 +80,7 @@ def scooter(m, paint, plate='Plate'):
 RIDERS = dict(
     Rider_A=dict(paint='Paint Red', wear=dict(top='Cloth Green', bottom='Cloth Denim', shoes='Cloth Black', skin='Skin 0', gloves='Cloth Black'), helm='Helmet Green', hands=('grip', 'grip'), yaw=0, lean=6, sex='male'),
     Rider_B=dict(paint='Paint Black', wear=dict(top='Cloth Maroon', bottom='Cloth Khaki', shoes='Cloth Black', skin='Skin 1', gloves=None), helm='Helmet White', hands=('grip', 'grip'), yaw=-22, lean=2, sex='female'),
+    Escort=dict(paint='Paint White', wear=dict(top='Cloth Black', bottom='Cloth Black', shoes='Cloth Black', skin='Skin 1', gloves='Cloth Black'), helm='Helmet Black', hands=('grip', 'grip'), yaw=0, lean=4, sex='male', ride=True),
     Rider_C=dict(paint='Paint White', wear=dict(top='Cloth Blue', bottom='Cloth Grey', shoes='Cloth White', skin='Skin 2', gloves=None, sleeve='short'), helm='Helmet Black', hands=('grip', 'thigh'), yaw=14, lean=3, sex='male'),
 )
 
@@ -97,6 +98,8 @@ def rider(name):
     root_h = base(c['sex'])[2]['upperleg01.L'][1]
     spec = dict(root=(0, .20 - root_h[1], hipz - root_h[2]), hip=-12 + 12, lean=c['lean'], yaw=c['yaw'], nod=4, hands=hands, curl={'L': 48, 'R': 48 if c['hands'][1] == 'grip' else 14},
                 feet={'L': ((.30, -.10, .085), (.5, -1, .4), (.25, -1, 0)), 'R': ((-.14, -.30, .435), (-.5, -1, .6), (-.1, -1, 0))})
+    if c.get('ride'):       # moving, so both feet are on the footboard
+        spec['feet']['L'] = ((.14, -.30, .435), (.5, -1, .6), (.1, -1, 0))
     o, hp, Rh = dress(c['sex'], spec, c['wear'], 'Person', 4200)
     o.parent = root
     helmet(m, hp, Rh, c['helm'], visor=name != 'Rider_B')
@@ -105,21 +108,32 @@ def rider(name):
 
 
 def walker(name):
+    """Pedestrians: A strolls, B looks at a phone, C films the convoy, D cheers."""
     root = empty(name)
+    stand = {'L': ((.10, .02, .085), (0, -1, 0), (.15, -1, 0)), 'R': ((-.11, -.05, .085), (0, -1, 0), (-.2, -1, 0))}
+    phone = None
     if name == 'Walker_A':
         wear, sex = dict(top='Cloth Batik', bottom='Cloth Black', shoes='Cloth Black', skin='Skin 1', hair='Hair', sleeve='short'), 'male'
         f = {'L': ((.10, -.22, .09), (0, -1, 0), (.05, -1, .15)), 'R': ((-.10, .24, .12), (0, -1, 0), (-.05, -1, -.3))}
         h = {'L': ((.27, .16, .90), (.3, 1, 0), (0, -.1, -1), (-1, 0, 0)), 'R': ((-.27, -.20, .93), (-.3, 1, 0), (0, -.4, -1), (1, 0, 0))}
-    else:
-        wear, sex = dict(top='Cloth White', bottom='Cloth Grey', shoes='Cloth Maroon', skin='Skin 0', hair='Hair'), 'female'
-        f = {'L': ((.10, .02, .085), (0, -1, 0), (.15, -1, 0)), 'R': ((-.11, -.05, .085), (0, -1, 0), (-.2, -1, 0))}
+    elif name == 'Walker_B':
+        wear, sex, f = dict(top='Cloth White', bottom='Cloth Grey', shoes='Cloth Maroon', skin='Skin 0', hair='Hair'), 'female', stand
         h = {'L': ((.10, -.26, 1.12), (1, .4, -.4), (-.4, -1, .4), (0, .4, 1)), 'R': ((-.24, .02, .82), (-.3, 1, 0), (0, -.1, -1), (1, 0, 0))}
-    o, hp, Rh = dress(sex, dict(root=(0, 0, -.03), lean=2, hands=h, feet=f, curl={'L': 28, 'R': 24}), wear, 'Person', 3800)
+        phone = (.06, -.36, 1.17)
+    elif name == 'Walker_C':
+        wear, sex, f = dict(top='Cloth Blue', bottom='Cloth Denim', shoes='Cloth White', skin='Skin 2', hair='Hair', sleeve='short'), 'male', stand
+        h = {'L': ((.10, -.34, 1.62), (1, .2, -.6), (-.2, -.2, 1), (-.2, -1, 0)), 'R': ((-.27, -.02, .88), (-.3, 1, 0), (0, -.1, -1), (1, 0, 0))}
+        phone = (.05, -.40, 1.76)
+    else:
+        wear, sex, f = dict(top='Cloth Orange', bottom='Cloth Khaki', shoes='Cloth Black', skin='Skin 1', hair='Hair', sleeve='short'), 'female', stand
+        h = {'L': ((.30, -.12, 1.72), (1, .3, -.3), (.1, -.1, 1), (-.2, -1, 0)), 'R': ((-.30, -.12, 1.70), (-1, .3, -.3), (-.1, -.1, 1), (.2, -1, 0))}
+    o, hp, Rh = dress(sex, dict(root=(0, 0, -.03), lean=2, hands=h, feet=f, curl={'L': 28 if phone else 8, 'R': 24 if name != 'Walker_D' else 8}), wear, 'Person', 3000 if name in ('Walker_C', 'Walker_D') else 3800)
     o.parent = root
-    if name == 'Walker_B':
+    if phone:
         m = Mesh()
-        m.box((.06, -.36, 1.17), (.075, .012, .15), 'Black plastic', Matrix.Rotation(-.7, 3, 'X'))
-        m.ellipsoid((-.24, .05, 1.02), (.05, .13, .13), 'Cloth Khaki', 14, 8)
+        m.box(phone, (.075, .012, .15), 'Black plastic', Matrix.Rotation(-.7 if name == 'Walker_B' else -.1, 3, 'X'))
+        if name == 'Walker_B':
+            m.ellipsoid((-.24, .05, 1.02), (.05, .13, .13), 'Cloth Khaki', 14, 8)
         m.object('Phone', root)
     return root
 
@@ -166,12 +180,12 @@ def cockpit():
     # gauge arc, fuel bars
     for i in range(24):
         a0, a1 = [math.radians(205 - 230 * (i + d) / 24) for d in (.1, .8)]
-        mat = 'Lamp glass' if i > 1 else 'Mint'
+        mat = 'Lamp glass' if i > 1 else 'Accent'
         m.face([P(.034 * math.cos(a0), .032 * math.sin(a0) - .002), P(.040 * math.cos(a0), .038 * math.sin(a0) - .002), P(.040 * math.cos(a1), .038 * math.sin(a1) - .002), P(.034 * math.cos(a1), .032 * math.sin(a1) - .002)][::-1], mat)
     for i in range(6):
         x = .060 + i * .0065
-        m.face([P(x, -.02), P(x + .0045, -.02), P(x + .0045, -.008 + i * .003), P(x, -.008 + i * .003)], 'Mint' if i < 4 else 'Trim')
-    for i, mat in enumerate(('Signal red', 'Mint', 'Paint yellow glow')):
+        m.face([P(x, -.02), P(x + .0045, -.02), P(x + .0045, -.008 + i * .003), P(x, -.008 + i * .003)], 'Accent' if i < 4 else 'Trim')
+    for i, mat in enumerate(('Signal red', 'Accent', 'Paint yellow glow')):
         c = P(-.085 + i * .016, -.022)
         m.lathe(c, T @ Vector((0, 0, 1)), [(0, .0045), (.0006, 0)], mat, 12, False)
     # bars, switches, brake levers, mirrors
@@ -222,23 +236,27 @@ def cockpit():
         s.levels = 1
         bpy.context.view_layer.objects.active = o
         bpy.ops.object.modifier_apply(modifier='s')
-    before = set(bpy.data.objects)
-    bpy.ops.import_scene.fbx(filepath=str(MODELS / 'Shoe.fbx'))
-    sm = [x for x in set(bpy.data.objects) - before if x.type == 'MESH'][0]
-    me = sm.data.copy()
-    me.transform(sm.matrix_world)
-    for x in set(bpy.data.objects) - before:
-        bpy.data.objects.remove(x)
-    me.materials.clear()
-    me.materials.append(material('Shoe leather'))
-    held = link(bpy.data.objects.new('HeldShoe', me))
-    held.parent = root
-    held.matrix_world = Matrix.Translation((.125, .80, -.255)) @ Matrix.Rotation(math.radians(-158), 4, 'Z') @ Matrix.Rotation(math.radians(-22), 4, 'X') @ Matrix.Rotation(math.radians(14), 4, 'Y')
+    for model in ('Sneaker', 'Sandal', 'Boot'):
+        before = set(bpy.data.objects)
+        bpy.ops.import_scene.fbx(filepath=str(MODELS / ('Shoe_' + model + '.fbx')))
+        new = set(bpy.data.objects) - before
+        held = empty('Held_' + model, (0, 0, 0), root)
+        held.matrix_world = Matrix.Translation((.125, .80, -.255 + (.03 if model == 'Boot' else 0))) @ Matrix.Rotation(math.radians(-158), 4, 'Z') @ Matrix.Rotation(math.radians(-22), 4, 'X') @ Matrix.Rotation(math.radians(14), 4, 'Y')
+        for x in new:
+            if x.type != 'MESH':
+                continue
+            me = x.data.copy()
+            me.transform(x.matrix_world)
+            for i in range(len(me.materials)):
+                me.materials[i] = material(me.materials[i].name.replace('imported ', '').split('.')[0])
+            link(bpy.data.objects.new('Held' + model + 'Mesh', me)).parent = held
+        for x in new:
+            bpy.data.objects.remove(x)
     return root
 
 
 if __name__ == '__main__':
-    which = [a for a in sys.argv if a in RIDERS or a in ('Walker_A', 'Walker_B', 'Passenger', 'Cockpit')][0]
+    which = [a for a in sys.argv if a in RIDERS or a in ('Walker_A', 'Walker_B', 'Walker_C', 'Walker_D', 'Passenger', 'Cockpit')][0]
     bpy.ops.wm.read_factory_settings(use_empty=True)
     r = rider(which) if which in RIDERS else walker(which) if which.startswith('Walker') else passenger() if which == 'Passenger' else cockpit()
     export(which, [r])

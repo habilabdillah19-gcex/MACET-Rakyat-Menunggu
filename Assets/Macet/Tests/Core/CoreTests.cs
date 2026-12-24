@@ -79,11 +79,11 @@ namespace Macet.Tests
             float power = ThrowPhysics.PowerFor(level.distance, 1.05f);
             if (until == 0f)
             {
-                hold = Math.Max(0.02f, Math.Min(0.99f, power + powerError * Noise()) * level.chargeSeconds);
+                hold = Math.Max(0.02f, Math.Min(0.99f, power + powerError * Noise()) * level.chargeSeconds * round.Shoe.ChargeFactor);
                 until = 1f + timingError * Noise();
             }
             float arrival = -target.X * target.Direction / level.speed;
-            float lead = level.chargeSeconds * power + ThrowPhysics.TimeTo(level.distance, power);
+            float lead = level.chargeSeconds * round.Shoe.ChargeFactor * power + ThrowPhysics.TimeTo(level.distance, power);
             if (arrival > lead + until - 1f) return;
             foreach (Mover m in round.Movers)
             {
@@ -137,7 +137,7 @@ namespace Macet.Tests
             var results = new List<ThrowResult>();
             round.Resolved += results.Add;
             Assert.IsTrue(round.BeginCharge());
-            for (float t = 0f; t < power * level.chargeSeconds - 0.004f; t += 1f / 120f) round.Tick(1f / 120f);
+            for (float t = 0f; t < power * level.chargeSeconds * round.Shoe.ChargeFactor - 0.004f; t += 1f / 120f) round.Tick(1f / 120f);
             Assert.IsTrue(round.Release());
             for (int i = 0; i < 600 && results.Count == 0; i++) round.Tick(1f / 120f);
             Assert.AreEqual(1, results.Count, "one throw gives one result");
@@ -163,7 +163,7 @@ namespace Macet.Tests
         public void ThroughTheRoofIsWorthMore()
         {
             LevelDefinition l = Make.Level();
-            float power = ThrowPhysics.PowerFor(l.distance, 2.1f);
+            float power = ThrowPhysics.PowerFor(l.distance, 1.86f);
             ThrowResult r = Throw(WithTargetAt(-Lead(l, power), l), l, power);
             Assert.AreEqual(ThrowOutcome.Bullseye, r.Outcome);
             Assert.AreEqual(250, r.Points);
@@ -215,8 +215,56 @@ namespace Macet.Tests
         {
             LevelDefinition l = Make.Level();
             l.umbrellaShare = 1f;
-            float power = ThrowPhysics.PowerFor(l.distance, 2.1f);
+            float power = ThrowPhysics.PowerFor(l.distance, 1.86f);
             Assert.AreEqual(ThrowOutcome.Blocked, Throw(WithTargetAt(-Lead(l, power), l), l, power).Outcome);
+        }
+
+        [Test]
+        public void BootGoesThroughTheUmbrella()
+        {
+            LevelDefinition l = Make.Level();
+            l.umbrellaShare = 1f;
+            ShoeType boot = ShoeType.All[(int)ShoeKind.Boot];
+            float power = ThrowPhysics.PowerFor(l.distance, 1.86f);
+            float charge = l.chargeSeconds * boot.ChargeFactor;
+            var round = new ThrowRound(l, boot);
+            float start = -l.speed * (power * charge + ThrowPhysics.TimeTo(l.distance, power));
+            for (int i = 0; i < 20000 && !(round.Movers.Count > 0 && round.Movers[0].X >= start); i++) round.Tick(1f / 120f);
+            ThrowResult result = default(ThrowResult);
+            round.Resolved += r => result = r;
+            round.BeginCharge();
+            for (float t = 0f; t < power * charge - 0.004f; t += 1f / 120f) round.Tick(1f / 120f);
+            round.Release();
+            for (int i = 0; i < 600 && round.Flying; i++) round.Tick(1f / 120f);
+            Assert.IsTrue(result.Success, result.Outcome.ToString());
+        }
+
+        [Test]
+        public void ShoesChangeTheNumberOfThrows()
+        {
+            LevelDefinition l = Make.Level();
+            Assert.AreEqual(l.shoes, new ThrowRound(l).ShoesLeft);
+            Assert.AreEqual(l.shoes + 3, new ThrowRound(l, ShoeType.All[(int)ShoeKind.Sandal]).ShoesLeft);
+            Assert.AreEqual(l.shoes - 1, new ThrowRound(l, ShoeType.All[(int)ShoeKind.Boot]).ShoesLeft);
+        }
+
+        [Test]
+        public void HornSlowsTheConvoyAndRunsOut()
+        {
+            LevelDefinition l = Make.Level();
+            ThrowRound loud = WithTargetAt(-8f, l), quiet = WithTargetAt(-8f, l);
+            Assert.IsTrue(loud.Horn());
+            Assert.IsFalse(loud.Horn(), "one horn at a time");
+            loud.Tick(1.5f);
+            quiet.Tick(1.5f);
+            Assert.Less(loud.Movers[0].X, quiet.Movers[0].X - 1.5f);
+            for (int i = 1; i < ThrowRound.HornsPerRound; i++)
+            {
+                loud.Tick(ThrowRound.HornSeconds + 0.05f);
+                Assert.IsTrue(loud.Horn());
+            }
+            loud.Tick(ThrowRound.HornSeconds + 0.05f);
+            Assert.IsFalse(loud.Horn());
         }
 
         [Test]
@@ -347,6 +395,25 @@ namespace Macet.Tests
             Assert.AreEqual(2, s.Progress.MaxUnlocked);
             Assert.IsTrue(s.Retry());
             Assert.AreEqual(4, s.Round.ShoesLeft);
+        }
+
+        [Test]
+        public void ShoeIsChosenBeforeTheLevelAndRemembered()
+        {
+            GameSession s = Make.Session();
+            Assert.IsFalse(s.ChooseShoe(ShoeKind.Sandal), "only on the start card");
+            s.StartLevel(1);
+            s.FinishStory();
+            Assert.IsTrue(s.ChooseShoe(ShoeKind.Sandal));
+            Assert.AreEqual(ShoeKind.Sandal, s.Round.Shoe.Kind);
+            Assert.IsFalse(s.Horn());
+            s.Begin();
+            Assert.IsTrue(s.Horn());
+            Assert.IsFalse(s.ChooseShoe(ShoeKind.Boot));
+            s.Pause();
+            s.Retry();
+            Assert.AreEqual(ShoeKind.Sandal, s.Round.Shoe.Kind);
+            Assert.AreEqual((int)ShoeKind.Sandal, s.Progress.Data.settings.shoe);
         }
 
         [Test]

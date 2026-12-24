@@ -44,7 +44,7 @@ namespace Macet.Tests
         {
             Transform[] car = Nodes("Car_Target.fbx"), cockpit = Nodes("Cockpit.fbx");
             foreach (string part in new[] { "Passenger", "Umbrella" }) Assert.AreEqual(1, car.Count(t => t.name == part), part);
-            foreach (string part in new[] { "ThrowArm", "HeldShoe" }) Assert.AreEqual(1, cockpit.Count(t => t.name == part), part);
+            foreach (string part in new[] { "ThrowArm", "Held_Sneaker", "Held_Sandal", "Held_Boot" }) Assert.AreEqual(1, cockpit.Count(t => t.name == part), part);
         }
 
         [Test]
@@ -55,11 +55,20 @@ namespace Macet.Tests
             var world = Object.FindFirstObjectByType<WorldSceneController>();
             Assert.IsNotNull(world);
             Assert.AreEqual(3, world.decoyPrefabs.Length);
-            foreach (Object part in new Object[] { world.city, world.cockpit, world.shoe, world.path, world.landingRing, world.impact, world.targetPrefab, world.busPrefab })
+            Assert.AreEqual(ShoeType.All.Length, world.shoes.Length);
+            foreach (Object part in new Object[] { world.city, world.cockpit, world.path, world.landingRing, world.impact, world.targetPrefab, world.busPrefab, world.escortPrefab })
                 Assert.IsTrue(part != null);
             foreach (MeshRenderer r in Object.FindObjectsByType<MeshRenderer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                 foreach (Material m in r.sharedMaterials) Assert.IsTrue(m != null && m.shader.name == "Standard", r.name);
             Assert.AreEqual(1, Object.FindObjectsByType<GameController>(FindObjectsSortMode.None).Length);
+        }
+
+        [Test]
+        public void EveryShoeHasAPictureAndFontsAreThere()
+        {
+            foreach (ShoeType shoe in ShoeType.All) Assert.IsNotNull(Resources.Load<Texture2D>("Macet/Shoes/" + shoe.Kind), shoe.Name);
+            foreach (string font in new[] { "Bungee-Regular", "Archivo-Regular", "Archivo-Bold" })
+                Assert.IsNotNull(Resources.Load<Font>("Macet/Fonts/" + font), font);
         }
 
         [Test]

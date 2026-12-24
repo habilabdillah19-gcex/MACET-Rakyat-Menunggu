@@ -8,8 +8,8 @@ from mathutils.bvhtree import BVHTree
 
 # y runs from the nose (-) to the tail (+). Heights and widths in metres.
 CARS = {
-    'Car_Target': dict(L=4.85, W=1.93, H=1.72, paint='Paint Black', belt=1.08, hood=1.02, nose=.86, sill=.30, base=-.92, top=-.22, rtop=1.88, rbase=2.18, tailz=1.10, wheel=.375, wy=(-1.50, 1.42), roofw=.60, glass_end=1.75, roof_open=(.02, 1.15), arch='Trim', plate='Plate'),
-    'Car_Suv': dict(L=4.60, W=1.86, H=1.70, paint='Paint White', belt=1.05, hood=1.00, nose=.84, sill=.30, base=-.86, top=-.16, rtop=1.72, rbase=2.08, tailz=1.06, wheel=.36, wy=(-1.40, 1.34), roofw=.58, glass_end=1.60, arch='Trim', plate='Plate'),
+    'Car_Target': dict(L=5.02, W=1.90, H=1.48, paint='Paint Black', belt=.95, hood=.93, nose=.79, sill=.22, base=-.98, top=-.14, rtop=1.16, rbase=1.86, tailz=1.05, wheel=.345, wy=(-1.55, 1.46), roofw=.58, glass_end=1.30, roof_open=(.02, .98), arch=None, plate='Plate'),
+    'Car_Suv': dict(L=4.60, W=1.86, H=1.70, paint='Paint Red', belt=1.05, hood=1.00, nose=.84, sill=.30, base=-.86, top=-.16, rtop=1.72, rbase=2.08, tailz=1.06, wheel=.36, wy=(-1.40, 1.34), roofw=.58, glass_end=1.60, arch='Trim', plate='Plate'),
     'Car_Mpv': dict(L=4.40, W=1.73, H=1.68, paint='Paint Silver', belt=.98, hood=.92, nose=.76, sill=.24, base=-1.12, top=-.28, rtop=1.80, rbase=2.08, tailz=1.00, wheel=.315, wy=(-1.36, 1.38), roofw=.56, glass_end=1.68, arch=None, plate='Plate black'),
     'Car_Taxi': dict(L=4.55, W=1.72, H=1.48, paint='Paint Taxi', belt=.92, hood=.90, nose=.72, sill=.20, base=-.86, top=-.02, rtop=.98, rbase=1.62, tailz=1.02, wheel=.315, wy=(-1.38, 1.26), roofw=.52, glass_end=1.18, arch=None, plate='Plate'),
 }
@@ -231,7 +231,7 @@ def car(name, levels):
         ks.append(k.object('k'))
         # hollow cabin so the opening is a real opening
         k = Mesh()
-        k.box((0, .70, 1.12), (1.10, 1.75, 1.0), 'Interior')
+        k.box((0, .53, H - .56), (1.06, 1.42, .92), 'Interior')
         ks.append(k.object('k'))
     # shell volume between arches is filled, wheels sit in the cuts
     cut(b, ks)
@@ -310,7 +310,7 @@ def car(name, levels):
     # grille
     gz0, gz1, gw = c['sill'] + .30, nz - .055, W * .47
     if name == 'Car_Target':
-        gz0, gz1, gw = c['sill'] + .16, nz - .035, W * .46
+        gz0, gz1, gw = c['sill'] + .20, nz - .045, W * .42
     skin.patch(m, 'front', [(-gw, gz0), (gw, gz0), (gw * 1.02, gz1), (-gw * 1.02, gz1)], 'Black plastic', .006, 14, 4)
     n = 7 if name == 'Car_Target' else 4
     for i in range(n):
@@ -333,7 +333,7 @@ def car(name, levels):
         text_plate(name, h + Vector((0, y * .008, 0)), ax, 'Plate' if c['plate'] == 'Plate black' else 'Plate black', root)
     # exhaust, under body
     m.box((0, 0, c['sill'] + .05), (W * 1.3, L * 1.5, .10), 'Black plastic')
-    if H > 1.6 and name != 'Car_Target':
+    if H > 1.6:
         for s in (-1, 1):
             m.tube([(s * (c['roofw'] - .02), c['top'] + .18, H - .02), (s * (c['roofw'] - .01), c['top'] + .28, H + .035), (s * (c['roofw'] - .01), c['rtop'] - .28, H + .03), (s * (c['roofw'] - .02), c['rtop'] - .16, H - .03)], .014, 'Black plastic', 8)
     if name == 'Car_Taxi':
@@ -348,7 +348,7 @@ def car(name, levels):
         ring = [(-.47, y0), (.47, y0), (.47, y1), (-.47, y1), (-.47, y0)]
         m.tube([(x, y, H + .004) for x, y in ring], .014, 'Black plastic', 8, False)
         # tilted glass panel behind the opening
-        m.box((0, y1 + .20, H + .055), (.92, .44, .012), 'Car glass', Matrix.Rotation(-.10, 3, 'X'))
+        m.box((0, y1 + .13, H + .035), (.92, .30, .012), 'Car glass', Matrix.Rotation(-.10, 3, 'X'))
     m.object('Details', root)
     for i, y in enumerate(c['wy']):
         for s in (-1, 1):
@@ -380,24 +380,24 @@ def text_plate(name, loc, ax, mat, root):
 
 
 def interior(m, c):
-    for y in (-.25, 1.0):
+    for y in (-.15, .80):
         for x in (-.36, .36) if y < 0 else (0,):
             w = .5 if y < 0 else 1.05
-            m.ellipsoid((x, y + .02, .82), (w / 2, .27, .10), 'Seat', 14, 8)
-            m.ellipsoid((x, y + .30, 1.10), (w / 2, .09, .34), 'Seat', 14, 8, Matrix.Rotation(-.18, 3, 'X'))
-    m.tube([(-.36 + .17 * math.cos(a), -.62 + .05 * math.sin(a), 1.08 + .16 * math.sin(a)) for a in (2 * math.pi * k / 20 for k in range(21))], .014, 'Black plastic', 6, False)
+            m.ellipsoid((x, y + .02, .62), (w / 2, .25, .10), 'Seat', 14, 8)
+            m.ellipsoid((x, y + .28, .90), (w / 2, .08, .32), 'Seat', 14, 8, Matrix.Rotation(-.18, 3, 'X'))
+    m.tube([(-.36 + .17 * math.cos(a), -.62 + .05 * math.sin(a), 1.0 + .15 * math.sin(a)) for a in (2 * math.pi * k / 20 for k in range(21))], .014, 'Black plastic', 6, False)
 
 
 def escort_flags(m, skin, c):
-    """Plain fictional pennants on the front wings, in the game's mint colour."""
+    """Plain fictional pennants on the front wings, in the game's accent colour."""
     for s in (-1, 1):
         h = skin.hit('top', s * .74, -1.95, 0)
         if not h:
             continue
         m.tube([h, h + Vector((0, 0, .38))], .006, 'Chrome', 6)
         rows = [[h + Vector((s * .012 * math.sin(j * 1.3 + i), .035 * j, .24 + .12 * i * (1 - .045 * j))) for j in range(9)] for i in (0, 1)]
-        m.grid(rows, 'Mint')
-        m.grid(rows, 'Mint', flip=True)
+        m.grid(rows, 'Accent')
+        m.grid(rows, 'Accent', flip=True)
 
 
 def bus():

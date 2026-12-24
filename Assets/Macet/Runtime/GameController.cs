@@ -18,6 +18,7 @@ namespace Macet
         HudView hud;
         ScreensView screens;
         StoryController story;
+        AudioSource horn;
         Image curtain;
         readonly FrameStats frames = new FrameStats();
 
@@ -40,6 +41,11 @@ namespace Macet
             story.Configure(world.gameObject, () => Session.FinishStory());
             BuildInterface();
 
+            horn = gameObject.AddComponent<AudioSource>();
+            horn.playOnAwake = false;
+            if (FindFirstObjectByType<AudioListener>() == null) gameObject.AddComponent<AudioListener>();
+            horn.clip = HornSound.Create();
+            Session.HornSounded += () => horn.Play();
             Session.PhaseChanged += OnPhase;
             Session.ProgressChanged += SaveNow;
             Session.ThrowResolved += result => world.ShowResult(result, Settings.reducedMotion);

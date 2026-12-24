@@ -464,6 +464,16 @@ for m, x, y, a in (('Rider_A', -1.75, -7.2, 176), ('Rider_B', 2.0, -7.9, 184), (
 for m, x, y, a in (('Walker_A', xl - 3.1, n0 - 2.0, 130), ('Walker_B', xl - 4.4, n0 - 2.6, 165), ('Walker_A', left(f1) - 4.5, f1 + 2.6, 20), ('Walker_B', left(f1) - 6.4, f1 + 3.3, 60), ('Walker_B', right(f1) + 4.4, f1 + 2.4, -20),
                    ('Walker_A', right(f1) + 9, f1 + 4.2, 90), ('Walker_B', -34, f1 + 3.8, 90), ('Walker_A', 31, f1 + 3.4, -90)):
     spawn(m, x, y, .165, a)
+# people who stopped to watch, along the far kerb and at the near corners
+crowd = random.Random(5)
+for i in range(46):
+    x = crowd.uniform(-34, 40)
+    if left(f1) - 3 < x < right(f1) + 3:
+        continue
+    y = f1 + crowd.choice((.8, 1.5, 2.3))
+    spawn('Walker_' + crowd.choice('CDCDB'), x, y, .165, crowd.uniform(-22, 22))
+for i in range(9):
+    spawn('Walker_' + crowd.choice('CD'), xl - 2.6 - i * .85, n0 - .9 - crowd.uniform(0, .9), .165, 180 + crowd.uniform(-25, 25))
 fur.object('Furniture', root)
 
 empty('LaneMarker', (0, 0, 0), root)

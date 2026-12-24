@@ -1,4 +1,4 @@
-"""Reduces the shoe model and exports Shoe.fbx.
+"""Reduces the shoe model and exports Shoe_Sneaker.fbx.
 Downloads are expected in the folder named by MACET_SOURCES, see README.md."""
 import os
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../..')) + '/'
@@ -18,4 +18,4 @@ bpy.context.view_layer.objects.active=q;m=q.modifiers.new('d','DECIMATE');m.rati
 c=sum((v.co for v in me.vertices),Vector())/len(me.vertices)
 # toe along -Y, centred, 1.0 scale = 30 cm
 me=q.data;me.transform(Matrix.Rotation(math.radians(-90),4,'Z')@Matrix.Translation(-c));print(q.dimensions)
-export('Shoe',[r])
+export('Shoe_Sneaker',[r])

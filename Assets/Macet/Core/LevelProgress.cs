@@ -8,6 +8,8 @@ namespace Macet.Core
         /// <summary>0 = low, 1 = medium, 2 = high.</summary>
         public int quality = 1;
         public bool reducedMotion;
+        /// <summary>Index into <see cref="ShoeType.All"/>.</summary>
+        public int shoe;
     }
 
     /// <summary>Local save. Holds no personal data.</summary>
@@ -40,6 +42,7 @@ namespace Macet.Core
             for (int i = 0; i < best.Length; i++) best[i] = Math.Max(0, best[i]);
             Data.bestScoreByLevel = best;
             if (Data.settings == null) Data.settings = new GameSettings();
+            Data.settings.shoe = Math.Max(0, Math.Min(ShoeType.All.Length - 1, Data.settings.shoe));
             Data.settings.quality = Math.Max(0, Math.Min(2, Data.settings.quality));
         }
 

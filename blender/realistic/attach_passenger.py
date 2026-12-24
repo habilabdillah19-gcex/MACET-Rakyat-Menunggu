@@ -6,7 +6,7 @@ def run(root):
     before = set(bpy.data.objects)
     bpy.ops.import_scene.fbx(filepath=str(MODELS / 'Passenger.fbx'))
     new = set(bpy.data.objects) - before
-    p = empty('Passenger_', (0, .58, .74), root)
+    p = empty('Passenger_', (0, .52, .50), root)
     for o in new:
         if o.type == 'MESH':
             me = o.data.copy()
@@ -19,7 +19,7 @@ def run(root):
     for o in new:
         bpy.data.objects.remove(o)
     p.name = 'Passenger'
-    u = empty('Umbrella', (.34, .62, 1.75), root)
+    u = empty('Umbrella', (.34, .56, 1.51), root)
     m = Mesh()
     m.tube([(0, 0, 0), (0, 0, 1.12)], .011, 'Chrome', 8)
     rows = []

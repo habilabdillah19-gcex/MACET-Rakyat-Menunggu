@@ -9,23 +9,24 @@ namespace Macet
     /// <summary>Palette and small builders for the code-made interface: circles, capsules, text.</summary>
     public static class UiKit
     {
-        public static readonly Color Ink = new Color32(11, 25, 25, 224);
-        public static readonly Color Forest = new Color32(18, 59, 48, 235);
-        public static readonly Color Mint = new Color32(90, 252, 213, 255);
-        public static readonly Color MintLight = new Color32(153, 255, 227, 255);
-        public static readonly Color OffWhite = new Color32(245, 249, 238, 255);
-        public static readonly Color Amber = new Color32(236, 198, 129, 255);
-        public static readonly Color Coral = new Color32(245, 99, 91, 255);
-        public static readonly Color Muted = new Color32(130, 169, 155, 255);
-        public static readonly Color InkText = new Color32(11, 25, 25, 255);
+        public static readonly Color Ink = new Color32(42, 16, 32, 255);
+        public static readonly Color Cream = new Color32(255, 243, 214, 255);
+        /// <summary>Panels over the 3D street. Slightly see-through.</summary>
+        public static readonly Color Panel = new Color32(255, 243, 214, 240);
+        public static readonly Color Chili = new Color32(232, 53, 43, 255);
+        public static readonly Color Marigold = new Color32(255, 194, 26, 255);
+        /// <summary>Secondary text on panels, and on the dark screens.</summary>
+        public static readonly Color Muted = new Color32(123, 92, 90, 255), MutedOnDark = new Color32(216, 190, 176, 255);
 
         const int ShapeSize = 256;
         static Sprite disc, ring;
-        static Font font;
+        static Font regular, bold, display;
 
         static Sprite Disc { get { return disc != null ? disc : disc = Shape(false); } }
         static Sprite RingSprite { get { return ring != null ? ring : ring = Shape(true); } }
-        static Font Font { get { return font != null ? font : font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"); } }
+        static Font Regular { get { return regular != null ? regular : regular = Resources.Load<Font>("Macet/Fonts/Archivo-Regular"); } }
+        static Font Bold { get { return bold != null ? bold : bold = Resources.Load<Font>("Macet/Fonts/Archivo-Bold"); } }
+        static Font DisplayFont { get { return display != null ? display : display = Resources.Load<Font>("Macet/Fonts/Bungee-Regular"); } }
 
         static Sprite Shape(bool outline)
         {
@@ -107,13 +108,12 @@ namespace Macet
         }
 
         public static Text Label(string name, Transform parent, string text, int size, Color color,
-            bool bold = true, TextAnchor align = TextAnchor.MiddleCenter)
+            bool strong = true, TextAnchor align = TextAnchor.MiddleCenter)
         {
             var label = Fill(name, parent).gameObject.AddComponent<Text>();
-            label.font = Font;
+            label.font = strong ? Bold : Regular;
             label.text = text;
             label.fontSize = size;
-            label.fontStyle = bold ? FontStyle.Bold : FontStyle.Normal;
             label.alignment = align;
             label.color = color;
             label.raycastTarget = false;
@@ -123,11 +123,18 @@ namespace Macet
             return label;
         }
 
+        /// <summary>Switches a label to the loud sign-painter font: titles, numbers and hits.</summary>
+        public static Text Display(Text label)
+        {
+            label.font = DisplayFont;
+            return label;
+        }
+
         /// <summary>Text at a fixed place inside its parent, relative to the parent's centre.</summary>
         public static Text LabelAt(string name, Transform parent, string text, int size, Color color,
-            float x, float y, float w, float h, bool bold = true, TextAnchor align = TextAnchor.MiddleCenter)
+            float x, float y, float w, float h, bool strong = true, TextAnchor align = TextAnchor.MiddleCenter)
         {
-            Text label = Label(name, parent, text, size, color, bold, align);
+            Text label = Label(name, parent, text, size, color, strong, align);
             Center(label.rectTransform, x, y, w, h);
             return label;
         }
@@ -141,8 +148,8 @@ namespace Macet
             var button = image.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
             ColorBlock colors = button.colors;
-            colors.disabledColor = new Color(0.55f, 0.6f, 0.58f, 0.6f);
-            colors.pressedColor = new Color(0.8f, 0.9f, 0.86f, 1f);
+            colors.disabledColor = new Color(0.62f, 0.55f, 0.55f, 0.6f);
+            colors.pressedColor = new Color(0.9f, 0.84f, 0.8f, 1f);
             button.colors = colors;
             Navigation none = button.navigation;
             none.mode = Navigation.Mode.None;

@@ -29,6 +29,8 @@ namespace Macet.Core
         public static readonly UiRect Objective = new UiRect(28, 204, 370, 56);
         public static readonly UiRect Shoes = new UiRect(28, 276, 370, 56);
         public static readonly UiRect Toast = new UiRect(200, 380, 500, 170);
+        /// <summary>Under the left thumb, so it can be used while the right one holds the throw.</summary>
+        public static readonly UiRect Horn = new UiRect(28, 1032, 140, 140);
         public static readonly UiRect Dialogue = new UiRect(28, 1190, 520, 84);
 
         public static readonly UiRect Minimap = new UiRect(32, 1316, 196, 196);
@@ -37,10 +39,10 @@ namespace Macet.Core
         public static readonly UiRect Throw = new UiRect(670, 1292, 200, 200);
 
         /// <summary>Elements that take taps.</summary>
-        public static readonly UiRect[] TouchTargets = { Pause, Throw };
+        public static readonly UiRect[] TouchTargets = { Pause, Horn, Throw };
         /// <summary>Elements that are always visible while playing.</summary>
         public static readonly UiRect[] Persistent =
-            { Title, Score, Level, Pause, Traffic, Objective, Shoes, Minimap, Row, Power, Throw };
+            { Title, Score, Level, Pause, Traffic, Objective, Shoes, Minimap, Row, Power, Horn, Throw };
 
         /// <summary>Invisible margin a button of this size needs on each side.</summary>
         public static float TouchMargin(float size) { return size < MinTouch ? (MinTouch - size) / 2f : 0f; }
