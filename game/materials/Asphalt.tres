@@ -1,0 +1,12 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://textures/Asphalt.jpg" id="1_2myuh"]
+[ext_resource type="Texture2D" path="res://textures/Asphalt_N.jpg" id="2_w7c1v"]
+[ext_resource type="Texture2D" path="res://textures/Asphalt_R.jpg" id="3_8h0nq"]
+
+[resource]
+resource_name = "Asphalt"
+albedo_texture = ExtResource("1_2myuh")
+roughness_texture = ExtResource("3_8h0nq")
+normal_enabled = true
+normal_texture = ExtResource("2_w7c1v")

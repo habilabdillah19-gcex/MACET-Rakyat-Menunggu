@@ -1,0 +1,425 @@
+{
+ "schemaVersion": 3,
+ "levels": [
+  {
+   "id": 1,
+   "rowLabel": "Barisan depan",
+   "newThreat": "Tahan untuk tenaga, lepas untuk melempar.",
+   "playsStory": true,
+   "distance": 12.0,
+   "speed": 3.6,
+   "speedChange": 0,
+   "bothDirections": false,
+   "convoy": 0,
+   "escorts": 0,
+   "umbrellaShare": 0,
+   "chargeSeconds": 2.0,
+   "requiredHits": 2,
+   "shoes": 6,
+   "passes": 8,
+   "mission": {
+    "kind": "combo",
+    "count": 2
+   }
+  },
+  {
+   "id": 2,
+   "rowLabel": "Barisan depan",
+   "newThreat": "Garis hijau berarti tenaganya pas.",
+   "playsStory": false,
+   "distance": 12.95,
+   "speed": 3.72,
+   "speedChange": 0,
+   "bothDirections": false,
+   "convoy": 0,
+   "escorts": 0,
+   "umbrellaShare": 0,
+   "chargeSeconds": 1.97,
+   "requiredHits": 2,
+   "shoes": 6,
+   "passes": 8,
+   "mission": {
+    "kind": "bullseye",
+    "count": 1
+   }
+  },
+  {
+   "id": 3,
+   "rowLabel": "Barisan depan",
+   "newThreat": "",
+   "playsStory": false,
+   "distance": 13.89,
+   "speed": 3.83,
+   "speedChange": 0,
+   "bothDirections": false,
+   "convoy": 0,
+   "escorts": 0,
+   "umbrellaShare": 0,
+   "chargeSeconds": 1.95,
+   "requiredHits": 2,
+   "shoes": 6,
+   "passes": 8,
+   "mission": {
+    "kind": "early",
+    "count": 3
+   }
+  },
+  {
+   "id": 4,
+   "rowLabel": "Barisan depan",
+   "newThreat": "Ada mobil pengawal. Incar SUV yang ada pejabatnya.",
+   "playsStory": false,
+   "distance": 14.84,
+   "speed": 3.95,
+   "speedChange": 0,
+   "bothDirections": false,
+   "convoy": 1,
+   "escorts": 0,
+   "umbrellaShare": 0,
+   "chargeSeconds": 1.92,
+   "requiredHits": 2,
+   "shoes": 6,
+   "passes": 8,
+   "mission": {
+    "kind": "clean",
+    "count": 1
+   }
+  },
+  {
+   "id": 5,
+   "rowLabel": "Barisan depan",
+   "newThreat": "",
+   "playsStory": false,
+   "distance": 15.79,
+   "speed": 4.06,
+   "speedChange": 0,
+   "bothDirections": false,
+   "convoy": 1,
+   "escorts": 0,
+   "umbrellaShare": 0,
+   "chargeSeconds": 1.89,
+   "requiredHits": 2,
+   "shoes": 6,
+   "passes": 8,
+   "mission": {
+    "kind": "double",
+    "count": 2
+   }
+  },
+  {
+   "id": 6,
+   "rowLabel": "Barisan tengah",
+   "newThreat": "",
+   "playsStory": false,
+   "distance": 16.74,
+   "speed": 4.18,
+   "speedChange": 0,
+   "bothDirections": false,
+   "convoy": 1,
+   "escorts": 0,
+   "umbrellaShare": 0,
+   "chargeSeconds": 1.87,
+   "requiredHits": 2,
+   "shoes": 6,
+   "passes": 8,
+   "mission": {
+    "kind": "combo",
+    "count": 2
+   }
+  },
+  {
+   "id": 7,
+   "rowLabel": "Barisan tengah",
+   "newThreat": "Emosi Warga penuh? Bunyikan klakson!",
+   "playsStory": false,
+   "distance": 17.68,
+   "speed": 4.29,
+   "speedChange": 0,
+   "bothDirections": false,
+   "convoy": 1,
+   "escorts": 0,
+   "umbrellaShare": 0,
+   "chargeSeconds": 1.84,
+   "requiredHits": 3,
+   "shoes": 7,
+   "passes": 9,
+   "mission": {
+    "kind": "crowd",
+    "count": 1
+   }
+  },
+  {
+   "id": 8,
+   "rowLabel": "Barisan tengah",
+   "newThreat": "Rombongan bisa datang dari dua arah.",
+   "playsStory": false,
+   "distance": 18.63,
+   "speed": 4.41,
+   "speedChange": 0,
+   "bothDirections": true,
+   "convoy": 1,
+   "escorts": 0,
+   "umbrellaShare": 0,
+   "chargeSeconds": 1.82,
+   "requiredHits": 3,
+   "shoes": 7,
+   "passes": 9,
+   "mission": {
+    "kind": "bullseye",
+    "count": 2
+   }
+  },
+  {
+   "id": 9,
+   "rowLabel": "Barisan tengah",
+   "newThreat": "",
+   "playsStory": false,
+   "distance": 19.58,
+   "speed": 4.53,
+   "speedChange": 0,
+   "bothDirections": true,
+   "convoy": 1,
+   "escorts": 0,
+   "umbrellaShare": 0,
+   "chargeSeconds": 1.79,
+   "requiredHits": 3,
+   "shoes": 7,
+   "passes": 9,
+   "mission": {
+    "kind": "early",
+    "count": 5
+   }
+  },
+  {
+   "id": 10,
+   "rowLabel": "Barisan tengah",
+   "newThreat": "",
+   "playsStory": false,
+   "distance": 20.53,
+   "speed": 4.64,
+   "speedChange": 0,
+   "bothDirections": true,
+   "convoy": 1,
+   "escorts": 0,
+   "umbrellaShare": 0,
+   "chargeSeconds": 1.76,
+   "requiredHits": 3,
+   "shoes": 7,
+   "passes": 9,
+   "mission": {
+    "kind": "clean",
+    "count": 1
+   }
+  },
+  {
+   "id": 11,
+   "rowLabel": "Barisan tengah",
+   "newThreat": "Ajudan membuka payung. Tunggu payungnya turun.",
+   "playsStory": true,
+   "distance": 21.47,
+   "speed": 4.76,
+   "speedChange": 0,
+   "bothDirections": true,
+   "convoy": 1,
+   "escorts": 0,
+   "umbrellaShare": 0.15,
+   "chargeSeconds": 1.74,
+   "requiredHits": 4,
+   "shoes": 7,
+   "passes": 9,
+   "mission": {
+    "kind": "umbrella",
+    "count": 1
+   }
+  },
+  {
+   "id": 12,
+   "rowLabel": "Barisan tengah",
+   "newThreat": "",
+   "playsStory": false,
+   "distance": 22.42,
+   "speed": 4.87,
+   "speedChange": 0,
+   "bothDirections": true,
+   "convoy": 2,
+   "escorts": 0,
+   "umbrellaShare": 0.165,
+   "chargeSeconds": 1.71,
+   "requiredHits": 4,
+   "shoes": 7,
+   "passes": 9,
+   "mission": {
+    "kind": "combo",
+    "count": 3
+   }
+  },
+  {
+   "id": 13,
+   "rowLabel": "Barisan tengah",
+   "newThreat": "",
+   "playsStory": false,
+   "distance": 23.37,
+   "speed": 4.99,
+   "speedChange": 0,
+   "bothDirections": true,
+   "convoy": 2,
+   "escorts": 0,
+   "umbrellaShare": 0.18,
+   "chargeSeconds": 1.68,
+   "requiredHits": 4,
+   "shoes": 7,
+   "passes": 9,
+   "mission": {
+    "kind": "crowd",
+    "count": 1
+   }
+  },
+  {
+   "id": 14,
+   "rowLabel": "Barisan tengah",
+   "newThreat": "Motor pengawal ikut di sisi depan. Jangan melempar terlalu rendah.",
+   "playsStory": false,
+   "distance": 24.32,
+   "speed": 5.11,
+   "speedChange": 0,
+   "bothDirections": true,
+   "convoy": 2,
+   "escorts": 1,
+   "umbrellaShare": 0.195,
+   "chargeSeconds": 1.66,
+   "requiredHits": 4,
+   "shoes": 7,
+   "passes": 9,
+   "mission": {
+    "kind": "double",
+    "count": 2
+   }
+  },
+  {
+   "id": 15,
+   "rowLabel": "Barisan tengah",
+   "newThreat": "",
+   "playsStory": false,
+   "distance": 25.26,
+   "speed": 5.22,
+   "speedChange": 0,
+   "bothDirections": true,
+   "convoy": 2,
+   "escorts": 1,
+   "umbrellaShare": 0.21,
+   "chargeSeconds": 1.63,
+   "requiredHits": 5,
+   "shoes": 10,
+   "passes": 12,
+   "mission": {
+    "kind": "umbrella",
+    "count": 2
+   }
+  },
+  {
+   "id": 16,
+   "rowLabel": "Barisan belakang",
+   "newThreat": "",
+   "playsStory": false,
+   "distance": 26.21,
+   "speed": 5.34,
+   "speedChange": 0,
+   "bothDirections": true,
+   "convoy": 2,
+   "escorts": 1,
+   "umbrellaShare": 0.225,
+   "chargeSeconds": 1.61,
+   "requiredHits": 5,
+   "shoes": 10,
+   "passes": 12,
+   "mission": {
+    "kind": "bullseye",
+    "count": 2
+   }
+  },
+  {
+   "id": 17,
+   "rowLabel": "Barisan belakang",
+   "newThreat": "Rombongan mulai mengubah kecepatan.",
+   "playsStory": false,
+   "distance": 27.16,
+   "speed": 5.45,
+   "speedChange": 0.08,
+   "bothDirections": true,
+   "convoy": 2,
+   "escorts": 1,
+   "umbrellaShare": 0.24,
+   "chargeSeconds": 1.58,
+   "requiredHits": 6,
+   "shoes": 11,
+   "passes": 13,
+   "mission": {
+    "kind": "combo",
+    "count": 3
+   }
+  },
+  {
+   "id": 18,
+   "rowLabel": "Barisan belakang",
+   "newThreat": "",
+   "playsStory": false,
+   "distance": 28.11,
+   "speed": 5.57,
+   "speedChange": 0.1,
+   "bothDirections": true,
+   "convoy": 2,
+   "escorts": 1,
+   "umbrellaShare": 0.255,
+   "chargeSeconds": 1.55,
+   "requiredHits": 6,
+   "shoes": 11,
+   "passes": 13,
+   "mission": {
+    "kind": "early",
+    "count": 9
+   }
+  },
+  {
+   "id": 19,
+   "rowLabel": "Barisan belakang",
+   "newThreat": "",
+   "playsStory": false,
+   "distance": 29.05,
+   "speed": 5.68,
+   "speedChange": 0.12,
+   "bothDirections": true,
+   "convoy": 2,
+   "escorts": 2,
+   "umbrellaShare": 0.27,
+   "chargeSeconds": 1.53,
+   "requiredHits": 5,
+   "shoes": 11,
+   "passes": 13,
+   "mission": {
+    "kind": "crowd",
+    "count": 1
+   }
+  },
+  {
+   "id": 20,
+   "rowLabel": "Barisan belakang",
+   "newThreat": "",
+   "playsStory": false,
+   "distance": 30.0,
+   "speed": 5.8,
+   "speedChange": 0.14,
+   "bothDirections": true,
+   "convoy": 2,
+   "escorts": 2,
+   "umbrellaShare": 0.285,
+   "chargeSeconds": 1.5,
+   "requiredHits": 5,
+   "shoes": 11,
+   "passes": 13,
+   "mission": {
+    "kind": "combo",
+    "count": 3
+   }
+  }
+ ]
+}

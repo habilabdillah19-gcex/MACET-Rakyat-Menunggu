@@ -1,0 +1,80 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GODOT: 4.8-stable
+  TEMPLATES: 4.8.stable
+  DOWNLOAD: https://github.com/godotengine/godot/releases/download
+
+jobs:
+  game:
+    name: Tests and debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/cache@v6
+        id: godot
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT }}
+      - name: Download Godot
+        if: steps.godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot
+          curl -sSfL "$DOWNLOAD/$GODOT/Godot_v${GODOT}_linux.x86_64.zip" -o editor.zip
+          curl -sSfL "$DOWNLOAD/$GODOT/Godot_v${GODOT}_export_templates.tpz" -o templates.zip
+          unzip -q editor.zip -d ~/godot
+          unzip -q -j templates.zip templates/android_debug.apk templates/version.txt -d ~/godot
+          rm editor.zip templates.zip
+
+      - name: Set up Godot and the Android tools
+        run: |
+          sudo ln -s ~/godot/Godot_v${GODOT}_linux.x86_64 /usr/local/bin/godot
+          mkdir -p ~/.local/share/godot/export_templates/$TEMPLATES ~/.config/godot
+          cp ~/godot/android_debug.apk ~/godot/version.txt ~/.local/share/godot/export_templates/$TEMPLATES/
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;36.1.0" "platforms;android-36" > /dev/null
+          # A throwaway key: debug builds only need some signature.
+          keytool -genkeypair -keystore "$RUNNER_TEMP/debug.keystore" -storepass android -keypass android \
+            -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          cat > ~/.config/godot/editor_settings-4.8.tres <<END
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/java_sdk_path = "$JAVA_HOME_17_X64"
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/debug_keystore = "$RUNNER_TEMP/debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          END
+
+      - name: Import models and textures
+        run: godot --headless --path game --import
+
+      - name: Tests
+        run: godot --headless --path game --script res://tests/run.gd
+
+      - name: Export the APK
+        run: |
+          mkdir -p game/build
+          godot --headless --path game --export-debug Android build/Nimpuk-Nimpuk-debug.apk
+          "$ANDROID_HOME/build-tools/36.1.0/apksigner" verify game/build/Nimpuk-Nimpuk-debug.apk
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Nimpuk-Nimpuk-debug-apk
+          path: game/build/Nimpuk-Nimpuk-debug.apk
+          if-no-files-found: error

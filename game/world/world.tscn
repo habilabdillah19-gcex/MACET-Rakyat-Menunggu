@@ -1,0 +1,113 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/world.gd" id="1_ai45w"]
+[ext_resource type="PackedScene" path="res://world/street.tscn" id="2_4papg"]
+[ext_resource type="Texture2D" path="res://textures/Sky.hdr" id="3_fyhu2"]
+[ext_resource type="Script" path="res://world/round_view.gd" id="4_ov2xu"]
+[ext_resource type="Script" path="res://world/street_camera.gd" id="5_mad0u"]
+[ext_resource type="PackedScene" path="res://models/Cockpit.glb" id="6_ocfjn"]
+[ext_resource type="Script" path="res://world/story_stage.gd" id="7_dqqhb"]
+[ext_resource type="PackedScene" path="res://models/Car_Target.glb" id="8_b2suy"]
+
+[sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_h8lre"]
+panorama = ExtResource("3_fyhu2")
+energy_multiplier = 1.15
+
+[sub_resource type="Sky" id="Sky_ysn08"]
+sky_material = SubResource("PanoramaSkyMaterial_h8lre")
+
+[sub_resource type="Environment" id="Environment_m0cxt"]
+background_mode = 2
+sky = SubResource("Sky_ysn08")
+sky_rotation = Vector3(0, -1.5707964, 0)
+ambient_light_source = 3
+ambient_light_energy = 0.6
+reflected_light_source = 2
+tonemap_mode = 3
+adjustment_enabled = true
+adjustment_contrast = 1.08
+adjustment_saturation = 1.1
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.76, 0.81, 0.86, 1)
+fog_density = 0.85
+fog_sky_affect = 0.0
+fog_depth_begin = 60.0
+fog_depth_end = 1100.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_j34ew"]
+shading_mode = 0
+vertex_color_use_as_albedo = true
+billboard_mode = 3
+billboard_keep_scale = true
+
+[sub_resource type="QuadMesh" id="QuadMesh_p2iis"]
+material = SubResource("StandardMaterial3D_j34ew")
+
+[sub_resource type="Gradient" id="Gradient_aysyn"]
+colors = PackedColorArray(1, 0.76, 0.1, 1, 0.91, 0.21, 0.17, 1)
+
+[node name="World" type="Node3D" unique_id=1171010448]
+script = ExtResource("1_ai45w")
+
+[node name="Street" type="Node3D" parent="." unique_id=1550108746 instance=ExtResource("2_4papg")]
+
+[node name="Environment" type="WorldEnvironment" parent="." unique_id=1764861203]
+environment = SubResource("Environment_m0cxt")
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=2017050585]
+transform = Transform3D(0.7348035, 0.50234115, -0.45576012, 0, 0.67193496, 0.7406102, 0.6782801, -0.5442029, 0.49374014, -10, 16, 10)
+light_color = Color(1, 0.95, 0.87, 1)
+light_energy = 0.95
+shadow_enabled = true
+shadow_opacity = 0.9
+directional_shadow_mode = 1
+directional_shadow_max_distance = 50.0
+
+[node name="RoundView" type="Node3D" parent="." unique_id=1805332644]
+script = ExtResource("4_ov2xu")
+
+[node name="Camera" type="Camera3D" parent="RoundView" unique_id=1733603009]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 12)
+current = true
+fov = 58.0
+near = 0.1
+far = 800.0
+script = ExtResource("5_mad0u")
+
+[node name="Cockpit" type="Node3D" parent="RoundView" unique_id=1367883885 instance=ExtResource("6_ocfjn")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 12)
+
+[node name="Impact" type="CPUParticles3D" parent="RoundView" unique_id=952080051]
+cast_shadow = 0
+emitting = false
+amount = 28
+lifetime = 0.7
+one_shot = true
+explosiveness = 1.0
+lifetime_randomness = 0.55
+mesh = SubResource("QuadMesh_p2iis")
+emission_shape = 1
+emission_sphere_radius = 0.12
+direction = Vector3(0, 1, 0)
+spread = 180.0
+gravity = Vector3(0, -7.8, 0)
+initial_velocity_min = 1.5
+initial_velocity_max = 4.5
+scale_amount_min = 0.05
+scale_amount_max = 0.16
+color_initial_ramp = SubResource("Gradient_aysyn")
+
+[node name="Story" type="Node3D" parent="." unique_id=2085293082]
+visible = false
+script = ExtResource("7_dqqhb")
+
+[node name="Camera" type="Camera3D" parent="Story" unique_id=1023853939]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 6.6)
+fov = 58.0
+near = 0.1
+far = 800.0
+script = ExtResource("5_mad0u")
+
+[node name="Car" type="Node3D" parent="Story" unique_id=395964854 instance=ExtResource("8_b2suy")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0, 0)

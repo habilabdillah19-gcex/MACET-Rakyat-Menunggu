@@ -1,0 +1,16 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://textures/Leaves.png" id="1_jvb44"]
+
+[resource]
+resource_name = "Leaves"
+transparency = 2
+alpha_scissor_threshold = 0.45
+alpha_antialiasing_mode = 1
+alpha_antialiasing_edge = 0.3
+cull_mode = 2
+albedo_color = Color(0.7977378, 0.86504203, 0.7611122, 1)
+albedo_texture = ExtResource("1_jvb44")
+roughness = 0.75
+backlight_enabled = true
+backlight = Color(0.16, 0.22, 0.05, 1)

@@ -1,0 +1,6 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "Rubber"
+albedo_color = Color(0.1428257, 0.1428257, 0.1428257, 1)
+roughness = 0.82

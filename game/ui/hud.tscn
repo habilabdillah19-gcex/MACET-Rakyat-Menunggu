@@ -1,0 +1,717 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://ui/theme.tres" id="1_1v5rv"]
+[ext_resource type="Script" path="res://ui/hud.gd" id="2_q43x7"]
+[ext_resource type="Script" path="res://ui/hit_burst.gd" id="3_srpbi"]
+[ext_resource type="Script" path="res://ui/fit_label.gd" id="4_spcu4"]
+[ext_resource type="Texture2D" path="res://ui/minimap.png" id="5_ff8ar"]
+[ext_resource type="Script" path="res://ui/hold_button.gd" id="6_m0eg6"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_b00kl"]
+content_margin_left = 18.0
+content_margin_top = 0.0
+content_margin_right = 18.0
+content_margin_bottom = 0.0
+bg_color = Color(1, 0.9529412, 0.8392157, 0.9411765)
+corner_radius_top_left = 200
+corner_radius_top_right = 200
+corner_radius_bottom_right = 200
+corner_radius_bottom_left = 200
+corner_detail = 20
+expand_margin_left = -12.0
+expand_margin_top = -12.0
+expand_margin_right = -12.0
+expand_margin_bottom = -12.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_so1yu"]
+content_margin_left = 18.0
+content_margin_top = 0.0
+content_margin_right = 18.0
+content_margin_bottom = 0.0
+bg_color = Color(0.86, 0.8195294, 0.7217255, 0.9411765)
+corner_radius_top_left = 200
+corner_radius_top_right = 200
+corner_radius_bottom_right = 200
+corner_radius_bottom_left = 200
+corner_detail = 20
+expand_margin_left = -12.0
+expand_margin_top = -12.0
+expand_margin_right = -12.0
+expand_margin_bottom = -12.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_65xic"]
+content_margin_left = 18.0
+content_margin_top = 0.0
+content_margin_right = 18.0
+content_margin_bottom = 0.0
+bg_color = Color(1, 0.9529412, 0.8392157, 0.9411765)
+corner_radius_top_left = 200
+corner_radius_top_right = 200
+corner_radius_bottom_right = 200
+corner_radius_bottom_left = 200
+corner_detail = 20
+expand_margin_left = -12.0
+expand_margin_top = -12.0
+expand_margin_right = -12.0
+expand_margin_bottom = -12.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mp5xd"]
+content_margin_left = 18.0
+content_margin_top = 0.0
+content_margin_right = 18.0
+content_margin_bottom = 0.0
+bg_color = Color(0.86, 0.8195294, 0.7217255, 0.9411765)
+corner_radius_top_left = 200
+corner_radius_top_right = 200
+corner_radius_bottom_right = 200
+corner_radius_bottom_left = 200
+corner_detail = 20
+expand_margin_left = -12.0
+expand_margin_top = -12.0
+expand_margin_right = -12.0
+expand_margin_bottom = -12.0
+
+[node name="Hud" type="Control" unique_id=1567367013]
+layout_mode = 3
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme = ExtResource("1_1v5rv")
+script = ExtResource("2_q43x7")
+
+[node name="Top" type="Control" parent="." unique_id=870078041]
+anchors_preset = 0
+offset_right = 900.0
+offset_bottom = 900.0
+mouse_filter = 2
+
+[node name="Title" type="Panel" parent="Top" unique_id=47514464]
+layout_mode = 0
+offset_left = 28.0
+offset_top = 28.0
+offset_right = 468.0
+offset_bottom = 112.0
+pivot_offset = Vector2(220, 42)
+mouse_filter = 2
+
+[node name="Badge" type="Panel" parent="Top/Title" unique_id=1135084860]
+layout_mode = 0
+offset_left = 14.0
+offset_top = 14.0
+offset_right = 70.0
+offset_bottom = 70.0
+pivot_offset = Vector2(28, 28)
+mouse_filter = 2
+theme_type_variation = &"Red"
+
+[node name="Mark" type="Label" parent="Top/Title/Badge" unique_id=372275055]
+layout_mode = 0
+offset_right = 56.0
+offset_bottom = 56.0
+theme_override_font_sizes/font_size = 38
+theme_override_colors/font_color = Color(1, 0.9529412, 0.8392157, 1)
+text = "!"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("4_spcu4")
+largest = 38
+
+[node name="Name" type="Label" parent="Top/Title" unique_id=1674517562]
+layout_mode = 0
+offset_left = 84.0
+offset_top = 14.0
+offset_right = 428.0
+offset_bottom = 70.0
+theme_type_variation = &"Display"
+theme_override_font_sizes/font_size = 32
+theme_override_colors/font_color = Color(0.9098039, 0.20784314, 0.16862746, 1)
+text = "Nimpuk-Nimpuk"
+vertical_alignment = 1
+script = ExtResource("4_spcu4")
+largest = 32
+
+[node name="ScorePill" type="Panel" parent="Top" unique_id=1265241224]
+layout_mode = 0
+offset_left = 482.0
+offset_top = 28.0
+offset_right = 646.0
+offset_bottom = 112.0
+pivot_offset = Vector2(82, 42)
+mouse_filter = 2
+
+[node name="Caption" type="Label" parent="Top/ScorePill" unique_id=969890460]
+layout_mode = 0
+offset_left = 17.0
+offset_top = 8.0
+offset_right = 147.0
+offset_bottom = 32.0
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.48235294, 0.36078432, 0.3529412, 1)
+text = "SKOR"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("4_spcu4")
+largest = 18
+
+[node name="Score" type="Label" parent="Top/ScorePill" unique_id=636576151]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 17.0
+offset_top = 30.0
+offset_right = 147.0
+offset_bottom = 74.0
+theme_type_variation = &"Display"
+theme_override_font_sizes/font_size = 34
+theme_override_colors/font_color = Color(0.9098039, 0.20784314, 0.16862746, 1)
+text = "0"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("4_spcu4")
+largest = 34
+
+[node name="LevelDisc" type="Panel" parent="Top" unique_id=1299990523]
+layout_mode = 0
+offset_left = 660.0
+offset_top = 26.0
+offset_right = 748.0
+offset_bottom = 114.0
+pivot_offset = Vector2(44, 44)
+mouse_filter = 2
+
+[node name="Ring" type="Panel" parent="Top/LevelDisc" unique_id=577642230]
+self_modulate = Color(0.9098039, 0.20784314, 0.16862746, 1)
+layout_mode = 0
+offset_right = 88.0
+offset_bottom = 88.0
+pivot_offset = Vector2(44, 44)
+mouse_filter = 2
+theme_type_variation = &"Ring"
+
+[node name="Caption" type="Label" parent="Top/LevelDisc" unique_id=2087027784]
+layout_mode = 0
+offset_left = 14.0
+offset_top = 15.0
+offset_right = 74.0
+offset_bottom = 38.0
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.48235294, 0.36078432, 0.3529412, 1)
+text = "LV"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("4_spcu4")
+largest = 16
+
+[node name="Level" type="Label" parent="Top/LevelDisc" unique_id=1716594702]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 14.0
+offset_top = 33.0
+offset_right = 74.0
+offset_bottom = 71.0
+theme_type_variation = &"Display"
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(0.16470589, 0.0627451, 0.1254902, 1)
+text = "01"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("4_spcu4")
+largest = 28
+
+[node name="Pause" type="Button" parent="Top" unique_id=1040539709]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 764.0
+offset_top = 8.0
+offset_right = 884.0
+offset_bottom = 128.0
+focus_mode = 0
+theme_type_variation = &"PanelButton"
+theme_override_styles/normal = SubResource("StyleBoxFlat_b00kl")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_so1yu")
+theme_override_styles/hover = SubResource("StyleBoxFlat_65xic")
+theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_mp5xd")
+
+[node name="Bar1" type="Panel" parent="Top/Pause" unique_id=1922865569]
+layout_mode = 0
+offset_left = 45.0
+offset_top = 42.0
+offset_right = 55.0
+offset_bottom = 78.0
+pivot_offset = Vector2(5, 18)
+mouse_filter = 2
+theme_type_variation = &"Dark"
+
+[node name="Bar3" type="Panel" parent="Top/Pause" unique_id=1716129241]
+layout_mode = 0
+offset_left = 65.0
+offset_top = 42.0
+offset_right = 75.0
+offset_bottom = 78.0
+pivot_offset = Vector2(5, 18)
+mouse_filter = 2
+theme_type_variation = &"Dark"
+
+[node name="Traffic" type="Panel" parent="Top" unique_id=1520691744]
+layout_mode = 0
+offset_left = 28.0
+offset_top = 132.0
+offset_right = 398.0
+offset_bottom = 188.0
+pivot_offset = Vector2(185, 28)
+mouse_filter = 2
+
+[node name="Lamp" type="Panel" parent="Top/Traffic" unique_id=626342034]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 19.0
+offset_right = 42.0
+offset_bottom = 37.0
+pivot_offset = Vector2(9, 9)
+mouse_filter = 2
+theme_type_variation = &"Red"
+
+[node name="TrafficText" type="Label" parent="Top/Traffic" unique_id=2114127807]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 53.0
+offset_top = 6.0
+offset_right = 349.0
+offset_bottom = 50.0
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.16470589, 0.0627451, 0.1254902, 1)
+text = "Lalu lintas berhenti"
+vertical_alignment = 1
+script = ExtResource("4_spcu4")
+largest = 26
+
+[node name="ObjectivePill" type="Panel" parent="Top" unique_id=32032986]
+layout_mode = 0
+offset_left = 28.0
+offset_top = 204.0
+offset_right = 398.0
+offset_bottom = 260.0
+pivot_offset = Vector2(185, 28)
+mouse_filter = 2
+
+[node name="Objective" type="Label" parent="Top/ObjectivePill" unique_id=165761020]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 20.0
+offset_top = 6.0
+offset_right = 350.0
+offset_bottom = 50.0
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.16470589, 0.0627451, 0.1254902, 1)
+text = "Kena 0 dari 3"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("4_spcu4")
+largest = 26
+
+[node name="ShoesPill" type="Panel" parent="Top" unique_id=2087999358]
+layout_mode = 0
+offset_left = 28.0
+offset_top = 276.0
+offset_right = 398.0
+offset_bottom = 332.0
+pivot_offset = Vector2(185, 28)
+mouse_filter = 2
+
+[node name="Shoes" type="Label" parent="Top/ShoesPill" unique_id=1032065129]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 20.0
+offset_top = 6.0
+offset_right = 350.0
+offset_bottom = 50.0
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.9098039, 0.20784314, 0.16862746, 1)
+text = "Sneakers 5"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("4_spcu4")
+largest = 26
+
+[node name="Anger" type="Panel" parent="Top" unique_id=1429604653]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 414.0
+offset_top = 132.0
+offset_right = 872.0
+offset_bottom = 188.0
+pivot_offset = Vector2(229, 28)
+mouse_filter = 2
+
+[node name="Track" type="Panel" parent="Top/Anger" unique_id=1030472876]
+self_modulate = Color(0.16470589, 0.0627451, 0.1254902, 0.14)
+layout_mode = 0
+offset_left = 6.0
+offset_top = 6.0
+offset_right = 452.0
+offset_bottom = 50.0
+pivot_offset = Vector2(223, 22)
+mouse_filter = 2
+theme_type_variation = &"Tint"
+
+[node name="AngerFill" type="Panel" parent="Top/Anger" unique_id=1970330185]
+unique_name_in_owner = true
+self_modulate = Color(1, 0.7607843, 0.101960786, 1)
+layout_mode = 0
+offset_left = 6.0
+offset_top = 6.0
+offset_right = 452.0
+offset_bottom = 50.0
+pivot_offset = Vector2(223, 22)
+mouse_filter = 2
+theme_type_variation = &"Tint"
+
+[node name="AngerText" type="Label" parent="Top/Anger" unique_id=1560371309]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 20.0
+offset_top = 6.0
+offset_right = 438.0
+offset_bottom = 50.0
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.16470589, 0.0627451, 0.1254902, 1)
+text = "Emosi warga"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("4_spcu4")
+largest = 24
+
+[node name="MissionPill" type="Panel" parent="Top" unique_id=761742558]
+layout_mode = 0
+offset_left = 414.0
+offset_top = 204.0
+offset_right = 872.0
+offset_bottom = 260.0
+pivot_offset = Vector2(229, 28)
+mouse_filter = 2
+
+[node name="Mission" type="Label" parent="Top/MissionPill" unique_id=934627272]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 20.0
+offset_top = 6.0
+offset_right = 438.0
+offset_bottom = 50.0
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.16470589, 0.0627451, 0.1254902, 1)
+text = "Beruntun 0/2"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("4_spcu4")
+largest = 26
+
+[node name="Toast" type="Panel" parent="Top" unique_id=730131157]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 200.0
+offset_top = 380.0
+offset_right = 700.0
+offset_bottom = 550.0
+pivot_offset = Vector2(250, 85)
+mouse_filter = 2
+
+[node name="ToastTitle" type="Label" parent="Top/Toast" unique_id=1134403952]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 20.0
+offset_top = 19.0
+offset_right = 480.0
+offset_bottom = 103.0
+theme_type_variation = &"Display"
+theme_override_font_sizes/font_size = 52
+theme_override_colors/font_color = Color(0.16470589, 0.0627451, 0.1254902, 1)
+text = "Kurang kuat"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("4_spcu4")
+largest = 52
+
+[node name="ToastNote" type="Label" parent="Top/Toast" unique_id=1354411270]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 20.0
+offset_top = 109.0
+offset_right = 480.0
+offset_bottom = 153.0
+theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(0.16470589, 0.0627451, 0.1254902, 1)
+text = "Tahan lebih lama"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("4_spcu4")
+
+[node name="HitBurst" type="Control" parent="Top" unique_id=1341850273]
+unique_name_in_owner = true
+anchors_preset = 0
+offset_left = 200.0
+offset_top = 380.0
+offset_right = 700.0
+offset_bottom = 550.0
+mouse_filter = 2
+script = ExtResource("3_srpbi")
+
+[node name="Bottom" type="Control" parent="." unique_id=899363110]
+layout_mode = 1
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -700.0
+offset_right = 900.0
+mouse_filter = 2
+
+[node name="Minimap" type="TextureRect" parent="Bottom" unique_id=202383918]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 32.0
+offset_top = 416.0
+offset_right = 228.0
+offset_bottom = 612.0
+mouse_filter = 2
+texture = ExtResource("5_ff8ar")
+expand_mode = 1
+
+[node name="Ring" type="Panel" parent="Bottom/Minimap" unique_id=2014975760]
+self_modulate = Color(1, 0.9529412, 0.8392157, 1)
+layout_mode = 0
+offset_right = 196.0
+offset_bottom = 196.0
+pivot_offset = Vector2(98, 98)
+mouse_filter = 2
+theme_type_variation = &"Ring"
+
+[node name="Halo" type="Panel" parent="Bottom/Minimap" unique_id=2021723711]
+unique_name_in_owner = true
+self_modulate = Color(0.1, 0.45, 0.91, 0.22)
+layout_mode = 0
+offset_left = 76.0
+offset_top = 100.0
+offset_right = 120.0
+offset_bottom = 144.0
+pivot_offset = Vector2(22, 22)
+mouse_filter = 2
+theme_type_variation = &"Tint"
+
+[node name="Dot" type="Panel" parent="Bottom/Minimap" unique_id=1279061091]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 85.0
+offset_top = 109.0
+offset_right = 111.0
+offset_bottom = 135.0
+pivot_offset = Vector2(13, 13)
+mouse_filter = 2
+theme_type_variation = &"Tint"
+
+[node name="Blue" type="Panel" parent="Bottom/Minimap/Dot" unique_id=9127791]
+self_modulate = Color(0.101960786, 0.4509804, 0.9098039, 1)
+layout_mode = 0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 22.0
+offset_bottom = 22.0
+pivot_offset = Vector2(9, 9)
+mouse_filter = 2
+theme_type_variation = &"Tint"
+
+[node name="RowPill" type="Panel" parent="Bottom" unique_id=1276866234]
+layout_mode = 0
+offset_left = 246.0
+offset_top = 470.0
+offset_right = 546.0
+offset_bottom = 558.0
+pivot_offset = Vector2(150, 44)
+mouse_filter = 2
+
+[node name="Caption" type="Label" parent="Bottom/RowPill" unique_id=593436641]
+layout_mode = 0
+offset_left = 25.0
+offset_top = 12.0
+offset_right = 275.0
+offset_bottom = 36.0
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.9098039, 0.20784314, 0.16862746, 1)
+text = "POSISI ANDA"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("4_spcu4")
+largest = 18
+
+[node name="Row" type="Label" parent="Bottom/RowPill" unique_id=521228473]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 19.0
+offset_top = 39.0
+offset_right = 281.0
+offset_bottom = 77.0
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(0.16470589, 0.0627451, 0.1254902, 1)
+text = "Baris depan"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("4_spcu4")
+largest = 28
+
+[node name="Power" type="Panel" parent="Bottom" unique_id=1457626644]
+layout_mode = 0
+offset_left = 816.0
+offset_top = -28.0
+offset_right = 872.0
+offset_bottom = 364.0
+pivot_offset = Vector2(28, 196)
+mouse_filter = 2
+
+[node name="PowerFill" type="Panel" parent="Bottom/Power" unique_id=643810741]
+unique_name_in_owner = true
+self_modulate = Color(1, 0.7607843, 0.101960786, 1)
+layout_mode = 0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 48.0
+offset_bottom = 384.0
+mouse_filter = 2
+theme_type_variation = &"Tint"
+
+[node name="PowerMark" type="Panel" parent="Bottom/Power" unique_id=1840696077]
+unique_name_in_owner = true
+layout_mode = 0
+offset_top = 380.0
+offset_right = 56.0
+offset_bottom = 388.0
+pivot_offset = Vector2(28, 4)
+mouse_filter = 2
+theme_type_variation = &"Dark"
+
+[node name="Throw" type="Panel" parent="Bottom" unique_id=1666300298]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 670.0
+offset_top = 392.0
+offset_right = 870.0
+offset_bottom = 592.0
+pivot_offset = Vector2(100, 100)
+theme_type_variation = &"Red"
+script = ExtResource("6_m0eg6")
+
+[node name="ThrowRing" type="Panel" parent="Bottom/Throw" unique_id=477937120]
+unique_name_in_owner = true
+self_modulate = Color(1, 0.7607843, 0.101960786, 1)
+layout_mode = 0
+offset_right = 200.0
+offset_bottom = 200.0
+pivot_offset = Vector2(100, 100)
+mouse_filter = 2
+theme_type_variation = &"Ring"
+
+[node name="ThrowText" type="Label" parent="Bottom/Throw" unique_id=731214782]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 15.0
+offset_top = 61.0
+offset_right = 185.0
+offset_bottom = 115.0
+theme_override_font_sizes/font_size = 38
+theme_override_colors/font_color = Color(1, 0.9529412, 0.8392157, 1)
+text = "Lempar"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("4_spcu4")
+largest = 38
+
+[node name="Hint" type="Label" parent="Bottom/Throw" unique_id=515603789]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 114.0
+offset_right = 180.0
+offset_bottom = 146.0
+theme_type_variation = &"Plain"
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(1, 0.9529412, 0.8392157, 1)
+text = "tahan, lepas"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("4_spcu4")
+largest = 22
+
+[node name="Horn" type="Panel" parent="Bottom" unique_id=1048765427]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 28.0
+offset_top = 132.0
+offset_right = 168.0
+offset_bottom = 272.0
+pivot_offset = Vector2(70, 70)
+theme_type_variation = &"Yellow"
+script = ExtResource("6_m0eg6")
+
+[node name="HornRing" type="Panel" parent="Bottom/Horn" unique_id=627722228]
+unique_name_in_owner = true
+self_modulate = Color(1, 0.9529412, 0.8392157, 1)
+layout_mode = 0
+offset_right = 140.0
+offset_bottom = 140.0
+pivot_offset = Vector2(70, 70)
+mouse_filter = 2
+theme_type_variation = &"Ring"
+
+[node name="HornText" type="Label" parent="Bottom/Horn" unique_id=776007500]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 8.0
+offset_top = 37.0
+offset_right = 132.0
+offset_bottom = 75.0
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.16470589, 0.0627451, 0.1254902, 1)
+text = "Klakson"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("4_spcu4")
+largest = 26
+
+[node name="HornNote" type="Label" parent="Bottom/Horn" unique_id=1878147560]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 9.0
+offset_top = 74.0
+offset_right = 131.0
+offset_bottom = 106.0
+theme_type_variation = &"Plain"
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.16470589, 0.0627451, 0.1254902, 1)
+text = "bikin kaget"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("4_spcu4")
+largest = 20
+
+[node name="Answer" type="Panel" parent="Bottom" unique_id=1945367791]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 28.0
+offset_top = 290.0
+offset_right = 548.0
+offset_bottom = 374.0
+pivot_offset = Vector2(260, 42)
+mouse_filter = 2
+
+[node name="AnswerText" type="Label" parent="Bottom/Answer" unique_id=497527339]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 30.0
+offset_top = 6.0
+offset_right = 490.0
+offset_bottom = 78.0
+theme_type_variation = &"Plain"
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.9098039, 0.20784314, 0.16862746, 1)
+text = "Pejabat: “Itu bukan sepatu, itu aspirasi.”"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+script = ExtResource("4_spcu4")
+largest = 26

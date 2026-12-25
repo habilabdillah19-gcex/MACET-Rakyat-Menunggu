@@ -1,0 +1,13 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://textures/Facade_DarkGlass.jpg" id="1_hv30p"]
+[ext_resource type="Texture2D" path="res://textures/Facade_DarkGlass_N.jpg" id="2_dutuq"]
+[ext_resource type="Texture2D" path="res://textures/Facade_DarkGlass_R.jpg" id="3_c675n"]
+
+[resource]
+resource_name = "Facade DarkGlass"
+albedo_texture = ExtResource("1_hv30p")
+metallic = 0.25
+roughness_texture = ExtResource("3_c675n")
+normal_enabled = true
+normal_texture = ExtResource("2_dutuq")

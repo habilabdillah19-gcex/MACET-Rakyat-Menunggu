@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "Visor"
+albedo_color = Color(0.15170372, 0.15170372, 0.17184411, 1)
+metallic = 0.3
+roughness = 0.03

@@ -1,0 +1,33 @@
+class_name Pages
+extends RefCounted
+## The texts behind the settings screen.
+
+
+static func privacy() -> String:
+	return """Game ini tidak mengumpulkan data apa pun.
+
+Tidak ada akun, iklan, pelacak, atau pembelian. Game berjalan tanpa internet dan tidak meminta izin apa pun.
+
+Yang disimpan hanya level, skor, bintang, dan pengaturan. Semuanya tetap di perangkat ini dan ikut terhapus saat game dihapus."""
+
+
+static func about() -> String:
+	return """Nimpuk-Nimpuk versi %s
+
+Game satir tentang warga yang menunggu macet demi iring-iringan pejabat.
+
+Semua tokoh, kendaraan, dan peristiwa di game ini fiktif. Kalau ada yang mirip, itu kebetulan. Jangan melempar apa pun ke orang atau kendaraan sungguhan.""" % ProjectSettings.get_setting("application/config/version")
+
+
+static func credits() -> String:
+	return """Peta dan gedung: © kontributor OpenStreetMap (ODbL) dan Overture Maps
+
+Model sepatu: © 2021 Shopify (CC BY 4.0), diubah
+
+Bahan permukaan dan langit: Poly Haven dan ambientCG (CC0)
+
+Huruf: Bungee dan Archivo (SIL Open Font License 1.1)
+
+Dibuat dengan Godot Engine
+
+%s""" % Engine.get_license_text().replace("\n\n", "\r").replace("\n", " ").replace("\r", "\n\n")

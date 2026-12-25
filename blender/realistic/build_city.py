@@ -1,0 +1,482 @@
+"""Thamrin x Kebon Sirih, Central Jakarta, from open map data. Player looks along +Y.
+Road axes and building footprints are real; heights that the map lacks are estimated."""
+import sys, os, json, math, random
+sys.path.insert(0, os.path.dirname(__file__))
+from common import *
+from mathutils.geometry import tessellate_polygon
+
+random.seed(17)
+bpy.ops.wm.read_factory_settings(use_empty=True)
+DATA = json.loads((HERE / 'thamrin_kebonsirih.json').read_text())
+ANG = math.radians(-4.3)
+LANE = (-16.0, -8.3)     # map position of the convoy lane in front of the west-bound queue
+
+
+def tr(p):
+    x, y = p[0] - LANE[0], p[1] - LANE[1]
+    return (x * math.cos(ANG) - y * math.sin(ANG), x * math.sin(ANG) + y * math.cos(ANG))
+
+
+SL = math.tan(-ANG)      # Kebon Sirih drifts to the right going away
+HALF = 8.35              # half width of a Thamrin carriageway (16.7 m in the map data)
+FAR = 31.0               # far carriageway axis
+left = lambda y: -5.0 + (SL * (y - 20) if y > 20 else 0)
+right = lambda y: 15.0 + (SL * (y - 20) if y > 20 else 0)
+
+root = empty('City')
+ground = Mesh()
+W = 420
+
+
+def flat(m, poly, z, mat, scale, holes=()):
+    tris = tessellate_polygon([[Vector((*p, 0)) for p in poly]])
+    for t in tris:
+        q = [poly[i] for i in t]
+        a = (q[1][0] - q[0][0]) * (q[2][1] - q[0][1]) - (q[1][1] - q[0][1]) * (q[2][0] - q[0][0])
+        if a < 0:
+            q.reverse()
+        m.face([(x, y, z) for x, y in q], mat, [(x / scale, y / scale) for x, y in q])
+
+
+def rect(m, x0, y0, x1, y1, z, mat, scale=1.0):
+    m.face([(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)], mat, [(x0 / scale, y0 / scale), (x1 / scale, y0 / scale), (x1 / scale, y1 / scale), (x0 / scale, y1 / scale)])
+
+
+# asphalt, in tiles so vertex lighting and culling behave
+for i in range(-6, 6):
+    for j in range(-1, 6):
+        rect(ground, i * 70, j * 70 - 20, i * 70 + 70, j * 70 + 50, 0, 'Asphalt', 5.0)
+
+
+def arc(cx, cy, r, a0, a1, n=8):
+    return [(cx + r * math.cos(math.radians(a0 + (a1 - a0) * i / n)), cy + r * math.sin(math.radians(a0 + (a1 - a0) * i / n))) for i in range(n + 1)]
+
+
+def curb(m, line, z=.17):
+    """Black and white Jakarta kerb stones along an open polyline (road on the left of travel)."""
+    d = 0
+    for a, b in zip(line, line[1:]):
+        a, b = Vector(a), Vector(b)
+        l = (b - a).length
+        if l < 1e-3:
+            continue
+        near = min(abs(a.y), abs(b.y)) < 60 and min(abs(a.x), abs(b.x)) < 90
+        n = max(1, round(l / (1.0 if near else 8.0)))
+        t = (b - a) / l
+        w = Vector((t.y, -t.x)) * .22
+        for i in range(n):
+            p, q = a + t * l * i / n, a + t * l * (i + 1) / n
+            mat = 'Curb black' if int(d) % 2 else 'Curb white'
+            if not near:
+                mat = 'Concrete'
+            m.face([(*p, 0), (*q, 0), (*(q + w * .18), z), (*(p + w * .18), z)][::-1], mat)
+            m.face([(*(p + w * .18), z), (*(q + w * .18), z), (*(q + w), z), (*(p + w), z)][::-1], mat)
+            d += 1
+
+
+def block(line, back, strip):
+    """line: kerb polyline. back: polygon points closing the block."""
+    curb(ground, line)
+    flat(ground, line + back, .165, 'Pavers', 2.4)
+    flat(ground, strip, .18, 'Grass', 3.0)
+
+
+R = 7.0
+n0, f1 = -HALF, FAR + HALF
+yN = -46
+# near left, near right, far left, far right
+xl, xr = left(0), right(0)
+block([(-W, n0)] + [(xl - R, n0)] + arc(xl - R, n0 - R, R, 90, 0)[1:] + [(xl, yN)], [(-W, yN)], [(-W, n0 - 9), (xl - 9, n0 - 9), (xl - 9, yN), (-W, yN)])
+block([(xr, yN)] + arc(xr + R, n0 - R, R, 180, 90) + [(W, n0)], [(W, yN)], [(xr + 9, n0 - 9), (W, n0 - 9), (W, yN), (xr + 9, yN)])
+fl = [(left(330), 330), (left(f1 + R), f1 + R)] + arc(left(f1) - R, f1 + R, R, 0, -90)[1:] + [(-W, f1)]
+block(fl, [(-W, 330)], [(-W, f1 + 9), (left(f1) - 9, f1 + 9), (left(330) - 9, 330), (-W, 330)])
+fr = [(W, f1)] + arc(right(f1) + R, f1 + R, R, 270, 180) + [(right(330), 330)]
+block(fr, [(W, 330)], [(right(f1) + 9, f1 + 9), (W, f1 + 9), (W, 330), (right(330) + 9, 330)])
+
+# Thamrin median: planted centre, busway lanes on both sides
+mx0, mx1 = xl - 5, xr + 5
+for s, x in ((-1, mx0), (1, mx1)):
+    y0, y1 = 12.4, 18.6
+    nose = arc(x, (y0 + y1) / 2, (y1 - y0) / 2, 90, -90) if s < 0 else arc(x, (y0 + y1) / 2, (y1 - y0) / 2, 270, 90)
+    line = [(-W, y1)] + nose + [(-W, y0)] if s < 0 else [(W, y0)] + nose + [(W, y1)]
+    curb(ground, line)
+    flat(ground, line, .165, 'Concrete', 3.0)
+    a, b = sorted((x + s * 1.5, s * W))
+    rect(ground, a, y0 + 1, b, y1 - 1, .30, 'Grass', 3.0)
+    curb(ground, [(b, y1 - 1), (a, y1 - 1), (a, y0 + 1), (b, y0 + 1)] if s < 0 else [(a, y1 - 1), (a, y0 + 1), (b, y0 + 1), (b, y1 - 1)][0:0] or [(a, y0 + 1), (b, y0 + 1)], .30)
+    # busway separators
+    for yy in (HALF + .1, FAR - HALF - .1):
+        k = x + s * 6
+        while abs(k) < 150:
+            ground.box((k, yy, .11), (1.6, .3, .22), 'Curb white' if int(k / 2.4) % 2 else 'Road paint yellow')
+            k += s * 2.4
+# Kebon Sirih median on the far side
+for a, b in ((f1 + 4, 300),):
+    c = lambda y: 5 + SL * (y - 20)
+    curb(ground, [(c(a) + .8, b * 0 + a), (c(b) + .8, b)])
+    curb(ground, [(c(b) - .8, b), (c(a) - .8, a), (c(a) + .8, a)])
+    flat(ground, [(c(a) - .8, a), (c(a) + .8, a), (c(b) + .8, b), (c(b) - .8, b)], .165, 'Concrete', 3.0)
+curb(ground, [(5.6, yN), (5.6, -17), (4.4, -17), (4.4, yN)])
+rect(ground, 4.4, yN, 5.6, -17, .165, 'Concrete', 3)
+
+paint = Mesh()
+P = .012
+
+
+def dash(x0, y0, x1, y1, w, mat='Road paint'):
+    a, b = Vector((x0, y0)), Vector((x1, y1))
+    t = (b - a).normalized()
+    s = Vector((-t.y, t.x)) * w / 2
+    paint.face([(*(a - s), P), (*(b - s), P), (*(b + s), P), (*(a + s), P)], mat)
+
+
+for axis in (0, FAR):
+    for k in (-1, 0, 1):
+        y = axis + k * 4.1
+        x = -200
+        while x < 200:
+            if not (mx0 - 3 < x < mx1 + 3):
+                dash(x, y, x + 3, y, .13)
+            x += 8
+    for e in (-HALF + .35, HALF - .35):
+        for a, b in ((-W, mx0 - 4), (mx1 + 4, W)):
+            dash(a, axis + e, b, axis + e, .13)
+# zebra crossings, stop lines, motorcycle waiting box
+for i in range(15):
+    x = xl + .9 + i * 1.33
+    rect(paint, x, n0 - 3.2, x + .62, n0 - .2, P, 'Road paint')
+    rect(paint, x + SL * 22, f1 + .4, x + .62 + SL * 22, f1 + 3.4, P, 'Road paint')
+for xx in (mx0 - 3.6, mx1 + .8):
+    for axis in (0, FAR):
+        for i in range(12):
+            y = axis - HALF + .7 + i * 1.33
+            rect(paint, xx, y, xx + 2.8, y + .62, P, 'Road paint')
+dash(xl + .3, n0 - 3.9, 4.3, n0 - 3.9, .32)
+rect(paint, xl + .3, n0 - 13, 4.3, n0 - 4.15, .008, 'Zebra red', 5.0)
+dash(xl + .3, n0 - 13.2, 4.3, n0 - 13.2, .2)
+for y0, y1 in ((-46, -22),):
+    dash(-.4, y0, -.4, y1, .13)
+    dash(10.2, y0, 10.2, -12, .13)
+y = f1 + 6
+while y < 260:
+    for x in (.2, 10):
+        dash(x + SL * (y - 20), y, x + SL * (y - 17), y + 3, .13)
+    y += 8
+# motorcycle pictogram in the waiting box
+def ring(cx, cy, r, w):
+    n = 20
+    for i in range(n):
+        a, b = 2 * math.pi * i / n, 2 * math.pi * (i + 1) / n
+        paint.face([(cx + (r) * math.cos(a), cy + r * math.sin(a), P + .004), (cx + (r + w) * math.cos(a), cy + (r + w) * math.sin(a), P + .004),
+                    (cx + (r + w) * math.cos(b), cy + (r + w) * math.sin(b), P + .004), (cx + r * math.cos(b), cy + r * math.sin(b), P + .004)], 'Road paint')
+
+# manholes and patches break up the asphalt
+for x, y in ((-3, 1.2), (6.5, -5.5), (2.2, 27), (-14, 5), (24, -3)):
+    ground.lathe((x, y, 0), (0, 0, 1), [(.0, .42), (.012, .40), (.012, .0)], 'Dark steel', 20, False)
+
+road = ground.object('Ground', root, weld=False)
+paint.object('Paint', root, weld=False)
+
+# ---------------------------------------------------------------- buildings
+# metres covered by one texture tile (width, height)
+TILE = {'Facade GlassGrid': (24, 38), 'Facade GlassTiles': (48, 46), 'Facade GlassBands': (24, 30), 'Facade StoneOffice': (22, 22.5), 'Facade CreamFins': (46, 45),
+        'Facade DarkGlass': (30, 30), 'Facade GreyTower': (38, 45), 'Facade ConcreteGrid': (40, 45)}
+TALL = ['Facade GlassGrid', 'Facade GlassBands', 'Facade CreamFins', 'Facade GlassTiles', 'Facade ConcreteGrid', 'Facade DarkGlass']
+MIDDLE = ['Facade StoneOffice', 'Facade ConcreteGrid', 'Facade GlassBands', 'Facade GreyTower', 'Facade CreamFins']
+# published roof heights for landmarks the map has no height for: map position -> metres
+KNOWN = [((-95, 51), 72), ((-91, -112), 84), ((-96, -53), 46), ((-146, 129), 91), ((114, 171), 95), ((204, 177), 95), ((-263, 106), 99)]
+bld = Mesh()
+count = 0
+
+
+def shade(poly):
+    return sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(poly, poly[1:] + poly[:1])) / 2
+
+
+def walls(poly, z0, z1, mat, u0=0.0):
+    tw, th = TILE.get(mat, (4, 4))
+    u = u0
+    for a, b in zip(poly, poly[1:] + poly[:1]):
+        l = math.dist(a, b)
+        if l < .05:
+            continue
+        # whole number of bays per wall keeps the windows from being cut at corners
+        bays = max(1, round(l / tw * 8)) / 8 if mat in TILE else l / tw
+        bld.face([(*a, z0), (*b, z0), (*b, z1), (*a, z1)], mat, [(u, z0 / th), (u + bays, z0 / th), (u + bays, z1 / th), (u, z1 / th)])
+
+
+def scaled(poly, k):
+    cx, cy = sum(p[0] for p in poly) / len(poly), sum(p[1] for p in poly) / len(poly)
+    return [(cx + (x - cx) * k, cy + (y - cy) * k) for x, y in poly]
+
+
+def cap(poly, z, mat):
+    flat(bld, poly, z, mat, 4)
+
+
+footprints = []
+for b in DATA['buildings']:
+    poly = [tr(p) for p in b['pts']]
+    if shade(poly) < 0:
+        poly.reverse()
+    area = shade(poly)
+    cx, cy = sum(p[0] for p in poly) / len(poly), sum(p[1] for p in poly) / len(poly)
+    dist = math.hypot(cx, cy)
+    if area < 30 or cy < -12 or dist > 420 or (dist > 260 and area < 350):
+        continue
+    if any(-HALF - 5 < y < f1 + 5 for _, y in poly) or any(left(y) - 5 < x < right(y) + 5 for x, y in poly):
+        continue
+    mapc = (sum(p[0] for p in b['pts']) / len(poly), sum(p[1] for p in b['pts']) / len(poly))
+    h = b['h']
+    for (kx, ky), kh in KNOWN:
+        if math.dist(mapc, (kx, ky)) < 14 and area > 300:
+            h = kh
+    rnd = random.random()
+    if not h:
+        h = 4 + 3 * rnd if area < 160 else 7 + 8 * rnd if area < 450 else 16 + 26 * rnd if area < 1100 else 30 + 45 * rnd
+    footprints.append((poly, cx, cy, h))
+    count += 1
+    if h < 9:
+        walls(poly, .1, h, 'White wall')
+        k = scaled(poly, 1.06)
+        ridge = scaled(poly, .25)
+        if len(poly) <= 6:
+            for i in range(len(poly)):
+                j = (i + 1) % len(poly)
+                bld.face([(*k[i], h - .1), (*k[j], h - .1), (*ridge[j], h + 1.9), (*ridge[i], h + 1.9)], 'Roof tile')
+            cap(ridge, h + 1.9, 'Roof tile')
+        else:
+            cap(poly, h, 'Roof')
+        # simple windows
+        for a, c in zip(poly, poly[1:] + poly[:1]):
+            l = math.dist(a, c)
+            if l < 4 or dist > 170:
+                continue
+            t = ((c[0] - a[0]) / l, (c[1] - a[1]) / l)
+            n = (t[1], -t[0])
+            for s in range(int(l // 3)):
+                q = (s + .5) * l / (l // 3)
+                for zz in (1.0, 4.0):
+                    if zz + 1.6 > h:
+                        continue
+                    pt = lambda o, z: (a[0] + t[0] * (q + o) + n[0] * .04, a[1] + t[1] * (q + o) + n[1] * .04, z)
+                    bld.face([pt(-.7, zz), pt(.7, zz), pt(.7, zz + 1.4), pt(-.7, zz + 1.4)], 'Car glass')
+        continue
+    mat = random.choice(TALL if h > 40 else MIDDLE)
+    if h > 40:
+        # lobby, podium line, tower, crown
+        walls(scaled(poly, .97), .1, 6.2, 'Facade DarkGlass')
+        walls(scaled(poly, 1.02), 6.2, 7.6, 'Concrete')
+        cap(scaled(poly, 1.02), 7.6, 'Concrete')
+        walls(poly, 7.6, h, mat)
+        walls(scaled(poly, 1.01), h, h + 1.6, 'White wall')
+        cap(scaled(poly, 1.01), h + 1.6, 'Roof')
+        crown = scaled(poly, .6)
+        walls(crown, h + 1.6, h + 6.5, 'Concrete')
+        cap(crown, h + 6.5, 'Roof')
+    else:
+        walls(poly, .1, 4.4, 'Facade DarkGlass')
+        walls(scaled(poly, 1.015), 4.4, 5.2, 'White wall')
+        walls(poly, 5.2, h, mat)
+        walls(scaled(poly, 1.01), h, h + 1.1, 'White wall')
+        cap(poly, h + .6, 'Roof')
+        for _ in range(3):
+            q = scaled(poly, .5)[random.randrange(len(poly))]
+            bld.box((q[0], q[1], h + 1.5), (3, 2.4, 2), 'Steel')
+bld.object('Buildings', root, weld=False)
+
+# hazy skyline beyond the data, so streets do not end in the void
+sky = Mesh()
+bld2, bld = bld, sky
+for i in range(80):
+    a = math.radians(random.uniform(-70, 70))
+    d = random.uniform(430, 640)
+    x, y = math.sin(a) * d, math.cos(a) * d
+    w, l, h = random.uniform(22, 46), random.uniform(22, 40), random.choice([28, 40, 60, 85, 110, 150, 190]) * random.uniform(.8, 1.15)
+    if abs(x - SL * y - 5) < 45:
+        x += 90 if x > SL * y else -90
+    q = [(x - w / 2, y - l / 2), (x + w / 2, y - l / 2), (x + w / 2, y + l / 2), (x - w / 2, y + l / 2)]
+    walls(q, 0, h, random.choice(TALL))
+    cap(q, h, 'Roof')
+sky.object('Skyline', root, weld=False)
+
+# ---------------------------------------------------------------- street furniture
+fur = Mesh()
+
+
+def inside(x, y, m=2.5):
+    for poly, cx, cy, h in footprints:
+        if math.hypot(cx - x, cy - y) > 120:
+            continue
+        c = False
+        for a, b in zip(poly, poly[1:] + poly[:1]):
+            if (a[1] > y) != (b[1] > y) and x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]:
+                c = not c
+        if c or min(math.dist((x, y), p) for p in poly) < m:
+            return True
+    return False
+
+
+spawn_n = 0
+
+
+def spawn(model, x, y, z=0., deg=0., s=1.):
+    """An empty that build_street.gd and the preview renderer replace with a model."""
+    global spawn_n
+    spawn_n += 1
+    o = empty(f'Spawn_{model}_{spawn_n:03d}', (x, y, z), root)
+    o.rotation_euler.z = math.radians(deg)
+    o.scale = (s, s, s)
+
+
+def lamp(x, y, dx, dy):
+    fur.tube([(x, y, .1), (x, y, .9), (x, y, 1.0), (x, y, 9.2)], [.15, .15, .085, .055], 'Steel', 10)
+    for s in (1, -1) if (dx, dy) == (0, 0) else (1,):
+        ax, ay = (0, s) if (dx, dy) == (0, 0) else (dx, dy)
+        fur.tube([(x, y, 9.0), (x + ax * .5, y + ay * .5, 9.55), (x + ax * 2.2, y + ay * 2.2, 9.8)], .04, 'Steel', 8)
+        fur.box((x + ax * 2.4, y + ay * 2.4, 9.8), (.32 + abs(ax) * .5, .32 + abs(ay) * .5, .09), 'Dark steel')
+        fur.box((x + ax * 2.4, y + ay * 2.4, 9.745), (.24 + abs(ax) * .4, .24 + abs(ay) * .4, .03), 'Lamp glass')
+
+
+def signal(x, y, facing, arm=0.0, h=5.6):
+    """facing: -1 lamps look toward -Y."""
+    fur.tube([(x, y, .1), (x, y, h)], .08, 'Dark steel', 10)
+    heads = [(x, 2.6)]
+    if arm:
+        fur.tube([(x, y, h - .1), (x + arm, y, h + .25)], .06, 'Dark steel', 10)
+        heads.append((x + arm * .95, h - .25))
+    for hx, hz in heads:
+        fur.box((hx, y + facing * .16, hz + .5), (.36, .2, 1.05), 'Black plastic')
+        for i, c in enumerate(('Signal off', 'Signal off', 'Signal red')):
+            z = hz + .18 + i * .32
+            fur.lathe((hx, y + facing * .262, z), (0, facing, 0), [(0, .115), (.03, .085), (.035, 0)], c, 14)
+            rows = [[(hx + r * math.cos(a), y + facing * (.262 + d), z + r * math.sin(a)) for a in (math.pi * k / 8 for k in range(9))] for r, d in ((.13, 0), (.13, .16))]
+            fur.grid(rows, 'Black plastic')
+            fur.grid(rows, 'Black plastic', flip=True)
+
+
+signal(xl - 1.1, n0 - 2.2, -1)
+signal(xl - 1.3 + SL * 20, f1 + 1.2, -1, 5.2, 6.2)
+signal(mx1 + .5, 14, -1, 0)
+signal(mx0 - .3, 17, -1, 0)
+signal(xr + 1.4 + SL * 20, f1 + 1.2, -1, -5.0, 6.2)
+
+x = -190
+while x <= 190:
+    if x < mx0 - 5 or x > mx1 + 5:
+        lamp(x, 15.5, 0, 0)
+    x += 32
+for y in range(56, 240, 30):
+    lamp(left(y) - .9, y, 1, 0)
+    lamp(right(y) + .9, y + 12, -1, 0)
+lamp(xl - 1, -24, 1, 0)
+lamp(xr + 1, -30, -1, 0)
+
+# bollards round the corners
+for poly in (arc(xl - R, n0 - R, R + .0, 85, 5, 6), arc(xr + R, n0 - R, R, 175, 95, 6), arc(left(f1) - R, f1 + R, R, -85, -5, 6), arc(right(f1) + R, f1 + R, R, 265, 185, 6)):
+    c = poly[len(poly) // 2]
+    for x, y in poly:
+        s = .9
+        cx = x + (s if x > 5 else -s) * .5
+        cy = y + (s if y > 15 else -s) * .5
+        fur.lathe((cx, cy, .16), (0, 0, 1), [(0, .11), (.62, .10), (.66, .12), (.74, .11), (.80, .05), (.81, 0)], 'Concrete', 12)
+
+# overhead direction sign over the far carriageway, text only
+def text(body, loc, size, mat, rot=(math.pi / 2, 0, 0)):
+    cu = bpy.data.curves.new('t', 'FONT')
+    cu.body, cu.size, cu.align_x, cu.align_y, cu.resolution_u = body, size, 'CENTER', 'CENTER', 2
+    o = link(bpy.data.objects.new('t', cu))
+    me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    bpy.data.objects.remove(o)
+    me.materials.clear()
+    me.materials.append(material(mat))
+    q = link(bpy.data.objects.new('Text_' + body[:8].strip().replace(' ', ''), me))
+    q.location, q.rotation_euler, q.parent = loc, rot, root
+    if not me.uv_layers:
+        me.uv_layers.new(name='UVMap')
+
+
+sx, sy = left(f1 + 16) - 1.2, f1 + 16
+fur.tube([(sx, sy, .1), (sx, sy, 7.4)], .16, 'Steel', 12)
+fur.tube([(sx, sy, 7.2), (sx + 8.2, sy, 7.2)], .09, 'Steel', 10)
+fur.tube([(sx, sy, 6.2), (sx + 8.2, sy, 6.2)], .07, 'Steel', 10)
+fur.box((sx + 5.3, sy - .15, 6.7), (5.6, .06, 2.5), 'Sign white')
+fur.box((sx + 5.3, sy - .16, 6.7), (5.44, .07, 2.34), 'Sign green')
+text('Tanah Abang', (sx + 5.3, sy - .21, 7.25), .72, 'Sign white')
+text('Jl. Kebon Sirih', (sx + 5.3, sy - .21, 6.2), .56, 'Sign white')
+for bx_, by_, lines in ((xl - 1.9, n0 - 1.2, 'Jl. M.H. Thamrin'),):
+    fur.tube([(bx_, by_, .1), (bx_, by_, 3.3)], .035, 'Steel', 8)
+    fur.box((bx_ - .75, by_, 3.1), (1.7, .04, .34), 'Sign green')
+    text(lines, (bx_ - .75, by_ - .03, 3.1), .2, 'Sign white')
+
+# trees, hedges
+for x in range(-170, 175, 10):
+    if x < mx0 - 7 or x > mx1 + 7:
+        spawn('Tree', x + random.uniform(-1.5, 1.5), 15.5 + random.uniform(-.5, .5), .25, random.uniform(0, 360), random.uniform(.40, .52))
+    if x < left(f1) - 9 or x > right(f1) + 9:
+        spawn('Tree', x + random.uniform(-2, 2), f1 + 5.5, .15, random.uniform(0, 360), random.uniform(.55, .8))
+    if (x < xl - 12 or x > xr + 12) and abs(x) < 60:
+        spawn('Tree', x + random.uniform(-2, 2), n0 - 7, .15, random.uniform(0, 360), random.uniform(.5, .62))
+for y in range(56, 260, 11):
+    spawn('Tree', left(y) - 3.2, y + random.uniform(-2, 2), .15, random.uniform(0, 360), random.uniform(.5, .75))
+    spawn('Tree', right(y) + 3.2, y + random.uniform(-2, 2), .15, random.uniform(0, 360), random.uniform(.5, .75))
+for _ in range(70):
+    x, y = random.uniform(-150, 170), random.uniform(f1 + 14, 210)
+    if left(y) - 10 < x < right(y) + 10 or inside(x, y, 5):
+        continue
+    spawn('Tree', x, y, .15, random.uniform(0, 360), random.uniform(.55, .95))
+hed = Mesh()
+
+
+def hedge(x0, x1, y, z, h, d):
+    n = max(2, int(abs(x1 - x0) / .45))
+    rows = []
+    for i in range(n + 1):
+        x = x0 + (x1 - x0) * i / n
+        r = lambda s=.07: random.uniform(-s, s)
+        rows.append([(x + r(), y - d / 2 + r(), z), (x + r(), y - d / 2 * 1.05 + r(), z + h * .5), (x + r(), y - d / 2 * .8 + r(), z + h + r()), (x + r(), y + r(), z + h * 1.08 + r()), (x + r(), y + d / 2 * .8 + r(), z + h + r()), (x + r(), y + d / 2 + r(), z)])
+    hed.grid(rows, 'Hedge', uv=lambda a, b: (a * .3, b * .35), flip=False)
+
+
+for a, b in ((mx0 - 4, mx0 - 95), (mx1 + 4, mx1 + 95)):
+    a, b = sorted((a, b))
+    hedge(a, b, 13.9, .28, .55, .7)
+    hedge(a, b, 17.1, .28, .55, .7)
+for a, b in ((left(f1) - 95, left(f1) - 12), (right(f1) + 12, right(f1) + 95)):
+    hedge(a, b, f1 + 9.4, .16, .8, .9)
+hed.object('Hedges', root)
+
+# fence and lawns are done, now people and parked traffic
+SCENERY = [
+    ('Car_Mpv', -2.0 + SL * 40, 52, 90 + 90), ('Car_Taxi', 1.6 + SL * 40, 53.5, 180), ('Car_Suv', -1.9 + SL * 45, 59.5, 180), ('Bus', 2.0 + SL * 50, 66, 180),
+    ('Car_Suv', 8.6 + SL * 32, 58, 0), ('Car_Mpv', 12.2 + SL * 40, 66, 0), ('Car_Taxi', 8.7 + SL * 50, 74, 0),
+]
+for m, x, y, a in SCENERY:
+    # models face -Y; 180 makes them drive away from the player
+    spawn(m, x, y, 0, a)
+for i, x in enumerate((-46, -38.5, -31, 41, 49, 58, 70)):
+    spawn(('Car_Mpv', 'Car_Suv', 'Car_Taxi')[i % 3], x, FAR + (2, -2.1, 2)[i % 3], 0, 90 if x < 0 else 90)
+spawn('Bus', -48, 10.6, 0, -90)
+# the queue: riders on both sides and ahead of the player, engines off, waiting
+for m, x, y, a in (('Rider_A', -1.75, -7.2, 176), ('Rider_B', 2.0, -7.9, 184), ('Rider_C', 3.6, -7.0, 180), ('Rider_B', -3.3, -8.2, 181), ('Rider_C', -1.7, -13.3, 181), ('Rider_A', 1.9, -14.6, 182), ('Rider_C', 3.7, -14.9, 178), ('Rider_B', -3.4, -14.3, 183),
+                   ('Rider_A', -1.8, -17.9, 180), ('Rider_B', 2.1, -18.9, 179), ('Rider_C', -2.0, -22.8, 182), ('Rider_A', 1.8, -23.6, 178), ('Car_Mpv', -2.7, -27.5, 180), ('Car_Suv', 2.65, -28.2, 180)):
+    spawn(m, x, y, 0, a)
+for m, x, y, a in (('Walker_A', xl - 3.1, n0 - 2.0, 130), ('Walker_B', xl - 4.4, n0 - 2.6, 165), ('Walker_A', left(f1) - 4.5, f1 + 2.6, 20), ('Walker_B', left(f1) - 6.4, f1 + 3.3, 60), ('Walker_B', right(f1) + 4.4, f1 + 2.4, -20),
+                   ('Walker_A', right(f1) + 9, f1 + 4.2, 90), ('Walker_B', -34, f1 + 3.8, 90), ('Walker_A', 31, f1 + 3.4, -90)):
+    spawn(m, x, y, .165, a)
+# people who stopped to watch, along the far kerb and at the near corners
+crowd = random.Random(5)
+for i in range(46):
+    x = crowd.uniform(-34, 40)
+    if left(f1) - 3 < x < right(f1) + 3:
+        continue
+    y = f1 + crowd.choice((.8, 1.5, 2.3))
+    spawn('Walker_' + crowd.choice('CDCDB'), x, y, .165, crowd.uniform(-22, 22))
+for i in range(9):
+    spawn('Walker_' + crowd.choice('CD'), xl - 2.6 - i * .85, n0 - .9 - crowd.uniform(0, .9), .165, 180 + crowd.uniform(-25, 25))
+fur.object('Furniture', root)
+
+empty('LaneMarker', (0, 0, 0), root)
+empty('QueueMarker', (0, -12, 0), root)
+print('buildings', count, 'spawns', spawn_n)
+export('City', [root])

@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://ui/theme.tres" id="1_5x4dg"]
+[ext_resource type="Script" path="res://ui/shoe_card.gd" id="2_ed6d7"]
+[ext_resource type="Texture2D" path="res://ui/shoes/sneaker.png" id="3_vujaw"]
+[ext_resource type="Script" path="res://ui/fit_label.gd" id="4_iir7h"]
+
+[node name="ShoeCard" type="Button" unique_id=1391120529]
+custom_minimum_size = Vector2(260, 310)
+offset_right = 260.0
+offset_bottom = 310.0
+focus_mode = 0
+theme = ExtResource("1_5x4dg")
+theme_type_variation = &"Card"
+script = ExtResource("2_ed6d7")
+
+[node name="Picture" type="TextureRect" parent="." unique_id=638307349]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 45.0
+offset_top = 12.0
+offset_right = 215.0
+offset_bottom = 182.0
+mouse_filter = 2
+texture = ExtResource("3_vujaw")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="." unique_id=95703022]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 12.0
+offset_top = 188.0
+offset_right = 248.0
+offset_bottom = 226.0
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(0.16470589, 0.0627451, 0.1254902, 1)
+text = "Sneakers"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("4_iir7h")
+largest = 28
+
+[node name="Note" type="Label" parent="." unique_id=2037470764]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 17.0
+offset_top = 228.0
+offset_right = 243.0
+offset_bottom = 290.0
+theme_type_variation = &"Plain"
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.16470589, 0.0627451, 0.1254902, 1)
+text = "Seimbang"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+script = ExtResource("4_iir7h")
+largest = 22

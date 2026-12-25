@@ -1,0 +1,12 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://textures/Facade_ConcreteGrid.jpg" id="1_e8h2w"]
+[ext_resource type="Texture2D" path="res://textures/Facade_ConcreteGrid_N.jpg" id="2_p1gqu"]
+[ext_resource type="Texture2D" path="res://textures/Facade_ConcreteGrid_R.jpg" id="3_oeti5"]
+
+[resource]
+resource_name = "Facade ConcreteGrid"
+albedo_texture = ExtResource("1_e8h2w")
+roughness_texture = ExtResource("3_oeti5")
+normal_enabled = true
+normal_texture = ExtResource("2_p1gqu")

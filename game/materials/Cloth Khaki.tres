@@ -1,0 +1,10 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://textures/Fabric_N.jpg" id="1_t6ch4"]
+
+[resource]
+resource_name = "Cloth Khaki"
+albedo_color = Color(0.58383155, 0.5370987, 0.4492039, 1)
+roughness = 0.82
+normal_enabled = true
+normal_texture = ExtResource("1_t6ch4")

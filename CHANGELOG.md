@@ -1,0 +1,79 @@
+# Changelog
+
+## 0.9.0 (belum dirilis)
+
+Alasan untuk main lagi:
+
+- **Bintang.** Tiap level punya misi sendiri dan paling banyak tiga bintang: lulus, misi berhasil, dan sisa minimal dua sepatu.
+- **Sepatu terbuka dengan bintang.** Sneakers dan sandal jepit tersedia dari awal. Bot perlu 6 bintang, bakiak 13, pantofel 21, hak tinggi 30. Level yang sudah lulus di simpanan lama mendapat satu bintang.
+- **Tanpa Henti.** Mulai dengan tiga sepatu. Kena mengembalikan sepatu, meleset atau lolos menghilangkannya. Rombongan makin cepat dan makin panjang. Rekornya disimpan. Terbuka di level 4.
+- **Tantangan Harian.** Satu tantangan per tanggal, sama di semua ponsel tanpa internet, dengan sepatu yang sudah ditentukan. Hadiahnya satu bintang dan hitungan hari beruntun. Terbuka di level 4.
+- **Emosi Warga.** Meteran naik saat kena, saat pejabat lolos, dan saat klakson dibunyikan. Kalau penuh, klakson membuat semua warga ikut melempar.
+
+Lainnya:
+
+- Layar **Pengaturan** dari menu dan jeda: suara jalanan, klakson, kualitas grafis dengan FPS, lampu strobo, gerakan, kebijakan privasi, tentang game, serta kredit dan lisensi.
+- Lampu strobo di pengawal, paling banyak tiga kedip per detik. Kedipannya bisa dimatikan.
+- Lemparan yang mengenai payung menjatuhkannya sampai rombongan itu lewat.
+- Target kena naik di level 11 sampai 20 karena serbuan warga membantu pemain.
+
+## 0.8.0 (belum dirilis)
+
+- Game dipindahkan dari Unity ke **Godot 4.8**. Aturan, 20 level, enam sepatu, suara, dan semua layar tetap sama.
+- Lisensi Unity dan tiga secret GitHub tidak diperlukan lagi. APK debug dibuat otomatis di GitHub Actions.
+- Garis lemparan digambar putus-putus dengan tepi gelap, supaya terbaca di depan langit dan gedung.
+- Tablet: gambar 3D dibatasi 720, 1080, atau 1440 piksel lebarnya menurut pilihan kualitas. Tombol dan tulisan tetap tajam.
+- Tombol kembali Android di layar persiapan kini kembali ke daftar level.
+
+## 0.7.0 (belum dirilis)
+
+- Nama game menjadi **Nimpuk-Nimpuk**. ID aplikasi menjadi `com.habilabdillah.nimpuk`.
+- Yang melintas hanya pejabat dan pengawalnya: mobil target, sedan pengawal hitam, dan motor pengawal. Mobil warga, bus, tirai, mobil payung, mobil kursi, dan mobil cadangan dihapus.
+- Mobil target kembali menjadi SUV hitam fiktif. Batas kena, atap, dan payung mengikuti tinggi SUV.
+- Lebih mudah: laju, pengisian tenaga, target kena, dan jatah lemparan diatur ulang di semua level.
+- Garis lemparan ditarik penuh dari tangan sampai titik jatuh di semua level dan tetap terlihat saat sepatu terbang. Garis dan sepatu memakai hitungan yang sama. Hijau berarti tenaganya pas.
+- Balon dialog antrean dihapus. Jawaban pejabat hanya muncul sebentar setelah kena.
+- Tiga sepatu baru: bakiak, pantofel, dan hak tinggi.
+
+## 0.6.0 (belum dirilis)
+
+- Iring-iringan kini bagian dari kesulitan. Mulai level 5, motor pengawal membawa tirai bertulisan "HARAP MAKLUM" di depan mobil target dan menghalangi lemparan. Di level 20 ada dua. Lempar lewat celahnya, atau dari atas tirai ke atap terbuka.
+- Rombongan bertambah konyol: mobil khusus payung (level 3), mobil khusus kursi (9), mobil cadangan (13), dan mobil cadangan untuk mobil cadangan (16). Kena mobil ini tidak mendapat poin dan tidak mengurangi skor. Level 1 dan 2 hanya satu sedan.
+- Pejabat melambai besar-besaran ke kiri dan kanan, seolah kemacetan itu pawai. Mode gerakan dikurangi memperkecil lambaiannya.
+- Pejabat menjawab setiap kena di gelembung dialog, dan ada jumpa pers di layar hasil. Semua kalimat karangan, bukan kutipan orang sungguhan.
+- Klakson bisa dibunyikan tanpa batas. Rombongan mengerem 1,8 detik, lalu kebal selama 5 detik.
+- Suara jalan: mesin motor dan bus, klakson bersahutan, gerutu orang, dan peluit. Sirene rombongan makin keras saat mendekat. Semua suara dihitung skrip, bukan rekaman.
+- Peta inset digambar dari data jalan yang sama dengan kotanya: simpang empat, gedung, lapisan kemacetan, dan titik biru posisi pemain.
+- Jatah sepatu dan lintasan ditambah di sebagian level supaya tetap adil dengan rintangan baru.
+
+## 0.5.0 (belum dirilis)
+
+- Tombol **Klakson**: rombongan mengerem sekitar 2 detik. Jatahnya tiga kali per level.
+- Tiga jenis sepatu, dipilih sebelum mulai dan diingat: sneakers (seimbang), sandal jepit (+3 lemparan, tapi kecil), sepatu bot (tembus payung dan lebih besar, tapi -1 lemparan dan tenaga cepat naik).
+- Mobil target menjadi sedan hitam fiktif, supaya tidak mengarah ke pejabat mana pun. Batas kena, atap, dan payung mengikuti tinggi sedan.
+- Mobil warga jenis SUV menjadi merah agar tidak tertukar dengan target.
+- Dua motor pengawal di jalur belakang dan penonton di trotoar. Hanya pemandangan, tidak memengaruhi aturan.
+- Warna baru krem, merah cabai, dan kuning. Font baru Bungee dan Archivo.
+- "HIT!" dan "TEPAT!" kini dengan sinar berputar, huruf melompat, konfeti, dan lencana kombo.
+- Layar yang lebih tinggi dari 9:16 mendapat langit tambahan, bukan jalan yang terpotong.
+
+## 0.4.0 (belum dirilis)
+
+- Mekanik baru: tahan untuk tenaga, lepas untuk melempar sepatu. Lintasan terlihat saat menahan.
+- Sasaran sekarang mobil pejabat fiktif yang bergerak. Kena menampilkan "HIT!", masuk lewat atap menampilkan "TEPAT!".
+- Ini menggantikan aturan handover bahwa sasaran hanya ikon layar dan lokasinya fiktif, atas permintaan pemilik ide.
+- 20 level disusun ulang: jarak 12 sampai 30 m, laju 4,2 sampai 8,5 m/s, lalu dua arah, mobil warga, laju berubah, payung, dan bus.
+- Lokasi: simpang Thamrin–Kebon Sirih dari data peta terbuka, 52 gedung, pohon, marka, dan rambu.
+- Semua model diganti: mobil, bus, motor, pengendara, pejalan kaki, kokpit, dan sepatu. Tekstur dari foto, langit HDR.
+- Adegan cerita memakai kota dan mobil yang sama.
+
+## 0.3.0 (belum dirilis)
+
+- Project Unity 6.3 LTS dari import kit handover.
+- Controller starter dipecah menjadi alur game, cue, skor, simpanan, dunia, HUD, dan cerita.
+- 20 level berbasis data, layar pilih level, hasil, jeda, dan simpanan lokal.
+- Adegan cerita di scene terpisah, dengan tombol lewati dan jeda saja.
+- Kendaraan latar kini melaju satu arah. Di starter, kendaraan bergerak maju mundur.
+- Arah matahari diubah agar gedung di depan pemain terkena cahaya.
+- Setang motor pemain dari pratinjau Blender kini menjadi model game.
+- Tes aturan game tanpa Unity, serta CI untuk tes Unity dan APK debug.

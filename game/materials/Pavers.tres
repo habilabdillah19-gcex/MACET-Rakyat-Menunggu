@@ -1,0 +1,12 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://textures/Pavers.jpg" id="1_k6hme"]
+[ext_resource type="Texture2D" path="res://textures/Pavers_N.jpg" id="2_i12p0"]
+[ext_resource type="Texture2D" path="res://textures/Pavers_R.jpg" id="3_htuov"]
+
+[resource]
+resource_name = "Pavers"
+albedo_texture = ExtResource("1_k6hme")
+roughness_texture = ExtResource("3_htuov")
+normal_enabled = true
+normal_texture = ExtResource("2_i12p0")
