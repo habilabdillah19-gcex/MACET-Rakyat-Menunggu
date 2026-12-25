@@ -1,7 +1,0 @@
-{
-  "name": "Macet.Editor",
-  "rootNamespace": "Macet.Editor",
-  "references": ["Macet.Core", "Macet.Runtime", "UnityEngine.TestRunner"],
-  "includePlatforms": ["Editor"],
-  "autoReferenced": true
-}

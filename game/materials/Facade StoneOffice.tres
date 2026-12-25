@@ -1,0 +1,12 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://textures/Facade_StoneOffice.jpg" id="1_35ghx"]
+[ext_resource type="Texture2D" path="res://textures/Facade_StoneOffice_N.jpg" id="2_vp1kd"]
+[ext_resource type="Texture2D" path="res://textures/Facade_StoneOffice_R.jpg" id="3_ka4xo"]
+
+[resource]
+resource_name = "Facade StoneOffice"
+albedo_texture = ExtResource("1_35ghx")
+roughness_texture = ExtResource("3_ka4xo")
+normal_enabled = true
+normal_texture = ExtResource("2_vp1kd")

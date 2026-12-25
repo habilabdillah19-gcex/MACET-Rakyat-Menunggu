@@ -1,0 +1,6 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "Sign white"
+albedo_color = Color(0.9546871, 0.9546871, 0.9546871, 1)
+roughness = 0.6

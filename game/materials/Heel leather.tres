@@ -1,0 +1,6 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "Heel leather"
+albedo_color = Color(0.80946815, 0.09985284, 0.18974829, 1)
+roughness = 0.12

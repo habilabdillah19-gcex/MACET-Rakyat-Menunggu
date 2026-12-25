@@ -1,0 +1,13 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://textures/Grass.jpg" id="1_0dkfi"]
+[ext_resource type="Texture2D" path="res://textures/Grass_N.jpg" id="2_kapc3"]
+[ext_resource type="Texture2D" path="res://textures/Grass_R.jpg" id="3_nxw6l"]
+
+[resource]
+resource_name = "Grass"
+albedo_color = Color(0.9063318, 0.97769153, 0.88082504, 1)
+albedo_texture = ExtResource("1_0dkfi")
+roughness_texture = ExtResource("3_nxw6l")
+normal_enabled = true
+normal_texture = ExtResource("2_kapc3")

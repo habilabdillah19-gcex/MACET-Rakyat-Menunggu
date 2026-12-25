@@ -1,30 +1,30 @@
-# Laporan uji v0.7.0, 24 Desember 2026
+# Laporan uji v0.8.0, 25 Desember 2026
+
+Semua dijalankan dengan Godot 4.8 stable di komputer Linux tanpa kartu grafis.
 
 ## Sudah diverifikasi
 
-- **Aturan game:** 35 dari 35 tes lulus dengan `dotnet test tools/CoreTests`.
-- **Kesulitan level:** pemain simulasi memainkan tiap level berulang kali. "Pemula" meleset rata-rata 0,30 detik dan 8% tenaga, "mahir" 0,12 detik dan 3,5%. Ini perkiraan, belum pernah diuji dengan pemain sungguhan.
+- **Aturan sama dengan versi Unity:** 120 permainan direkam dari aturan C# versi 0.7.0, lalu diputar ulang dengan aturan GDScript. Hasil, skor, dan jumlah kena sama.
+- **Tes otomatis:** 42 dari 42 lulus. Isinya aturan lemparan, alur layar, simpanan, model, dan permainan lengkap di scene asli.
+- **Sentuhan:** tes menekan tombol dengan sentuhan sungguhan dari Godot. Klakson bisa dibunyikan dengan jari kedua sambil menahan Lempar.
+- **Ukuran layar:** tombol dan panel tidak keluar layar dan tidak bertumpuk di 900x1600, 1080x2400, 1600x2560, dan 2136x3200 (Xiaomi Pad 7).
+- **Tampilan:** semua layar dilihat lewat tangkapan layar dengan Vulkan. Permainan juga dilihat dengan OpenGL, cadangan untuk ponsel tanpa Vulkan.
+- **APK:** APK debug arm64 berhasil dibuat dan tanda tangannya sah. Isi paket Android-nya dijalankan di komputer sampai menu utama.
+- **Kesulitan level:** pemain simulasi memainkan sembilan level, masing-masing 40 kali. "Pemula" meleset rata-rata 0,30 detik dan 8% tenaga, "mahir" 0,12 detik dan 3,5%. Ini perkiraan, belum diuji dengan pemain sungguhan.
 
 | Level | Pemula menang | Mahir menang |
 |---|---|---|
-| 1 | 98% | 100% |
-| 5 | 96% | 100% |
-| 10 | 89% | 100% |
-| 14 | 77% | 100% |
-| 18 | 57% | 99% |
-| 20 | 35% | 96% |
-
-Angka itu memakai sneakers, tanpa klakson. Tes mensyaratkan pemain mahir menang minimal 80% di setiap level, dan minimal 70% dengan setiap sepatu di level 5, 11, dan 17.
-
-- **Lintasan:** untuk keenam sepatu dan 19 besar tenaga, ujung garis yang digambar dibandingkan dengan titik kena lemparan sungguhan. Selisihnya di bawah 15 cm dan hasil kena atau meleset selalu sama.
-- **Kompilasi:** semua kode C#, termasuk tes, lolos pemeriksaan compiler Roslyn terhadap DLL referensi Unity 6000.3.28f1 tanpa error. Ini bukan build Unity.
-- **Model:** semua FBX diekspor dan dibaca ulang di Blender 5.0.1. City 53.924 segitiga, SUV target 33.816, sedan pengawal 22.686, mobil lain sekitar 10.900, bus 4.485, motor dengan pengendara sekitar 9.100, kokpit dengan enam sepatu 50.414.
-- **Suara:** kedua berkas suara sudah dibuka dan diukur (28 dan 4 detik, tidak pecah). Volumenya di ponsel belum pernah didengar.
-- **Gambar:** `docs/previews/` adalah render Cycles dari FBX dan tekstur yang dipakai game, ditambah HUD yang digambar dari angka di `HudLayout.cs`. Ini bukan tangkapan layar Unity. Cahaya di ponsel akan lebih sederhana.
+| 1 | 100% | 100% |
+| 5 | 100% | 100% |
+| 8 | 97% | 100% |
+| 11 | 92% | 100% |
+| 14 | 60% | 100% |
+| 16 | 72% | 100% |
+| 18 | 77% | 100% |
+| 20 | 37% | 100% |
 
 ## Belum diverifikasi
 
-- Membuka project di Unity Editor, impor FBX dan tekstur, pembuatan scene, dan tampilan asli. Editor perlu lisensi, dan lingkungan kerja ini tidak punya.
-- Tes Edit Mode dan Play Mode. Sudah ditulis dan lolos kompilasi, belum pernah dijalankan.
-- Build APK dan workflow Unity di GitHub Actions.
-- Pemasangan di ponsel, FPS, memori, dan suhu. Kota baru jauh lebih berat daripada yang lama.
+- Pemasangan dan permainan di ponsel atau tablet Android sungguhan.
+- FPS, suhu, dan pemakaian baterai. Satu pandangan jalan berisi sekitar 570.000 sampai 630.000 segitiga dan 510 gambar.
+- Suara lewat pengeras suara ponsel.

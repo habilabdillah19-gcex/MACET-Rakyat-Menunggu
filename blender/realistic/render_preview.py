@@ -1,4 +1,4 @@
-"""Renders the exported FBX files with Cycles. A look at the assets, not a Unity screenshot.
+"""Renders the exported models with Cycles. A look at the assets, not a screenshot of the game.
 usage: render_preview.py <shot> <out.png> [samples]"""
 import sys, os, math
 sys.path.insert(0, os.path.dirname(__file__))
@@ -22,7 +22,7 @@ def load(name):
     """Imports a model once and keeps it as a collection for instancing."""
     if name not in LIB:
         before = set(bpy.data.objects)
-        bpy.ops.import_scene.fbx(filepath=str(MODELS / (name + '.fbx')))
+        bpy.ops.import_scene.gltf(filepath=str(MODELS / (name + '.glb')))
         col = bpy.data.collections.new(name)
         for o in set(bpy.data.objects) - before:
             for c in list(o.users_collection):
@@ -47,7 +47,7 @@ def load(name):
 
 
 def place(name, matrix):
-    if not (MODELS / (name + '.fbx')).exists():
+    if not (MODELS / (name + '.glb')).exists():
         return None
     o = bpy.data.objects.new('i_' + name, None)
     sc.collection.objects.link(o)
@@ -130,7 +130,7 @@ elif not shot.startswith('free'):
         y, z = pos(p, T * S['flight'])
         place('Shoe_Sneaker', Matrix.Translation((side(z), z - S['d'], y)) @ Matrix.Rotation(1.0, 4, 'X') @ Matrix.Rotation(.5, 4, 'Z'))
 
-# sky: real HDR photo for light and reflections, same file as the Unity skybox
+# sky: real HDR photo for light and reflections, same file as the sky in the game
 w = bpy.data.worlds.new('w')
 sc.world = w
 w.use_nodes = True
@@ -143,13 +143,13 @@ tc = nt.nodes.new('ShaderNodeTexCoord')
 nt.links.new(tc.outputs['Generated'], mp.inputs['Vector'])
 nt.links.new(mp.outputs['Vector'], env.inputs['Vector'])
 nt.links.new(env.outputs['Color'], bg.inputs['Color'])
-mp.inputs['Rotation'].default_value.z = math.radians(float(os.environ.get('SKYROT', TABLE['skyRotation'])))
-bg.inputs[1].default_value = TABLE['skyExposure']
+mp.inputs['Rotation'].default_value.z = math.radians(float(os.environ.get('SKYROT', 0)))
+bg.inputs[1].default_value = 1.7
 sun = bpy.data.lights.new('s', 'SUN')
-sun.energy, sun.color, sun.angle = TABLE['sunStrength'], TABLE['sunColor'], .012
+sun.energy, sun.color, sun.angle = 5.0, (1, .93, .82), .012
 so = bpy.data.objects.new('s', sun)
 sc.collection.objects.link(so)
-so.rotation_euler = Vector(TABLE['sunDirection']).to_track_quat('-Z', 'Y').to_euler()
+so.rotation_euler = Vector((.456, .494, -.741)).to_track_quat('-Z', 'Y').to_euler()
 
 # distance haze, cheap: mist pass blended in the compositor-free way (a thin emissive mix in materials would cost more)
 r = sc.render
@@ -158,7 +158,7 @@ sc.cycles.samples, sc.cycles.use_denoising, sc.cycles.max_bounces = samples, Tru
 sc.cycles.transparent_max_bounces = 12
 sc.cycles.caustics_reflective = sc.cycles.caustics_refractive = False
 sc.view_settings.view_transform, sc.view_settings.look = 'AgX', 'AgX - Medium High Contrast'
-sc.view_settings.exposure = TABLE['exposure']
+sc.view_settings.exposure = -.45
 scale = float(os.environ.get('SCALE', 1))
 r.resolution_x, r.resolution_y = (int(900 * scale), int(1600 * scale)) if os.environ.get('WIDE') is None else (int(1600 * scale), int(900 * scale))
 r.filepath = out

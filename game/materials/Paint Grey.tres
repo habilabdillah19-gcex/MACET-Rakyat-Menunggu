@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "Paint Grey"
+albedo_color = Color(0.39588127, 0.4100209, 0.42358288, 1)
+metallic = 0.35
+roughness = 0.07

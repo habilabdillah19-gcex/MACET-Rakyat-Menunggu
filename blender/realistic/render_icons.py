@@ -15,6 +15,6 @@ r.resolution_x = r.resolution_y = 320
 for kind, z, size in (('Sneaker', 0, 1), ('Sandal', 0, 1), ('Boot', -.03, .88), ('Clog', 0, 1), ('Loafer', 0, 1), ('Heel', -.01, 1)):
     o = place('Shoe_' + kind, Matrix.Translation((0, 0, z)) @ Matrix.Rotation(-.9, 4, 'Z') @ Matrix.Scale(size, 4))
     bpy.context.view_layer.update()
-    r.filepath = os.path.join(HERE, '../../Assets/Macet/Resources/Macet/Shoes', kind + '.png')
+    r.filepath = os.path.join(HERE, '../../game/ui/shoes', kind.lower() + '.png')
     bpy.ops.render.render(write_still=True)
     bpy.data.objects.remove(o)

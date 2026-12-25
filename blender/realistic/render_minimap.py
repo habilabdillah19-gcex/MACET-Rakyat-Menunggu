@@ -1,11 +1,11 @@
-"""Draws the round inset map from the same road and building data as City.fbx, in the look of a phone map.
+"""Draws the round inset map from the same road and building data as City.glb, in the look of a phone map.
 Needs Pillow only. HudView.MapCentre and MapSpan must match CENTRE and SPAN."""
 import json, math
 from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 HERE = Path(__file__).resolve().parent
-ASSETS = HERE.parents[1] / 'Assets/Macet/Resources/Macet'
+ASSETS = HERE.parents[1] / 'game/ui'
 DATA = json.loads((HERE / 'thamrin_kebonsirih.json').read_text())
 CENTRE, SPAN, SIZE, SS = (5.0, 8.0), 150.0, 512, 4
 N = SIZE * SS
@@ -86,4 +86,4 @@ out = im.resize((SIZE, SIZE), Image.LANCZOS)
 disc = Image.new('L', (N, N), 0)
 ImageDraw.Draw(disc).ellipse((SS, SS, N - SS, N - SS), 255)
 out.putalpha(disc.resize((SIZE, SIZE), Image.LANCZOS))
-out.save(ASSETS / 'Minimap.png')
+out.save(ASSETS / 'minimap.png')

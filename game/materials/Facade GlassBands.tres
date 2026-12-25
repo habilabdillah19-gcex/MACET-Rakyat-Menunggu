@@ -1,0 +1,13 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://textures/Facade_GlassBands.jpg" id="1_pvig5"]
+[ext_resource type="Texture2D" path="res://textures/Facade_GlassBands_N.jpg" id="2_f4wtg"]
+[ext_resource type="Texture2D" path="res://textures/Facade_GlassBands_R.jpg" id="3_7q16v"]
+
+[resource]
+resource_name = "Facade GlassBands"
+albedo_texture = ExtResource("1_pvig5")
+metallic = 0.25
+roughness_texture = ExtResource("3_7q16v")
+normal_enabled = true
+normal_texture = ExtResource("2_f4wtg")

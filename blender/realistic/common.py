@@ -1,14 +1,14 @@
-"""Shared helpers. Every material is described once in materials.json, which the Unity
-project builder reads too, so Blender previews and the game use the same values."""
+"""Shared helpers. Every material is described once in materials.json, which the Godot
+project reads too, so Blender previews and the game use the same values."""
 import bpy, json, math
 from pathlib import Path
 from mathutils import Matrix, Vector
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-TEXTURES = ROOT / 'Assets/Macet/Textures'
-MODELS = ROOT / 'Assets/Macet/Models'
-TABLE = json.loads((ROOT / 'Assets/Macet/Materials/materials.json').read_text())
+TEXTURES = ROOT / 'game/textures'
+MODELS = ROOT / 'game/models'
+TABLE = json.loads((ROOT / 'game/materials/materials.json').read_text())
 SPECS = {m['name']: m for m in TABLE['materials']}
 
 
@@ -17,7 +17,7 @@ def material(name):
     if m and m.get('macet'):
         return m
     if m:
-        m.name = 'imported ' + name   # FBX import made an empty material with our name
+        m.name = 'imported ' + name   # the import made an empty material with our name
     s = SPECS[name]
     m = bpy.data.materials.new(name)
     m['macet'] = True
@@ -57,14 +57,11 @@ def material(name):
             t.links.new(clear.outputs[0], m2.inputs[1])
             t.links.new(m1.outputs[0], m2.inputs[2])
             t.links.new(m2.outputs[0], t.nodes['Material Output'].inputs['Surface'])
-        elif s.get('smoothnessInAlpha'):
-            inv = t.nodes.new('ShaderNodeMath')
-            inv.operation = 'MULTIPLY_ADD'
-            inv.inputs[1].default_value = -s['smoothness']
-            inv.inputs[2].default_value = 1
-            t.links.new(im.outputs['Alpha'], inv.inputs[0])
-            t.links.new(inv.outputs[0], b.inputs['Roughness'])
-            im.image.alpha_mode = 'CHANNEL_PACKED'
+        if s.get('roughness'):
+            rough = t.nodes.new('ShaderNodeTexImage')
+            rough.image = bpy.data.images.load(str(TEXTURES / s['roughness']), check_existing=True)
+            rough.image.colorspace_settings.name = 'Non-Color'
+            t.links.new(rough.outputs['Color'], b.inputs['Roughness'])
     if s.get('normal'):
         im = t.nodes.new('ShaderNodeTexImage')
         im.image = bpy.data.images.load(str(TEXTURES / s['normal']), check_existing=True)
@@ -212,8 +209,9 @@ def export(name, roots):
         objs += [r, *r.children_recursive]
     for o in objs:
         o.select_set(True)
-    bpy.ops.export_scene.fbx(filepath=str(MODELS / (name + '.fbx')), use_selection=True, object_types={'MESH', 'EMPTY'},
-                             axis_forward='-Z', axis_up='Y', apply_unit_scale=True, add_leaf_bones=False, bake_anim=False,
-                             mesh_smooth_type='FACE', use_mesh_modifiers=True, path_mode='STRIP')
+    # Materials go along by name only: the game puts its own on every surface.
+    bpy.ops.export_scene.gltf(filepath=str(MODELS / (name + '.glb')), export_format='GLB', use_selection=True, export_apply=True,
+                              export_yup=True, export_materials='EXPORT', export_image_format='NONE', export_animations=False,
+                              export_skins=False, export_morph=False, export_cameras=False, export_lights=False)
     tris = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objs if o.type == 'MESH')
     print('EXPORTED', name, len(objs), 'objects', tris, 'triangles', flush=True)

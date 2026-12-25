@@ -1,4 +1,4 @@
-"""Cars and bus. Fictional designs, no real brand or emblem. Front faces -Y (Unity +Z).
+"""Cars and bus. Fictional designs, no real brand or emblem. Front faces -Y (+Z in Godot).
 usage: build_vehicles.py <Car_Target|Car_Mpv|Car_Suv|Car_Taxi|Car_Convoy|Bus>"""
 import sys, os
 sys.path.insert(0, os.path.dirname(__file__))
@@ -502,7 +502,7 @@ if __name__ == '__main__':
     name = next(a for a in sys.argv if a in CARS or a == 'Bus')
     bpy.ops.wm.read_factory_settings(use_empty=True)
     root = bus() if name == 'Bus' else car(name, 2 if name in BLACK else 1)
-    if name == 'Car_Target' and (MODELS / 'Passenger.fbx').exists():
+    if name == 'Car_Target' and (MODELS / 'Passenger.glb').exists():
         import attach_passenger
         attach_passenger.run(root)
     export(name, [root])

@@ -250,7 +250,7 @@ def cockpit():
         bpy.ops.object.modifier_apply(modifier='s')
     for model in ('Sneaker', 'Sandal', 'Boot', 'Clog', 'Loafer', 'Heel'):
         before = set(bpy.data.objects)
-        bpy.ops.import_scene.fbx(filepath=str(MODELS / ('Shoe_' + model + '.fbx')))
+        bpy.ops.import_scene.gltf(filepath=str(MODELS / ('Shoe_' + model + '.glb')))
         new = set(bpy.data.objects) - before
         held = empty('Held_' + model, (0, 0, 0), root)
         held.matrix_world = Matrix.Translation((.125, .80, -.255 + (.03 if model == 'Boot' else 0))) @ Matrix.Rotation(math.radians(-158), 4, 'Z') @ Matrix.Rotation(math.radians(-22), 4, 'X') @ Matrix.Rotation(math.radians(14), 4, 'Y')

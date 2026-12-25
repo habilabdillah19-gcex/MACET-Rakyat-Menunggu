@@ -1,0 +1,71 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game.gd" id="1_hve3p"]
+[ext_resource type="PackedScene" path="res://world/world.tscn" id="2_mfdv2"]
+[ext_resource type="Script" path="res://ui/aim_line.gd" id="3_iotsf"]
+[ext_resource type="Script" path="res://ui/safe_area.gd" id="4_lc2xo"]
+[ext_resource type="PackedScene" path="res://ui/hud.tscn" id="5_215e1"]
+[ext_resource type="PackedScene" path="res://ui/screens.tscn" id="6_7sc4i"]
+[ext_resource type="Script" path="res://street_sound.gd" id="7_80cx4"]
+[ext_resource type="AudioStream" path="res://audio/street.ogg" id="8_e8heu"]
+[ext_resource type="AudioStream" path="res://audio/convoy.ogg" id="9_rvswv"]
+[ext_resource type="AudioStream" path="res://audio/horn.wav" id="10_boyg6"]
+
+[node name="Game" type="Node" unique_id=1741664595]
+script = ExtResource("1_hve3p")
+
+[node name="World" parent="." unique_id=1171010448 instance=ExtResource("2_mfdv2")]
+
+[node name="Interface" type="CanvasLayer" parent="." unique_id=1844685118]
+
+[node name="AimLine" type="Control" parent="Interface" unique_id=1417068276]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("3_iotsf")
+
+[node name="SafeArea" type="Control" parent="Interface" unique_id=1626419195]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("4_lc2xo")
+
+[node name="Column" type="Control" parent="Interface/SafeArea" unique_id=1533479674]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -450.0
+offset_right = 450.0
+mouse_filter = 2
+
+[node name="Hud" parent="Interface/SafeArea/Column" unique_id=1567367013 instance=ExtResource("5_215e1")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+
+[node name="Screens" parent="Interface/SafeArea/Column" unique_id=1731347194 instance=ExtResource("6_7sc4i")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+
+[node name="StreetSound" type="Node" parent="." unique_id=6802240]
+script = ExtResource("7_80cx4")
+
+[node name="Street" type="AudioStreamPlayer" parent="StreetSound" unique_id=530307527]
+stream = ExtResource("8_e8heu")
+autoplay = true
+
+[node name="Convoy" type="AudioStreamPlayer" parent="StreetSound" unique_id=98304949]
+stream = ExtResource("9_rvswv")
+autoplay = true
+
+[node name="Horn" type="AudioStreamPlayer" parent="." unique_id=1904002913]
+stream = ExtResource("10_boyg6")
+max_polyphony = 8

@@ -1,0 +1,124 @@
+class_name Game
+extends Node
+## Entry point. Connects the rules (GameSession) to the street, the interface, sound and the save.
+
+## Tests point this at another file, so they never touch a real save.
+static var save_file := SaveStore.FILE
+
+var session: GameSession
+
+var _store: SaveStore
+var _frames := PackedFloat32Array()
+
+@onready var world: World = $World
+@onready var hud: Hud = %Hud
+@onready var screens: Screens = %Screens
+@onready var _aim: AimLine = %AimLine
+@onready var _sound: StreetSound = $StreetSound
+@onready var _horn: AudioStreamPlayer = $Horn
+
+
+func _ready() -> void:
+	var catalog := LevelCatalog.load_file()
+	_store = SaveStore.new(save_file)
+	session = GameSession.new(catalog, LevelProgress.new(_store.load_data(), catalog.count()))
+	hud.setup(session)
+	screens.setup(session)
+	screens.settings_changed.connect(_apply_settings)
+	world.story.finished.connect(session.finish_story)
+	world.apply_quality(session.progress.quality)
+	world.round_view.set_distance(session.level.distance, true)
+	session.phase_changed.connect(_on_phase)
+	session.progress_changed.connect(_save)
+	session.horn_sounded.connect(_horn.play)  # beeps overlap, so tap as fast as you like
+	session.throw_resolved.connect(func(result: ThrowRound.Result) -> void:
+		world.round_view.show_result(result, session.progress.reduced_motion))
+	_on_phase(session.phase)
+	step(0.0)  # so the first frame is already complete
+
+
+func _process(delta: float) -> void:
+	step(minf(delta, 0.1))
+	if session.phase == GameSession.Phase.PLAYING:
+		_frames.append(delta)
+
+
+## Advances everything. Pausing freezes the round, the interface and the scenery.
+func step(dt: float) -> void:
+	var calm := session.progress.reduced_motion
+	var view := world.round_view
+	_sound.tick(session.phase, StoryStage.NEARNESS if session.in_story() else view.convoy_nearness, dt)
+	if session.phase == GameSession.Phase.PAUSED:
+		return
+	if session.phase == GameSession.Phase.STORY:
+		world.story.tick(dt)
+	session.tick(dt)
+	if session.in_story():
+		return
+	view.tick(dt, calm)
+	view.draw(session.round, session.level, dt, calm)
+	if session.phase == GameSession.Phase.PLAYING:
+		view.show_aim(session.round, _aim)
+	if hud.visible:
+		hud.tick(dt, calm)
+
+
+func _notification(what: int) -> void:
+	if session == null:
+		return
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		_go_back()
+	elif what == NOTIFICATION_APPLICATION_PAUSED:
+		session.pause()
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"ui_cancel"):
+		_go_back()
+
+
+func _on_phase(phase: GameSession.Phase) -> void:
+	world.show_story(session.in_story())
+	if phase == GameSession.Phase.READY:
+		hud.reset_attempt()
+		world.round_view.clear_round()
+		world.round_view.set_distance(session.level.distance, session.progress.reduced_motion)
+	if phase != GameSession.Phase.PLAYING and phase != GameSession.Phase.PAUSED:
+		_aim.clear()
+	var in_round := phase in [GameSession.Phase.READY, GameSession.Phase.PLAYING, GameSession.Phase.PAUSED]
+	hud.visible = in_round and not session.in_story()
+	if phase == GameSession.Phase.PAUSED or phase == GameSession.Phase.RESULT:
+		_report_speed()
+	screens.show_phase(phase)
+
+
+## Android back button, or Escape on a computer.
+func _go_back() -> void:
+	match session.phase:
+		GameSession.Phase.PLAYING, GameSession.Phase.STORY: session.pause()
+		GameSession.Phase.PAUSED: session.resume()
+		GameSession.Phase.LEVEL_SELECT: session.open_menu()
+		GameSession.Phase.READY, GameSession.Phase.RESULT: session.open_level_select()
+		GameSession.Phase.MAIN_MENU: get_tree().quit()
+
+
+func _apply_settings() -> void:
+	world.apply_quality(session.progress.quality)
+	_save()
+
+
+func _save() -> void:
+	_store.save(session.progress.to_save())
+
+
+func _report_speed() -> void:
+	if not OS.is_debug_build() or _frames.is_empty():
+		return
+	_frames.sort()
+	var total := 0.0
+	for seconds in _frames:
+		total += seconds
+	var text := "%.0f FPS rata-rata · 95%% di bawah %.0f ms" % [_frames.size() / total, _frames[int(_frames.size() * 0.95)] * 1000.0]
+	_frames.clear()
+	screens.show_stats(text)
+	print("Speed: ", text)

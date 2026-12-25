@@ -1,0 +1,6 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "Roof tile"
+albedo_color = Color(0.6342527, 0.39588127, 0.29337206, 1)
+roughness = 0.75

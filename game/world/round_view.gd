@@ -1,0 +1,187 @@
+class_name RoundView
+extends Node3D
+## Shows a ThrowRound in the street, seen from the motorbike in the queue. The round decides
+## everything, this class only draws it. The player looks along -Z, and the target's lane is at z = 0.
+
+const EYE_HEIGHT := 1.7
+const LOOK_HEIGHT := 1.5
+const CAMERA_SECONDS := 0.28
+const NEAR_DISTANCE := 12.0
+const FAR_DISTANCE := 30.0
+const NEAR_LENS := 58.0
+const FAR_LENS := 44.0
+## The throw is drawn from the right hand and meets the aim line at the lane.
+const HAND_OFFSET := 0.26
+## The shoe is drawn larger as it flies away, or it would be a dot at the lane.
+const FLIGHT_GROWTH := 1.9
+const PATH_POINTS := 40
+const PATH_START := 0.06
+const RING_POINTS := 40
+const RING_RADIUS := 0.42
+
+## Metres between the camera and the target's lane.
+var distance := NEAR_DISTANCE
+var target_distance := NEAR_DISTANCE
+## 0 when the official is out of sight, 1 when the car is right in front.
+var convoy_nearness := 0.0
+
+var _vehicles: Dictionary[int, Vehicle] = {}
+var _held: Array[Node3D] = []
+var _held_rest: Array[Vector3] = []
+var _flying: Array[Node3D] = []
+var _speed := 0.0
+var _clock := 0.0
+var _shake := 0.0
+
+@onready var camera: StreetCamera = $Camera
+@onready var _cockpit: Node3D = $Cockpit
+@onready var _arm: Node3D = $Cockpit.find_child("ThrowArm")
+@onready var _impact: CPUParticles3D = $Impact
+
+
+func _ready() -> void:
+	for shoe in ShoeType.all:
+		var held: Node3D = _cockpit.find_child("Held_" + shoe.model)
+		_held.append(held)
+		_held_rest.append(held.position)
+		var flying: Node3D = load("res://models/Shoe_%s.glb" % shoe.model).instantiate()
+		flying.hide()
+		add_child(flying)
+		_flying.append(flying)
+	_place()
+
+
+## Converts the round's aiming frame to a position in the street.
+func to_world(x: float, y: float, z: float) -> Vector3:
+	return Vector3(x, y, distance - z)
+
+
+func set_distance(metres: float, instant: bool) -> void:
+	target_distance = metres
+	if instant:
+		distance = metres
+		_speed = 0.0
+		_place()
+
+
+## Removes all vehicles, for a new attempt.
+func clear_round() -> void:
+	for id in _vehicles:
+		_vehicles[id].queue_free()
+	_vehicles.clear()
+	for shoe in _flying:
+		shoe.hide()
+	convoy_nearness = 0.0
+
+
+func vehicle_count() -> int:
+	return _vehicles.size()
+
+
+func tick(dt: float, reduced_motion: bool) -> void:
+	_clock += dt
+	if reduced_motion:
+		_shake = 0.0
+		_speed = 0.0
+		distance = target_distance
+	else:
+		_shake = move_toward(_shake, 0.0, dt * 2.5)
+		_ride(dt)
+	_place()
+	camera.position += Vector3(sin(_clock * 71.0), sin(_clock * 53.0), 0.0) * 0.05 * _shake
+	if not reduced_motion:
+		_cockpit.position.y += sin(_clock * 38.0) * 0.0012  # the engine idles
+
+
+func draw(round: ThrowRound, level: LevelDefinition, dt: float, reduced_motion: bool) -> void:
+	_draw_vehicles(round, level, dt, reduced_motion)
+	_draw_hand(round)
+	for i in _flying.size():
+		_flying[i].visible = round.flying and i == round.shoe.kind
+	if round.flying:
+		var shoe := _flying[round.shoe.kind]
+		shoe.position = to_world(_hand_x(round.shoe_z), round.shoe_y, round.shoe_z)
+		shoe.scale = Vector3.ONE * lerpf(1.0, FLIGHT_GROWTH, clampf(2.0 * round.shoe_z / distance, 0.0, 1.0))
+		shoe.rotation.x -= 2.0 * TAU * dt
+
+
+## The whole flight from the hand to the point where it ends, or nothing when no throw is planned.
+## It stays while the shoe is in the air.
+func show_aim(round: ThrowRound, line: AimLine) -> void:
+	var power := round.aim_power()
+	if power < 0.0:
+		line.clear()
+		return
+	var end := round.aim(power)
+	var path := PackedVector3Array()
+	for i in PATH_POINTS:
+		# Starts a little ahead of the eye so the line does not fill the screen.
+		var p := ThrowPhysics.position(power, end.time * lerpf(PATH_START, 1.0, i / (PATH_POINTS - 1.0)))
+		path.append(to_world(_hand_x(p.x), p.y, p.x))
+	# The ring stands upright on the car and lies flat on the road.
+	var up := Vector3.UP if end.on_target else Vector3.FORWARD
+	var ring := PackedVector3Array()
+	for i in RING_POINTS + 1:
+		var angle := TAU * i / RING_POINTS
+		ring.append(path[-1] + (Vector3.RIGHT * cos(angle) + up * sin(angle)) * RING_RADIUS)
+	line.show_path(camera, path, ring, end.on_target, _clock)
+
+
+func show_result(result: ThrowRound.Result, reduced_motion: bool) -> void:
+	_impact.position = to_world(_hand_x(result.z), maxf(0.1, result.y), result.z)
+	_impact.restart()
+	if result.success() and not reduced_motion:
+		_shake = 1.0
+
+
+func _hand_x(z: float) -> float:
+	return HAND_OFFSET * maxf(0.0, 1.0 - z / distance)
+
+
+## Critically damped spring, exact for any frame time.
+func _ride(dt: float) -> void:
+	var offset := distance - target_distance
+	var rate := 1.0 / CAMERA_SECONDS
+	var push := _speed + rate * offset
+	var fade := exp(-rate * dt)
+	distance = target_distance + (offset + push * dt) * fade
+	_speed = (_speed - rate * push * dt) * fade
+
+
+func _place() -> void:
+	# Looks slightly down when close, so the handlebar and the lane both stay in view.
+	camera.look_at_from_position(Vector3(0.0, EYE_HEIGHT, distance), Vector3(0.0, LOOK_HEIGHT, 0.0))
+	camera.lens = lerpf(NEAR_LENS, FAR_LENS, clampf(inverse_lerp(NEAR_DISTANCE, FAR_DISTANCE, distance), 0.0, 1.0))
+	# The lens narrows with distance; scaling the cockpit keeps it the same size on screen.
+	var zoom := tan(deg_to_rad(camera.lens) / 2.0) / tan(deg_to_rad(NEAR_LENS) / 2.0)
+	_cockpit.position = camera.position
+	_cockpit.scale = Vector3(zoom, zoom, 1.0)
+
+
+## Pulls the arm back while power builds. The shoe leaves the hand and returns after the throw.
+func _draw_hand(round: ThrowRound) -> void:
+	var pull := Vector3(0.0, -0.05, 0.10) * round.power()
+	if round.flying:
+		pull = Vector3(0.0, 0.04, -0.12)
+	_arm.position = pull
+	for i in _held.size():
+		_held[i].visible = i == round.shoe.kind and not round.flying and round.shoes_left > 0
+		_held[i].position = _held_rest[i] + pull
+
+
+func _draw_vehicles(round: ThrowRound, level: LevelDefinition, dt: float, reduced_motion: bool) -> void:
+	convoy_nearness = 0.0
+	var present: Dictionary[int, bool] = {}
+	for mover in round.movers:
+		present[mover.id] = true
+		if not _vehicles.has(mover.id):
+			# The first levels have just the one car.
+			_vehicles[mover.id] = Vehicle.new(mover, level.convoy + level.escorts > 0)
+			add_child(_vehicles[mover.id])
+		_vehicles[mover.id].follow(mover, to_world(mover.x, 0.0, mover.z), _clock, dt, reduced_motion)
+		if mover.kind == ThrowRound.MoverKind.TARGET:
+			convoy_nearness = 1.0 - clampf(absf(mover.x) / round.edge(), 0.0, 1.0)
+	for id: int in _vehicles.keys():
+		if not present.has(id):
+			_vehicles[id].queue_free()
+			_vehicles.erase(id)

@@ -1,0 +1,361 @@
+class_name ThrowRound
+extends RefCounted
+## One attempt at a level: vehicles pass, the player holds to charge and releases to throw.
+## Runs in fixed steps, so the result does not depend on the frame rate.
+
+signal resolved(result: Result)
+## A target left without being hit.
+signal target_escaped
+
+## Target: the official's car. Convoy: a black escort car in the same row.
+## Escort: a motorbike on the player's side.
+enum MoverKind { TARGET, CONVOY, ESCORT }
+enum Outcome { HIT, BULLSEYE, BLOCKED, GUARDED, ESCORT_CAR, TOO_SHORT, TOO_FAR, TOO_EARLY, TOO_LATE }
+
+const RELOAD_SECONDS := 0.45
+const HIT_SCORE := 100
+const BULLSEYE_SCORE := 250
+const COMBO_BONUS := 50
+const SPARE_SHOE_BONUS := 50
+const STEP := 1.0 / 120.0
+## The horn can sound as often as the player likes. It startles the convoy into braking, and
+## then the drivers are used to the noise for a while, so honking non-stop is no way to win.
+const HORN_SECONDS := 1.8
+const HORN_CALM_SECONDS := 5.0
+const HORN_SPEED := 0.45
+const BRAKE_PER_SECOND := 2.2
+const DUCK_SECONDS := 1.4
+
+## The passenger standing in the open roof, relative to the target's centre.
+const ROOF_HALF_LENGTH := 0.55
+const ROOF_TOP := 2.45
+const CAR_HEIGHT := 1.72
+const CAR_HALF_LENGTH := 2.42
+const CAR_HALF_WIDTH := 0.96
+const ESCORT_CAR_HEIGHT := 1.48
+const CAR_SPACING := 7.2
+## Rider and motorbike. Only a low throw is caught, a normal arc goes over the helmet.
+const RIDER_HEIGHT := 1.65
+const RIDER_HALF_LENGTH := 0.95
+const RIDER_HALF_WIDTH := 0.3
+const RIDER_GAP := 1.75
+const WEAVE_REACH := 3.0
+const WEAVE_RATE := 0.7
+
+
+## A vehicle crossing in front of the player. The view places a model at the same spot.
+class Mover:
+	var id: int
+	var kind: MoverKind
+	var x: float
+	var z: float
+	var half_length: float
+	var half_width: float
+	var height: float
+	## +1 drives to the right, -1 to the left.
+	var direction: int
+	## Target only: seconds left in which the passenger ducks.
+	var ducking := 0.0
+	var umbrella_open := false
+	## Escort only: where in its weave it started.
+	var phase := 0.0
+
+	## Metres an outrider is ahead of or behind the car it guards.
+	func weave(time: float) -> float:
+		return WEAVE_REACH * sin(time * WEAVE_RATE + phase)
+
+
+class Result:
+	var outcome: Outcome
+	var points := 0
+	var combo := 0
+	var y := 0.0
+	var z := 0.0
+
+	func success() -> bool:
+		return outcome == Outcome.HIT or outcome == Outcome.BULLSEYE
+
+
+## The end of a planned throw, for the line the player sees.
+class AimPoint:
+	var time: float
+	var y: float
+	var z: float
+	var on_target: bool
+	var through_roof: bool
+
+
+var movers: Array[Mover] = []
+var shoe: ShoeType
+var shoes_left: int
+## Seconds the horn still slows the convoy.
+var horn_time := 0.0
+## Seconds until the horn startles the convoy again.
+var horn_calm := 0.0
+var passes_started := 0
+var hits := 0
+var score := 0
+var combo := 0
+var best_combo := 0
+var finished := false
+var charging := false
+var flying := false
+var shoe_y := 0.0
+var shoe_z := 0.0
+
+var _level: LevelDefinition
+## Returns the next number from 0 up to 1. Every level always plays the same way.
+var _draw: Callable
+var _random := RandomNumberGenerator.new()  # a Callable does not keep its object alive
+var _accumulator := 0.0
+var _charge_time := 0.0
+var _reload := 0.0
+var _flight := 0.0
+var _pass_gap := 0.8
+var _clock := 0.0
+var _shoe_power := 0.0
+var _pace := 1.0
+var _next_id := 0
+var _was_hit: Dictionary[int, bool] = {}
+
+
+func _init(level: LevelDefinition, chosen: ShoeType = ShoeType.all[0], draw := Callable()) -> void:
+	_level = level
+	shoe = chosen
+	shoes_left = maxi(level.required_hits, level.shoes + chosen.extra_throws)
+	_random.seed = level.id * 7919
+	_draw = draw if draw.is_valid() else _random.randf
+
+
+func can_charge() -> bool:
+	return not finished and not charging and not flying and _reload <= 0.0 and shoes_left > 0
+
+
+## Rises to 1 and falls back to 0 for as long as the button is held.
+func power() -> float:
+	if not charging:
+		return 0.0
+	var phase := fmod(_charge_time / (_level.charge_seconds * shoe.charge_factor), 2.0)
+	return phase if phase <= 1.0 else 2.0 - phase
+
+
+## Power of the throw that is being aimed or is in the air, or -1.
+func aim_power() -> float:
+	return power() if charging else _shoe_power if flying else -1.0
+
+
+## Half the street length that is simulated. Wider than the view at any row.
+func edge() -> float:
+	return 10.0 + _level.distance * 0.75
+
+
+func begin_charge() -> bool:
+	if not can_charge():
+		return false
+	charging = true
+	_charge_time = 0.0
+	return true
+
+
+func cancel_charge() -> void:
+	charging = false
+
+
+func release() -> bool:
+	if not charging:
+		return false
+	_shoe_power = power()
+	charging = false
+	flying = true
+	_flight = 0.0
+	shoes_left -= 1
+	shoe_y = ThrowPhysics.HAND_HEIGHT
+	shoe_z = 0.0
+	return true
+
+
+## Sounds the horn. Works while charging too, so both thumbs have a job.
+func horn() -> bool:
+	if finished:
+		return false
+	if horn_calm <= 0.0:
+		horn_time = HORN_SECONDS
+		horn_calm = HORN_SECONDS + HORN_CALM_SECONDS
+	return true
+
+
+func tick(dt: float) -> void:
+	if finished or dt <= 0.0:
+		return
+	_accumulator += dt
+	while _accumulator >= STEP and not finished:
+		_accumulator -= STEP
+		_advance()
+
+
+## Where a throw of this power ends if the official's car is in front at that moment. Uses the same
+## steps and the same shapes as the real flight, so the drawn line cannot promise something else.
+func aim(throw_power: float) -> AimPoint:
+	var end := AimPoint.new()
+	while true:
+		end.time += STEP
+		var p := ThrowPhysics.position(throw_power, end.time)
+		end.y = p.y
+		end.z = p.x
+		var dz := absf(p.x - _level.distance)
+		end.through_roof = _through_roof(0.0, dz, p.y)
+		end.on_target = end.through_roof or (dz < CAR_HALF_WIDTH + shoe.radius and p.y < CAR_HEIGHT + shoe.radius)
+		if end.on_target or p.y <= 0.05:
+			break
+	return end
+
+
+func _advance() -> void:
+	_clock += STEP
+	if charging:
+		_charge_time += STEP
+	if _reload > 0.0:
+		_reload -= STEP
+	_move_traffic()
+	if flying:
+		_move_shoe()
+	if finished or flying:
+		return
+	if shoes_left == 0 or (passes_started >= _level.passes and movers.is_empty()):
+		_end()
+
+
+func _move_traffic() -> void:
+	horn_time = maxf(0.0, horn_time - STEP)
+	horn_calm = maxf(0.0, horn_calm - STEP)
+	_pace = move_toward(_pace, HORN_SPEED if horn_time > 0.0 else 1.0, BRAKE_PER_SECOND * STEP)
+	var speed := _pace * _level.speed * (1.0 + _level.speed_change * sin(_clock * 1.9))
+	for i in range(movers.size() - 1, -1, -1):
+		var m := movers[i]
+		if m.kind == MoverKind.ESCORT:
+			m.x += m.weave(_clock) - m.weave(_clock - STEP)
+		m.x += m.direction * speed * STEP
+		if m.ducking > 0.0:
+			m.ducking -= STEP
+		if m.kind == MoverKind.TARGET:
+			m.umbrella_open = _level.umbrella_share > 0.0 and fmod(_clock * 0.55, 1.0) < _level.umbrella_share
+		if m.x * m.direction <= edge() + m.half_length:
+			continue
+		movers.remove_at(i)
+		if m.kind == MoverKind.TARGET and not _was_hit.erase(m.id):
+			combo = 0
+			target_escaped.emit()
+	if not movers.is_empty() or passes_started >= _level.passes:
+		return
+	_pass_gap -= STEP
+	if _pass_gap <= 0.0:
+		_start_pass()
+
+
+func _start_pass() -> void:
+	passes_started += 1
+	_pass_gap = 1.1
+	var direction := -1 if _level.both_directions and _draw.call() < 0.5 else 1
+	# Only the official and his escort: the police keep everybody else waiting.
+	var slots := 1 + _level.convoy
+	var target_slot := int(_draw.call() * slots)
+	for i in slots:
+		var x := -direction * (edge() + i * CAR_SPACING)
+		if i != target_slot:
+			_add(MoverKind.CONVOY, direction, x, _level.distance, CAR_HALF_LENGTH, CAR_HALF_WIDTH, ESCORT_CAR_HEIGHT)
+			continue
+		var target := _add(MoverKind.TARGET, direction, x, _level.distance, CAR_HALF_LENGTH, CAR_HALF_WIDTH, CAR_HEIGHT)
+		var first_phase := 0.0
+		for e in _level.escorts:
+			var m := _add(MoverKind.ESCORT, direction, target.x, target.z - RIDER_GAP, RIDER_HALF_LENGTH, RIDER_HALF_WIDTH, RIDER_HEIGHT)
+			var drawn: float = _draw.call() * 6.28
+			# Two outriders are half a sway apart, so they never ride as one wall for long.
+			m.phase = drawn if e == 0 else first_phase + 3.14
+			first_phase = m.phase
+			m.x += m.weave(_clock)
+
+
+func _add(kind: MoverKind, direction: int, x: float, z: float, half_length: float, half_width: float, height: float) -> Mover:
+	var m := Mover.new()
+	_next_id += 1
+	m.id = _next_id
+	m.kind = kind
+	m.direction = direction
+	m.x = x
+	m.z = z
+	m.half_length = half_length
+	m.half_width = half_width
+	m.height = height
+	movers.append(m)
+	return m
+
+
+func _move_shoe() -> void:
+	_flight += STEP
+	var p := ThrowPhysics.position(_shoe_power, _flight)
+	shoe_y = p.y
+	shoe_z = p.x
+	for m in movers:
+		var dz := absf(shoe_z - m.z)
+		var dx := absf(m.x)
+		if m.umbrella_open and not shoe.pierces_umbrella and dx < 1.05 and absf(shoe_z - (m.z - 0.75)) < 0.35 \
+				and shoe_y > 1.45 and shoe_y < 2.9:
+			_resolve(Outcome.BLOCKED, m)
+			return
+		if m.kind == MoverKind.TARGET and _through_roof(dx, dz, shoe_y):
+			_resolve(Outcome.BULLSEYE, m)
+			return
+		if dx < m.half_length + shoe.radius and dz < m.half_width + shoe.radius and shoe_y < m.height + shoe.radius:
+			_resolve([Outcome.HIT, Outcome.ESCORT_CAR, Outcome.GUARDED][m.kind], m)
+			return
+	if shoe_y <= 0.05:
+		_resolve(_diagnose(shoe_z), null)
+
+
+static func _through_roof(dx: float, dz: float, y: float) -> bool:
+	return dx < ROOF_HALF_LENGTH and dz < 0.6 and y > CAR_HEIGHT and y < ROOF_TOP
+
+
+## Tells the player what to change after a miss.
+func _diagnose(landing: float) -> Outcome:
+	if landing < _level.distance - 1.0:
+		return Outcome.TOO_SHORT
+	# The shoe lands a little behind the car when it flies over the lane at body height.
+	var ideal := ThrowPhysics.power_for(_level.distance, CAR_HEIGHT + 0.2)
+	if ideal >= 0.0 and _shoe_power > ideal + 0.03:
+		return Outcome.TOO_FAR
+	for m in movers:
+		if m.kind == MoverKind.TARGET:
+			return Outcome.TOO_EARLY if m.x * m.direction < 0.0 else Outcome.TOO_LATE
+	return Outcome.TOO_LATE
+
+
+func _resolve(outcome: Outcome, mover: Mover) -> void:
+	flying = false
+	_reload = RELOAD_SECONDS
+	var result := Result.new()
+	result.outcome = outcome
+	if result.success():
+		hits += 1
+		combo += 1
+		best_combo = maxi(best_combo, combo)
+		var base := BULLSEYE_SCORE * shoe.bullseye_factor if outcome == Outcome.BULLSEYE else HIT_SCORE
+		result.points = base + shoe.hit_bonus + (combo - 1) * COMBO_BONUS
+		mover.ducking = DUCK_SECONDS
+		_was_hit[mover.id] = true
+	else:
+		combo = 0
+	score += result.points
+	result.combo = combo
+	result.y = shoe_y
+	result.z = shoe_z
+	resolved.emit(result)
+	if hits >= _level.required_hits:
+		_end()
+
+
+func _end() -> void:
+	if hits >= _level.required_hits:
+		score += shoes_left * SPARE_SHOE_BONUS
+	charging = false
+	finished = true

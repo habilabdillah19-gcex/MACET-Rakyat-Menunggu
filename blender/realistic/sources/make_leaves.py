@@ -5,7 +5,7 @@ REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../..')) + '/
 SRC = os.environ['MACET_SOURCES'] + '/'
 from PIL import Image,ImageEnhance
 import random
-random.seed(4);T=REPO + 'Assets/Macet/Textures/'
+random.seed(4);T=REPO + 'game/textures/'
 s=Image.open(SRC + 'leaf.png').convert('RGBA');s=s.crop((15,195,448,462))
 r,g,b,a=s.split();s=Image.merge('RGBA',(r.point(lambda v:min(255,int(v*2.6+14))),g.point(lambda v:min(255,int(v*2.7+18))),b.point(lambda v:int(v*1.5+6)),a))
 I=Image.new('RGBA',(1024,1024),(0,0,0,0))

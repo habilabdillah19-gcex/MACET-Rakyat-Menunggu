@@ -321,7 +321,7 @@ spawn_n = 0
 
 
 def spawn(model, x, y, z=0., deg=0., s=1.):
-    """An empty that the Unity builder and the preview renderer replace with a model."""
+    """An empty that build_street.gd and the preview renderer replace with a model."""
     global spawn_n
     spawn_n += 1
     o = empty(f'Spawn_{model}_{spawn_n:03d}', (x, y, z), root)

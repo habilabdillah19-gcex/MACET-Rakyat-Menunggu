@@ -1,0 +1,54 @@
+extends TestSuite
+## Replays 120 games that were recorded with the Unity version: same input, same results.
+
+
+func test_same_input_gives_the_unity_results() -> void:
+	var catalog := LevelCatalog.load_file()
+	var games: Array = JSON.parse_string(FileAccess.get_file_as_string("res://tests/unity_replays.json"))
+	equal(games.size(), 120)
+	for game: Dictionary in games:
+		_replay(game, catalog.get_level(int(game.level)))
+
+
+func _replay(game: Dictionary, level: LevelDefinition) -> void:
+	var name := "level %d shoe %d" % [game.level, game.shoe]
+	var draws: Array = game.draws
+	var next := [0]
+	var draw := func() -> float:
+		next[0] += 1
+		return draws[next[0] - 1]
+	var round := ThrowRound.new(level, ShoeType.of(int(game.shoe)), draw)
+	var frame := [0]
+	var results: Array = []
+	var escaped := [0]
+	round.resolved.connect(func(r: ThrowRound.Result) -> void: results.append([frame[0], r.outcome, r.points, r.combo, r.y, r.z]))
+	round.target_escaped.connect(func() -> void: escaped[0] += 1)
+	var input := {}
+	for i: Array in game.input:
+		input.get_or_add(int(i[0]), []).append(int(i[1]))
+	var movers := {}
+	for m: Array in game.movers:
+		movers[int(m[0])] = m
+	# Both versions round differently in the last digits, so the end may come a frame later.
+	while not round.finished and frame[0] < int(game.frames) + 2:
+		for action: int in input.get(frame[0], []):
+			match action:
+				0: round.release()
+				1: round.begin_charge()
+				2: round.horn()
+		round.tick(1.0 / 60.0)
+		if movers.has(frame[0]) and not round.movers.is_empty():
+			var m: Array = movers[frame[0]]
+			equal(round.movers[-1].kind, int(m[1]), name)
+			near(round.movers[-1].x, m[2], 0.1, name)
+		frame[0] += 1
+	equal(results.size(), game.results.size(), name)
+	for i in mini(results.size(), game.results.size()):
+		var expected: Array = game.results[i]
+		for k in [1, 2, 3]:
+			equal(results[i][k], int(expected[k]), "%s throw %d value %d" % [name, i, k])
+		near(results[i][0], expected[0], 1.0, name)
+		near(results[i][4], expected[4], 0.1, name)
+		near(results[i][5], expected[5], 0.2, name)
+	equal([round.score, round.hits, round.shoes_left, round.best_combo, escaped[0], round.finished],
+			[int(game.score), int(game.hits), int(game.left), int(game.best), int(game.escaped), true], name)

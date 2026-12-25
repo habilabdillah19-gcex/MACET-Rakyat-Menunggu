@@ -1,0 +1,10 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://textures/Fabric_N.jpg" id="1_fslgb"]
+
+[resource]
+resource_name = "Cloth Batik"
+albedo_color = Color(0.5657284, 0.38109186, 0.22091636, 1)
+roughness = 0.82
+normal_enabled = true
+normal_texture = ExtResource("1_fslgb")

@@ -1,0 +1,80 @@
+class_name Bot
+extends RefCounted
+## A simulated player. It aims for the car body and errs by a normally distributed amount
+## in timing (seconds) and power, which stands in for skill.
+
+var _level: LevelDefinition
+var _timing_error: float
+var _power_error: float
+var _random := RandomNumberGenerator.new()
+var _hold := -1.0
+var _until := 0.0
+var _held := 0.0
+var _seen: Dictionary[int, float] = {}
+
+
+func _init(level: LevelDefinition, timing_error: float, power_error: float, random_seed: int) -> void:
+	_level = level
+	_timing_error = timing_error
+	_power_error = power_error
+	_random.seed = random_seed
+
+
+func act(round: ThrowRound, dt: float) -> void:
+	_aim(round, dt)
+	var target := _target(round)
+	for m in round.movers:
+		if m.kind == ThrowRound.MoverKind.ESCORT and target != null:
+			_seen[m.id] = (m.x - target.x) * m.direction
+
+
+func _target(round: ThrowRound) -> ThrowRound.Mover:
+	for m in round.movers:
+		if m.kind == ThrowRound.MoverKind.TARGET:
+			return m
+	return null
+
+
+## Watches where the outriders are drifting and picks the part of the car they will leave open,
+## in metres ahead of its centre.
+func _exposed_end(round: ThrowRound, target: ThrowRound.Mover, lead: float, dt: float) -> float:
+	var best := 0.0
+	var room := -1.0
+	for spot: float in [0.0, 1.4, -1.4]:
+		var free := 9.0
+		for m in round.movers:
+			if m.kind != ThrowRound.MoverKind.ESCORT:
+				continue
+			var offset := (m.x - target.x) * m.direction
+			var drift := (offset - _seen[m.id]) / dt if _seen.has(m.id) else 0.0
+			free = minf(free, absf(offset + 0.7 * drift * lead - spot) - m.half_length)
+		if free > room and room < 0.4:
+			best = spot
+			room = free
+	return best
+
+
+func _aim(round: ThrowRound, dt: float) -> void:
+	if round.charging:
+		_held += dt
+		if _held >= _hold:
+			round.release()
+		return
+	if not round.can_charge():
+		return
+	var target := _target(round)
+	if target == null or target.x * target.direction > 0.0:
+		_until = 0.0
+		return
+	var power := ThrowPhysics.power_for(_level.distance, 1.05)
+	var full := _level.charge_seconds * round.shoe.charge_factor
+	if _until == 0.0:
+		_hold = clampf(power + _power_error * _random.randfn(), 0.02, 0.99) * full
+		_until = 1.0 + _timing_error * _random.randfn()
+	var arrival := -target.x * target.direction / _level.speed
+	var lead := full * power + ThrowPhysics.time_to(_level.distance, power)
+	if arrival - _exposed_end(round, target, lead, dt) / _level.speed > lead + _until - 1.0:
+		return
+	_until = 0.0
+	_held = 0.0
+	round.begin_charge()

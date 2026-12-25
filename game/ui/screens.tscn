@@ -1,0 +1,662 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://ui/theme.tres" id="1_s3fbo"]
+[ext_resource type="Script" path="res://ui/screens.gd" id="2_ve26m"]
+[ext_resource type="Script" path="res://ui/fit_label.gd" id="3_566hd"]
+
+[node name="Screens" type="Control" unique_id=1731347194]
+layout_mode = 3
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme = ExtResource("1_s3fbo")
+script = ExtResource("2_ve26m")
+
+[node name="Menu" type="Control" parent="." unique_id=1177496578]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Scrim" type="ColorRect" parent="Menu" unique_id=1064508241]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -1200.0
+offset_top = -1200.0
+offset_right = 1200.0
+offset_bottom = 1200.0
+color = Color(0.16470589, 0.0627451, 0.1254902, 0.42)
+
+[node name="Middle" type="Control" parent="Menu" unique_id=1521740070]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -450.0
+offset_top = -800.0
+offset_right = 450.0
+offset_bottom = 800.0
+mouse_filter = 2
+
+[node name="Name" type="Label" parent="Menu/Middle" unique_id=1135578705]
+layout_mode = 0
+offset_left = 30.0
+offset_top = 215.0
+offset_right = 870.0
+offset_bottom = 545.0
+theme_type_variation = &"Display"
+theme_override_font_sizes/font_size = 130
+theme_override_colors/font_color = Color(1, 0.7607843, 0.101960786, 1)
+text = "NIMPUK-
+NIMPUK"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("3_566hd")
+largest = 130
+
+[node name="Tagline" type="Label" parent="Menu/Middle" unique_id=189513681]
+layout_mode = 0
+offset_left = 50.0
+offset_top = 550.0
+offset_right = 850.0
+offset_bottom = 610.0
+theme_override_font_sizes/font_size = 44
+theme_override_colors/font_color = Color(1, 0.9529412, 0.8392157, 1)
+text = "Game satire jalanan"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("3_566hd")
+largest = 44
+
+[node name="MenuPlay" type="Button" parent="Menu/Middle" unique_id=693041338]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 190.0
+offset_top = 808.0
+offset_right = 710.0
+offset_bottom = 912.0
+focus_mode = 0
+text = "Main level 1"
+
+[node name="MenuLevels" type="Button" parent="Menu/Middle" unique_id=1164458941]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 190.0
+offset_top = 938.0
+offset_right = 710.0
+offset_bottom = 1042.0
+focus_mode = 0
+theme_type_variation = &"LightButton"
+text = "Pilih level"
+
+[node name="Note" type="Label" parent="Menu/Middle" unique_id=137883066]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 1380.0
+offset_right = 840.0
+offset_bottom = 1420.0
+theme_type_variation = &"Plain"
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.84705883, 0.74509805, 0.6901961, 1)
+text = "Semua tokoh, kendaraan, dan peristiwa di game ini fiktif."
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("3_566hd")
+largest = 24
+
+[node name="Credits" type="Label" parent="Menu/Middle" unique_id=1143974649]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 1435.0
+offset_right = 840.0
+offset_bottom = 1525.0
+theme_type_variation = &"Plain"
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.84705883, 0.74509805, 0.6901961, 1)
+text = "Peta © kontributor OpenStreetMap (ODbL), Overture Maps
+Model sepatu © 2021 Shopify (CC BY 4.0), diubah
+Dibuat dengan Godot Engine"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("3_566hd")
+largest = 20
+
+[node name="Levels" type="Control" parent="." unique_id=120242440]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Scrim" type="ColorRect" parent="Levels" unique_id=704580284]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -1200.0
+offset_top = -1200.0
+offset_right = 1200.0
+offset_bottom = 1200.0
+color = Color(0.16470589, 0.0627451, 0.1254902, 0.78)
+
+[node name="Middle" type="Control" parent="Levels" unique_id=227541308]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -450.0
+offset_top = -800.0
+offset_right = 450.0
+offset_bottom = 800.0
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="Levels/Middle" unique_id=912922460]
+layout_mode = 0
+offset_left = 100.0
+offset_top = 120.0
+offset_right = 800.0
+offset_bottom = 200.0
+theme_type_variation = &"Display"
+theme_override_font_sizes/font_size = 60
+theme_override_colors/font_color = Color(1, 0.7607843, 0.101960786, 1)
+text = "Pilih level"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("3_566hd")
+largest = 60
+
+[node name="LevelGrid" type="GridContainer" parent="Levels/Middle" unique_id=2111788077]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 55.0
+offset_top = 254.0
+offset_right = 845.0
+offset_bottom = 1292.0
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 22
+columns = 4
+
+[node name="LevelsBack" type="Button" parent="Levels/Middle" unique_id=298281503]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 190.0
+offset_top = 1388.0
+offset_right = 710.0
+offset_bottom = 1492.0
+focus_mode = 0
+theme_type_variation = &"LightButton"
+text = "Kembali"
+
+[node name="Story" type="Control" parent="." unique_id=1940929683]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Caption" type="Panel" parent="Story" unique_id=237162280]
+layout_mode = 0
+offset_left = 28.0
+offset_top = 28.0
+offset_right = 668.0
+offset_bottom = 112.0
+pivot_offset = Vector2(320, 42)
+mouse_filter = 2
+
+[node name="Text" type="Label" parent="Story/Caption" unique_id=1721950787]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 10.0
+offset_right = 620.0
+offset_bottom = 74.0
+theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(0.16470589, 0.0627451, 0.1254902, 1)
+text = "Adegan cerita · tokoh fiktif"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("3_566hd")
+
+[node name="StoryPause" type="Button" parent="Story" unique_id=1525360628]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 700.0
+offset_top = 10.0
+offset_right = 872.0
+offset_bottom = 130.0
+focus_mode = 0
+theme_type_variation = &"PanelButton"
+theme_override_font_sizes/font_size = 26
+text = "Jeda"
+
+[node name="StorySkip" type="Button" parent="Story" unique_id=514239288]
+unique_name_in_owner = true
+layout_mode = 0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 610.0
+offset_top = -190.0
+offset_right = 870.0
+offset_bottom = -70.0
+focus_mode = 0
+theme_override_font_sizes/font_size = 34
+text = "Lewati"
+
+[node name="Ready" type="Control" parent="." unique_id=1352438624]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Scrim" type="ColorRect" parent="Ready" unique_id=140515117]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -1200.0
+offset_top = -1200.0
+offset_right = 1200.0
+offset_bottom = 1200.0
+color = Color(0.16470589, 0.0627451, 0.1254902, 0.6)
+
+[node name="Middle" type="Control" parent="Ready" unique_id=1718646000]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -450.0
+offset_top = -800.0
+offset_right = 450.0
+offset_bottom = 800.0
+mouse_filter = 2
+
+[node name="ReadyTitle" type="Label" parent="Ready/Middle" unique_id=1205568495]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 50.0
+offset_top = 105.0
+offset_right = 850.0
+offset_bottom = 215.0
+theme_type_variation = &"Display"
+theme_override_font_sizes/font_size = 84
+theme_override_colors/font_color = Color(1, 0.7607843, 0.101960786, 1)
+text = "Level 1"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("3_566hd")
+largest = 84
+
+[node name="ReadyRow" type="Label" parent="Ready/Middle" unique_id=574353197]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 50.0
+offset_top = 212.0
+offset_right = 850.0
+offset_bottom = 268.0
+theme_override_font_sizes/font_size = 38
+theme_override_colors/font_color = Color(1, 0.9529412, 0.8392157, 1)
+text = "Baris depan"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("3_566hd")
+largest = 38
+
+[node name="ReadyGoal" type="Label" parent="Ready/Middle" unique_id=879377593]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 90.0
+offset_top = 275.0
+offset_right = 810.0
+offset_bottom = 445.0
+theme_type_variation = &"Plain"
+theme_override_font_sizes/font_size = 34
+theme_override_colors/font_color = Color(1, 0.9529412, 0.8392157, 1)
+text = "Kenai mobil rombongan 2 kali.
+Jatah 6 lemparan."
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+script = ExtResource("3_566hd")
+largest = 34
+
+[node name="ShoeTitle" type="Label" parent="Ready/Middle" unique_id=853186010]
+layout_mode = 0
+offset_left = 100.0
+offset_top = 458.0
+offset_right = 800.0
+offset_bottom = 506.0
+theme_override_font_sizes/font_size = 34
+theme_override_colors/font_color = Color(1, 0.9529412, 0.8392157, 1)
+text = "Pilih sepatu"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("3_566hd")
+largest = 34
+
+[node name="ShoeGrid" type="GridContainer" parent="Ready/Middle" unique_id=1646075220]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 44.0
+offset_top = 515.0
+offset_right = 856.0
+offset_bottom = 1151.0
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 16
+columns = 3
+
+[node name="ReadyStart" type="Button" parent="Ready/Middle" unique_id=1550861745]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 190.0
+offset_top = 1208.0
+offset_right = 710.0
+offset_bottom = 1312.0
+focus_mode = 0
+text = "Mulai"
+
+[node name="Paused" type="Control" parent="." unique_id=1502396401]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Scrim" type="ColorRect" parent="Paused" unique_id=329270325]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -1200.0
+offset_top = -1200.0
+offset_right = 1200.0
+offset_bottom = 1200.0
+color = Color(0.16470589, 0.0627451, 0.1254902, 0.72)
+
+[node name="Middle" type="Control" parent="Paused" unique_id=165317598]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -450.0
+offset_top = -800.0
+offset_right = 450.0
+offset_bottom = 800.0
+mouse_filter = 2
+
+[node name="PausedTitle" type="Label" parent="Paused/Middle" unique_id=462613445]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 50.0
+offset_top = 275.0
+offset_right = 850.0
+offset_bottom = 385.0
+theme_type_variation = &"Display"
+theme_override_font_sizes/font_size = 84
+theme_override_colors/font_color = Color(1, 0.7607843, 0.101960786, 1)
+text = "Jeda"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("3_566hd")
+largest = 84
+
+[node name="PausedResume" type="Button" parent="Paused/Middle" unique_id=632419947]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 190.0
+offset_top = 458.0
+offset_right = 710.0
+offset_bottom = 562.0
+focus_mode = 0
+text = "Lanjut"
+
+[node name="PausedRetry" type="Button" parent="Paused/Middle" unique_id=1251596890]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 190.0
+offset_top = 588.0
+offset_right = 710.0
+offset_bottom = 692.0
+focus_mode = 0
+theme_type_variation = &"LightButton"
+text = "Ulangi level"
+
+[node name="PausedLevels" type="Button" parent="Paused/Middle" unique_id=1977471877]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 190.0
+offset_top = 718.0
+offset_right = 710.0
+offset_bottom = 822.0
+focus_mode = 0
+theme_type_variation = &"LightButton"
+text = "Pilih level lain"
+
+[node name="PausedMenu" type="Button" parent="Paused/Middle" unique_id=1274424722]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 190.0
+offset_top = 848.0
+offset_right = 710.0
+offset_bottom = 952.0
+focus_mode = 0
+theme_type_variation = &"LightButton"
+text = "Menu utama"
+
+[node name="Quality" type="Button" parent="Paused/Middle" unique_id=265266210]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 190.0
+offset_top = 1018.0
+offset_right = 710.0
+offset_bottom = 1122.0
+focus_mode = 0
+theme_type_variation = &"LightButton"
+text = "Kualitas: Sedang"
+
+[node name="Motion" type="Button" parent="Paused/Middle" unique_id=1818916289]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 190.0
+offset_top = 1148.0
+offset_right = 710.0
+offset_bottom = 1252.0
+focus_mode = 0
+theme_type_variation = &"LightButton"
+text = "Gerakan: penuh"
+
+[node name="Stats" type="Label" parent="Paused/Middle" unique_id=503776691]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 50.0
+offset_top = 1300.0
+offset_right = 850.0
+offset_bottom = 1380.0
+theme_type_variation = &"Plain"
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.84705883, 0.74509805, 0.6901961, 1)
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("3_566hd")
+largest = 24
+
+[node name="Result" type="Control" parent="." unique_id=387004174]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Scrim" type="ColorRect" parent="Result" unique_id=90041278]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -1200.0
+offset_top = -1200.0
+offset_right = 1200.0
+offset_bottom = 1200.0
+color = Color(0.16470589, 0.0627451, 0.1254902, 0.72)
+
+[node name="Middle" type="Control" parent="Result" unique_id=815420031]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -450.0
+offset_top = -800.0
+offset_right = 450.0
+offset_bottom = 800.0
+mouse_filter = 2
+
+[node name="ResultTitle" type="Label" parent="Result/Middle" unique_id=1158482911]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 40.0
+offset_top = 125.0
+offset_right = 860.0
+offset_bottom = 235.0
+theme_type_variation = &"Display"
+theme_override_font_sizes/font_size = 76
+theme_override_colors/font_color = Color(1, 0.7607843, 0.101960786, 1)
+text = "Level 1 selesai"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("3_566hd")
+largest = 76
+
+[node name="ResultScore" type="Label" parent="Result/Middle" unique_id=1235065884]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 50.0
+offset_top = 250.0
+offset_right = 850.0
+offset_bottom = 410.0
+theme_type_variation = &"Display"
+theme_override_font_sizes/font_size = 130
+theme_override_colors/font_color = Color(1, 0.9529412, 0.8392157, 1)
+text = "450"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("3_566hd")
+largest = 130
+
+[node name="ResultDetail" type="Label" parent="Result/Middle" unique_id=634775690]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 60.0
+offset_top = 410.0
+offset_right = 840.0
+offset_bottom = 560.0
+theme_type_variation = &"Plain"
+theme_override_font_sizes/font_size = 34
+theme_override_colors/font_color = Color(1, 0.9529412, 0.8392157, 1)
+text = "Kena 2 kali, target 2
+Kombo terbaik 2
+Skor terbaik baru!"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("3_566hd")
+largest = 34
+
+[node name="PressCard" type="Panel" parent="Result/Middle" unique_id=798055395]
+layout_mode = 0
+offset_left = 70.0
+offset_top = 605.0
+offset_right = 830.0
+offset_bottom = 815.0
+pivot_offset = Vector2(380, 105)
+mouse_filter = 2
+theme_type_variation = &"Speech"
+
+[node name="Tag" type="Panel" parent="Result/Middle/PressCard" unique_id=1988916093]
+layout_mode = 0
+offset_left = 180.0
+offset_top = -26.0
+offset_right = 580.0
+offset_bottom = 26.0
+pivot_offset = Vector2(200, 26)
+mouse_filter = 2
+theme_type_variation = &"Red"
+
+[node name="Text" type="Label" parent="Result/Middle/PressCard/Tag" unique_id=1049457682]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 4.0
+offset_right = 380.0
+offset_bottom = 48.0
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(1, 0.9529412, 0.8392157, 1)
+text = "Jumpa pers pejabat"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("3_566hd")
+largest = 28
+
+[node name="Press" type="Label" parent="Result/Middle/PressCard" unique_id=1486960381]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 40.0
+offset_top = 42.0
+offset_right = 720.0
+offset_bottom = 192.0
+theme_override_font_sizes/font_size = 34
+theme_override_colors/font_color = Color(0.16470589, 0.0627451, 0.1254902, 1)
+text = "“Kemacetan ini bukti ekonomi bergerak.”"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+script = ExtResource("3_566hd")
+largest = 34
+
+[node name="ResultNext" type="Button" parent="Result/Middle" unique_id=1568201810]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 190.0
+offset_top = 838.0
+offset_right = 710.0
+offset_bottom = 942.0
+focus_mode = 0
+text = "Level berikutnya"
+
+[node name="ResultRetry" type="Button" parent="Result/Middle" unique_id=506262543]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 190.0
+offset_top = 968.0
+offset_right = 710.0
+offset_bottom = 1072.0
+focus_mode = 0
+theme_type_variation = &"LightButton"
+text = "Ulangi"
+
+[node name="ResultLevels" type="Button" parent="Result/Middle" unique_id=1948418400]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 190.0
+offset_top = 1098.0
+offset_right = 710.0
+offset_bottom = 1202.0
+focus_mode = 0
+theme_type_variation = &"LightButton"
+text = "Pilih level"

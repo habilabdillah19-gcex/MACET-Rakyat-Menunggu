@@ -1,0 +1,11 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://textures/Shoe.jpg" id="1_ky3um"]
+[ext_resource type="Texture2D" path="res://textures/Shoe_N.jpg" id="2_3kvns"]
+
+[resource]
+resource_name = "Shoe leather"
+albedo_texture = ExtResource("1_ky3um")
+roughness = 0.6
+normal_enabled = true
+normal_texture = ExtResource("2_3kvns")

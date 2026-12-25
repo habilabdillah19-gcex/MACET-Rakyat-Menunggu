@@ -4,7 +4,7 @@ from common import *
 
 def run(root):
     before = set(bpy.data.objects)
-    bpy.ops.import_scene.fbx(filepath=str(MODELS / 'Passenger.fbx'))
+    bpy.ops.import_scene.gltf(filepath=str(MODELS / 'Passenger.glb'))
     new = set(bpy.data.objects) - before
     p = empty('Passenger_', (0, .58, .74), root)
     pivot = next(o for o in new if o.name.split('.')[0] == 'WaveArm')

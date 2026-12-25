@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.0 (belum dirilis)
+
+- Game dipindahkan dari Unity ke **Godot 4.8**. Aturan, 20 level, enam sepatu, suara, dan semua layar tetap sama.
+- Lisensi Unity dan tiga secret GitHub tidak diperlukan lagi. APK debug dibuat otomatis di GitHub Actions.
+- Garis lemparan digambar putus-putus dengan tepi gelap, supaya terbaca di depan langit dan gedung.
+- Tablet: gambar 3D dibatasi 720, 1080, atau 1440 piksel lebarnya menurut pilihan kualitas. Tombol dan tulisan tetap tajam.
+- Tombol kembali Android di layar persiapan kini kembali ke daftar level.
+
 ## 0.7.0 (belum dirilis)
 
 - Nama game menjadi **Nimpuk-Nimpuk**. ID aplikasi menjadi `com.habilabdillah.nimpuk`.

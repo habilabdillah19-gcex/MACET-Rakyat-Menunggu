@@ -1,0 +1,12 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://textures/Facade_CreamFins.jpg" id="1_qmvwa"]
+[ext_resource type="Texture2D" path="res://textures/Facade_CreamFins_N.jpg" id="2_ff38i"]
+[ext_resource type="Texture2D" path="res://textures/Facade_CreamFins_R.jpg" id="3_gqmie"]
+
+[resource]
+resource_name = "Facade CreamFins"
+albedo_texture = ExtResource("1_qmvwa")
+roughness_texture = ExtResource("3_gqmie")
+normal_enabled = true
+normal_texture = ExtResource("2_ff38i")

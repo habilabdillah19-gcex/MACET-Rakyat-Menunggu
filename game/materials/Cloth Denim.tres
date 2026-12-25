@@ -1,0 +1,10 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://textures/Fabric_N.jpg" id="1_o0o7q"]
+
+[resource]
+resource_name = "Cloth Denim"
+albedo_color = Color(0.26006746, 0.32272613, 0.43662706, 1)
+roughness = 0.82
+normal_enabled = true
+normal_texture = ExtResource("1_o0o7q")

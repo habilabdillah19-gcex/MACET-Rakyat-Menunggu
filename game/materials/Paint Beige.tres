@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "Paint Beige"
+albedo_color = Color(0.7483791, 0.7014107, 0.6180314, 1)
+metallic = 0.05
+roughness = 0.07

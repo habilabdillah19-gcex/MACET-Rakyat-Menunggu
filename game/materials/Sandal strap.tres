@@ -1,0 +1,6 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "Sandal strap"
+albedo_color = Color(0.15170372, 0.43662706, 0.76737565, 1)
+roughness = 0.55

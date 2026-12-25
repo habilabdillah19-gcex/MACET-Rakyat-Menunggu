@@ -2,58 +2,57 @@
 
 Game arcade satire 3D untuk Android, portrait, satu pemain, offline. Pemain adalah pengendara motor yang tertahan di simpang Thamrin–Kebon Sirih, Jakarta, sementara mobil pejabat fiktif melintas. Tahan tombol **Lempar** untuk mengisi tenaga, lepas pada saat yang tepat, dan sepatu terbang ke mobil itu. Tombol **Klakson** membuat rombongan mengerem sebentar, dan ada enam jenis sepatu untuk dipilih. Garis lemparan berubah hijau saat tenaganya pas.
 
-Nama lama game ini MACET: Rakyat Menunggu. Nama itu masih dipakai di kode, menu Editor, dan nama repo.
+Nama lama game ini MACET: Rakyat Menunggu, dan masih dipakai sebagai nama repo. Sampai versi 0.7.0 game ini dibuat dengan Unity. Sejak 0.8.0 memakai **Godot**, yang gratis, tanpa akun, dan tanpa lisensi yang harus diaktifkan.
 
-![Pratinjau](docs/previews/realistic-preview.jpg)
+![Tangkapan layar](docs/previews/game.jpg)
 
-*Render Blender dari model game yang sama, dengan HUD menurut `HudLayout.cs`. Bukan tangkapan layar Unity.*
+*Tangkapan layar dari game di Godot, dijalankan di komputer.*
 
 Jalan dan tapak gedung diambil dari data peta. Pejabat, mobil, dan peristiwanya fiktif, tanpa wajah, merek, atau lambang asli. Kena lemparan hanya membuat penumpang menunduk, tidak ada cedera.
 
-**Status:** kode dan model sudah lengkap untuk dicoba, tetapi project ini belum pernah dibuka di Unity Editor dan belum ada APK. Rinciannya di [laporan uji](docs/TEST_REPORT.md).
+**Status:** 20 level bisa dimainkan dan APK debug bisa dibuat. Kecepatan di ponsel dan tablet belum diukur. Rinciannya di [laporan uji](docs/TEST_REPORT.md).
 
-## Membuka di Unity (Windows)
+## Membuka di Godot (Windows)
 
-1. Di Unity Hub, pasang **Unity 6000.3.28f1** (Unity 6.3 LTS) dengan modul **Android Build Support**, termasuk OpenJDK dan SDK & NDK Tools.
-2. **Add project from disk**, lalu pilih folder repo ini. Impor pertama perlu beberapa menit.
-3. Scene `Game` dan `Story` dibuat otomatis saat project pertama kali dibuka. Kalau tidak muncul, pilih menu **MACET > Open Game Scene**.
-4. Atur Game view ke 900 x 1600, lalu tekan Play.
-5. Untuk APK uji: **MACET > Build Debug APK**. Hasilnya di `build/Android/Nimpuk-Nimpuk-debug.apk`.
+1. Unduh **Godot 4.8** (versi Standard, bukan .NET) dari [godotengine.org/download](https://godotengine.org/download/windows/), lalu ekstrak ZIP-nya. Tidak perlu instalasi.
+2. Buka Godot, pilih **Import**, lalu pilih `game/project.godot` di folder repo ini. Impor pertama perlu sekitar satu menit.
+3. Tekan **F5** untuk bermain. Mouse berlaku sebagai jari.
 
-## Build APK di GitHub Actions
+Yang sering diubah:
 
-Tes aturan game berjalan tanpa lisensi. Tes Unity dan APK dilewati sampai tiga secret ini ada di **Settings > Secrets and variables > Actions**:
-
-| Secret | Isi |
+| Ingin mengubah | Buka |
 |---|---|
-| `UNITY_LICENSE` | seluruh isi `C:\ProgramData\Unity\Unity_lic.ulf` |
-| `UNITY_EMAIL` | email akun Unity |
-| `UNITY_PASSWORD` | kata sandi akun Unity |
+| Kesulitan level | `game/data/levels.json` |
+| Tombol, tulisan, dan warna | `game/ui/hud.tscn`, `game/ui/screens.tscn`, `game/ui/theme.tres` |
+| Matahari, langit, dan kabut | `game/world/world.tscn` |
+| Jenis sepatu | `game/rules/shoe_type.gd` |
 
-File `.ulf` muncul setelah lisensi Personal diaktifkan di Unity Hub lewat **Preferences > Licenses > Add** ([panduan GameCI](https://game.ci/docs/github/activation)). Jangan pernah menyimpan ketiganya di repo.
+## Membuat APK
+
+GitHub Actions membuat APK debug di setiap pull request, tanpa secret. Hasilnya ada di halaman run, bagian **Artifacts**.
+
+Di komputer sendiri: pasang Android SDK (paling mudah lewat Android Studio), isi lokasinya di **Editor > Editor Settings > Export > Android**, pasang template lewat **Editor > Manage Export Templates**, lalu pilih **Project > Export > Android**.
 
 ## Susunan kode
 
 | Folder | Isi |
 |---|---|
-| `Assets/Macet/Core` | Aturan game tanpa Unity: alur layar, fisika lemparan, babak, skor, simpanan, tata letak HUD |
-| `Assets/Macet/Runtime` | Kamera dan lalu lintas, HUD, layar, adegan cerita, file simpanan |
-| `Assets/Macet/Editor` | Pembuat scene, pengaturan impor model, build APK |
-| `Assets/Macet/Resources/Macet/levels.json` | Data 20 level |
-| `Assets/Macet/Tests` | Tes aturan, tes impor, tes Play Mode dengan tangkapan layar asli |
-| `Assets/Macet/Materials/materials.json` | Warna dan tekstur, dipakai Unity dan Blender |
+| `game/rules` | Aturan game tanpa node: alur layar, fisika lemparan, babak, skor, simpanan |
+| `game/world` | Jalan, kamera, kendaraan, dan adegan cerita |
+| `game/ui` | HUD, layar, garis lemparan, dan pesta "HIT!" |
+| `game/tests` | Tes aturan, model, dan permainan lengkap dengan sentuhan |
+| `game/tools` | Pembuat material dan scene jalan dari hasil Blender |
 | `blender/realistic/` | Skrip pembuat semua model 3D ([cara pakai](blender/realistic/README.md)) |
 | `blender/*.py`, `art-source/` | Arsip simpang fiktif dari handover, tidak dipakai lagi |
 
-Aturan lemparan ada di `Core/ThrowRound.cs` dan diuji tanpa Unity. Tampilan 3D hanya menggambar hasilnya.
+Aturan lemparan ada di `rules/throw_round.gd`. Tampilan 3D hanya menggambar hasilnya.
 
 ## Tes
 
 ```sh
-dotnet test tools/CoreTests
+godot --headless --path game --import
+godot --headless --path game --script res://tests/run.gd
 ```
-
-Tes Unity ada di **Window > General > Test Runner**. Tes Play Mode menyimpan tangkapan layar ke folder `Screenshots/`.
 
 ## Aset pihak ketiga
 

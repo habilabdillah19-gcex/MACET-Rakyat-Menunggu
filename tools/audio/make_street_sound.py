@@ -5,7 +5,7 @@ import subprocess
 from pathlib import Path
 import numpy as np
 
-OUT = Path(__file__).resolve().parents[2] / 'Assets/Macet/Resources/Macet/Audio'
+OUT = Path(__file__).resolve().parents[2] / 'game/audio'
 RATE = 32000
 rng = np.random.default_rng(4)
 
@@ -147,7 +147,7 @@ def street():
         add(mix, whistle(), at, pan, .11)
     # phone speakers have no bass, so the bite sits in the middle
     mix = np.array([shaped(ch, lambda f: .45 + 2.6 / (1 + (900 / np.maximum(f, 1)) ** 3)) for ch in mix])
-    save('Street', echo(mix, 1.1, .35), .80, 96)
+    save('street', echo(mix, 1.1, .35), .80, 96)
 
 
 def convoy():
@@ -165,7 +165,7 @@ def convoy():
     add(mix, toot, 2.06, -1, .5)
     mix = mix[:1]
     mix[0] = shaped(mix[0], lambda f: 1 / (1 + (f / 3600) ** 2))
-    save('Convoy', echo(mix, .8, .25), .75, 56)
+    save('convoy', echo(mix, .8, .25), .75, 56)
 
 
 if __name__ == '__main__':

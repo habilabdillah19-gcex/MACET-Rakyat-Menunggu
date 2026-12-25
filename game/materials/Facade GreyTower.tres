@@ -1,0 +1,12 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://textures/Facade_GreyTower.jpg" id="1_6yh65"]
+[ext_resource type="Texture2D" path="res://textures/Facade_GreyTower_N.jpg" id="2_pqie5"]
+[ext_resource type="Texture2D" path="res://textures/Facade_GreyTower_R.jpg" id="3_bp56w"]
+
+[resource]
+resource_name = "Facade GreyTower"
+albedo_texture = ExtResource("1_6yh65")
+roughness_texture = ExtResource("3_bp56w")
+normal_enabled = true
+normal_texture = ExtResource("2_pqie5")

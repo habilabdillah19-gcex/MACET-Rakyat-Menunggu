@@ -1,6 +1,0 @@
-{
-  "name": "Macet.Runtime",
-  "rootNamespace": "Macet",
-  "references": ["Macet.Core", "UnityEngine.UI"],
-  "autoReferenced": true
-}
