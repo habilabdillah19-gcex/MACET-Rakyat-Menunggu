@@ -5,12 +5,12 @@ extends RefCounted
 enum Kind { SNEAKER, SANDAL, BOOT, CLOG, LOAFER, HEEL }
 
 static var all: Array[ShoeType] = [
-	_make(Kind.SNEAKER, "Sneaker", "Sneakers", "Seimbang", 0.14, 0, 1.0),
-	_make(Kind.SANDAL, "Sandal", "Sandal jepit", "+3 lemparan, tapi kecil", 0.06, 3, 1.0),
-	_make(Kind.BOOT, "Boot", "Sepatu bot", "Tembus payung, tenaga cepat naik", 0.24, -1, 0.75, true),
-	_make(Kind.CLOG, "Clog", "Bakiak", "+50 poin tiap kena, -1 lemparan", 0.15, -1, 1.0, false, 50),
-	_make(Kind.LOAFER, "Loafer", "Pantofel", "Tenaga naik pelan, tapi agak kecil", 0.09, 0, 1.35),
-	_make(Kind.HEEL, "Heel", "Hak tinggi", "Poin TEPAT dua kali lipat, tapi kecil", 0.07, 0, 1.0, false, 0, 2),
+	_make(Kind.SNEAKER, "Sneaker", "Sneakers", "Seimbang", 0, 0.14, 0, 1.0),
+	_make(Kind.SANDAL, "Sandal", "Sandal jepit", "+3 lemparan, tapi kecil", 0, 0.06, 3, 1.0),
+	_make(Kind.BOOT, "Boot", "Sepatu bot", "Tembus payung, tenaga cepat naik", 6, 0.24, -1, 0.75, true),
+	_make(Kind.CLOG, "Clog", "Bakiak", "+50 poin tiap kena, -1 lemparan", 13, 0.15, -1, 1.0, false, 50),
+	_make(Kind.LOAFER, "Loafer", "Pantofel", "Tenaga naik pelan, tapi agak kecil", 21, 0.09, 0, 1.35),
+	_make(Kind.HEEL, "Heel", "Hak tinggi", "Poin TEPAT dua kali lipat, tapi kecil", 30, 0.07, 0, 1.0, false, 0, 2),
 ]
 
 var kind: Kind
@@ -18,6 +18,8 @@ var kind: Kind
 var model: String
 var name: String
 var note: String
+## Stars that open it. 0 means it is there from the start.
+var stars_needed: int
 ## Half the size that counts for a hit, in metres.
 var radius: float
 ## Added to the number of throws a level gives.
@@ -31,13 +33,14 @@ var hit_bonus: int
 var bullseye_factor: int
 
 
-static func _make(k: Kind, model_name: String, label: String, text: String, size: float, extra: int, charge: float,
+static func _make(k: Kind, model_name: String, label: String, text: String, stars: int, size: float, extra: int, charge: float,
 		pierces := false, bonus := 0, bullseye := 1) -> ShoeType:
 	var s := ShoeType.new()
 	s.kind = k
 	s.model = model_name
 	s.name = label
 	s.note = text
+	s.stars_needed = stars
 	s.radius = size
 	s.extra_throws = extra
 	s.charge_factor = charge

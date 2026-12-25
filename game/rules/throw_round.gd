@@ -6,6 +6,9 @@ extends RefCounted
 signal resolved(result: Result)
 ## A target left without being hit.
 signal target_escaped
+signal crowd_started
+## A shoe of the crowd hit the official's car.
+signal crowd_scored
 
 ## Target: the official's car. Convoy: a black escort car in the same row.
 ## Escort: a motorbike on the player's side.
@@ -25,6 +28,27 @@ const HORN_CALM_SECONDS := 5.0
 const HORN_SPEED := 0.45
 const BRAKE_PER_SECOND := 2.2
 const DUCK_SECONDS := 1.4
+
+## Emosi Warga: at full anger the horn makes everybody in the queue throw.
+const ANGER_PER_HIT := 0.3
+const ANGER_PER_ESCAPE := 0.2
+const ANGER_PER_HONK := 0.04
+## Honking faster than this adds no more anger.
+const HONK_SECONDS := 1.0
+## Tanpa Henti: throws at the start, how much faster each hit makes the convoy, and the limit.
+const ENDLESS_SHOES := 3
+const ENDLESS_FASTER := 0.03
+const ENDLESS_FASTEST := 2.0
+## Hits before another car, motorbike or umbrella joins.
+const ENDLESS_CONVOY_EVERY := 4
+const ENDLESS_ESCORT_EVERY := 7
+const ENDLESS_UMBRELLA_FROM := 10
+const CROWD_SHOES := 12
+const CROWD_SCORE := 25
+const CROWD_INTERVAL := 0.12
+## The convoy gets stuck while shoes rain down on it.
+const CROWD_SPEED := 0.15
+const CROWD_FLIGHT := 0.9
 
 ## The passenger standing in the open roof, relative to the target's centre.
 const ROOF_HALF_LENGTH := 0.55
@@ -57,12 +81,22 @@ class Mover:
 	## Target only: seconds left in which the passenger ducks.
 	var ducking := 0.0
 	var umbrella_open := false
+	## A shoe knocked the umbrella out of the aide's hand.
+	var umbrella_lost := false
 	## Escort only: where in its weave it started.
 	var phase := 0.0
 
 	## Metres an outrider is ahead of or behind the car it guards.
 	func weave(time: float) -> float:
 		return WEAVE_REACH * sin(time * WEAVE_RATE + phase)
+
+
+## A shoe thrown by somebody else in the queue. It follows the car, so it always arrives.
+class CrowdShoe:
+	var kind: ShoeType.Kind
+	var age := 0.0
+	## Where it comes from: metres to the right of the player and ahead of them.
+	var start: Vector2
 
 
 class Result:
@@ -97,6 +131,15 @@ var hits := 0
 var score := 0
 var combo := 0
 var best_combo := 0
+var misses := 0
+var bullseyes := 0
+var umbrellas := 0
+## Most hits on one passing convoy.
+var best_pass_hits := 0
+## Emosi Warga, 0 to 1.
+var anger := 0.0
+var crowds_started := 0
+var crowd_shoes: Array[CrowdShoe] = []
 var finished := false
 var charging := false
 var flying := false
@@ -117,13 +160,23 @@ var _shoe_power := 0.0
 var _pace := 1.0
 var _next_id := 0
 var _was_hit: Dictionary[int, bool] = {}
+var _pass_hits := 0
+var _honk_wait := 0.0
+var _crowd_left := 0
+var _crowd_wait := 0.0
+var _crowd_counted := false
+## Separate from _random, so a shower never changes the traffic of the level.
+var _crowd_random := RandomNumberGenerator.new()
 
 
 func _init(level: LevelDefinition, chosen: ShoeType = ShoeType.all[0], draw := Callable()) -> void:
 	_level = level
 	shoe = chosen
-	shoes_left = maxi(level.required_hits, level.shoes + chosen.extra_throws)
+	shoes_left = ENDLESS_SHOES if level.endless else maxi(level.required_hits, level.shoes + chosen.extra_throws)
 	_random.seed = level.id * 7919
+	if level.endless:
+		_random.randomize()
+	_crowd_random.seed = level.id
 	_draw = draw if draw.is_valid() else _random.randf
 
 
@@ -174,10 +227,35 @@ func release() -> bool:
 	return true
 
 
+## True when the horn would start a shower of shoes: people are furious, and the official is in view
+## with enough street ahead to be hit by all of it.
+func crowd_ready() -> bool:
+	var target := _target()
+	if anger < 1.0 or finished or target == null:
+		return false
+	var travelled := target.x * target.direction
+	return travelled > -_level.distance * 0.22 and travelled < 1.0
+
+
+## True while the crowd is throwing or its shoes are in the air.
+func crowd_active() -> bool:
+	return _crowd_left > 0 or not crowd_shoes.is_empty()
+
+
 ## Sounds the horn. Works while charging too, so both thumbs have a job.
 func horn() -> bool:
 	if finished:
 		return false
+	if crowd_ready():
+		anger = 0.0
+		crowds_started += 1
+		_crowd_left = CROWD_SHOES
+		_crowd_wait = 0.0
+		_crowd_counted = false
+		crowd_started.emit()
+	elif _honk_wait <= 0.0:
+		_add_anger(ANGER_PER_HONK)
+		_honk_wait = HONK_SECONDS
 	if horn_calm <= 0.0:
 		horn_time = HORN_SECONDS
 		horn_calm = HORN_SECONDS + HORN_CALM_SECONDS
@@ -216,20 +294,27 @@ func _advance() -> void:
 		_charge_time += STEP
 	if _reload > 0.0:
 		_reload -= STEP
+	_honk_wait = maxf(0.0, _honk_wait - STEP)
 	_move_traffic()
+	_move_crowd()
 	if flying:
 		_move_shoe()
-	if finished or flying:
+	if finished or flying or crowd_active():
 		return
-	if shoes_left == 0 or (passes_started >= _level.passes and movers.is_empty()):
+	if _level.endless:
+		if shoes_left == 0:
+			_end()
+		return
+	# With people this angry the horn is still a chance when the shoes are gone.
+	if hits >= _level.required_hits or (shoes_left == 0 and anger < 1.0) or (passes_started >= _level.passes and movers.is_empty()):
 		_end()
 
 
 func _move_traffic() -> void:
 	horn_time = maxf(0.0, horn_time - STEP)
 	horn_calm = maxf(0.0, horn_calm - STEP)
-	_pace = move_toward(_pace, HORN_SPEED if horn_time > 0.0 else 1.0, BRAKE_PER_SECOND * STEP)
-	var speed := _pace * _level.speed * (1.0 + _level.speed_change * sin(_clock * 1.9))
+	_pace = move_toward(_pace, CROWD_SPEED if crowd_active() else HORN_SPEED if horn_time > 0.0 else 1.0, BRAKE_PER_SECOND * STEP)
+	var speed := _pace * convoy_speed() * (1.0 + _level.speed_change * sin(_clock * 1.9))
 	for i in range(movers.size() - 1, -1, -1):
 		var m := movers[i]
 		if m.kind == MoverKind.ESCORT:
@@ -238,26 +323,39 @@ func _move_traffic() -> void:
 		if m.ducking > 0.0:
 			m.ducking -= STEP
 		if m.kind == MoverKind.TARGET:
-			m.umbrella_open = _level.umbrella_share > 0.0 and fmod(_clock * 0.55, 1.0) < _level.umbrella_share
+			var share := 0.2 if _level.endless and hits >= ENDLESS_UMBRELLA_FROM else _level.umbrella_share
+			m.umbrella_open = share > 0.0 and not m.umbrella_lost \
+				and fmod(_clock * 0.55, 1.0) < share
 		if m.x * m.direction <= edge() + m.half_length:
 			continue
 		movers.remove_at(i)
 		if m.kind == MoverKind.TARGET and not _was_hit.erase(m.id):
 			combo = 0
+			_add_anger(ANGER_PER_ESCAPE)
+			if _level.endless:
+				shoes_left = maxi(0, shoes_left - 1)
 			target_escaped.emit()
-	if not movers.is_empty() or passes_started >= _level.passes:
+	if not movers.is_empty() or (passes_started >= _level.passes and not _level.endless):
 		return
 	_pass_gap -= STEP
 	if _pass_gap <= 0.0:
 		_start_pass()
 
 
+## Average speed of the convoy in metres per second.
+func convoy_speed() -> float:
+	return _level.speed * (minf(1.0 + ENDLESS_FASTER * hits, ENDLESS_FASTEST) if _level.endless else 1.0)
+
+
 func _start_pass() -> void:
+	var convoy := mini(2, hits / ENDLESS_CONVOY_EVERY) if _level.endless else _level.convoy
+	var escorts := mini(2, hits / ENDLESS_ESCORT_EVERY) if _level.endless else _level.escorts
 	passes_started += 1
+	_pass_hits = 0
 	_pass_gap = 1.1
 	var direction := -1 if _level.both_directions and _draw.call() < 0.5 else 1
 	# Only the official and his escort: the police keep everybody else waiting.
-	var slots := 1 + _level.convoy
+	var slots := 1 + convoy
 	var target_slot := int(_draw.call() * slots)
 	for i in slots:
 		var x := -direction * (edge() + i * CAR_SPACING)
@@ -266,7 +364,7 @@ func _start_pass() -> void:
 			continue
 		var target := _add(MoverKind.TARGET, direction, x, _level.distance, CAR_HALF_LENGTH, CAR_HALF_WIDTH, CAR_HEIGHT)
 		var first_phase := 0.0
-		for e in _level.escorts:
+		for e in escorts:
 			var m := _add(MoverKind.ESCORT, direction, target.x, target.z - RIDER_GAP, RIDER_HALF_LENGTH, RIDER_HALF_WIDTH, RIDER_HEIGHT)
 			var drawn: float = _draw.call() * 6.28
 			# Two outriders are half a sway apart, so they never ride as one wall for long.
@@ -300,6 +398,9 @@ func _move_shoe() -> void:
 		var dx := absf(m.x)
 		if m.umbrella_open and not shoe.pierces_umbrella and dx < 1.05 and absf(shoe_z - (m.z - 0.75)) < 0.35 \
 				and shoe_y > 1.45 and shoe_y < 2.9:
+			m.umbrella_open = false
+			m.umbrella_lost = true
+			umbrellas += 1
 			_resolve(Outcome.BLOCKED, m)
 			return
 		if m.kind == MoverKind.TARGET and _through_roof(dx, dz, shoe_y):
@@ -336,22 +437,72 @@ func _resolve(outcome: Outcome, mover: Mover) -> void:
 	var result := Result.new()
 	result.outcome = outcome
 	if result.success():
-		hits += 1
+		_count_hit(mover)
+		bullseyes += int(outcome == Outcome.BULLSEYE)
 		combo += 1
 		best_combo = maxi(best_combo, combo)
 		var base := BULLSEYE_SCORE * shoe.bullseye_factor if outcome == Outcome.BULLSEYE else HIT_SCORE
 		result.points = base + shoe.hit_bonus + (combo - 1) * COMBO_BONUS
-		mover.ducking = DUCK_SECONDS
-		_was_hit[mover.id] = true
 	else:
 		combo = 0
+		misses += 1
 	score += result.points
 	result.combo = combo
 	result.y = shoe_y
 	result.z = shoe_z
 	resolved.emit(result)
-	if hits >= _level.required_hits:
+	if hits >= _level.required_hits and not crowd_active() and not _level.endless:
 		_end()
+
+
+func _count_hit(mover: Mover) -> void:
+	hits += 1
+	if _level.endless:
+		shoes_left = mini(ENDLESS_SHOES, shoes_left + 1)
+	_pass_hits += 1
+	best_pass_hits = maxi(best_pass_hits, _pass_hits)
+	mover.ducking = DUCK_SECONDS
+	_was_hit[mover.id] = true
+	_add_anger(ANGER_PER_HIT)
+
+
+func _add_anger(amount: float) -> void:
+	anger = minf(1.0, anger + amount)
+
+
+func _target() -> Mover:
+	for m in movers:
+		if m.kind == MoverKind.TARGET:
+			return m
+	return null
+
+
+func _move_crowd() -> void:
+	if _crowd_left > 0:
+		_crowd_wait -= STEP
+		if _crowd_wait <= 0.0:
+			_crowd_wait = CROWD_INTERVAL
+			_crowd_left -= 1
+			var thrown := CrowdShoe.new()
+			thrown.kind = _crowd_random.randi_range(0, ShoeType.all.size() - 1) as ShoeType.Kind
+			var side := 1.0 if _crowd_left % 2 == 0 else -1.0
+			thrown.start = Vector2(side * _crowd_random.randf_range(1.5, 6.0), _crowd_random.randf_range(0.0, _level.distance * 0.5))
+			crowd_shoes.append(thrown)
+	for i in range(crowd_shoes.size() - 1, -1, -1):
+		crowd_shoes[i].age += STEP
+		if crowd_shoes[i].age < CROWD_FLIGHT:
+			continue
+		crowd_shoes.remove_at(i)
+		var target := _target()
+		if target == null:
+			continue
+		score += CROWD_SCORE
+		target.ducking = DUCK_SECONDS
+		if not _crowd_counted:
+			# The whole shower is one hit for the goal, or the crowd would play the level alone.
+			_crowd_counted = true
+			_count_hit(target)
+		crowd_scored.emit()
 
 
 func _end() -> void:

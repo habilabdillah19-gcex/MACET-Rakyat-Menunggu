@@ -16,7 +16,11 @@
    "chargeSeconds": 2.0,
    "requiredHits": 2,
    "shoes": 6,
-   "passes": 8
+   "passes": 8,
+   "mission": {
+    "kind": "combo",
+    "count": 2
+   }
   },
   {
    "id": 2,
@@ -33,7 +37,11 @@
    "chargeSeconds": 1.97,
    "requiredHits": 2,
    "shoes": 6,
-   "passes": 8
+   "passes": 8,
+   "mission": {
+    "kind": "bullseye",
+    "count": 1
+   }
   },
   {
    "id": 3,
@@ -50,7 +58,11 @@
    "chargeSeconds": 1.95,
    "requiredHits": 2,
    "shoes": 6,
-   "passes": 8
+   "passes": 8,
+   "mission": {
+    "kind": "early",
+    "count": 3
+   }
   },
   {
    "id": 4,
@@ -67,7 +79,11 @@
    "chargeSeconds": 1.92,
    "requiredHits": 2,
    "shoes": 6,
-   "passes": 8
+   "passes": 8,
+   "mission": {
+    "kind": "clean",
+    "count": 1
+   }
   },
   {
    "id": 5,
@@ -84,7 +100,11 @@
    "chargeSeconds": 1.89,
    "requiredHits": 2,
    "shoes": 6,
-   "passes": 8
+   "passes": 8,
+   "mission": {
+    "kind": "double",
+    "count": 2
+   }
   },
   {
    "id": 6,
@@ -101,12 +121,16 @@
    "chargeSeconds": 1.87,
    "requiredHits": 2,
    "shoes": 6,
-   "passes": 8
+   "passes": 8,
+   "mission": {
+    "kind": "combo",
+    "count": 2
+   }
   },
   {
    "id": 7,
    "rowLabel": "Barisan tengah",
-   "newThreat": "",
+   "newThreat": "Emosi Warga penuh? Bunyikan klakson!",
    "playsStory": false,
    "distance": 17.68,
    "speed": 4.29,
@@ -118,7 +142,11 @@
    "chargeSeconds": 1.84,
    "requiredHits": 3,
    "shoes": 7,
-   "passes": 9
+   "passes": 9,
+   "mission": {
+    "kind": "crowd",
+    "count": 1
+   }
   },
   {
    "id": 8,
@@ -135,7 +163,11 @@
    "chargeSeconds": 1.82,
    "requiredHits": 3,
    "shoes": 7,
-   "passes": 9
+   "passes": 9,
+   "mission": {
+    "kind": "bullseye",
+    "count": 2
+   }
   },
   {
    "id": 9,
@@ -152,7 +184,11 @@
    "chargeSeconds": 1.79,
    "requiredHits": 3,
    "shoes": 7,
-   "passes": 9
+   "passes": 9,
+   "mission": {
+    "kind": "early",
+    "count": 5
+   }
   },
   {
    "id": 10,
@@ -169,7 +205,11 @@
    "chargeSeconds": 1.76,
    "requiredHits": 3,
    "shoes": 7,
-   "passes": 9
+   "passes": 9,
+   "mission": {
+    "kind": "clean",
+    "count": 1
+   }
   },
   {
    "id": 11,
@@ -184,9 +224,13 @@
    "escorts": 0,
    "umbrellaShare": 0.15,
    "chargeSeconds": 1.74,
-   "requiredHits": 3,
+   "requiredHits": 4,
    "shoes": 7,
-   "passes": 9
+   "passes": 9,
+   "mission": {
+    "kind": "umbrella",
+    "count": 1
+   }
   },
   {
    "id": 12,
@@ -201,9 +245,13 @@
    "escorts": 0,
    "umbrellaShare": 0.165,
    "chargeSeconds": 1.71,
-   "requiredHits": 3,
+   "requiredHits": 4,
    "shoes": 7,
-   "passes": 9
+   "passes": 9,
+   "mission": {
+    "kind": "combo",
+    "count": 3
+   }
   },
   {
    "id": 13,
@@ -218,9 +266,13 @@
    "escorts": 0,
    "umbrellaShare": 0.18,
    "chargeSeconds": 1.68,
-   "requiredHits": 3,
+   "requiredHits": 4,
    "shoes": 7,
-   "passes": 9
+   "passes": 9,
+   "mission": {
+    "kind": "crowd",
+    "count": 1
+   }
   },
   {
    "id": 14,
@@ -235,9 +287,13 @@
    "escorts": 1,
    "umbrellaShare": 0.195,
    "chargeSeconds": 1.66,
-   "requiredHits": 3,
+   "requiredHits": 4,
    "shoes": 7,
-   "passes": 9
+   "passes": 9,
+   "mission": {
+    "kind": "double",
+    "count": 2
+   }
   },
   {
    "id": 15,
@@ -252,9 +308,13 @@
    "escorts": 1,
    "umbrellaShare": 0.21,
    "chargeSeconds": 1.63,
-   "requiredHits": 4,
+   "requiredHits": 5,
    "shoes": 10,
-   "passes": 12
+   "passes": 12,
+   "mission": {
+    "kind": "umbrella",
+    "count": 2
+   }
   },
   {
    "id": 16,
@@ -269,9 +329,13 @@
    "escorts": 1,
    "umbrellaShare": 0.225,
    "chargeSeconds": 1.61,
-   "requiredHits": 4,
+   "requiredHits": 5,
    "shoes": 10,
-   "passes": 12
+   "passes": 12,
+   "mission": {
+    "kind": "bullseye",
+    "count": 2
+   }
   },
   {
    "id": 17,
@@ -286,9 +350,13 @@
    "escorts": 1,
    "umbrellaShare": 0.24,
    "chargeSeconds": 1.58,
-   "requiredHits": 4,
+   "requiredHits": 6,
    "shoes": 11,
-   "passes": 13
+   "passes": 13,
+   "mission": {
+    "kind": "combo",
+    "count": 3
+   }
   },
   {
    "id": 18,
@@ -303,9 +371,13 @@
    "escorts": 1,
    "umbrellaShare": 0.255,
    "chargeSeconds": 1.55,
-   "requiredHits": 4,
+   "requiredHits": 6,
    "shoes": 11,
-   "passes": 13
+   "passes": 13,
+   "mission": {
+    "kind": "early",
+    "count": 9
+   }
   },
   {
    "id": 19,
@@ -320,9 +392,13 @@
    "escorts": 2,
    "umbrellaShare": 0.27,
    "chargeSeconds": 1.53,
-   "requiredHits": 4,
+   "requiredHits": 5,
    "shoes": 11,
-   "passes": 13
+   "passes": 13,
+   "mission": {
+    "kind": "crowd",
+    "count": 1
+   }
   },
   {
    "id": 20,
@@ -337,9 +413,13 @@
    "escorts": 2,
    "umbrellaShare": 0.285,
    "chargeSeconds": 1.5,
-   "requiredHits": 4,
+   "requiredHits": 5,
    "shoes": 11,
-   "passes": 13
+   "passes": 13,
+   "mission": {
+    "kind": "combo",
+    "count": 3
+   }
   }
  ]
 }

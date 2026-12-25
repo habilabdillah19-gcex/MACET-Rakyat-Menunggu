@@ -1,6 +1,6 @@
 # Nimpuk-Nimpuk
 
-Game arcade satire 3D untuk Android, portrait, satu pemain, offline. Pemain adalah pengendara motor yang tertahan di simpang Thamrin–Kebon Sirih, Jakarta, sementara mobil pejabat fiktif melintas. Tahan tombol **Lempar** untuk mengisi tenaga, lepas pada saat yang tepat, dan sepatu terbang ke mobil itu. Tombol **Klakson** membuat rombongan mengerem sebentar, dan ada enam jenis sepatu untuk dipilih. Garis lemparan berubah hijau saat tenaganya pas.
+Game arcade satire 3D untuk Android, portrait, satu pemain, offline. Pemain adalah pengendara motor yang tertahan di simpang Thamrin–Kebon Sirih, Jakarta, sementara mobil pejabat fiktif melintas. Tahan tombol **Lempar** untuk mengisi tenaga, lepas pada saat yang tepat, dan sepatu terbang ke mobil itu. Tombol **Klakson** membuat rombongan mengerem sebentar, dan ada enam jenis sepatu yang terbuka dengan mengumpulkan bintang. Selain 20 level, ada mode **Tanpa Henti** dan satu **Tantangan Harian**. Garis lemparan berubah hijau saat tenaganya pas.
 
 Nama lama game ini MACET: Rakyat Menunggu, dan masih dipakai sebagai nama repo. Sampai versi 0.7.0 game ini dibuat dengan Unity. Sejak 0.8.0 memakai **Godot**, yang gratis, tanpa akun, dan tanpa lisensi yang harus diaktifkan.
 
@@ -25,7 +25,9 @@ Yang sering diubah:
 | Kesulitan level | `game/data/levels.json` |
 | Tombol, tulisan, dan warna | `game/ui/hud.tscn`, `game/ui/screens.tscn`, `game/ui/theme.tres` |
 | Matahari, langit, dan kabut | `game/world/world.tscn` |
-| Jenis sepatu | `game/rules/shoe_type.gd` |
+| Jenis sepatu dan harga bintangnya | `game/rules/shoe_type.gd` |
+| Tanpa Henti dan Emosi Warga | angka di awal `game/rules/throw_round.gd` |
+| Tantangan Harian | `game/rules/daily_challenge.gd` |
 
 ## Membuat APK
 

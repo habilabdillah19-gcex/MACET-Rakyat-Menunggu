@@ -138,3 +138,12 @@ func test_official_always_has_an_answer_that_fits() -> void:
 	for line in PressConference.AFTER_PASS + PressConference.AFTER_FAIL:
 		check(line.length() <= 90, line)
 	check(PressConference.hit(1, 1) != PressConference.hit(1, 2))
+
+
+func test_new_settings_start_switched_on_and_are_saved() -> void:
+	var p := LevelProgress.new({"schemaVersion": 1, "settings": {"quality": 2}}, 3)
+	equal([p.street_sound, p.horn_sound, p.strobe], [true, true, true], "an older save")
+	p.street_sound = false
+	p.strobe = false
+	p = LevelProgress.new(JSON.parse_string(JSON.stringify(p.to_save())), 3)
+	equal([p.street_sound, p.horn_sound, p.strobe], [false, true, false])

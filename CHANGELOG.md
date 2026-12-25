@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.9.0 (belum dirilis)
+
+Alasan untuk main lagi:
+
+- **Bintang.** Tiap level punya misi sendiri dan paling banyak tiga bintang: lulus, misi berhasil, dan sisa minimal dua sepatu.
+- **Sepatu terbuka dengan bintang.** Sneakers dan sandal jepit tersedia dari awal. Bot perlu 6 bintang, bakiak 13, pantofel 21, hak tinggi 30. Level yang sudah lulus di simpanan lama mendapat satu bintang.
+- **Tanpa Henti.** Mulai dengan tiga sepatu. Kena mengembalikan sepatu, meleset atau lolos menghilangkannya. Rombongan makin cepat dan makin panjang. Rekornya disimpan. Terbuka di level 4.
+- **Tantangan Harian.** Satu tantangan per tanggal, sama di semua ponsel tanpa internet, dengan sepatu yang sudah ditentukan. Hadiahnya satu bintang dan hitungan hari beruntun. Terbuka di level 4.
+- **Emosi Warga.** Meteran naik saat kena, saat pejabat lolos, dan saat klakson dibunyikan. Kalau penuh, klakson membuat semua warga ikut melempar.
+
+Lainnya:
+
+- Layar **Pengaturan** dari menu dan jeda: suara jalanan, klakson, kualitas grafis dengan FPS, lampu strobo, gerakan, kebijakan privasi, tentang game, serta kredit dan lisensi.
+- Lampu strobo di pengawal, paling banyak tiga kedip per detik. Kedipannya bisa dimatikan.
+- Lemparan yang mengenai payung menjatuhkannya sampai rombongan itu lewat.
+- Target kena naik di level 11 sampai 20 karena serbuan warga membantu pemain.
+
 ## 0.8.0 (belum dirilis)
 
 - Game dipindahkan dari Unity ke **Godot 4.8**. Aturan, 20 level, enam sepatu, suara, dan semua layar tetap sama.

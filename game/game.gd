@@ -26,11 +26,13 @@ func _ready() -> void:
 	screens.setup(session)
 	screens.settings_changed.connect(_apply_settings)
 	world.story.finished.connect(session.finish_story)
-	world.apply_quality(session.progress.quality)
+	_apply_settings()
 	world.round_view.set_distance(session.level.distance, true)
 	session.phase_changed.connect(_on_phase)
 	session.progress_changed.connect(_save)
-	session.horn_sounded.connect(_horn.play)  # beeps overlap, so tap as fast as you like
+	session.horn_sounded.connect(_honk)
+	session.crowd_started.connect(_honk_together)
+	session.crowd_scored.connect(world.round_view.show_crowd_hit)
 	session.throw_resolved.connect(func(result: ThrowRound.Result) -> void:
 		world.round_view.show_result(result, session.progress.reduced_motion))
 	_on_phase(session.phase)
@@ -77,6 +79,20 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		_go_back()
 
 
+func _honk(pitch := 1.0) -> void:
+	if not session.progress.horn_sound:
+		return
+	_horn.pitch_scale = pitch
+	_horn.play()  # beeps overlap, so tap as fast as you like
+
+
+## Everybody in the queue leans on the horn.
+func _honk_together() -> void:
+	for pitch: float in [0.8, 1.12, 0.92, 1.25, 0.86]:
+		_honk(pitch)
+		await get_tree().create_timer(0.16).timeout
+
+
 func _on_phase(phase: GameSession.Phase) -> void:
 	world.show_story(session.in_story())
 	if phase == GameSession.Phase.READY:
@@ -94,6 +110,8 @@ func _on_phase(phase: GameSession.Phase) -> void:
 
 ## Android back button, or Escape on a computer.
 func _go_back() -> void:
+	if screens.go_back():
+		return
 	match session.phase:
 		GameSession.Phase.PLAYING, GameSession.Phase.STORY: session.pause()
 		GameSession.Phase.PAUSED: session.resume()
@@ -104,6 +122,8 @@ func _go_back() -> void:
 
 func _apply_settings() -> void:
 	world.apply_quality(session.progress.quality)
+	world.round_view.strobe = session.progress.strobe
+	_sound.enabled = session.progress.street_sound
 	_save()
 
 

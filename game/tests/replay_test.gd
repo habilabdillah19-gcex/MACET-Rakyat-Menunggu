@@ -1,5 +1,10 @@
 extends TestSuite
 ## Replays 120 games that were recorded with the Unity version: same input, same results.
+## The rules that came later (the angry crowd, umbrellas that fall) are kept out of it.
+
+
+## Games that are compared only until the shoe that knocks an umbrella down.
+var _shorter := 0
 
 
 func test_same_input_gives_the_unity_results() -> void:
@@ -8,6 +13,8 @@ func test_same_input_gives_the_unity_results() -> void:
 	equal(games.size(), 120)
 	for game: Dictionary in games:
 		_replay(game, catalog.get_level(int(game.level)))
+	print("      %d of 120 stop early at an umbrella" % _shorter)
+	check(_shorter < 30, "too few games are compared to the end")
 
 
 func _replay(game: Dictionary, level: LevelDefinition) -> void:
@@ -18,6 +25,8 @@ func _replay(game: Dictionary, level: LevelDefinition) -> void:
 		next[0] += 1
 		return draws[next[0] - 1]
 	var round := ThrowRound.new(level, ShoeType.of(int(game.shoe)), draw)
+	# The goals of that time. Later levels ask for more hits now.
+	level.required_hits = 2 if level.id <= 6 else 3 if level.id <= 14 else 4
 	var frame := [0]
 	var results: Array = []
 	var escaped := [0]
@@ -31,6 +40,10 @@ func _replay(game: Dictionary, level: LevelDefinition) -> void:
 		movers[int(m[0])] = m
 	# Both versions round differently in the last digits, so the end may come a frame later.
 	while not round.finished and frame[0] < int(game.frames) + 2:
+		round.anger = 0.0
+		if round.umbrellas > 0:
+			_shorter += 1
+			break
 		for action: int in input.get(frame[0], []):
 			match action:
 				0: round.release()
@@ -42,7 +55,8 @@ func _replay(game: Dictionary, level: LevelDefinition) -> void:
 			equal(round.movers[-1].kind, int(m[1]), name)
 			near(round.movers[-1].x, m[2], 0.1, name)
 		frame[0] += 1
-	equal(results.size(), game.results.size(), name)
+	if round.umbrellas == 0:
+		equal(results.size(), game.results.size(), name)
 	for i in mini(results.size(), game.results.size()):
 		var expected: Array = game.results[i]
 		for k in [1, 2, 3]:
@@ -50,5 +64,7 @@ func _replay(game: Dictionary, level: LevelDefinition) -> void:
 		near(results[i][0], expected[0], 1.0, name)
 		near(results[i][4], expected[4], 0.1, name)
 		near(results[i][5], expected[5], 0.2, name)
+	if round.umbrellas > 0:
+		return
 	equal([round.score, round.hits, round.shoes_left, round.best_combo, escaped[0], round.finished],
 			[int(game.score), int(game.hits), int(game.left), int(game.best), int(game.escaped), true], name)

@@ -73,8 +73,6 @@ expand_margin_bottom = -12.0
 
 [node name="Hud" type="Control" unique_id=1567367013]
 layout_mode = 3
-layout_mode = 1
-anchors_preset = -1
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
@@ -86,16 +84,6 @@ anchors_preset = 0
 offset_right = 900.0
 offset_bottom = 900.0
 mouse_filter = 2
-
-[node name="HitBurst" type="Control" parent="Top" unique_id=1341850273]
-unique_name_in_owner = true
-anchors_preset = 0
-offset_left = 200.0
-offset_top = 380.0
-offset_right = 700.0
-offset_bottom = 550.0
-mouse_filter = 2
-script = ExtResource("3_srpbi")
 
 [node name="Title" type="Panel" parent="Top" unique_id=47514464]
 layout_mode = 0
@@ -282,7 +270,8 @@ pivot_offset = Vector2(9, 9)
 mouse_filter = 2
 theme_type_variation = &"Red"
 
-[node name="Text" type="Label" parent="Top/Traffic" unique_id=2114127807]
+[node name="TrafficText" type="Label" parent="Top/Traffic" unique_id=2114127807]
+unique_name_in_owner = true
 layout_mode = 0
 offset_left = 53.0
 offset_top = 6.0
@@ -343,6 +332,78 @@ vertical_alignment = 1
 script = ExtResource("4_spcu4")
 largest = 26
 
+[node name="Anger" type="Panel" parent="Top" unique_id=1429604653]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 414.0
+offset_top = 132.0
+offset_right = 872.0
+offset_bottom = 188.0
+pivot_offset = Vector2(229, 28)
+mouse_filter = 2
+
+[node name="Track" type="Panel" parent="Top/Anger" unique_id=1030472876]
+self_modulate = Color(0.16470589, 0.0627451, 0.1254902, 0.14)
+layout_mode = 0
+offset_left = 6.0
+offset_top = 6.0
+offset_right = 452.0
+offset_bottom = 50.0
+pivot_offset = Vector2(223, 22)
+mouse_filter = 2
+theme_type_variation = &"Tint"
+
+[node name="AngerFill" type="Panel" parent="Top/Anger" unique_id=1970330185]
+unique_name_in_owner = true
+self_modulate = Color(1, 0.7607843, 0.101960786, 1)
+layout_mode = 0
+offset_left = 6.0
+offset_top = 6.0
+offset_right = 452.0
+offset_bottom = 50.0
+pivot_offset = Vector2(223, 22)
+mouse_filter = 2
+theme_type_variation = &"Tint"
+
+[node name="AngerText" type="Label" parent="Top/Anger" unique_id=1560371309]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 20.0
+offset_top = 6.0
+offset_right = 438.0
+offset_bottom = 50.0
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.16470589, 0.0627451, 0.1254902, 1)
+text = "Emosi warga"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("4_spcu4")
+largest = 24
+
+[node name="MissionPill" type="Panel" parent="Top" unique_id=761742558]
+layout_mode = 0
+offset_left = 414.0
+offset_top = 204.0
+offset_right = 872.0
+offset_bottom = 260.0
+pivot_offset = Vector2(229, 28)
+mouse_filter = 2
+
+[node name="Mission" type="Label" parent="Top/MissionPill" unique_id=934627272]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 20.0
+offset_top = 6.0
+offset_right = 438.0
+offset_bottom = 50.0
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.16470589, 0.0627451, 0.1254902, 1)
+text = "Beruntun 0/2"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("4_spcu4")
+largest = 26
+
 [node name="Toast" type="Panel" parent="Top" unique_id=730131157]
 unique_name_in_owner = true
 visible = false
@@ -384,9 +445,18 @@ horizontal_alignment = 1
 vertical_alignment = 1
 script = ExtResource("4_spcu4")
 
+[node name="HitBurst" type="Control" parent="Top" unique_id=1341850273]
+unique_name_in_owner = true
+anchors_preset = 0
+offset_left = 200.0
+offset_top = 380.0
+offset_right = 700.0
+offset_bottom = 550.0
+mouse_filter = 2
+script = ExtResource("3_srpbi")
+
 [node name="Bottom" type="Control" parent="." unique_id=899363110]
 layout_mode = 1
-anchors_preset = -1
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_top = -700.0
@@ -587,7 +657,8 @@ pivot_offset = Vector2(70, 70)
 mouse_filter = 2
 theme_type_variation = &"Ring"
 
-[node name="Text" type="Label" parent="Bottom/Horn" unique_id=776007500]
+[node name="HornText" type="Label" parent="Bottom/Horn" unique_id=776007500]
+unique_name_in_owner = true
 layout_mode = 0
 offset_left = 8.0
 offset_top = 37.0

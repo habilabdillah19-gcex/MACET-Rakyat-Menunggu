@@ -19,6 +19,8 @@ const LETTERS := preload("res://fonts/Bungee-Regular.ttf")
 
 var _title := ""
 var _badge := ""
+## Off when there is something to see behind the words.
+var _rays := true
 var _age := SECONDS
 var _still := false
 var _throw: Array[Vector2] = []
@@ -32,9 +34,10 @@ func _ready() -> void:
 	hide()
 
 
-func play(title: String, points: int, combo: int) -> void:
+func play(title: String, badge: String, rays := true) -> void:
 	_title = title
-	_badge = "+%d" % points + ("  KOMBO x%d" % combo if combo > 1 else "")
+	_badge = badge
+	_rays = rays
 	_age = 0.0
 	_throw.clear()
 	_pieces.clear()
@@ -65,10 +68,11 @@ func tick(dt: float, reduced_motion: bool) -> void:
 
 func _draw() -> void:
 	var centre := size / 2.0
-	if not _still:
+	if not _still and _rays:
 		var flash := 0.55 * clampf(1.0 - _age / 0.16, 0.0, 1.0)
 		draw_rect(Rect2(-2000.0, -2000.0, 5000.0, 6000.0), Color(1.0, 0.95, 0.8, flash))
-	_draw_rays(centre)
+	if _rays:
+		_draw_rays(centre)
 	if not _still:
 		_draw_confetti(centre)
 	_draw_letters(centre)

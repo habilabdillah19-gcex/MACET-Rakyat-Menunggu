@@ -14,6 +14,8 @@ const FAR_LENS := 44.0
 const HAND_OFFSET := 0.26
 ## The shoe is drawn larger as it flies away, or it would be a dot at the lane.
 const FLIGHT_GROWTH := 1.9
+## Metres that the crowd's shoes rise above a straight line.
+const CROWD_ARC := 3.2
 const PATH_POINTS := 40
 const PATH_START := 0.06
 const RING_POINTS := 40
@@ -22,13 +24,17 @@ const RING_RADIUS := 0.42
 ## Metres between the camera and the target's lane.
 var distance := NEAR_DISTANCE
 var target_distance := NEAR_DISTANCE
+## Whether the lights of the escort flash.
+var strobe := true
 ## 0 when the official is out of sight, 1 when the car is right in front.
 var convoy_nearness := 0.0
 
 var _vehicles: Dictionary[int, Vehicle] = {}
+var _crowd: Dictionary[ThrowRound.CrowdShoe, Node3D] = {}
 var _held: Array[Node3D] = []
 var _held_rest: Array[Vector3] = []
 var _flying: Array[Node3D] = []
+var _target_x := 0.0
 var _speed := 0.0
 var _clock := 0.0
 var _shake := 0.0
@@ -44,9 +50,8 @@ func _ready() -> void:
 		var held: Node3D = _cockpit.find_child("Held_" + shoe.model)
 		_held.append(held)
 		_held_rest.append(held.position)
-		var flying: Node3D = load("res://models/Shoe_%s.glb" % shoe.model).instantiate()
+		var flying := _shoe_model(shoe)
 		flying.hide()
-		add_child(flying)
 		_flying.append(flying)
 	_place()
 
@@ -71,11 +76,19 @@ func clear_round() -> void:
 	_vehicles.clear()
 	for shoe in _flying:
 		shoe.hide()
+	for thrown in _crowd:
+		_crowd[thrown].queue_free()
+	_crowd.clear()
 	convoy_nearness = 0.0
 
 
 func vehicle_count() -> int:
 	return _vehicles.size()
+
+
+## Shoes of other people in the air.
+func crowd_count() -> int:
+	return _crowd.size()
 
 
 func tick(dt: float, reduced_motion: bool) -> void:
@@ -96,6 +109,7 @@ func tick(dt: float, reduced_motion: bool) -> void:
 func draw(round: ThrowRound, level: LevelDefinition, dt: float, reduced_motion: bool) -> void:
 	_draw_vehicles(round, level, dt, reduced_motion)
 	_draw_hand(round)
+	_draw_crowd(round, dt)
 	for i in _flying.size():
 		_flying[i].visible = round.flying and i == round.shoe.kind
 	if round.flying:
@@ -125,6 +139,12 @@ func show_aim(round: ThrowRound, line: AimLine) -> void:
 		var angle := TAU * i / RING_POINTS
 		ring.append(path[-1] + (Vector3.RIGHT * cos(angle) + up * sin(angle)) * RING_RADIUS)
 	line.show_path(camera, path, ring, end.on_target, _clock)
+
+
+## A shoe of the crowd lands on the official's car.
+func show_crowd_hit() -> void:
+	_impact.position = to_world(_target_x, ThrowRound.CAR_HEIGHT, distance)
+	_impact.restart()
 
 
 func show_result(result: ThrowRound.Result, reduced_motion: bool) -> void:
@@ -169,6 +189,29 @@ func _draw_hand(round: ThrowRound) -> void:
 		_held[i].position = _held_rest[i] + pull
 
 
+## They fly from the queue to wherever the official is by then.
+func _draw_crowd(round: ThrowRound, dt: float) -> void:
+	for thrown: ThrowRound.CrowdShoe in _crowd.keys():
+		if thrown not in round.crowd_shoes:
+			_crowd[thrown].queue_free()
+			_crowd.erase(thrown)
+	for thrown in round.crowd_shoes:
+		if not _crowd.has(thrown):
+			_crowd[thrown] = _shoe_model(ShoeType.all[thrown.kind])
+		var share := thrown.age / ThrowRound.CROWD_FLIGHT
+		var from := to_world(thrown.start.x, 1.6, thrown.start.y)
+		var place := from.lerp(to_world(_target_x, 1.3, distance), share)
+		_crowd[thrown].position = place + Vector3.UP * CROWD_ARC * 4.0 * share * (1.0 - share)
+		_crowd[thrown].scale = Vector3.ONE * lerpf(1.0, FLIGHT_GROWTH, share)
+		_crowd[thrown].rotation += Vector3(-1.7, 0.6, 0.0) * TAU * dt
+
+
+func _shoe_model(type: ShoeType) -> Node3D:
+	var model: Node3D = load("res://models/Shoe_%s.glb" % type.model).instantiate()
+	add_child(model)
+	return model
+
+
 func _draw_vehicles(round: ThrowRound, level: LevelDefinition, dt: float, reduced_motion: bool) -> void:
 	convoy_nearness = 0.0
 	var present: Dictionary[int, bool] = {}
@@ -178,8 +221,9 @@ func _draw_vehicles(round: ThrowRound, level: LevelDefinition, dt: float, reduce
 			# The first levels have just the one car.
 			_vehicles[mover.id] = Vehicle.new(mover, level.convoy + level.escorts > 0)
 			add_child(_vehicles[mover.id])
-		_vehicles[mover.id].follow(mover, to_world(mover.x, 0.0, mover.z), _clock, dt, reduced_motion)
+		_vehicles[mover.id].follow(mover, to_world(mover.x, 0.0, mover.z), _clock, dt, reduced_motion, strobe)
 		if mover.kind == ThrowRound.MoverKind.TARGET:
+			_target_x = mover.x
 			convoy_nearness = 1.0 - clampf(absf(mover.x) / round.edge(), 0.0, 1.0)
 	for id: int in _vehicles.keys():
 		if not present.has(id):

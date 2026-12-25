@@ -23,6 +23,7 @@ func _win_rates(cases: Array) -> Array[float]:
 		var level: LevelDefinition = c[0]
 		var round := ThrowRound.new(level, c[3])
 		var bot := Bot.new(level, c[1], c[2], n % GAMES)
+		bot.uses_horn = true
 		while not round.finished:
 			bot.act(round, 1.0 / 60.0)
 			round.tick(1.0 / 60.0)
@@ -64,3 +65,37 @@ func test_every_shoe_is_worth_taking() -> void:
 	var rates := _win_rates(cases)
 	for i in cases.size():
 		check(rates[i] >= 0.65, "%s on level %d: %.2f" % [cases[i][3].name, cases[i][0].id, rates[i]])
+
+
+func test_every_level_has_its_own_mission_and_neighbours_differ() -> void:
+	var catalog := LevelCatalog.load_file()
+	var kinds := {}
+	for id in range(1, 21):
+		var level := catalog.get_level(id)
+		check(level.mission.text().length() <= 44, level.mission.text())
+		kinds[level.mission.kind] = true
+		if id > 1:
+			check(level.mission.kind != catalog.get_level(id - 1).mission.kind, "level %d repeats the mission" % id)
+		if level.mission.kind == Mission.Kind.UMBRELLA:
+			check(level.umbrella_share > 0.0, "level %d has no umbrella" % id)
+	equal(kinds.size(), Mission.Kind.size(), "every kind is used")
+
+
+## A player who never errs must be able to do the missions that depend on aim alone.
+func test_missions_are_possible() -> void:
+	var catalog := LevelCatalog.load_file()
+	for id in range(1, 21):
+		var level := catalog.get_level(id)
+		var kind := level.mission.kind
+		if kind in [Mission.Kind.UMBRELLA, Mission.Kind.DOUBLE]:
+			continue
+		var done := false
+		for game in 6:
+			var round := ThrowRound.new(level)
+			var bot := Bot.new(level, 0.0, 0.0, game, 2.1 if kind == Mission.Kind.BULLSEYE else 1.05)
+			bot.hammers_horn = kind == Mission.Kind.CROWD
+			while not round.finished:
+				bot.act(round, 1.0 / 60.0)
+				round.tick(1.0 / 60.0)
+			done = done or (round.hits >= level.required_hits and level.mission.done(round))
+		check(done, "level %d: %s" % [id, level.mission.text()])
