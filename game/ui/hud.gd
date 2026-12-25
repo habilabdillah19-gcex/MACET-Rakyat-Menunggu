@@ -16,6 +16,9 @@ const MARIGOLD := HitBurst.MARIGOLD
 const CALM_NOTE := "Emosi warga"
 const TIRED := Color(0.62, 0.42, 0.4, 0.8)
 
+## The aim line is green, so the button says it as well.
+var let_go := false
+
 var _session: GameSession
 var _clock := 0.0
 var _toast_left := 0.0
@@ -124,7 +127,7 @@ func _show_anger(round: ThrowRound, wave: float) -> void:
 func _show_power(round: ThrowRound, wave: float) -> void:
 	var power := round.power()
 	throw_button.self_modulate = Color.WHITE if round.can_charge() or round.charging else TIRED
-	%ThrowText.write("Lepas!" if round.charging else "Lempar")
+	%ThrowText.write("Lempar" if not round.charging else "Lepas!" if let_go else "Tahan")
 	%ThrowRing.scale = Vector2.ONE * (1.12 + 0.03 * wave if round.charging else 1.04)
 	var fill: Panel = %PowerFill
 	fill.visible = round.charging

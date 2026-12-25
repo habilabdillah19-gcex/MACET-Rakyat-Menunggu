@@ -419,6 +419,7 @@ func test_aim_line_turns_from_red_to_green_when_it_is_time_to_let_go() -> void:
 	_touch(_game.hud.throw_button, true)
 	_game.step(FRAME)
 	equal(line.color(), AimLine.OFF_TARGET, "too early")
+	equal((_game.hud.get_node("%ThrowText") as Label).text, "Tahan")
 	_until(_game.session.round.will_hit, "the moment to let go")
 	equal(line.color(), AimLine.ON_TARGET)
 	_touch(_game.hud.throw_button, false)

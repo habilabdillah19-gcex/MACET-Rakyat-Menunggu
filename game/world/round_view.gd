@@ -35,6 +35,8 @@ var distance := NEAR_DISTANCE
 var target_distance := NEAR_DISTANCE
 ## Whether the lights of the escort flash.
 var strobe := true
+## Letting go now hits: the line is green.
+var on_target := false
 ## Watches the throw from beside the thrower instead of through their eyes.
 var outside := false
 ## 0 when the official is out of sight, 1 when the car is right in front.
@@ -54,7 +56,6 @@ var _followed := 0.0
 var _flight := 0.0
 var _thrown_for := 0.0
 ## What the aim line said when the shoe left the hand.
-var _promised := false
 
 @onready var camera: StreetCamera = $Camera
 @onready var _cockpit: Node3D = $Cockpit
@@ -156,7 +157,7 @@ func show_aim(round: ThrowRound, line: AimLine) -> void:
 		return
 	var end := round.aim(power)
 	if round.charging:
-		_promised = round.will_hit()
+		on_target = round.will_hit()
 	var path := PackedVector3Array()
 	for i in PATH_POINTS:
 		# Starts a little ahead of the eye so the line does not fill the screen.
@@ -168,7 +169,7 @@ func show_aim(round: ThrowRound, line: AimLine) -> void:
 	for i in RING_POINTS + 1:
 		var angle := TAU * i / RING_POINTS
 		ring.append(path[-1] + (Vector3.RIGHT * cos(angle) + up * sin(angle)) * RING_RADIUS)
-	line.show_path(camera, path, ring, _promised, _clock)
+	line.show_path(camera, path, ring, on_target, _clock)
 
 
 ## A shoe of the crowd lands on the official's car.

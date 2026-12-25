@@ -74,6 +74,7 @@ func step(dt: float) -> void:
 			_aim.clear()
 		else:
 			view.show_aim(session.round, _aim)
+			hud.let_go = view.on_target
 	if hud.visible:
 		hud.tick(dt, calm)
 
