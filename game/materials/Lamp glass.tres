@@ -4,3 +4,4 @@
 resource_name = "Lamp glass"
 albedo_color = Color(0.9546871, 0.9546871, 0.9309246, 1)
 roughness = 0.2
+texture_filter = 5

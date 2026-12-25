@@ -5,3 +5,4 @@ resource_name = "Paint Black"
 albedo_color = Color(0.11207495, 0.11774104, 0.13335153, 1)
 metallic = 0.05
 roughness = 0.07
+texture_filter = 5

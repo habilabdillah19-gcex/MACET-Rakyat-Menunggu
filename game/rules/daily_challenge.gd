@@ -10,6 +10,8 @@ const PACE := 0.12
 var day: int
 var level: LevelDefinition
 var shoe: ShoeType.Kind
+## Index into Junction.all.
+var junction: int
 
 
 func _init(date: int, catalog: LevelCatalog) -> void:
@@ -17,6 +19,8 @@ func _init(date: int, catalog: LevelCatalog) -> void:
 	var random := RandomNumberGenerator.new()
 	random.seed = hash(date)
 	level = catalog.get_level(random.randi_range(mini(EASIEST, catalog.count()), mini(HARDEST, catalog.count()))).copy()
+	junction = place_of(date)
+	level.traffic = junction
 	level.id = 0
 	level.title = "Tantangan Harian"
 	level.new_threat = "Sepatu hari ini sudah ditentukan."
@@ -24,6 +28,11 @@ func _init(date: int, catalog: LevelCatalog) -> void:
 	level.speed *= random.randf_range(1.0 - PACE, 1.0 + PACE)
 	level.both_directions = random.randf() < 0.5
 	shoe = random.randi_range(0, ShoeType.all.size() - 1) as ShoeType.Kind
+
+
+## Every day somewhere else, as an index into Junction.all.
+static func place_of(date: int) -> int:
+	return posmod(date, Junction.all.size())
 
 
 ## Days since 1970 on the clock of the phone.

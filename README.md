@@ -1,6 +1,18 @@
 # Nimpuk-Nimpuk
 
-Game arcade satire 3D untuk Android, portrait, satu pemain, offline. Pemain adalah pengendara motor yang tertahan di simpang Thamrin–Kebon Sirih, Jakarta, sementara mobil pejabat fiktif melintas. Tahan tombol **Lempar** untuk mengisi tenaga, lepas pada saat yang tepat, dan sepatu terbang ke mobil itu. Tombol **Klakson** membuat rombongan mengerem sebentar, dan ada enam jenis sepatu yang terbuka dengan mengumpulkan bintang. Selain 20 level, ada mode **Tanpa Henti** dan satu **Tantangan Harian**. Garis lemparan berubah hijau saat tenaganya pas.
+Game arcade satire 3D untuk Android, portrait, satu pemain, offline. Pemain adalah pengendara motor yang tertahan di simpang Jakarta, sementara mobil pejabat fiktif melintas. Tahan tombol **Lempar** untuk mengisi tenaga, lepas saat garis lemparan berubah dari merah ke hijau, dan sepatu terbang ke mobil itu. Lemparan terakhir ditonton dari luar dengan gerak lambat. Tombol **Klakson** membuat rombongan mengerem sebentar.
+
+Ada lima simpang yang bisa dipilih sejak awal, masing-masing 20 level:
+
+| Simpang | Yang berbeda |
+|---|---|
+| Thamrin – Kebon Sirih | Rombongan standar |
+| Depan pintu masuk Senayan | Rombongan lebih ngebut |
+| TB Simatupang – Fatmawati | Suka ngerem mendadak |
+| Bawah patung Pancoran | Motor pengawal lebih cepat datang |
+| Gajah Mada – Harmoni | Datang dari dua arah |
+
+Enam jenis sepatu terbuka dengan memenangkan level di simpang mana pun. Selain itu ada mode **Tanpa Henti** dan satu **Tantangan Harian**.
 
 Nama lama game ini MACET: Rakyat Menunggu, dan masih dipakai sebagai nama repo. Sampai versi 0.7.0 game ini dibuat dengan Unity. Sejak 0.8.0 memakai **Godot**, yang gratis, tanpa akun, dan tanpa lisensi yang harus diaktifkan.
 
@@ -8,9 +20,9 @@ Nama lama game ini MACET: Rakyat Menunggu, dan masih dipakai sebagai nama repo. 
 
 *Tangkapan layar dari game di Godot, dijalankan di komputer.*
 
-Jalan dan tapak gedung diambil dari data peta. Pejabat, mobil, dan peristiwanya fiktif, tanpa wajah, merek, atau lambang asli. Kena lemparan hanya membuat penumpang menunduk, tidak ada cedera.
+Jalan dan tapak gedung diambil dari data peta, lalu disederhanakan: jalan diluruskan dan bangunan penanda digambar ulang. Pejabat, mobil, dan peristiwanya fiktif, tanpa wajah, merek, atau lambang asli. Kena lemparan hanya membuat penumpang menunduk, tidak ada cedera.
 
-**Status:** 20 level bisa dimainkan dan APK debug bisa dibuat. Kecepatan di ponsel dan tablet belum diukur. Rinciannya di [laporan uji](docs/TEST_REPORT.md).
+**Status:** 5 simpang dengan 20 level bisa dimainkan dan APK debug bisa dibuat. Kecepatan di ponsel dan tablet belum diukur. Rinciannya di [laporan uji](docs/TEST_REPORT.md).
 
 ## Membuka di Godot (Windows)
 
@@ -23,9 +35,10 @@ Yang sering diubah:
 | Ingin mengubah | Buka |
 |---|---|
 | Kesulitan level | `game/data/levels.json` |
+| Daftar simpang dan sifat rombongannya | `game/rules/junction.gd` |
 | Tombol, tulisan, dan warna | `game/ui/hud.tscn`, `game/ui/screens.tscn`, `game/ui/theme.tres` |
 | Matahari, langit, dan kabut | `game/world/world.tscn` |
-| Jenis sepatu dan harga bintangnya | `game/rules/shoe_type.gd` |
+| Jenis sepatu dan jumlah kemenangan untuk membukanya | `game/rules/shoe_type.gd` |
 | Tanpa Henti dan Emosi Warga | angka di awal `game/rules/throw_round.gd` |
 | Tantangan Harian | `game/rules/daily_challenge.gd` |
 

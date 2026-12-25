@@ -5,10 +5,10 @@ extends RefCounted
 const NAMES: Array[String] = ["Rendah", "Sedang", "Tinggi"]
 const FPS: Array[int] = [30, 30, 60]
 const SHADOW_METRES: Array[float] = [0.0, 50.0, 80.0]
-const MSAA: Array[Viewport.MSAA] = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X]
+const MSAA: Array[Viewport.MSAA] = [Viewport.MSAA_2X, Viewport.MSAA_4X, Viewport.MSAA_4X]
 ## The street is drawn with at most this many pixels across, and the interface always sharp.
 ## Tablet screens have three times the pixels of a phone.
-const STREET_PIXELS: Array[int] = [720, 1080, 1440]
+const STREET_PIXELS: Array[int] = [900, 1440, 2160]
 
 
 static func apply(quality: int, viewport: Viewport, sun: DirectionalLight3D) -> void:

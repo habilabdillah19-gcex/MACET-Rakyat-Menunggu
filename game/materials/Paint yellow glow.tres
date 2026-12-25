@@ -7,3 +7,4 @@ roughness = 0.6
 emission_enabled = true
 emission = Color(1, 0.80946815, 0.24780053, 1)
 emission_energy_multiplier = 3.0
+texture_filter = 5

@@ -2,6 +2,11 @@ class_name World
 extends Node3D
 ## The street, with either the round or the story in it. The two are never visible together.
 
+var _place := ""
+## The street that is still being loaded.
+var _next := ""
+var _street: Node3D
+
 @onready var round_view: RoundView = $RoundView
 @onready var story: StoryStage = $Story
 @onready var _sun: DirectionalLight3D = $Sun
@@ -14,6 +19,40 @@ func _ready() -> void:
 		var air: Environment = $Environment.environment
 		air.ambient_light_energy *= 0.8
 		air.adjustment_enabled = false
+
+
+## Brings another junction. The old one stays until the new one is ready, so nothing stutters.
+func show_street(junction: Junction, now: bool) -> void:
+	if junction.street() == _place:
+		_next = ""
+		return
+	if junction.street() != _next:
+		_next = junction.street()
+		ResourceLoader.load_threaded_request(_next)
+	if now:
+		finish_loading()
+
+
+func tick() -> void:
+	if _next != "" and ResourceLoader.load_threaded_get_status(_next) != ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		finish_loading()
+
+
+func finish_loading() -> void:
+	if _next == "":
+		return
+	var scene: PackedScene = ResourceLoader.load_threaded_get(_next)
+	if _street != null:
+		_street.free()
+	_street = scene.instantiate()
+	add_child(_street)
+	_place = _next
+	_next = ""
+
+
+## The id of the junction that is shown.
+func street_id() -> String:
+	return _place.get_file().get_basename()
 
 
 func show_story(on: bool) -> void:

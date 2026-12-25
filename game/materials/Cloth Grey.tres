@@ -8,3 +8,4 @@ albedo_color = Color(0.4492039, 0.4492039, 0.46135613, 1)
 roughness = 0.82
 normal_enabled = true
 normal_texture = ExtResource("1_ltq0s")
+texture_filter = 5

@@ -1,0 +1,8 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "Bronze"
+albedo_color = Color(0.3491902, 0.32272613, 0.2716998, 1)
+metallic = 0.6
+roughness = 0.55
+texture_filter = 5

@@ -5,3 +5,4 @@ resource_name = "Paint Taxi"
 albedo_color = Color(0.3491902, 0.6799757, 0.83228356, 1)
 metallic = 0.05
 roughness = 0.07
+texture_filter = 5

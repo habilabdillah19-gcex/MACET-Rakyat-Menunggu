@@ -4,3 +4,4 @@
 resource_name = "Boot sole"
 albedo_color = Color(0.18974829, 0.18974829, 0.18974829, 1)
 roughness = 0.7
+texture_filter = 5

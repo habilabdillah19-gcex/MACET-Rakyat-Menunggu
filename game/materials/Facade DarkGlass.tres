@@ -11,3 +11,4 @@ metallic = 0.25
 roughness_texture = ExtResource("3_c675n")
 normal_enabled = true
 normal_texture = ExtResource("2_dutuq")
+texture_filter = 5

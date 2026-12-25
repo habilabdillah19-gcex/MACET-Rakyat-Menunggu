@@ -2,6 +2,10 @@ class_name Game
 extends Node
 ## Entry point. Connects the rules (GameSession) to the street, the interface, sound and the save.
 
+## Speed of time during the last throw, while the shoe flies and after it landed.
+const FLIGHT_SPEED := 0.3
+const LANDED_SPEED := 0.55
+
 ## Tests point this at another file, so they never touch a real save.
 static var save_file := SaveStore.FILE
 
@@ -27,6 +31,7 @@ func _ready() -> void:
 	screens.settings_changed.connect(_apply_settings)
 	world.story.finished.connect(session.finish_story)
 	_apply_settings()
+	_show_place(true)
 	world.round_view.set_distance(session.level.distance, true)
 	session.phase_changed.connect(_on_phase)
 	session.progress_changed.connect(_save)
@@ -54,13 +59,21 @@ func step(dt: float) -> void:
 		return
 	if session.phase == GameSession.Phase.STORY:
 		world.story.tick(dt)
-	session.tick(dt)
+	world.tick()
+	# The last throw is watched from outside, slower than life.
+	var slow := dt * (1.0 if calm or not session.round.showing_last_throw() else FLIGHT_SPEED if session.round.flying else LANDED_SPEED)
+	session.tick(slow)
 	if session.in_story():
 		return
+	view.outside = session.round.showing_last_throw() and not calm
 	view.tick(dt, calm)
-	view.draw(session.round, session.level, dt, calm)
+	view.draw(session.round, session.level, slow, calm)
+	hud.clear_view(view.outside)
 	if session.phase == GameSession.Phase.PLAYING:
-		view.show_aim(session.round, _aim)
+		if view.outside:
+			_aim.clear()
+		else:
+			view.show_aim(session.round, _aim)
 	if hud.visible:
 		hud.tick(dt, calm)
 
@@ -83,6 +96,7 @@ func _honk(pitch := 1.0) -> void:
 	if not session.progress.horn_sound:
 		return
 	_horn.pitch_scale = pitch
+	_sound.make_room()
 	_horn.play()  # beeps overlap, so tap as fast as you like
 
 
@@ -95,13 +109,16 @@ func _honk_together() -> void:
 
 func _on_phase(phase: GameSession.Phase) -> void:
 	world.show_story(session.in_story())
+	if phase != GameSession.Phase.STORY and phase != GameSession.Phase.PAUSED:
+		_show_place(false)
 	if phase == GameSession.Phase.READY:
+		world.finish_loading()
 		hud.reset_attempt()
 		world.round_view.clear_round()
 		world.round_view.set_distance(session.level.distance, session.progress.reduced_motion)
 	if phase != GameSession.Phase.PLAYING and phase != GameSession.Phase.PAUSED:
 		_aim.clear()
-	var in_round := phase in [GameSession.Phase.READY, GameSession.Phase.PLAYING, GameSession.Phase.PAUSED]
+	var in_round := phase in [GameSession.Phase.PLAYING, GameSession.Phase.PAUSED]
 	hud.visible = in_round and not session.in_story()
 	if phase == GameSession.Phase.PAUSED or phase == GameSession.Phase.RESULT:
 		_report_speed()
@@ -115,9 +132,15 @@ func _go_back() -> void:
 	match session.phase:
 		GameSession.Phase.PLAYING, GameSession.Phase.STORY: session.pause()
 		GameSession.Phase.PAUSED: session.resume()
-		GameSession.Phase.LEVEL_SELECT: session.open_menu()
+		GameSession.Phase.JUNCTION_SELECT: session.open_menu()
+		GameSession.Phase.LEVEL_SELECT: session.open_junctions()
 		GameSession.Phase.READY, GameSession.Phase.RESULT: session.open_level_select()
 		GameSession.Phase.MAIN_MENU: get_tree().quit()
+
+
+func _show_place(now: bool) -> void:
+	world.show_street(session.junction(), now)
+	hud.show_place(session.junction())
 
 
 func _apply_settings() -> void:

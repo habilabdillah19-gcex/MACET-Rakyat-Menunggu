@@ -39,7 +39,9 @@ func _replay(game: Dictionary, level: LevelDefinition) -> void:
 	for m: Array in game.movers:
 		movers[int(m[0])] = m
 	# Both versions round differently in the last digits, so the end may come a frame later.
-	while not round.finished and frame[0] < int(game.frames) + 2:
+	# The result waits a moment after the last throw now.
+	var ended := func() -> bool: return round.finished or (round.showing_last_throw() and not round.flying)
+	while not ended.call() and frame[0] < int(game.frames) + 2:
 		round.anger = 0.0
 		if round.umbrellas > 0:
 			_shorter += 1
@@ -66,5 +68,5 @@ func _replay(game: Dictionary, level: LevelDefinition) -> void:
 		near(results[i][5], expected[5], 0.2, name)
 	if round.umbrellas > 0:
 		return
-	equal([round.score, round.hits, round.shoes_left, round.best_combo, escaped[0], round.finished],
+	equal([round.score, round.hits, round.shoes_left, round.best_combo, escaped[0], ended.call()],
 			[int(game.score), int(game.hits), int(game.left), int(game.best), int(game.escaped), true], name)

@@ -4,3 +4,4 @@
 resource_name = "Clog strap"
 albedo_color = Color(0.18974829, 0.18974829, 0.18974829, 1)
 roughness = 0.65
+texture_filter = 5

@@ -4,3 +4,4 @@
 resource_name = "Road paint yellow"
 albedo_color = Color(0.9063318, 0.76737565, 0.3133042, 1)
 roughness = 0.7
+texture_filter = 5

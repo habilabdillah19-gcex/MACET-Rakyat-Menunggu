@@ -14,12 +14,12 @@ signal crowd_scored
 signal progress_changed
 
 enum Mode { LEVEL, ENDLESS, DAILY }
-enum Phase { MAIN_MENU, LEVEL_SELECT, STORY, READY, PLAYING, PAUSED, RESULT }
+enum Phase { MAIN_MENU, JUNCTION_SELECT, LEVEL_SELECT, STORY, READY, PLAYING, PAUSED, RESULT }
 
-
+## The screens before a level.
+const BROWSING: Array[Phase] = [Phase.MAIN_MENU, Phase.JUNCTION_SELECT, Phase.LEVEL_SELECT]
 ## Tanpa Henti and the daily challenge open once this level is open.
 const MODES_FROM_LEVEL := 4
-const SPARE_SHOES_FOR_STAR := 2
 
 
 class LevelResult:
@@ -32,8 +32,6 @@ class LevelResult:
 	var required_hits: int
 	var best_combo: int
 	var has_next: bool
-	var mission_done: bool
-	var stars: int
 	## The shoe that this result opened, or null.
 	var new_shoe: ShoeType
 
@@ -53,12 +51,32 @@ var _resume_phase := Phase.MAIN_MENU
 func _init(levels: LevelCatalog, saved: LevelProgress) -> void:
 	catalog = levels
 	progress = saved
-	level = catalog.get_level(progress.max_unlocked)
+	level = _level(progress.max_unlocked)
 	_reset_attempt()
 
 
 func shoe() -> ShoeType:
 	return ShoeType.of(daily.shoe if mode == Mode.DAILY else progress.shoe as int)
+
+
+## Where the game takes place now.
+func junction() -> Junction:
+	return Junction.all[daily.junction if mode == Mode.DAILY else progress.junction]
+
+
+## Picks another place, with its own progress. All are open from the start.
+func choose_junction(index: int) -> bool:
+	if phase not in BROWSING:
+		return false
+	progress.junction = index
+	level = _level(progress.max_unlocked)
+	_reset_attempt()
+	progress_changed.emit()
+	return true
+
+
+func _level(id: int) -> LevelDefinition:
+	return Junction.all[progress.junction].adapt(catalog.get_level(id))
 
 
 ## True while the story owns the screen, including when the story is paused.
@@ -67,20 +85,24 @@ func in_story() -> bool:
 
 
 func open_level_select() -> bool:
-	return _go_from([Phase.MAIN_MENU, Phase.READY, Phase.RESULT, Phase.PAUSED], Phase.LEVEL_SELECT)
+	return _go_from([Phase.JUNCTION_SELECT, Phase.READY, Phase.RESULT, Phase.PAUSED], Phase.LEVEL_SELECT)
+
+
+func open_junctions() -> bool:
+	return _go_from([Phase.MAIN_MENU, Phase.LEVEL_SELECT], Phase.JUNCTION_SELECT)
 
 
 func open_menu() -> bool:
-	return _go_from([Phase.LEVEL_SELECT, Phase.RESULT, Phase.PAUSED], Phase.MAIN_MENU)
+	return _go_from([Phase.JUNCTION_SELECT, Phase.LEVEL_SELECT, Phase.RESULT, Phase.PAUSED], Phase.MAIN_MENU)
 
 
 ## Starts from the menu or the level list. Plays the story first if the level has one.
 func start_level(id: int) -> bool:
-	return (phase == Phase.MAIN_MENU or phase == Phase.LEVEL_SELECT) and _prepare(id, true)
+	return phase in BROWSING and _prepare(id, true)
 
 
 func modes_open() -> bool:
-	return progress.max_unlocked >= MODES_FROM_LEVEL
+	return range(Junction.all.size()).any(func(i: int) -> bool: return progress.junction_level(i) >= MODES_FROM_LEVEL)
 
 
 func start_endless() -> bool:
@@ -173,7 +195,7 @@ func tick(dt: float) -> void:
 func _prepare(id: int, with_story: bool) -> bool:
 	if not progress.is_unlocked(id):
 		return false
-	_enter(Mode.LEVEL, catalog.get_level(id), with_story)
+	_enter(Mode.LEVEL, _level(id), with_story)
 	return true
 
 
@@ -215,10 +237,7 @@ func _finish() -> void:
 
 
 func _record_level() -> void:
-	result.mission_done = result.passed and level.mission.done(round)
-	if result.passed:
-		result.stars = 1 + int(result.mission_done) + int(round.shoes_left >= SPARE_SHOES_FOR_STAR)
-	result.new_best = progress.record(level.id, round.score, result.passed, result.stars)
+	result.new_best = progress.record(level.id, round.score, result.passed)
 	result.best_score = progress.best_score(level.id)
 	result.has_next = level.id < catalog.count() and progress.is_unlocked(level.id + 1)
 
@@ -232,6 +251,6 @@ func _go_from(allowed: Array[Phase], next: Phase) -> bool:
 
 func _go(next: Phase) -> void:
 	phase = next
-	if phase == Phase.MAIN_MENU or phase == Phase.LEVEL_SELECT:
+	if phase in BROWSING:
 		mode = Mode.LEVEL
 	phase_changed.emit(next)

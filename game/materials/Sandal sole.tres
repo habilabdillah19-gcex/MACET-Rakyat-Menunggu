@@ -4,3 +4,4 @@
 resource_name = "Sandal sole"
 albedo_color = Color(0.8962439, 0.886004, 0.85430586, 1)
 roughness = 0.8
+texture_filter = 5

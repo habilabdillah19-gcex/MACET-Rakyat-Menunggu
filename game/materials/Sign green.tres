@@ -4,3 +4,4 @@
 resource_name = "Sign green"
 albedo_color = Color(0.09985284, 0.48452926, 0.3491902, 1)
 roughness = 0.55
+texture_filter = 5
