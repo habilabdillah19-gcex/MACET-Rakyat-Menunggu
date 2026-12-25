@@ -10,6 +10,7 @@ Semua dijalankan dengan Godot 4.8 stable di komputer Linux tanpa kartu grafis.
 - **Ukuran layar:** tombol dan panel tidak keluar layar dan tidak bertumpuk di 900x1600, 1080x2400, 1600x2560, dan 2136x3200 (Xiaomi Pad 7).
 - **Tampilan:** semua layar dilihat lewat tangkapan layar dengan Vulkan. Permainan juga dilihat dengan OpenGL, cadangan untuk ponsel tanpa Vulkan.
 - **APK:** APK debug arm64 berhasil dibuat dan tanda tangannya sah. Isi paket Android-nya dijalankan di komputer sampai menu utama.
+- **Emulator Android 13:** APK yang sama untuk prosesor x86_64 terpasang dan jalan dengan Vulkan. Menu, cerita, pilihan sepatu, tahan tombol, dan satu lemparan dicoba dengan sentuhan. Emulatornya sangat lambat karena tanpa percepatan, jadi FPS tidak bisa dinilai. Cahaya diperbaiki setelah percobaan ini dan hasilnya baru dilihat di komputer.
 - **Kesulitan level:** pemain simulasi memainkan sembilan level, masing-masing 40 kali. "Pemula" meleset rata-rata 0,30 detik dan 8% tenaga, "mahir" 0,12 detik dan 3,5%. Ini perkiraan, belum diuji dengan pemain sungguhan.
 
 | Level | Pemula menang | Mahir menang |

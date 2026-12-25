@@ -10,7 +10,7 @@ extends Node3D
 func _ready() -> void:
 	# Phones without Vulkan get the OpenGL renderer, which adds sunlight much more strongly.
 	if RenderingServer.get_current_rendering_method() == "gl_compatibility":
-		_sun.light_energy *= 0.4
+		_sun.light_energy *= 0.8
 		var air: Environment = $Environment.environment
 		air.ambient_light_energy *= 0.8
 		air.adjustment_enabled = false

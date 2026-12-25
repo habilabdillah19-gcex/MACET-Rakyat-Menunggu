@@ -40,6 +40,8 @@ pointing/emulate_mouse_from_touch=true
 
 renderer/rendering_method="mobile"
 textures/vram_compression/import_etc2_astc=true
+; the same light on a computer as on phones, where this is the default
+shading/overrides/force_lambert_over_burley=true
 textures/default_filters/anisotropic_filtering_level=2
 lights_and_shadows/directional_shadow/size=2048
 lights_and_shadows/directional_shadow/size.mobile=2048

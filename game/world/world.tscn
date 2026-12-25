@@ -58,7 +58,7 @@ environment = SubResource("Environment_m0cxt")
 [node name="Sun" type="DirectionalLight3D" parent="." unique_id=2017050585]
 transform = Transform3D(0.7348035, 0.50234115, -0.45576012, 0, 0.67193496, 0.7406102, 0.6782801, -0.5442029, 0.49374014, -10, 16, 10)
 light_color = Color(1, 0.95, 0.87, 1)
-light_energy = 2.0
+light_energy = 0.95
 shadow_enabled = true
 shadow_opacity = 0.9
 directional_shadow_mode = 1
