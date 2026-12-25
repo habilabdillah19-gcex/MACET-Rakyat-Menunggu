@@ -4,3 +4,4 @@
 resource_name = "Curb white"
 albedo_color = Color(0.88082504, 0.88082504, 0.86504203, 1)
 roughness = 0.7
+texture_filter = 5

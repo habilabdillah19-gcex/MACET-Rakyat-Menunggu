@@ -1,6 +1,6 @@
 class_name HitBurst
 extends Control
-## The party when a shoe lands: turning rays, letters that pop in one by one, confetti, and a badge
+## The party when a shoe lands: turning rays, letters that pop in one by one, confetti, and a line
 ## with points and combo. Reduced motion keeps the words and drops the movement.
 
 const SECONDS := 1.6
@@ -25,12 +25,9 @@ var _age := SECONDS
 var _still := false
 var _throw: Array[Vector2] = []
 var _pieces: Array[Vector2] = []
-var _plate := StyleBoxFlat.new()
 
 
 func _ready() -> void:
-	_plate.bg_color = CHILI
-	_plate.set_corner_radius_all(42)
 	hide()
 
 
@@ -119,8 +116,9 @@ func _draw_letters(centre: Vector2) -> void:
 
 func _draw_badge(centre: Vector2) -> void:
 	draw_set_transform(centre, 0.0, Vector2.ONE * _pop((_age - 0.22) / LETTER_POP))
-	draw_style_box(_plate, Rect2(-230.0, -42.0, 460.0, 84.0))
-	draw_string(LETTERS, Vector2(-220.0, 14.0), _badge, HORIZONTAL_ALIGNMENT_CENTER, 440.0, 38, CREAM)
+	var start := Vector2(-440.0, 16.0)
+	draw_string_outline(LETTERS, start + Vector2(0.0, 3.0), _badge, HORIZONTAL_ALIGNMENT_CENTER, 880.0, 48, 10, Color(INK, 0.5))
+	draw_string(LETTERS, start, _badge, HORIZONTAL_ALIGNMENT_CENTER, 880.0, 48, CREAM)
 
 
 ## 0 to 1 with an overshoot of about a quarter.

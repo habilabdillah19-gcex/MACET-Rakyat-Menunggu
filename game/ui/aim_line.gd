@@ -1,10 +1,11 @@
 class_name AimLine
 extends Control
 ## The planned flight as a dashed line with a ring at its end. Drawn over the street in screen
-## space, so it stays readable at any distance. Green when the power is right for the official's car.
+## space, so it stays readable at any distance. Red until letting go
+## would hit the official's car, and green then: the sign to let go.
 
 const ON_TARGET := Color(0.16, 0.85, 0.36)
-const OFF_TARGET := Color(1.0, 0.76, 0.1)
+const OFF_TARGET := Color(0.96, 0.13, 0.1)
 const OUTLINE := Color(0.165, 0.063, 0.125, 0.6)
 const METRES_WIDE := 0.07
 const DASH := 26.0
@@ -18,13 +19,17 @@ var _color := OFF_TARGET
 var _scroll := 0.0
 
 
+func color() -> Color:
+	return _color
+
+
 func clear() -> void:
 	if not _path.is_empty():
 		_path.clear()
 		queue_redraw()
 
 
-func show_path(camera: StreetCamera, path: PackedVector3Array, ring: PackedVector3Array, on_target: bool, clock: float) -> void:
+func show_path(camera: StreetCamera, path: PackedVector3Array, ring: PackedVector3Array, hits: bool, clock: float) -> void:
 	_path.clear()
 	_widths.clear()
 	_ring.clear()
@@ -34,7 +39,7 @@ func show_path(camera: StreetCamera, path: PackedVector3Array, ring: PackedVecto
 		_widths.append(clampf(at.distance_to(camera.to_screen(p + camera.basis.x * METRES_WIDE)), 5.0, 16.0))
 	for p in ring:
 		_ring.append(camera.to_screen(p))
-	_color = ON_TARGET if on_target else OFF_TARGET
+	_color = ON_TARGET if hits else OFF_TARGET
 	_scroll = fmod(clock * SCROLL, DASH + GAP)
 	queue_redraw()
 

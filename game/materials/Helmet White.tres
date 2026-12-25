@@ -4,3 +4,4 @@
 resource_name = "Helmet White"
 albedo_color = Color(0.8962439, 0.8962439, 0.89114326, 1)
 roughness = 0.12
+texture_filter = 5

@@ -3,6 +3,8 @@ extends RefCounted
 ## One level, as written in data/levels.json.
 
 var id := 1
+## Number of the junction, so the same level brings other traffic there.
+var traffic := 0
 var title := ""
 var row_label := ""
 var new_threat := ""
@@ -25,7 +27,6 @@ var charge_seconds := 1.5
 var shoes := 5
 var passes := 5
 var required_hits := 2
-var mission := Mission.new()
 ## Goes on until the shoes run out, see ThrowRound.
 var endless := false
 
@@ -48,7 +49,6 @@ static func from_json(data: Dictionary) -> LevelDefinition:
 	l.shoes = int(data.shoes)
 	l.passes = int(data.passes)
 	l.required_hits = int(data.requiredHits)
-	l.mission = Mission.from_json(data.mission)
 	return l
 
 

@@ -1,12 +1,12 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://world/world.gd" id="1_ai45w"]
-[ext_resource type="PackedScene" path="res://world/street.tscn" id="2_4papg"]
 [ext_resource type="Texture2D" path="res://textures/Sky.hdr" id="3_fyhu2"]
 [ext_resource type="Script" path="res://world/round_view.gd" id="4_ov2xu"]
 [ext_resource type="Script" path="res://world/street_camera.gd" id="5_mad0u"]
 [ext_resource type="PackedScene" path="res://models/Cockpit.glb" id="6_ocfjn"]
 [ext_resource type="Script" path="res://world/story_stage.gd" id="7_dqqhb"]
+[ext_resource type="PackedScene" path="res://models/Thrower.glb" id="9_thrwr"]
 [ext_resource type="PackedScene" path="res://models/Car_Target.glb" id="8_b2suy"]
 
 [sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_h8lre"]
@@ -50,8 +50,6 @@ colors = PackedColorArray(1, 0.76, 0.1, 1, 0.91, 0.21, 0.17, 1)
 [node name="World" type="Node3D" unique_id=1171010448]
 script = ExtResource("1_ai45w")
 
-[node name="Street" type="Node3D" parent="." unique_id=1550108746 instance=ExtResource("2_4papg")]
-
 [node name="Environment" type="WorldEnvironment" parent="." unique_id=1764861203]
 environment = SubResource("Environment_m0cxt")
 
@@ -77,6 +75,9 @@ script = ExtResource("5_mad0u")
 
 [node name="Cockpit" type="Node3D" parent="RoundView" unique_id=1367883885 instance=ExtResource("6_ocfjn")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 12)
+
+[node name="Thrower" parent="RoundView" instance=ExtResource("9_thrwr")]
+visible = false
 
 [node name="Impact" type="CPUParticles3D" parent="RoundView" unique_id=952080051]
 cast_shadow = 0

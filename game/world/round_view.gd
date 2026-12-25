@@ -16,6 +16,15 @@ const HAND_OFFSET := 0.26
 const FLIGHT_GROWTH := 1.9
 ## Metres that the crowd's shoes rise above a straight line.
 const CROWD_ARC := 3.2
+## The camera of the last throw: metres right of the thrower, up and behind them, and where it ends.
+const OUTSIDE_START := Vector3(1.35, 2.4, 4.3)
+const OUTSIDE_END := Vector3(3.4, 1.9, 6.4)
+const OUTSIDE_RISE := 1.6
+const OUTSIDE_LENS := 54.0
+const OUTSIDE_SHOE := 1.5
+const ARM_BACK := -2.6
+const ARM_FORWARD := -0.9
+const SWING_SECONDS := 0.55
 const PATH_POINTS := 40
 const PATH_START := 0.06
 const RING_POINTS := 40
@@ -26,6 +35,10 @@ var distance := NEAR_DISTANCE
 var target_distance := NEAR_DISTANCE
 ## Whether the lights of the escort flash.
 var strobe := true
+## Letting go now hits: the line is green.
+var on_target := false
+## Watches the throw from beside the thrower instead of through their eyes.
+var outside := false
 ## 0 when the official is out of sight, 1 when the car is right in front.
 var convoy_nearness := 0.0
 
@@ -38,9 +51,16 @@ var _target_x := 0.0
 var _speed := 0.0
 var _clock := 0.0
 var _shake := 0.0
+## How far the outside camera travelled with the shoe, 0 to 1.
+var _followed := 0.0
+var _flight := 0.0
+var _thrown_for := 0.0
+## What the aim line said when the shoe left the hand.
 
 @onready var camera: StreetCamera = $Camera
 @onready var _cockpit: Node3D = $Cockpit
+@onready var thrower: Node3D = $Thrower
+@onready var _thrower_arm: Node3D = $Thrower.find_child("ThrowArm")
 @onready var _arm: Node3D = $Cockpit.find_child("ThrowArm")
 @onready var _impact: CPUParticles3D = $Impact
 
@@ -102,6 +122,14 @@ func tick(dt: float, reduced_motion: bool) -> void:
 		_ride(dt)
 	_place()
 	camera.position += Vector3(sin(_clock * 71.0), sin(_clock * 53.0), 0.0) * 0.05 * _shake
+	_cockpit.visible = not outside
+	thrower.visible = outside
+	if outside:
+		_film(dt)
+		return
+	_flight = 0.0
+	_followed = 0.0
+	_thrown_for = 0.0
 	if not reduced_motion:
 		_cockpit.position.y += sin(_clock * 38.0) * 0.0012  # the engine idles
 
@@ -115,7 +143,8 @@ func draw(round: ThrowRound, level: LevelDefinition, dt: float, reduced_motion: 
 	if round.flying:
 		var shoe := _flying[round.shoe.kind]
 		shoe.position = to_world(_hand_x(round.shoe_z), round.shoe_y, round.shoe_z)
-		shoe.scale = Vector3.ONE * lerpf(1.0, FLIGHT_GROWTH, clampf(2.0 * round.shoe_z / distance, 0.0, 1.0))
+		_flight = round.shoe_z / distance
+		shoe.scale = Vector3.ONE * OUTSIDE_SHOE if outside else Vector3.ONE * lerpf(1.0, FLIGHT_GROWTH, clampf(2.0 * round.shoe_z / distance, 0.0, 1.0))
 		shoe.rotation.x -= 2.0 * TAU * dt
 
 
@@ -127,6 +156,8 @@ func show_aim(round: ThrowRound, line: AimLine) -> void:
 		line.clear()
 		return
 	var end := round.aim(power)
+	if round.charging:
+		on_target = round.will_hit()
 	var path := PackedVector3Array()
 	for i in PATH_POINTS:
 		# Starts a little ahead of the eye so the line does not fill the screen.
@@ -138,7 +169,7 @@ func show_aim(round: ThrowRound, line: AimLine) -> void:
 	for i in RING_POINTS + 1:
 		var angle := TAU * i / RING_POINTS
 		ring.append(path[-1] + (Vector3.RIGHT * cos(angle) + up * sin(angle)) * RING_RADIUS)
-	line.show_path(camera, path, ring, end.on_target, _clock)
+	line.show_path(camera, path, ring, on_target, _clock)
 
 
 ## A shoe of the crowd lands on the official's car.
@@ -152,6 +183,19 @@ func show_result(result: ThrowRound.Result, reduced_motion: bool) -> void:
 	_impact.restart()
 	if result.success() and not reduced_motion:
 		_shake = 1.0
+
+
+## Starts behind the thrower's shoulder and rises over the queue after the shoe, down to the car.
+func _film(dt: float) -> void:
+	_thrown_for += dt
+	_followed = maxf(_followed, smoothstep(0.05, 1.0, _flight))
+	thrower.position = Vector3(0.0, 0.0, distance)
+	_thrower_arm.rotation.x = lerpf(ARM_BACK, ARM_FORWARD, smoothstep(0.0, SWING_SECONDS, _thrown_for))
+	var from := Vector3(OUTSIDE_START.x, OUTSIDE_START.y, distance + OUTSIDE_START.z)
+	var place := from.lerp(OUTSIDE_END, _followed) + Vector3.UP * OUTSIDE_RISE * sin(PI * _followed)
+	var look := Vector3(-0.35, 1.55, distance - 5.0).lerp(Vector3(0.0, 1.3, 0.0), _followed)
+	camera.lens = OUTSIDE_LENS
+	camera.look_at_from_position(place + Vector3(sin(_clock * 71.0), sin(_clock * 53.0), 0.0) * 0.05 * _shake, look)
 
 
 func _hand_x(z: float) -> float:

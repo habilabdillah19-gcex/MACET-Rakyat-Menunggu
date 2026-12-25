@@ -4,3 +4,4 @@
 resource_name = "Insole"
 albedo_color = Color(0.85430586, 0.7483791, 0.6180314, 1)
 roughness = 0.7
+texture_filter = 5

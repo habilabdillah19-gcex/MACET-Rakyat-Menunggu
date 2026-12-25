@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bvrkee3de2ta3"
-path="res://.godot/imported/minimap.png-32d08a76277f61973b3c888bb778e0f8.ctex"
+uid="uid://lhf56x5dc64i"
+path="res://.godot/imported/thamrin_map.png-1b776b180aacf4015ab0c73296a52921.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://ui/minimap.png"
-dest_files=["res://.godot/imported/minimap.png-32d08a76277f61973b3c888bb778e0f8.ctex"]
+source_file="res://ui/junctions/thamrin_map.png"
+dest_files=["res://.godot/imported/thamrin_map.png-1b776b180aacf4015ab0c73296a52921.ctex"]
 
 [params]
 
@@ -24,7 +24,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 mipmaps/preserve_alpha_test_coverage=false
 mipmaps/alpha_test_threshold=0.5

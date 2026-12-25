@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.10.0 (belum dirilis)
+
+- **Lima simpang**, bisa dipilih sejak awal: Thamrin, Senayan, Simatupang, Pancoran, dan Harmoni. Masing-masing punya 20 level, skor terbaik, peta inset, dan sifat rombongan sendiri. Simpanan lama menjadi kemajuan di Thamrin.
+- **Lemparan terakhir** ditampilkan dengan gerak lambat dari sudut pandang orang ketiga. Mode "Kurangi gerakan layar" mematikannya.
+- **Garis lemparan** merah selama belum kena, hijau hanya saat lepas sekarang pasti kena. Hitungannya sudah termasuk gerak mobil, payung, dan motor pengawal. Tombolnya ikut memberi tahu: "Tahan" lalu "Lepas!".
+- Gambar lebih tajam: tekstur jalan dan gedung 2048 piksel, penyaringan tekstur miring, tepi lebih halus, dan resolusi 3D di tablet naik menjadi 900, 1440, atau 2160 piksel.
+- Tulisan dan angka di layar main, layar mulai, dan layar hasil tidak lagi memakai latar atau bingkai.
+- Tombol klakson hanya bertulisan "Klakson". Suaranya jauh lebih keras dan suara jalan mengecil saat klakson berbunyi. Klakson yang ditekan cepat tidak lagi pecah.
+- Pengaturan menjadi ikon di pojok, Tantangan Harian pindah ke bawah menu.
+- Misi dan bintang per level dihapus. Sepatu kini terbuka dengan jumlah kemenangan: bot 2, bakiak 5, pantofel 9, hak tinggi 14.
+
 ## 0.9.0 (belum dirilis)
 
 Alasan untuk main lagi:

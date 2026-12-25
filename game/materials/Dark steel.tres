@@ -5,3 +5,4 @@ resource_name = "Dark steel"
 albedo_color = Color(0.2716998, 0.2827793, 0.29337206, 1)
 metallic = 0.6
 roughness = 0.5
+texture_filter = 5

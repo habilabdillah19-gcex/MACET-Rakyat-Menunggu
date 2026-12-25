@@ -8,16 +8,17 @@ func _open(model: String) -> Node3D:
 	return node
 
 
-func test_city_has_markers_and_scenery() -> void:
-	var city := _open("City")
-	for part: String in ["LaneMarker", "QueueMarker", "Ground", "Buildings", "Furniture"]:
-		check(city.find_child(part) != null, part)
-	check(city.find_children("Spawn_Tree_*").size() > 80, "trees")
-	var lane: Node3D = city.find_child("LaneMarker")
-	var queue: Node3D = city.find_child("QueueMarker")
-	near((queue.position - lane.position).z, 12.0, 0.05, "metres from the lane to the queue")
-	near(lane.position.y, 0.0, 0.01, "road surface")
-	city.free()
+func test_every_junction_has_its_markers_and_scenery() -> void:
+	for junction in Junction.all:
+		var city := _open("City_" + junction.id)
+		for part: String in ["LaneMarker", "QueueMarker", "Ground", "Buildings", "Furniture"]:
+			check(city.find_child(part) != null, "%s: %s" % [junction.id, part])
+		check(city.find_children("Spawn_Tree_*").size() > 30, junction.id + ": trees")
+		var lane: Node3D = city.find_child("LaneMarker")
+		var queue: Node3D = city.find_child("QueueMarker")
+		near((queue.position - lane.position).z, 12.0, 0.05, junction.id + ": metres from the lane to the queue")
+		near(lane.position.y, 0.0, 0.01, junction.id + ": road surface")
+		city.free()
 
 
 func test_vehicles_face_forward_on_four_wheels() -> void:

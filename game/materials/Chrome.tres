@@ -5,3 +5,4 @@ resource_name = "Chrome"
 albedo_color = Color(0.88082504, 0.88082504, 0.886004, 1)
 metallic = 1.0
 roughness = 0.05
+texture_filter = 5

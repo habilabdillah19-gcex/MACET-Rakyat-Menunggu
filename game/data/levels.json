@@ -1,5 +1,5 @@
 {
- "schemaVersion": 3,
+ "schemaVersion": 4,
  "levels": [
   {
    "id": 1,
@@ -16,16 +16,12 @@
    "chargeSeconds": 2.0,
    "requiredHits": 2,
    "shoes": 6,
-   "passes": 8,
-   "mission": {
-    "kind": "combo",
-    "count": 2
-   }
+   "passes": 8
   },
   {
    "id": 2,
    "rowLabel": "Barisan depan",
-   "newThreat": "Garis hijau berarti tenaganya pas.",
+   "newThreat": "Garis merah: tahan. Hijau: lepas sekarang!",
    "playsStory": false,
    "distance": 12.95,
    "speed": 3.72,
@@ -37,11 +33,7 @@
    "chargeSeconds": 1.97,
    "requiredHits": 2,
    "shoes": 6,
-   "passes": 8,
-   "mission": {
-    "kind": "bullseye",
-    "count": 1
-   }
+   "passes": 8
   },
   {
    "id": 3,
@@ -58,11 +50,7 @@
    "chargeSeconds": 1.95,
    "requiredHits": 2,
    "shoes": 6,
-   "passes": 8,
-   "mission": {
-    "kind": "early",
-    "count": 3
-   }
+   "passes": 8
   },
   {
    "id": 4,
@@ -79,11 +67,7 @@
    "chargeSeconds": 1.92,
    "requiredHits": 2,
    "shoes": 6,
-   "passes": 8,
-   "mission": {
-    "kind": "clean",
-    "count": 1
-   }
+   "passes": 8
   },
   {
    "id": 5,
@@ -100,11 +84,7 @@
    "chargeSeconds": 1.89,
    "requiredHits": 2,
    "shoes": 6,
-   "passes": 8,
-   "mission": {
-    "kind": "double",
-    "count": 2
-   }
+   "passes": 8
   },
   {
    "id": 6,
@@ -121,11 +101,7 @@
    "chargeSeconds": 1.87,
    "requiredHits": 2,
    "shoes": 6,
-   "passes": 8,
-   "mission": {
-    "kind": "combo",
-    "count": 2
-   }
+   "passes": 8
   },
   {
    "id": 7,
@@ -142,11 +118,7 @@
    "chargeSeconds": 1.84,
    "requiredHits": 3,
    "shoes": 7,
-   "passes": 9,
-   "mission": {
-    "kind": "crowd",
-    "count": 1
-   }
+   "passes": 9
   },
   {
    "id": 8,
@@ -163,11 +135,7 @@
    "chargeSeconds": 1.82,
    "requiredHits": 3,
    "shoes": 7,
-   "passes": 9,
-   "mission": {
-    "kind": "bullseye",
-    "count": 2
-   }
+   "passes": 9
   },
   {
    "id": 9,
@@ -184,11 +152,7 @@
    "chargeSeconds": 1.79,
    "requiredHits": 3,
    "shoes": 7,
-   "passes": 9,
-   "mission": {
-    "kind": "early",
-    "count": 5
-   }
+   "passes": 9
   },
   {
    "id": 10,
@@ -205,11 +169,7 @@
    "chargeSeconds": 1.76,
    "requiredHits": 3,
    "shoes": 7,
-   "passes": 9,
-   "mission": {
-    "kind": "clean",
-    "count": 1
-   }
+   "passes": 9
   },
   {
    "id": 11,
@@ -226,11 +186,7 @@
    "chargeSeconds": 1.74,
    "requiredHits": 4,
    "shoes": 7,
-   "passes": 9,
-   "mission": {
-    "kind": "umbrella",
-    "count": 1
-   }
+   "passes": 9
   },
   {
    "id": 12,
@@ -247,11 +203,7 @@
    "chargeSeconds": 1.71,
    "requiredHits": 4,
    "shoes": 7,
-   "passes": 9,
-   "mission": {
-    "kind": "combo",
-    "count": 3
-   }
+   "passes": 9
   },
   {
    "id": 13,
@@ -268,11 +220,7 @@
    "chargeSeconds": 1.68,
    "requiredHits": 4,
    "shoes": 7,
-   "passes": 9,
-   "mission": {
-    "kind": "crowd",
-    "count": 1
-   }
+   "passes": 9
   },
   {
    "id": 14,
@@ -289,11 +237,7 @@
    "chargeSeconds": 1.66,
    "requiredHits": 4,
    "shoes": 7,
-   "passes": 9,
-   "mission": {
-    "kind": "double",
-    "count": 2
-   }
+   "passes": 9
   },
   {
    "id": 15,
@@ -310,11 +254,7 @@
    "chargeSeconds": 1.63,
    "requiredHits": 5,
    "shoes": 10,
-   "passes": 12,
-   "mission": {
-    "kind": "umbrella",
-    "count": 2
-   }
+   "passes": 12
   },
   {
    "id": 16,
@@ -331,11 +271,7 @@
    "chargeSeconds": 1.61,
    "requiredHits": 5,
    "shoes": 10,
-   "passes": 12,
-   "mission": {
-    "kind": "bullseye",
-    "count": 2
-   }
+   "passes": 12
   },
   {
    "id": 17,
@@ -352,11 +288,7 @@
    "chargeSeconds": 1.58,
    "requiredHits": 6,
    "shoes": 11,
-   "passes": 13,
-   "mission": {
-    "kind": "combo",
-    "count": 3
-   }
+   "passes": 13
   },
   {
    "id": 18,
@@ -373,11 +305,7 @@
    "chargeSeconds": 1.55,
    "requiredHits": 6,
    "shoes": 11,
-   "passes": 13,
-   "mission": {
-    "kind": "early",
-    "count": 9
-   }
+   "passes": 13
   },
   {
    "id": 19,
@@ -394,11 +322,7 @@
    "chargeSeconds": 1.53,
    "requiredHits": 5,
    "shoes": 11,
-   "passes": 13,
-   "mission": {
-    "kind": "crowd",
-    "count": 1
-   }
+   "passes": 13
   },
   {
    "id": 20,
@@ -415,11 +339,7 @@
    "chargeSeconds": 1.5,
    "requiredHits": 5,
    "shoes": 11,
-   "passes": 13,
-   "mission": {
-    "kind": "combo",
-    "count": 3
-   }
+   "passes": 13
   }
  ]
 }

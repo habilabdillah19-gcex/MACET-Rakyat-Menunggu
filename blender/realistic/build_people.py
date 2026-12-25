@@ -172,6 +172,37 @@ def passenger():
     return root
 
 
+def thrower():
+    """The player seen from outside during the last throw. Looks along +Y like the player does. The right arm
+    is its own part, stretched forward, and the game swings it at the shoulder."""
+    root = empty('Thrower')
+    turned = empty('Turned', (0, 0, 0), root)
+    turned.rotation_euler.z = math.pi
+    m = Mesh()
+    scooter(m, 'Paint Red')
+    from human import base
+    root_h = base('male')[2]['upperleg01.L'][1]
+    grip = ((.285, -.375, 1.045), (.8, .5, -.6), (.05, -1, -.10), (0, .1, -1))
+    spec = dict(root=(0, .20 - root_h[1], .84 - root_h[2]), hip=0, lean=8, yaw=-8, nod=2, hands={'L': grip, 'R': ((-.3, -.5, 1.3), (-1, .2, -.6), (0, -1, 0), (1, 0, 0))}, curl={'L': 48, 'R': 22},
+                feet={'L': ((.30, -.10, .085), (.5, -1, .4), (.25, -1, 0)), 'R': ((-.30, -.10, .085), (-.5, -1, .4), (-.25, -1, 0))})
+    shoulder = Vector(pose('male', spec)[4]['upperarm01.R'])
+    spec['hands']['R'] = (tuple(shoulder + Vector((-.03, -.53, .06))), (-.6, .2, -1), (.05, -1, .1), (1, 0, .2))
+    wear = dict(top='Cloth Denim', bottom='Cloth Khaki', shoes='Cloth White', skin='Skin 0', gloves=None)
+    of_arm = lambda regions: any(r.endswith('.R') and r.startswith(('upperarm', 'lowerarm', 'wrist', 'finger', 'metacarpal')) for r in regions)
+    o, hp, Rh = dress('male', spec, wear, 'Person', 9000, lambda r: not of_arm(r))
+    o.parent = turned
+    arm = empty('ThrowArm', shoulder, turned)
+    a, _, _ = dress('male', spec, wear, 'Arm', 3000, of_arm)
+    a.data.transform(Matrix.Translation(-shoulder))
+    a.parent = arm
+    joint = Mesh()
+    joint.ellipsoid((.02, .01, -.01), (.085, .085, .085), 'Cloth Denim', 20, 12)
+    joint.object('Shoulder', arm)
+    helmet(m, hp, Rh, 'Helmet White', visor=True)
+    m.object('Scooter', turned)
+    return root
+
+
 def cockpit():
     """What the player sees, relative to the eye: scooter dash, mirrors, left hand on the grip, right arm holding a shoe."""
     root = empty('Cockpit')
@@ -268,7 +299,7 @@ def cockpit():
 
 
 if __name__ == '__main__':
-    which = [a for a in sys.argv if a in RIDERS or a in ('Walker_A', 'Walker_B', 'Walker_C', 'Walker_D', 'Passenger', 'Cockpit')][0]
+    which = [a for a in sys.argv if a in RIDERS or a in ('Walker_A', 'Walker_B', 'Walker_C', 'Walker_D', 'Passenger', 'Cockpit', 'Thrower')][0]
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    r = rider(which) if which in RIDERS else walker(which) if which.startswith('Walker') else passenger() if which == 'Passenger' else cockpit()
+    r = rider(which) if which in RIDERS else walker(which) if which.startswith('Walker') else passenger() if which == 'Passenger' else thrower() if which == 'Thrower' else cockpit()
     export(which, [r])

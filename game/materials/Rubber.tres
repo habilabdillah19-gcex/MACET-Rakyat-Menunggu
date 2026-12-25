@@ -4,3 +4,4 @@
 resource_name = "Rubber"
 albedo_color = Color(0.1428257, 0.1428257, 0.1428257, 1)
 roughness = 0.82
+texture_filter = 5

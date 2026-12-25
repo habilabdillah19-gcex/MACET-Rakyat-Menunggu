@@ -19,6 +19,8 @@ func _initialize() -> void:
 func _make(spec: Dictionary) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.resource_name = spec.name
+	# The road is seen at a low angle, where plain mipmaps turn it into a blur.
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	# The table holds linear values, material colours are entered in sRGB.
 	m.albedo_color = Color(spec.color[0], spec.color[1], spec.color[2]).linear_to_srgb()
 	m.metallic = spec.metallic

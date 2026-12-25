@@ -74,7 +74,10 @@ func _throw_at_target() -> void:
 
 func test_story_comes_first_and_then_a_throw_hits() -> void:
 	await _open()
-	_tap(_game.screens.get_node("%MenuPlay"))
+	_tap(_screen("MenuPlay"))
+	equal(_game.session.phase, GameSession.Phase.JUNCTION_SELECT, "a beginner picks a place first")
+	await tree.process_frame
+	_tap(_screen("JunctionList").get_child(0) as Button)
 	equal(_game.session.phase, GameSession.Phase.STORY)
 	check(_game.world.story.visible and not _game.world.round_view.visible, "only the story is visible")
 	check(not _game.hud.visible, "no game interface during the story")
@@ -146,7 +149,7 @@ func test_camera_rides_back_smoothly() -> void:
 
 func test_every_level_can_be_shown_with_every_shoe() -> void:
 	await _open(20)
-	_game.session.progress.daily_stars = 60
+	_game.session.progress.daily_wins = 60
 	for id in range(1, 21):
 		_game.session.start_level(id)
 		_game.session.finish_story()
@@ -183,8 +186,8 @@ func test_interface_fits_phones_and_tablets() -> void:
 	_game.session.start_level(2)
 	_game.session.begin()
 	_game.step(FRAME)
-	var names: Array[String] = ["Top/Title", "Top/ScorePill", "Top/LevelDisc", "Top/Pause", "Top/Traffic", "Top/ObjectivePill",
-		"Top/ShoesPill", "Top/Anger", "Top/MissionPill", "Bottom/Minimap", "Bottom/RowPill", "Bottom/Power", "Bottom/Throw", "Bottom/Horn"]
+	var names: Array[String] = ["Top/Title", "Top/ScoreBox", "Top/LevelBox", "Top/Pause", "Top/Traffic", "Top/Objective",
+		"Top/Shoes", "Top/Anger", "Top/Extra", "Bottom/Minimap", "Bottom/RowBox", "Bottom/Power", "Bottom/Throw", "Bottom/Horn"]
 	for screen: Vector2i in [Vector2i(900, 1600), Vector2i(1080, 2400), Vector2i(2136, 3200), Vector2i(1600, 2560)]:
 		tree.root.size = screen
 		await tree.process_frame
@@ -284,7 +287,7 @@ func test_angry_crowd_throws_with_the_horn_button() -> void:
 	round.anger = 1.0
 	_until(round.crowd_ready, "the official comes")
 	_game.step(FRAME)
-	equal((_game.hud.get_node("%HornText") as Label).text, "Serbu!")
+	equal((_game.hud.get_node("%HornText") as Label).text, "Klakson", "the button never says anything else")
 	_touch(_game.hud.horn_button, true, 0)
 	_touch(_game.hud.horn_button, false, 0)
 	var most := 0
@@ -297,16 +300,12 @@ func test_angry_crowd_throws_with_the_horn_button() -> void:
 	_close()
 
 
-func test_stars_are_shown_on_the_level_list_and_the_result() -> void:
+func test_result_and_level_list_have_no_stars_or_missions() -> void:
 	await _open(3)
-	_game.session.progress.record(2, 400, true, 2)
-	_game.session.open_level_select()
-	equal((_screen("LevelGrid").get_child(1).get_node("%Stars") as StarRow).earned, 2)
-	_game.session.start_level(2)
-	_game.session.begin()
-	_game.session.round.hits = _game.session.level.required_hits
-	_until(func() -> bool: return _game.session.phase == GameSession.Phase.RESULT, "the end")
-	equal((_screen("ResultStars") as StarRow).earned, _game.session.result.stars)
+	for screen: Control in [_screen("Levels"), _screen("Ready"), _screen("Result"), _screen("Menu")]:
+		for label: Node in screen.find_children("*", "Label", true, false) + screen.find_children("*", "Button", true, false):
+			var words := String(label.get("text")).to_lower()
+			check(not "misi" in words and not "bintang" in words, "%s: %s" % [label.name, words])
 	_close()
 
 
@@ -333,12 +332,11 @@ func test_menu_shows_what_is_waiting() -> void:
 	equal(_game.session.mode, GameSession.Mode.ENDLESS)
 	_game.session.begin()
 	_game.step(FRAME)
-	check("12" in (_game.hud.get_node("%Mission") as Label).text, "the record to beat")
+	check("12" in (_game.hud.get_node("%Extra") as Label).text, "the record to beat")
 	_game.session.round.hits = 13
 	_game.session.round.shoes_left = 0
 	_until(func() -> bool: return _game.session.phase == GameSession.Phase.RESULT, "the end")
 	equal((_screen("ResultTitle") as Label).text, "Rekor baru!")
-	check(not _screen("ResultStars").visible, "no stars in this mode")
 	_tap(_screen("ResultMenu"))
 	check("13" in (_screen("MenuEndless") as Button).text, "the new record in the menu")
 	_close()
@@ -357,10 +355,163 @@ func test_daily_is_closed_in_the_menu_once_it_is_done() -> void:
 	_close()
 
 
-func test_locked_shoes_say_how_many_stars_they_need() -> void:
+func test_locked_shoes_say_how_many_wins_they_need() -> void:
 	await _open(2)
 	_game.session.start_level(2)
 	var card: ShoeCard = _screen("ShoeGrid").get_child(ShoeType.Kind.HEEL)
-	check(card.disabled and "30" in (card.get_node("%Note") as Label).text)
+	check(card.disabled and str(card.shoe.wins_needed) in (card.get_node("%Note") as Label).text)
 	check(not (_screen("ShoeGrid").get_child(ShoeType.Kind.SANDAL) as ShoeCard).disabled)
+	_close()
+
+
+func test_settings_are_an_icon_in_the_corner_and_the_daily_comes_last() -> void:
+	await _open(5)
+	var gear: Button = _screen("MenuSettings")
+	var area := gear.get_global_rect()
+	equal(gear.text, "", "an icon without words")
+	check(area.end.x > 860.0 and area.position.y < 60.0, "in the corner: %s" % area)
+	check(area.size.x >= 120.0 and area.size.y >= 120.0, "large enough to touch")
+	var daily := _screen("MenuDaily").global_position.y
+	for name: String in ["MenuPlay", "MenuJunctions", "MenuEndless"]:
+		check(_screen(name).global_position.y < daily, "%s is above the daily challenge" % name)
+	_close()
+
+
+## Words and numbers stand on the picture itself. Only things to press have a shape around them.
+func test_no_text_has_a_panel_behind_it() -> void:
+	await _open(2)
+	_game.session.start_level(2)
+	_game.session.begin()
+	_game.step(FRAME)
+	for screen: Control in [_game.hud, _screen("Ready"), _screen("Result"), _screen("Story"), _screen("Page")]:
+		var plates: Array[Node] = screen.find_children("*", "Panel", true, false)
+		for label: Label in screen.find_children("*", "Label", true, false):
+			if _button_above(label):
+				continue
+			for plate: Panel in plates:
+				check(plate is HoldButton or not plate.get_global_rect().intersects(label.get_global_rect()),
+					"%s is behind %s" % [plate.name, label.name])
+	_close()
+
+
+func _button_above(node: Node) -> bool:
+	while node != null and not (node is HoldButton or node is BaseButton):
+		node = node.get_parent()
+	return node != null
+
+
+func test_horn_button_says_only_klakson() -> void:
+	await _open()
+	var words := _game.hud.horn_button.find_children("*", "Label", true, false)
+	equal(words.size(), 1)
+	equal((words[0] as Label).text, "Klakson")
+	_close()
+
+
+func test_aim_line_turns_from_red_to_green_when_it_is_time_to_let_go() -> void:
+	await _open(2)
+	_game.session.start_level(2)
+	_game.session.begin()
+	check(AimLine.OFF_TARGET.r > 0.8 and AimLine.OFF_TARGET.g < 0.3, "red")
+	check(AimLine.ON_TARGET.g > 0.7 and AimLine.ON_TARGET.r < 0.3, "green")
+	var line: AimLine = _game.get_node("%AimLine")
+	_until(func() -> bool: return not _game.session.round.movers.is_empty(), "the convoy")
+	_touch(_game.hud.throw_button, true)
+	_game.step(FRAME)
+	equal(line.color(), AimLine.OFF_TARGET, "too early")
+	equal((_game.hud.get_node("%ThrowText") as Label).text, "Tahan")
+	_until(_game.session.round.will_hit, "the moment to let go")
+	equal(line.color(), AimLine.ON_TARGET)
+	_touch(_game.hud.throw_button, false)
+	_until(func() -> bool: return not _game.session.round.flying, "the shoe lands")
+	equal(_game.session.round.hits, 1, "green keeps its promise")
+	_close()
+
+
+func test_horn_is_loud_and_the_street_makes_room_for_it() -> void:
+	var wave: AudioStreamWAV = load("res://audio/horn.wav")
+	equal(wave.format, AudioStreamWAV.FORMAT_16_BITS, "not compressed")
+	var total := 0.0
+	var count := wave.data.size() / 2
+	for i in count:
+		total += pow(wave.data.decode_s16(i * 2) / 32768.0, 2.0)
+	check(sqrt(total / count) > 0.4, "loudness %.2f of full scale" % sqrt(total / count))
+	var limiter := AudioServer.get_bus_effect(0, 0) as AudioEffectHardLimiter if AudioServer.get_bus_effect_count(0) > 0 else null
+	check(limiter != null and limiter.ceiling_db < 0.0, "fast honking stays below the level where speakers crackle")
+	await _open(2)
+	_game.session.start_level(2)
+	_game.session.begin()
+	for i in 60:
+		_game.step(FRAME)
+	var street: AudioStreamPlayer = _game.get_node("StreetSound/Street")
+	var before := street.volume_linear
+	_game.session.horn()
+	for i in 6:
+		_game.step(FRAME)
+	check(street.volume_linear < before * 0.6, "the street steps back")
+	for i in 120:
+		_game.step(FRAME)
+	near(street.volume_linear, before, 0.01, "and returns")
+	_close()
+
+
+func test_choosing_a_junction_changes_the_street_the_map_and_the_levels() -> void:
+	await _open(4)
+	_tap(_screen("MenuJunctions"))
+	await tree.process_frame
+	equal(_screen("JunctionList").get_child_count(), 5)
+	_tap(_screen("JunctionList").get_child(3) as Button)
+	equal(_game.session.phase, GameSession.Phase.READY, "a new place starts at level 1")
+	equal([_game.session.junction().id, _game.session.level.id], ["pancoran", 1])
+	_game.world.finish_loading()
+	equal(_game.world.street_id(), "pancoran")
+	equal((_game.hud.get_node("%Minimap") as TextureRect).texture.resource_path, "res://ui/junctions/pancoran_map.png")
+	_game.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	equal(_game.session.phase, GameSession.Phase.LEVEL_SELECT)
+	check("Pancoran" in (_screen("LevelsTitle") as Label).text)
+	_game.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	equal(_game.session.phase, GameSession.Phase.JUNCTION_SELECT)
+	_tap(_screen("JunctionList").get_child(0) as Button)
+	equal(_game.session.phase, GameSession.Phase.LEVEL_SELECT, "a place with progress shows its levels")
+	_close()
+
+
+func test_last_throw_is_shown_from_outside_in_slow_motion() -> void:
+	await _open(2)
+	_game.session.start_level(2)
+	check(not _game.hud.visible, "the card before a round has no numbers behind it")
+	_game.session.begin()
+	check(_game.hud.visible)
+	var view := _game.world.round_view
+	_throw_at_target()
+	check(not view.outside, "not the first of two")
+	_until(_game.session.round.can_charge, "the next shoe")
+	_throw_at_target()
+	check(_game.session.round.last_throw)
+	var before := _game.session.round.shoe_z
+	_game.step(FRAME)
+	check(view.outside and view.thrower.visible, "seen from outside, with the thrower in view")
+	check(view.camera.position.z > view.distance, "starts behind the thrower, not where the earlier throw ended")
+	check(not (view.get_node("Cockpit") as Node3D).visible, "no hands of our own")
+	check(_game.session.round.shoe_z - before < ThrowPhysics.speed(1.0) * FRAME * 0.6, "slower than life")
+	check(not _game.hud.throw_button.is_visible_in_tree() and not _game.hud.get_node("%Score").is_visible_in_tree(), "nothing in front of the picture")
+	var seen := 0
+	while _game.session.phase == GameSession.Phase.PLAYING and seen < 2000:
+		_game.step(FRAME)
+		seen += 1
+	check(seen > 60, "%d frames long" % seen)
+	equal(_game.session.phase, GameSession.Phase.RESULT)
+	check(_game.session.result.passed and not view.outside, "back behind the handlebar")
+	_close()
+
+
+func test_reduced_motion_keeps_the_own_view_and_speed() -> void:
+	await _open(2)
+	_game.session.progress.reduced_motion = true
+	_game.session.start_level(2)
+	_game.session.begin()
+	_game.session.round.shoes_left = 1
+	_throw_at_target()
+	_game.step(FRAME)
+	check(_game.session.round.last_throw and not _game.world.round_view.outside)
 	_close()

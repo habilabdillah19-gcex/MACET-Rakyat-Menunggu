@@ -58,7 +58,7 @@ def place(name, matrix):
 
 for m in list(bpy.data.materials):
     bpy.data.materials.remove(m)
-city = load('City')
+city = load('City_thamrin')
 sc.collection.children.link(city)
 bpy.context.view_layer.update()
 for o in list(city.objects):

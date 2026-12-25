@@ -10,13 +10,14 @@ const ANSWER_SECONDS := 2.6
 const MAP_SPAN := 150.0
 const MAP_AHEAD := 8.0
 const MAP_ASIDE := 5.0
-const INK := HitBurst.INK
 const CREAM := HitBurst.CREAM
 const CHILI := HitBurst.CHILI
 const MARIGOLD := HitBurst.MARIGOLD
 const CALM_NOTE := "Emosi warga"
-const DONE := Color8(0, 122, 82)
 const TIRED := Color(0.62, 0.42, 0.4, 0.8)
+
+## The aim line is green, so the button says it as well.
+var let_go := false
 
 var _session: GameSession
 var _clock := 0.0
@@ -41,7 +42,21 @@ func setup(session: GameSession) -> void:
 	session.crowd_started.connect(func() -> void:
 		_toast_left = 0.0
 		burst.play("SERBU!", "Semua ikut nimpuk", false))
-	session.target_escaped.connect(_toast.bind("Lolos", "Tunggu rombongan berikutnya", INK))
+	session.target_escaped.connect(_toast.bind("Lolos", "Tunggu rombongan berikutnya"))
+
+
+## The inset map belongs to the place.
+func show_place(junction: Junction) -> void:
+	%Minimap.texture = load(junction.minimap())
+
+
+## During the last throw only the party and the verdict stay on the screen.
+func clear_view(clear: bool) -> void:
+	$Shade.visible = not clear
+	$Bottom.visible = not clear
+	for part: Control in $Top.get_children():
+		if part != burst and part != %Toast:
+			part.visible = not clear
 
 
 ## Call when an attempt starts, so the last message of the previous one is gone.
@@ -66,10 +81,9 @@ func tick(dt: float, reduced_motion: bool) -> void:
 	_show_position(level.distance, 0.0 if reduced_motion else sin(_clock * 2.5))
 	_show_power(round, wave)
 	_show_anger(round, wave)
-	var honking := round.horn_time > 0.0
-	%HornText.write("Serbu!" if round.crowd_ready() else "Klakson")
-	%HornNote.write("tekan!" if round.crowd_ready() else "mereka kaget" if honking else "mereka kebal" if round.horn_calm > 0.0 else "bikin kaget")
-	%HornRing.scale = Vector2.ONE * (1.15 + 0.06 * wave if honking or round.crowd_ready() else 1.04)
+	# The only sign that the horn does something else now.
+	%HornRing.visible = round.crowd_ready()
+	%HornRing.scale = Vector2.ONE * (1.15 + 0.06 * wave)
 	burst.tick(dt, reduced_motion)
 	_toast_left = maxf(0.0, _toast_left - dt)
 	%Toast.visible = _toast_left > 0.0
@@ -79,22 +93,16 @@ func tick(dt: float, reduced_motion: bool) -> void:
 
 func _show_goal(round: ThrowRound, level: LevelDefinition) -> void:
 	%Objective.write("Kena %d kali" % round.hits if level.endless else "Kena %d dari %d" % [round.hits, level.required_hits])
-	var color := INK
 	match _session.mode:
 		GameSession.Mode.LEVEL:
-			var done := level.mission.done(round)
 			%Level.write("%02d" % level.id)
-			%Mission.write(level.mission.status(round))
-			color = INK if done == level.mission.is_limit() else DONE if done else CHILI
+			%Extra.write(_session.junction().name)
 		GameSession.Mode.ENDLESS:
-			var best := _session.progress.endless_best
 			%Level.write("∞")
-			%Mission.write("Rekor %d kena" % best)
-			color = DONE if round.hits > best else INK
+			%Extra.write("Rekor %d kena" % _session.progress.endless_best)
 		GameSession.Mode.DAILY:
 			%Level.write("HR")
-			%Mission.write("Hari ke-%d beruntun" % (_session.progress.streak_on(_session.daily.day) + 1))
-	%Mission.add_theme_color_override(&"font_color", color)
+			%Extra.write("Hari ke-%d beruntun" % (_session.progress.streak_on(_session.daily.day) + 1))
 
 
 func _show_position(distance: float, wave: float) -> void:
@@ -112,14 +120,14 @@ func _show_anger(round: ThrowRound, wave: float) -> void:
 	fill.self_modulate = MARIGOLD.lerp(CHILI, round.anger)
 	var full := round.anger >= 1.0
 	%AngerText.write("Bunyikan klakson!" if round.crowd_ready() else "Warga siap menyerbu" if full else CALM_NOTE)
-	%AngerText.add_theme_color_override(&"font_color", CREAM if full else INK)
-	%Anger.scale = Vector2.ONE * (1.0 + 0.02 * wave if full else 1.0)
+	%AngerText.add_theme_color_override(&"font_color", MARIGOLD if full else CREAM)
+	%Anger.scale = Vector2.ONE * (1.0 + 0.04 * wave if full else 1.0)
 
 
 func _show_power(round: ThrowRound, wave: float) -> void:
 	var power := round.power()
 	throw_button.self_modulate = Color.WHITE if round.can_charge() or round.charging else TIRED
-	%ThrowText.write("Lepas!" if round.charging else "Lempar")
+	%ThrowText.write("Lempar" if not round.charging else "Lepas!" if let_go else "Tahan")
 	%ThrowRing.scale = Vector2.ONE * (1.12 + 0.03 * wave if round.charging else 1.04)
 	var fill: Panel = %PowerFill
 	fill.visible = round.charging
@@ -137,13 +145,13 @@ func _show_result(result: ThrowRound.Result) -> void:
 		# A hit gets the whole party instead of a plain message.
 		ThrowRound.Outcome.HIT: _cheer("HIT!", result)
 		ThrowRound.Outcome.BULLSEYE: _cheer("TEPAT!", result)
-		ThrowRound.Outcome.GUARDED: _toast("Ditangkis!", "Lempar melewati pengawal", CHILI)
-		ThrowRound.Outcome.ESCORT_CAR: _toast("Bukan yang itu", "Itu mobil pengawal", CHILI)
-		ThrowRound.Outcome.BLOCKED: _toast("Terhalang", "Tunggu celahnya", CHILI)
-		ThrowRound.Outcome.TOO_SHORT: _toast("Kurang kuat", "Tahan lebih lama", INK)
-		ThrowRound.Outcome.TOO_FAR: _toast("Terlalu kuat", "Lepas lebih cepat", INK)
-		ThrowRound.Outcome.TOO_EARLY: _toast("Terlalu cepat", "Tunggu mobil lebih dekat", INK)
-		ThrowRound.Outcome.TOO_LATE: _toast("Terlambat", "Lempar lebih awal", INK)
+		ThrowRound.Outcome.GUARDED: _toast("Ditangkis!", "Lempar melewati pengawal")
+		ThrowRound.Outcome.ESCORT_CAR: _toast("Bukan yang itu", "Itu mobil pengawal")
+		ThrowRound.Outcome.BLOCKED: _toast("Terhalang", "Tunggu celahnya")
+		ThrowRound.Outcome.TOO_SHORT: _toast("Kurang kuat", "Tahan lebih lama")
+		ThrowRound.Outcome.TOO_FAR: _toast("Terlalu kuat", "Lepas lebih cepat")
+		ThrowRound.Outcome.TOO_EARLY: _toast("Terlalu cepat", "Tunggu mobil lebih dekat")
+		ThrowRound.Outcome.TOO_LATE: _toast("Terlambat", "Lempar lebih awal")
 
 
 func _cheer(title: String, result: ThrowRound.Result) -> void:
@@ -151,8 +159,7 @@ func _cheer(title: String, result: ThrowRound.Result) -> void:
 	burst.play(title, "+%d" % result.points + ("  KOMBO x%d" % result.combo if result.combo > 1 else ""))
 
 
-func _toast(title: String, note: String, color: Color) -> void:
+func _toast(title: String, note: String) -> void:
 	%ToastTitle.write(title)
-	%ToastTitle.add_theme_color_override(&"font_color", color)
 	%ToastNote.write(note)
 	_toast_left = TOAST_SECONDS

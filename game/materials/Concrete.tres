@@ -10,3 +10,4 @@ albedo_texture = ExtResource("1_s862j")
 roughness_texture = ExtResource("3_t5rwq")
 normal_enabled = true
 normal_texture = ExtResource("2_4bami")
+texture_filter = 5

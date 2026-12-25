@@ -1,15 +1,21 @@
-"""Thamrin x Kebon Sirih, Central Jakarta, from open map data. Player looks along +Y.
-Road axes and building footprints are real; heights that the map lacks are estimated."""
+"""One of the five Jakarta junctions of junctions.py, from open map data. Player looks along +Y.
+Building footprints are real and the streets follow the real axes; heights that the map lacks are estimated.
+usage: build_city.py thamrin|senayan|simatupang|pancoran|harmoni"""
 import sys, os, json, math, random
 sys.path.insert(0, os.path.dirname(__file__))
 from common import *
 from mathutils.geometry import tessellate_polygon
 
-random.seed(17)
+from junctions import JUNCTIONS
+
+KEY = sys.argv[-1]
+J = JUNCTIONS[KEY]
+random.seed(J['seed'])
 bpy.ops.wm.read_factory_settings(use_empty=True)
-DATA = json.loads((HERE / 'thamrin_kebonsirih.json').read_text())
-ANG = math.radians(-4.3)
-LANE = (-16.0, -8.3)     # map position of the convoy lane in front of the west-bound queue
+DATA = json.loads((HERE / J['map']).read_text())
+ANG = math.radians(J.get('angle', 0))
+LANE = J.get('lane', (0, 0))     # map position of the convoy lane
+MIDDLE_KIND = J['middle']
 
 
 def tr(p):
@@ -17,11 +23,21 @@ def tr(p):
     return (x * math.cos(ANG) - y * math.sin(ANG), x * math.sin(ANG) + y * math.cos(ANG))
 
 
-SL = math.tan(-ANG)      # Kebon Sirih drifts to the right going away
-HALF = 8.35              # half width of a Thamrin carriageway (16.7 m in the map data)
-FAR = 31.0               # far carriageway axis
-left = lambda y: -5.0 + (SL * (y - 20) if y > 20 else 0)
-right = lambda y: 15.0 + (SL * (y - 20) if y > 20 else 0)
+SL = J['drift']          # how far the street ahead drifts to the right per metre
+HALF = J['half']         # half width of a carriageway
+FAR = J['far_axis']      # far carriageway axis
+f1 = FAR + HALF          # far kerb
+XL, XR = J['near']
+FL, FR = J['far']
+FC = (FL + FR) / 2
+SHIFT = f1 - 39.35       # everything ahead was first laid out for Thamrin
+left = lambda y: XL if y < HALF + 1 else FL + (SL * (y - 20) if y > 20 else 0)
+right = lambda y: XR if y < HALF + 1 else FR + (SL * (y - 20) if y > 20 else 0)
+# At Harmoni a canal and a second street lie to the left of the street ahead.
+CANAL = MIDDLE_KIND == 'canal'
+edge = (lambda y: -36.0) if CANAL else left
+mx0, mx1 = min(XL, FL) - 5, max(XR, FR) + 5      # the open middle of the junction
+WATER = [(-420, HALF + 5.5, mx0 - 3, FAR - HALF - 3), (mx1 + 3, HALF + 5.5, 420, FAR - HALF - 3), (-20, f1 + 7, -8, 330)] if CANAL else []
 
 root = empty('City')
 ground = Mesh()
@@ -43,9 +59,19 @@ def rect(m, x0, y0, x1, y1, z, mat, scale=1.0):
 
 
 # asphalt, in tiles so vertex lighting and culling behave
-for i in range(-6, 6):
-    for j in range(-1, 6):
-        rect(ground, i * 70, j * 70 - 20, i * 70 + 70, j * 70 + 50, 0, 'Asphalt', 5.0)
+cuts = lambda n, lo, first, second: sorted({lo + 70 * i for i in range(n)} | {w[first] for w in WATER} | {w[second] for w in WATER})
+xs, ys = cuts(13, -420, 0, 2), cuts(8, -90, 1, 3)
+for x0, x1 in zip(xs, xs[1:]):
+    for y0, y1 in zip(ys, ys[1:]):
+        if not any(w[0] <= x0 and x1 <= w[2] and w[1] <= y0 and y1 <= w[3] for w in WATER):
+            rect(ground, x0, y0, x1, y1, 0, 'Asphalt', 5.0)
+for x0, y0, x1, y1 in WATER:
+    rect(ground, x0, y0, x1, y1, -1.5, 'Water', 6.0)
+    ring_ = [(x0, y0), (x0, y1), (x1, y1), (x1, y0)]
+    for a, b in zip(ring_, ring_[1:] + ring_[:1]):
+        l = math.dist(a, b)
+        ground.face([(*a, -1.5), (*b, -1.5), (*b, .5), (*a, .5)], 'Concrete', [(0, 0), (l / 4, 0), (l / 4, .5), (0, .5)])
+        ground.face([(*a, .5), (*b, .5), (*b, 0), (*a, 0)], 'Concrete', [(0, 0), (l / 4, 0), (l / 4, .12), (0, .12)])
 
 
 def arc(cx, cy, r, a0, a1, n=8):
@@ -82,21 +108,21 @@ def block(line, back, strip):
 
 
 R = 7.0
-n0, f1 = -HALF, FAR + HALF
+n0 = -HALF
 yN = -46
 # near left, near right, far left, far right
 xl, xr = left(0), right(0)
 block([(-W, n0)] + [(xl - R, n0)] + arc(xl - R, n0 - R, R, 90, 0)[1:] + [(xl, yN)], [(-W, yN)], [(-W, n0 - 9), (xl - 9, n0 - 9), (xl - 9, yN), (-W, yN)])
 block([(xr, yN)] + arc(xr + R, n0 - R, R, 180, 90) + [(W, n0)], [(W, yN)], [(xr + 9, n0 - 9), (W, n0 - 9), (W, yN), (xr + 9, yN)])
-fl = [(left(330), 330), (left(f1 + R), f1 + R)] + arc(left(f1) - R, f1 + R, R, 0, -90)[1:] + [(-W, f1)]
-block(fl, [(-W, 330)], [(-W, f1 + 9), (left(f1) - 9, f1 + 9), (left(330) - 9, 330), (-W, 330)])
+fl = [(edge(330), 330), (edge(f1 + R), f1 + R)] + arc(edge(f1) - R, f1 + R, R, 0, -90)[1:] + [(-W, f1)]
+block(fl, [(-W, 330)], [(-W, f1 + 9), (edge(f1) - 9, f1 + 9), (edge(330) - 9, 330), (-W, 330)])
 fr = [(W, f1)] + arc(right(f1) + R, f1 + R, R, 270, 180) + [(right(330), 330)]
 block(fr, [(W, 330)], [(right(f1) + 9, f1 + 9), (W, f1 + 9), (W, 330), (right(330) + 9, 330)])
 
-# Thamrin median: planted centre, busway lanes on both sides
-mx0, mx1 = xl - 5, xr + 5
-for s, x in ((-1, mx0), (1, mx1)):
-    y0, y1 = 12.4, 18.6
+# planted middle, busway lanes on both sides
+MY0, MY1 = HALF + 4.05, FAR - HALF - 4.05
+for s, x in ((-1, mx0), (1, mx1)) if MIDDLE_KIND == 'garden' else ():
+    y0, y1 = MY0, MY1
     nose = arc(x, (y0 + y1) / 2, (y1 - y0) / 2, 90, -90) if s < 0 else arc(x, (y0 + y1) / 2, (y1 - y0) / 2, 270, 90)
     line = [(-W, y1)] + nose + [(-W, y0)] if s < 0 else [(W, y0)] + nose + [(W, y1)]
     curb(ground, line)
@@ -111,8 +137,8 @@ for s, x in ((-1, mx0), (1, mx1)):
             ground.box((k, yy, .11), (1.6, .3, .22), 'Curb white' if int(k / 2.4) % 2 else 'Road paint yellow')
             k += s * 2.4
 # Kebon Sirih median on the far side
-for a, b in ((f1 + 4, 300),):
-    c = lambda y: 5 + SL * (y - 20)
+for a, b in ((f1 + 4, 300),) if not CANAL else ():
+    c = lambda y: FC + SL * (y - 20)
     curb(ground, [(c(a) + .8, b * 0 + a), (c(b) + .8, b)])
     curb(ground, [(c(b) - .8, b), (c(a) - .8, a), (c(a) + .8, a)])
     flat(ground, [(c(a) - .8, a), (c(a) + .8, a), (c(b) + .8, b), (c(b) - .8, b)], .165, 'Concrete', 3.0)
@@ -145,7 +171,9 @@ for axis in (0, FAR):
 for i in range(15):
     x = xl + .9 + i * 1.33
     rect(paint, x, n0 - 3.2, x + .62, n0 - .2, P, 'Road paint')
-    rect(paint, x + SL * 22, f1 + .4, x + .62 + SL * 22, f1 + 3.4, P, 'Road paint')
+    x = left(f1) + .9 + i * 1.33
+    if x < right(f1) - 1:
+        rect(paint, x, f1 + .4, x + .62, f1 + 3.4, P, 'Road paint')
 for xx in (mx0 - 3.6, mx1 + .8):
     for axis in (0, FAR):
         for i in range(12):
@@ -159,7 +187,7 @@ for y0, y1 in ((-46, -22),):
     dash(10.2, y0, 10.2, -12, .13)
 y = f1 + 6
 while y < 260:
-    for x in (.2, 10):
+    for x in (FC - 4.8, FC + 5) if not CANAL else (FC - 2.4, FC + 2.4, -29):
         dash(x + SL * (y - 20), y, x + SL * (y - 17), y + 3, .13)
     y += 8
 # motorcycle pictogram in the waiting box
@@ -184,7 +212,7 @@ TILE = {'Facade GlassGrid': (24, 38), 'Facade GlassTiles': (48, 46), 'Facade Gla
 TALL = ['Facade GlassGrid', 'Facade GlassBands', 'Facade CreamFins', 'Facade GlassTiles', 'Facade ConcreteGrid', 'Facade DarkGlass']
 MIDDLE = ['Facade StoneOffice', 'Facade ConcreteGrid', 'Facade GlassBands', 'Facade GreyTower', 'Facade CreamFins']
 # published roof heights for landmarks the map has no height for: map position -> metres
-KNOWN = [((-95, 51), 72), ((-91, -112), 84), ((-96, -53), 46), ((-146, 129), 91), ((114, 171), 95), ((204, 177), 95), ((-263, 106), 99)]
+KNOWN = [] if KEY != 'thamrin' else [((-95, 51), 72), ((-91, -112), 84), ((-96, -53), 46), ((-146, 129), 91), ((114, 171), 95), ((204, 177), 95), ((-263, 106), 99)]
 bld = Mesh()
 count = 0
 
@@ -224,7 +252,7 @@ for b in DATA['buildings']:
     dist = math.hypot(cx, cy)
     if area < 30 or cy < -12 or dist > 420 or (dist > 260 and area < 350):
         continue
-    if any(-HALF - 5 < y < f1 + 5 for _, y in poly) or any(left(y) - 5 < x < right(y) + 5 for x, y in poly):
+    if any(-HALF - 5 < y < f1 + 5 for _, y in poly) or any(edge(y) - 5 < x < right(y) + 5 for x, y in poly):
         continue
     mapc = (sum(p[0] for p in b['pts']) / len(poly), sum(p[1] for p in b['pts']) / len(poly))
     h = b['h']
@@ -234,6 +262,7 @@ for b in DATA['buildings']:
     rnd = random.random()
     if not h:
         h = 4 + 3 * rnd if area < 160 else 7 + 8 * rnd if area < 450 else 16 + 26 * rnd if area < 1100 else 30 + 45 * rnd
+        h = max(h * J['estimate'], 3.6)
     footprints.append((poly, cx, cy, h))
     count += 1
     if h < 9:
@@ -293,7 +322,7 @@ for i in range(80):
     d = random.uniform(430, 640)
     x, y = math.sin(a) * d, math.cos(a) * d
     w, l, h = random.uniform(22, 46), random.uniform(22, 40), random.choice([28, 40, 60, 85, 110, 150, 190]) * random.uniform(.8, 1.15)
-    if abs(x - SL * y - 5) < 45:
+    if abs(x - SL * y - FC) < 45:
         x += 90 if x > SL * y else -90
     q = [(x - w / 2, y - l / 2), (x + w / 2, y - l / 2), (x + w / 2, y + l / 2), (x - w / 2, y + l / 2)]
     walls(q, 0, h, random.choice(TALL))
@@ -356,24 +385,25 @@ def signal(x, y, facing, arm=0.0, h=5.6):
 
 
 signal(xl - 1.1, n0 - 2.2, -1)
-signal(xl - 1.3 + SL * 20, f1 + 1.2, -1, 5.2, 6.2)
-signal(mx1 + .5, 14, -1, 0)
-signal(mx0 - .3, 17, -1, 0)
-signal(xr + 1.4 + SL * 20, f1 + 1.2, -1, -5.0, 6.2)
+signal(left(f1) - 1.3, f1 + 1.2, -1, 5.2, 6.2)
+if MIDDLE_KIND == 'garden':
+    signal(mx1 + .5, HALF + 5.65, -1, 0)
+    signal(mx0 - .3, FAR - HALF - 5.65, -1, 0)
+signal(right(f1) + 1.4, f1 + 1.2, -1, -5.0, 6.2)
 
 x = -190
 while x <= 190:
     if x < mx0 - 5 or x > mx1 + 5:
-        lamp(x, 15.5, 0, 0)
+        lamp(x, (MY0 + MY1) / 2 if MIDDLE_KIND == 'garden' else HALF + 1.2, *((0, 0) if MIDDLE_KIND == 'garden' else (0, -1)))
     x += 32
-for y in range(56, 240, 30):
+for y in range(round(56 + SHIFT), 240, 30):
     lamp(left(y) - .9, y, 1, 0)
     lamp(right(y) + .9, y + 12, -1, 0)
 lamp(xl - 1, -24, 1, 0)
 lamp(xr + 1, -30, -1, 0)
 
 # bollards round the corners
-for poly in (arc(xl - R, n0 - R, R + .0, 85, 5, 6), arc(xr + R, n0 - R, R, 175, 95, 6), arc(left(f1) - R, f1 + R, R, -85, -5, 6), arc(right(f1) + R, f1 + R, R, 265, 185, 6)):
+for poly in (arc(xl - R, n0 - R, R + .0, 85, 5, 6), arc(xr + R, n0 - R, R, 175, 95, 6), arc(edge(f1) - R, f1 + R, R, -85, -5, 6), arc(right(f1) + R, f1 + R, R, 265, 185, 6)):
     c = poly[len(poly) // 2]
     for x, y in poly:
         s = .9
@@ -396,33 +426,45 @@ def text(body, loc, size, mat, rot=(math.pi / 2, 0, 0)):
         me.uv_layers.new(name='UVMap')
 
 
-sx, sy = left(f1 + 16) - 1.2, f1 + 16
-fur.tube([(sx, sy, .1), (sx, sy, 7.4)], .16, 'Steel', 12)
-fur.tube([(sx, sy, 7.2), (sx + 8.2, sy, 7.2)], .09, 'Steel', 10)
-fur.tube([(sx, sy, 6.2), (sx + 8.2, sy, 6.2)], .07, 'Steel', 10)
-fur.box((sx + 5.3, sy - .15, 6.7), (5.6, .06, 2.5), 'Sign white')
-fur.box((sx + 5.3, sy - .16, 6.7), (5.44, .07, 2.34), 'Sign green')
-text('Tanah Abang', (sx + 5.3, sy - .21, 7.25), .72, 'Sign white')
-text('Jl. Kebon Sirih', (sx + 5.3, sy - .21, 6.2), .56, 'Sign white')
-for bx_, by_, lines in ((xl - 1.9, n0 - 1.2, 'Jl. M.H. Thamrin'),):
+def direction_sign():
+    sx, sy = left(f1 + 16) - 1.2, f1 + 16
+    fur.tube([(sx, sy, .1), (sx, sy, 7.4)], .16, 'Steel', 12)
+    fur.tube([(sx, sy, 7.2), (sx + 8.2, sy, 7.2)], .09, 'Steel', 10)
+    fur.tube([(sx, sy, 6.2), (sx + 8.2, sy, 6.2)], .07, 'Steel', 10)
+    fur.box((sx + 5.3, sy - .15, 6.7), (5.6, .06, 2.5), 'Sign white')
+    fur.box((sx + 5.3, sy - .16, 6.7), (5.44, .07, 2.34), 'Sign green')
+    text(J['ahead'][0], (sx + 5.3, sy - .21, 7.25), .72, 'Sign white')
+    text(J['ahead'][1], (sx + 5.3, sy - .21, 6.2), .56, 'Sign white')
+
+
+if KEY != 'senayan':     # the gate says it there
+    direction_sign()
+for bx_, by_, lines in ((xl - 1.9, n0 - 1.2, J['road']),):
     fur.tube([(bx_, by_, .1), (bx_, by_, 3.3)], .035, 'Steel', 8)
     fur.box((bx_ - .75, by_, 3.1), (1.7, .04, .34), 'Sign green')
     text(lines, (bx_ - .75, by_ - .03, 3.1), .2, 'Sign white')
 
+def open_view(x, y):
+    """No trees where a landmark must be seen."""
+    return KEY == 'senayan' and -1 < (x - right(f1)) and x < 6 + y * .33 or KEY == 'pancoran' and abs(x) < 26 and y < 130 or KEY == 'harmoni' and right(f1) - 2 < x < 46 and y < 120 and int(x + y) % 5
+
+
 # trees, hedges
 for x in range(-170, 175, 10):
     if x < mx0 - 7 or x > mx1 + 7:
-        spawn('Tree', x + random.uniform(-1.5, 1.5), 15.5 + random.uniform(-.5, .5), .25, random.uniform(0, 360), random.uniform(.40, .52))
-    if x < left(f1) - 9 or x > right(f1) + 9:
+        if MIDDLE_KIND == 'garden':
+            spawn('Tree', x + random.uniform(-1.5, 1.5), (MY0 + MY1) / 2 + random.uniform(-.5, .5), .25, random.uniform(0, 360), random.uniform(.40, .52))
+    if (x < edge(f1) - 9 or x > right(f1) + 9) and not open_view(x, f1 + 5):
         spawn('Tree', x + random.uniform(-2, 2), f1 + 5.5, .15, random.uniform(0, 360), random.uniform(.55, .8))
     if (x < xl - 12 or x > xr + 12) and abs(x) < 60:
         spawn('Tree', x + random.uniform(-2, 2), n0 - 7, .15, random.uniform(0, 360), random.uniform(.5, .62))
-for y in range(56, 260, 11):
-    spawn('Tree', left(y) - 3.2, y + random.uniform(-2, 2), .15, random.uniform(0, 360), random.uniform(.5, .75))
-    spawn('Tree', right(y) + 3.2, y + random.uniform(-2, 2), .15, random.uniform(0, 360), random.uniform(.5, .75))
+for y in range(round(56 + SHIFT), 260, 11):
+    spawn('Tree', edge(y) - 3.2, y + random.uniform(-2, 2), .15, random.uniform(0, 360), random.uniform(.5, .75))
+    if not open_view(right(y) + 3, y):
+        spawn('Tree', right(y) + 3.2, y + random.uniform(-2, 2), .15, random.uniform(0, 360), random.uniform(.5, .75))
 for _ in range(70):
     x, y = random.uniform(-150, 170), random.uniform(f1 + 14, 210)
-    if left(y) - 10 < x < right(y) + 10 or inside(x, y, 5):
+    if edge(y) - 10 < x < right(y) + 10 or inside(x, y, 5) or open_view(x, y):
         continue
     spawn('Tree', x, y, .15, random.uniform(0, 360), random.uniform(.55, .95))
 hed = Mesh()
@@ -438,37 +480,36 @@ def hedge(x0, x1, y, z, h, d):
     hed.grid(rows, 'Hedge', uv=lambda a, b: (a * .3, b * .35), flip=False)
 
 
-for a, b in ((mx0 - 4, mx0 - 95), (mx1 + 4, mx1 + 95)):
+for a, b in ((mx0 - 4, mx0 - 95), (mx1 + 4, mx1 + 95)) if MIDDLE_KIND == 'garden' else ():
     a, b = sorted((a, b))
-    hedge(a, b, 13.9, .28, .55, .7)
-    hedge(a, b, 17.1, .28, .55, .7)
-for a, b in ((left(f1) - 95, left(f1) - 12), (right(f1) + 12, right(f1) + 95)):
+    hedge(a, b, MY0 + 1.5, .28, .55, .7)
+    hedge(a, b, MY1 - 1.5, .28, .55, .7)
+for a, b in ((edge(f1) - 95, edge(f1) - 12), (right(f1) + 12, right(f1) + 95)):
     hedge(a, b, f1 + 9.4, .16, .8, .9)
 hed.object('Hedges', root)
 
 # fence and lawns are done, now people and parked traffic
-SCENERY = [
-    ('Car_Mpv', -2.0 + SL * 40, 52, 90 + 90), ('Car_Taxi', 1.6 + SL * 40, 53.5, 180), ('Car_Suv', -1.9 + SL * 45, 59.5, 180), ('Bus', 2.0 + SL * 50, 66, 180),
-    ('Car_Suv', 8.6 + SL * 32, 58, 0), ('Car_Mpv', 12.2 + SL * 40, 66, 0), ('Car_Taxi', 8.7 + SL * 50, 74, 0),
-]
+K = (FR - FL) / 20       # lanes of the street ahead, as a share of the width at Thamrin
+SCENERY = [('Car_Mpv', -7, 52, 180), ('Car_Taxi', -3.4, 53.5, 180), ('Car_Suv', -6.9, 59.5, 180), ('Bus', -3, 66, 180), ('Car_Suv', 3.6, 58, 0), ('Car_Mpv', 7.2, 66, 0), ('Car_Taxi', 3.7, 74, 0)]
 for m, x, y, a in SCENERY:
     # models face -Y; 180 makes them drive away from the player
-    spawn(m, x, y, 0, a)
-for i, x in enumerate((-46, -38.5, -31, 41, 49, 58, 70)):
-    spawn(('Car_Mpv', 'Car_Suv', 'Car_Taxi')[i % 3], x, FAR + (2, -2.1, 2)[i % 3], 0, 90 if x < 0 else 90)
-spawn('Bus', -48, 10.6, 0, -90)
+    spawn(m, FC + x * K + SL * (y - 12), y + SHIFT, 0, 180 if CANAL else a)
+for i, x in enumerate((mx0 - 36, mx0 - 28.5, mx0 - 21, mx1 + 21, mx1 + 29, mx1 + 38, mx1 + 50)):
+    spawn(('Car_Mpv', 'Car_Suv', 'Car_Taxi')[i % 3], x, FAR + (2, -2.1, 2)[i % 3], 0, 90)
+if MIDDLE_KIND == 'garden':
+    spawn('Bus', -48, HALF + 2.2, 0, -90)
 # the queue: riders on both sides and ahead of the player, engines off, waiting
 for m, x, y, a in (('Rider_A', -1.75, -7.2, 176), ('Rider_B', 2.0, -7.9, 184), ('Rider_C', 3.6, -7.0, 180), ('Rider_B', -3.3, -8.2, 181), ('Rider_C', -1.7, -13.3, 181), ('Rider_A', 1.9, -14.6, 182), ('Rider_C', 3.7, -14.9, 178), ('Rider_B', -3.4, -14.3, 183),
                    ('Rider_A', -1.8, -17.9, 180), ('Rider_B', 2.1, -18.9, 179), ('Rider_C', -2.0, -22.8, 182), ('Rider_A', 1.8, -23.6, 178), ('Car_Mpv', -2.7, -27.5, 180), ('Car_Suv', 2.65, -28.2, 180)):
     spawn(m, x, y, 0, a)
-for m, x, y, a in (('Walker_A', xl - 3.1, n0 - 2.0, 130), ('Walker_B', xl - 4.4, n0 - 2.6, 165), ('Walker_A', left(f1) - 4.5, f1 + 2.6, 20), ('Walker_B', left(f1) - 6.4, f1 + 3.3, 60), ('Walker_B', right(f1) + 4.4, f1 + 2.4, -20),
+for m, x, y, a in (('Walker_A', xl - 3.1, n0 - 2.0, 130), ('Walker_B', xl - 4.4, n0 - 2.6, 165), ('Walker_A', edge(f1) - 4.5, f1 + 2.6, 20), ('Walker_B', edge(f1) - 6.4, f1 + 3.3, 60), ('Walker_B', right(f1) + 4.4, f1 + 2.4, -20),
                    ('Walker_A', right(f1) + 9, f1 + 4.2, 90), ('Walker_B', -34, f1 + 3.8, 90), ('Walker_A', 31, f1 + 3.4, -90)):
     spawn(m, x, y, .165, a)
 # people who stopped to watch, along the far kerb and at the near corners
 crowd = random.Random(5)
 for i in range(46):
     x = crowd.uniform(-34, 40)
-    if left(f1) - 3 < x < right(f1) + 3:
+    if edge(f1) - 3 < x < right(f1) + 3:
         continue
     y = f1 + crowd.choice((.8, 1.5, 2.3))
     spawn('Walker_' + crowd.choice('CDCDB'), x, y, .165, crowd.uniform(-22, 22))
@@ -476,7 +517,11 @@ for i in range(9):
     spawn('Walker_' + crowd.choice('CD'), xl - 2.6 - i * .85, n0 - .9 - crowd.uniform(0, .9), .165, 180 + crowd.uniform(-25, 25))
 fur.object('Furniture', root)
 
+from landmarks import LANDMARKS
+
+LANDMARKS[KEY](globals())
+
 empty('LaneMarker', (0, 0, 0), root)
 empty('QueueMarker', (0, -12, 0), root)
 print('buildings', count, 'spawns', spawn_n)
-export('City', [root])
+export('City_' + KEY, [root])

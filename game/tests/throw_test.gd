@@ -223,3 +223,18 @@ func test_result_does_not_depend_on_frame_rate() -> void:
 			round.tick(dt)
 		scores.append([round.score, round.shoes_left])
 	equal(scores[0], scores[1])
+
+
+func test_a_shoe_knocks_the_umbrella_down_for_the_rest_of_the_pass() -> void:
+	var level := Make.level()
+	level.umbrella_share = 0.8
+	var round := ThrowRound.new(level)
+	var player := Bot.new(level, 0.0, 0.0, 1, 2.1)
+	while round.umbrellas == 0 and not round.finished:
+		player.act(round, 1.0 / 60.0)
+		round.tick(1.0 / 60.0)
+	equal(round.umbrellas, 1)
+	var car := round.movers[0]
+	while car in round.movers:
+		check(not car.umbrella_open, "stays down")
+		round.tick(DT)

@@ -8,7 +8,7 @@ static func privacy() -> String:
 
 Tidak ada akun, iklan, pelacak, atau pembelian. Game berjalan tanpa internet dan tidak meminta izin apa pun.
 
-Yang disimpan hanya level, skor, bintang, dan pengaturan. Semuanya tetap di perangkat ini dan ikut terhapus saat game dihapus."""
+Yang disimpan hanya level, skor, dan pengaturan. Semuanya tetap di perangkat ini dan ikut terhapus saat game dihapus."""
 
 
 static func about() -> String:

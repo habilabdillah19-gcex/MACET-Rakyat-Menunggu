@@ -14,3 +14,4 @@ albedo_texture = ExtResource("1_jvb44")
 roughness = 0.75
 backlight_enabled = true
 backlight = Color(0.16, 0.22, 0.05, 1)
+texture_filter = 5

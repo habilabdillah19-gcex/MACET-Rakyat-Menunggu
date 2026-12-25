@@ -5,3 +5,4 @@ resource_name = "Car glass"
 albedo_color = Color(0.12835404, 0.15170372, 0.16007765, 1)
 metallic = 0.1
 roughness = 0.03
+texture_filter = 5

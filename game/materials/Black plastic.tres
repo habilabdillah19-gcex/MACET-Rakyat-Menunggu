@@ -4,3 +4,4 @@
 resource_name = "Black plastic"
 albedo_color = Color(0.15170372, 0.15170372, 0.16007765, 1)
 roughness = 0.6
+texture_filter = 5

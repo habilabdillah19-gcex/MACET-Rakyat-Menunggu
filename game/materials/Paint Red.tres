@@ -5,3 +5,4 @@ resource_name = "Paint Red"
 albedo_color = Color(0.64995646, 0.15170372, 0.15170372, 1)
 metallic = 0.05
 roughness = 0.07
+texture_filter = 5
