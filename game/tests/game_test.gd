@@ -436,6 +436,8 @@ func test_horn_is_loud_and_the_street_makes_room_for_it() -> void:
 	for i in count:
 		total += pow(wave.data.decode_s16(i * 2) / 32768.0, 2.0)
 	check(sqrt(total / count) > 0.4, "loudness %.2f of full scale" % sqrt(total / count))
+	var limiter := AudioServer.get_bus_effect(0, 0) as AudioEffectHardLimiter if AudioServer.get_bus_effect_count(0) > 0 else null
+	check(limiter != null and limiter.ceiling_db < 0.0, "fast honking stays below the level where speakers crackle")
 	await _open(2)
 	_game.session.start_level(2)
 	_game.session.begin()
