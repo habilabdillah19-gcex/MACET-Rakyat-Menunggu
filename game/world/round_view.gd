@@ -96,6 +96,7 @@ func _ready() -> void:
 		_held.append(held)
 		_held_rest.append(held.position)
 		var flying := _shoe_model(shoe)
+		LooseShoes.shape(shoe, flying)  # takes a moment, so not during the first throw
 		flying.hide()
 		_flying.append(flying)
 	_place()

@@ -22,7 +22,7 @@ class Solid:
 
 const STEP := 1.0 / 240.0
 const GRAVITY := Vector3(0.0, -9.81, 0.0)
-## Half the size of the box, before the scale at which the shoe is drawn.
+## Half the size of the box that stands in for a shoe without a shape, before the scale at which it is drawn.
 const HALF := Vector3(0.055, 0.05, 0.14)
 ## Kilograms, share of the speed that comes back, and friction, in the order of ShoeType.all.
 const STUFF: Array[Vector3] = [
@@ -32,6 +32,9 @@ const STUFF: Array[Vector3] = [
 const DEAD_SPEED := 0.7
 const REST_SPEED := 0.16
 const REST_SECONDS := 0.25
+## How many directions outline() looks in for the furthest point of a shoe: for the road, and for bodywork.
+const FINE := 150
+const COARSE := 14
 
 var place: Vector3
 var velocity: Vector3
@@ -49,14 +52,17 @@ var mass: float
 var _bounce: float
 var _grip: float
 var _half: Vector3
+var _reach := 0.0
 ## Resistance against turning about the shoe's own axes.
 var _inertia: Vector3
-var _corners: Array[Vector3] = []
+## What touches bodywork, and what touches the road. The road needs more, or the shoe would sink in or hover.
+var _corners := PackedVector3Array()
+var _feet := PackedVector3Array()
 var _left := 0.0
 var _still := 0.0
 
 
-func _init(type: ShoeType, from: Vector3, speed: Vector3, facing: Quaternion, turning: Vector3, size := 1.0) -> void:
+func _init(type: ShoeType, from: Vector3, speed: Vector3, facing: Quaternion, turning: Vector3, size := 1.0, shape := PackedVector3Array()) -> void:
 	place = from
 	velocity = speed
 	turn = facing.normalized()
@@ -64,13 +70,41 @@ func _init(type: ShoeType, from: Vector3, speed: Vector3, facing: Quaternion, tu
 	mass = STUFF[type.kind].x
 	_bounce = STUFF[type.kind].y
 	_grip = STUFF[type.kind].z
-	_half = HALF * size
+	_half = HALF
+	if shape.is_empty():
+		for x: float in [-1.0, 1.0]:
+			for y: float in [-1.0, 1.0]:
+				for z: float in [-1.0, 0.0, 1.0]:
+					# Toe and heel are rounded.
+					_corners.append(Vector3(x, y, z) * HALF * Vector3(1.0 - 0.25 * absf(z), 1.0 - 0.2 * absf(z), 1.0) * size)
+		_feet = _corners
+	else:
+		var box := AABB(shape[0], Vector3.ZERO)
+		for point in shape:
+			box = box.expand(point)
+			_feet.append(point * size)
+		_half = box.size / 2.0
+		_corners = outline(_feet, COARSE)
+	_half *= size
 	_inertia = Vector3(_half.y ** 2 + _half.z ** 2, _half.x ** 2 + _half.z ** 2, _half.x ** 2 + _half.y ** 2) * mass / 3.0
-	for x: float in [-1.0, 1.0]:
-		for y: float in [-1.0, 1.0]:
-			for z: float in [-1.0, 0.0, 1.0]:
-				# Toe and heel are rounded.
-				_corners.append(Vector3(x, y, z) * _half * Vector3(1.0 - 0.25 * absf(z), 1.0 - 0.2 * absf(z), 1.0))
+	for corner in _feet:
+		_reach = maxf(_reach, corner.length())
+
+
+## The points of a shape that stick out furthest, seen from evenly spread directions.
+static func outline(points: PackedVector3Array, directions := FINE) -> PackedVector3Array:
+	var picked := PackedVector3Array()
+	for i in directions:
+		var height := 1.0 - (2.0 * i + 1.0) / directions
+		var angle := i * PI * (3.0 - sqrt(5.0))
+		var way := Vector3(cos(angle) * sqrt(1.0 - height * height), height, sin(angle) * sqrt(1.0 - height * height))
+		var best := points[0]
+		for point in points:
+			if point.dot(way) > best.dot(way):
+				best = point
+		if best not in picked:
+			picked.append(best)
+	return picked
 
 
 ## Movement and height, in joules.
@@ -82,7 +116,7 @@ func energy() -> float:
 ## Height of its lowest corner.
 func lowest() -> float:
 	var least := INF
-	for corner in _corners:
+	for corner in _feet:
 		least = minf(least, (place + turn * corner).y)
 	return least
 
@@ -129,7 +163,7 @@ func _advance(solids: Array, early: float) -> void:
 		touching = _meet(solid, before, early) or touching
 	var arms: Array[Vector3] = []
 	var deepest := 0.0
-	for corner in _corners:
+	for corner in _feet if place.y < _reach else PackedVector3Array():
 		var arm := turn * corner
 		if place.y + arm.y < 0.0:
 			arms.append(arm)
@@ -149,8 +183,7 @@ func _advance(solids: Array, early: float) -> void:
 
 func _meet(solid: Solid, before: Vector3, early: float) -> bool:
 	var pose := solid.pose.translated(-solid.velocity * early)
-	var reach := _half.length()
-	if place.distance_to(pose.origin) > 3.6 + reach:
+	if place.distance_to(pose.origin) > 3.6 + _reach:
 		return false
 	var inverse := pose.affine_inverse()
 	# Where its middle came from, seen from the moving body: a fast shoe must not pass through a door in one step.

@@ -209,3 +209,31 @@ func test_shaders_that_read_depth_know_both_renderers() -> void:
 		var code: String = (load("res://world/%s.gdshader" % name) as Shader).code
 		check("depth.gdshaderinc" in code, name)
 		check(not RegEx.create_from_string("vec4\\([^;]*2\\.0 - 1\\.0, (raw|textureLod)").search(code), "%s mixes them up" % name)
+
+
+## Every shoe has its own shape: a boot must not sink into the asphalt and a sneaker must not hover.
+func test_every_shoe_comes_to_lie_on_the_road() -> void:
+	await _play()
+	var view := _game.world.round_view
+	var random := RandomNumberGenerator.new()
+	random.seed = 5
+	for type in ShoeType.all:
+		for i in 6:
+			var model := view._shoe_model(type)
+			model.scale = Vector3.ONE * 1.5
+			var turning := Vector3(random.randf_range(-9.0, 9.0), random.randf_range(-3.0, 3.0), random.randf_range(-5.0, 5.0))
+			view.loose.add(type, model, Vector3(0.0, 1.0, 4.0), Vector3(0.0, 1.0, 4.0), Vector3(random.randf_range(-1.0, 1.0), 1.0, random.randf_range(1.0, 3.0)), turning)
+			for n in 60 * 6:
+				view.loose.tick(FRAME, [])
+				if view.loose.lying() == 1:
+					break
+			equal(view.loose.lying(), 1, "%s lies still" % type.model)
+			for n in 20:
+				view.loose.tick(FRAME, [])
+			var least := INF
+			for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+				for corner in part.mesh.get_faces():
+					least = minf(least, (view.global_transform.affine_inverse() * part.global_transform * corner).y)
+			check(absf(least) < 0.012, "%s: %.0f mm above the road" % [type.model, least * 1000.0])
+			view.loose.clear()
+	_close()

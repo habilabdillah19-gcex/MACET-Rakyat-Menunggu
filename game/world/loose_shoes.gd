@@ -28,6 +28,8 @@ class Shoe:
 	var printed := false
 
 
+static var _shapes: Dictionary[ShoeType.Kind, PackedVector3Array] = {}
+
 var _shoes: Array[Shoe] = []
 
 
@@ -53,6 +55,22 @@ func bodies() -> Array[ShoeTumble]:
 	return all
 
 
+## The points of a shoe that can touch something, in its own axes. Found once for every type.
+static func shape(type: ShoeType, model: Node3D) -> PackedVector3Array:
+	if not _shapes.has(type.kind):
+		var points := PackedVector3Array()
+		for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+			var pose := part.transform
+			var above := part.get_parent() as Node3D
+			while above != model:
+				pose = above.transform * pose
+				above = above.get_parent() as Node3D
+			for i in part.mesh.get_surface_count():
+				points.append_array(pose * (part.mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX] as PackedVector3Array))
+		_shapes[type.kind] = ShoeTumble.outline(points)
+	return _shapes[type.kind]
+
+
 ## Lets go of a shoe that was drawn at `drawn` and touches something at `place`. Something without a model
 ## of its own, such as an umbrella, is given by the direction it faces and what it is made of.
 func add(type: ShoeType, model: Node3D, drawn: Vector3, place: Vector3, velocity: Vector3, spin: Vector3, soft := Vector3.ZERO, stuff := Knock.Stuff.CLOTH) -> void:
@@ -60,7 +78,7 @@ func add(type: ShoeType, model: Node3D, drawn: Vector3, place: Vector3, velocity
 	shoe.model = model
 	shoe.size = model.scale.x
 	shoe.aside = drawn - place
-	shoe.body = ShoeTumble.new(type, place, velocity, model.quaternion, spin, shoe.size)
+	shoe.body = ShoeTumble.new(type, place, velocity, model.quaternion, spin, shoe.size, shape(type, model))
 	if soft != Vector3.ZERO:
 		var push := shoe.body.mass * -velocity.dot(soft) * (1.0 + SOFT_BOUNCE)
 		shoe.body.bump(soft, SOFT_BOUNCE)
