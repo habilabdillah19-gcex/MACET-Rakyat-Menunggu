@@ -160,3 +160,31 @@ func test_people_join_in_after_the_player_hits() -> void:
 	round._resolve(ThrowRound.Outcome.HIT, round._target())
 	equal(round.anger, 1.0)
 	check(not round.waits_for_a_hit())
+
+
+func test_the_same_row_has_the_same_words() -> void:
+	var levels := LevelCatalog.load_file()
+	var words := {}
+	for id in range(1, 21):
+		var level := levels.get_level(id)
+		equal(level.row_label, words.get_or_add(level.grid_row(), level.row_label), "level %d" % id)
+
+
+func test_the_goal_of_every_level_stays_above_the_shoes() -> void:
+	Game.save_file = "user://test_audit.json"
+	SaveStore.new(Game.save_file).save({"schemaVersion": 1, "maxUnlockedLevel": 20})
+	var game: Game = load("res://game.tscn").instantiate()
+	tree.root.size = Vector2i(900, 1600)
+	tree.root.add_child(game)
+	game.set_process(false)
+	var goal: Label = game.screens.get_node("%ReadyGoal")
+	for id in range(1, 21):
+		game.session.start_level(id)
+		if game.session.in_story():
+			game.session.finish_story()
+		game.step(1.0 / 60.0)
+		check("Jatah %d" % game.session.round.shoes_left in goal.text, goal.text)
+		check(goal.get_line_count() <= 2, "level %d has %d lines" % [id, goal.get_line_count()])
+		game.session.leave()
+	game.free()
+	DirAccess.remove_absolute(Game.save_file)

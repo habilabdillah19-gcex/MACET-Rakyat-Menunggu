@@ -58,7 +58,7 @@
   {
    "id": 4,
    "rowLabel": "Barisan depan",
-   "newThreat": "Ada mobil pengawal. Incar mobil yang ada pejabatnya.",
+   "newThreat": "Incar mobil pejabat, bukan mobil pengawal.",
    "playsStory": false,
    "distance": 14.84,
    "speed": 3.95,
@@ -76,7 +76,7 @@
   {
    "id": 5,
    "rowLabel": "Barisan depan",
-   "newThreat": "Asongan mulai menyeberang di depan. Jangan sampai kena.",
+   "newThreat": "Awas, asongan mulai menyeberang di depan.",
    "playsStory": false,
    "distance": 15.79,
    "speed": 4.06,
@@ -93,7 +93,7 @@
   },
   {
    "id": 6,
-   "rowLabel": "Barisan tengah",
+   "rowLabel": "Barisan depan",
    "newThreat": "",
    "playsStory": false,
    "distance": 16.74,
@@ -184,7 +184,7 @@
   {
    "id": 11,
    "rowLabel": "Barisan tengah",
-   "newThreat": "Ajudan membuka payung. Tunggu payungnya turun.",
+   "newThreat": "Ajudan bawa payung. Tunggu sampai turun.",
    "playsStory": true,
    "distance": 21.47,
    "speed": 4.76,
@@ -238,7 +238,7 @@
   {
    "id": 14,
    "rowLabel": "Barisan tengah",
-   "newThreat": "Motor pengawal ikut di sisi depan. Jangan melempar terlalu rendah.",
+   "newThreat": "Motor pengawal ikut. Lempar lebih tinggi.",
    "playsStory": false,
    "distance": 24.32,
    "speed": 5.11,
@@ -255,7 +255,7 @@
   },
   {
    "id": 15,
-   "rowLabel": "Barisan tengah",
+   "rowLabel": "Barisan belakang",
    "newThreat": "",
    "playsStory": false,
    "distance": 25.26,

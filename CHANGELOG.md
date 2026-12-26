@@ -13,6 +13,8 @@ Audit gameplay. Semua perbaikan punya tes sendiri di `game/tests/audit_test.gd`.
 - Memilih sepatu tidak lagi membuat pedagang melompat ke tempat lain.
 - Pedagang di Tanpa Henti berjalan berbeda setiap kali main.
 - Tombol kembali dari Tanpa Henti dan Tantangan Harian menuju menu, bukan daftar level.
+- Nama barisan cocok dengan posisi start: level 6 di barisan depan, level 15 di barisan belakang.
+- Petunjuk di layar siap paling banyak dua baris, jadi tidak lagi menempel pada pilihan sepatu.
 
 ## 0.14.0 (belum dirilis)
 
