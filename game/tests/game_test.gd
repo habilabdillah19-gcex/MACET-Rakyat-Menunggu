@@ -840,6 +840,8 @@ func test_the_last_throw_is_a_film_of_three_shots() -> void:
 			check(view.camera.position.distance_to(last) < 1.2, "a jump within shot %d" % view.film.shot)
 		last = view.camera.position
 		check(last.y > 0.25, "the camera is above the road")
+		if view.film.shot == ThrowFilm.Shot.KNOCK:
+			check(last.z < 4.6, "the camera backs into the queue at %.1f m" % last.z)
 		slowest = minf(slowest, view.film.pace())
 	equal(shots, [0, 1, 2] as Array[int])
 	check(slowest < 0.2, "very slow at the knock")

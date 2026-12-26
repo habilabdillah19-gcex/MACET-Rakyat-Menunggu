@@ -17,6 +17,7 @@ const RAMP_SECONDS := 1.7
 ## Metres between the camera and the shoe while it follows.
 const CHASE_REACH := 1.45
 const KNOCK_REACH := 4.3
+const SHORT := 2.0
 ## How sharply near and far are told apart: where the blur starts, metres until it is full, and how much.
 const FOCUS: Array[Vector3] = [Vector3(9.0, 14.0, 0.05), Vector3(2.6, 6.0, 0.11), Vector3(8.0, 10.0, 0.08)]
 ## How much of its own movement the camera shows as blur.
@@ -60,6 +61,9 @@ func tick(dt: float, share: float, flying: bool, shoe: Vector3, start: Vector3) 
 	_clock += dt
 	_share = maxf(_share, share)
 	if not flying and _share > 0.0:
+		if _landed < 0.0:
+			# A shoe that fell short lies nearer. Afterwards the camera keeps its place, or it would back into the queue.
+			_back = maxf(KNOCK_REACH, shoe.z + 2.8 if shoe.z > SHORT else 0.0)
 		_landed = maxf(_landed, 0.0) + dt
 	var next := Shot.KNOCK if _landed >= 0.0 or _share > KNOCK_FROM else Shot.CHASE if _share > CHASE_FROM else Shot.THROW
 	var cut := next != shot or place == Vector3.ZERO
@@ -81,7 +85,6 @@ func tick(dt: float, share: float, flying: bool, shoe: Vector3, start: Vector3) 
 			# Aims at the spot where it will strike, then goes along with whatever the shoe does.
 			var aim := shoe if _landed >= 0.0 else Vector3(0.0, 1.35, 1.0)
 			_seen = _seen.lerp(aim.lerp(Vector3(0.0, 1.0, 0.6), lerpf(0.25, 0.05, smoothstep(0.3, 1.6, _landed))), 1.0 - exp(-4.0 * dt))
-			_back = lerpf(_back, maxf(KNOCK_REACH, shoe.z + 2.8 if _landed >= 0.0 else 0.0), 1.0 - exp(-3.0 * dt))
 			place = Vector3(2.5 * _side, 0.62, _back)
 			look = _seen
 	# Held in the hand.
