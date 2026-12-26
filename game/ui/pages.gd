@@ -12,7 +12,7 @@ Yang disimpan hanya level, skor, dan pengaturan. Semuanya tetap di perangkat ini
 
 
 static func about() -> String:
-	return """Nimpuk-Nimpuk versi %s
+	return """Puk-Puk-Timpuk versi %s
 
 Game satir tentang warga yang menunggu macet demi iring-iringan pejabat.
 

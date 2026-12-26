@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.13.0 (belum dirilis)
+
+- Nama game menjadi **Puk-Puk-Timpuk**. ID aplikasi tetap `com.habilabdillah.nimpuk`, jadi pembaruan terpasang di atas versi lama dan kemajuan tetap ada.
+- Garis lemparan memakai bentuk **Pita**. Titik, Panah, dan pilihannya di Pengaturan dihapus.
+- **Grid start.** Tulisan "Posisi anda" tidak lagi menempel di layar. Di awal level muncul besar selama dua detik: nomor posisi dan antrean motor dari atas, seperti grid MotoGP. Langsung hilang kalau kamu mulai melempar.
+
 ## 0.12.0 (belum dirilis)
 
 - **15 efek suara**: tarikan tangan yang makin tinggi, tanda saat waktunya lepas, desir sepatu, benturan di mobil, helm, payung, dan aspal, sorak dan "huu" warga, rombongan yang melintas, gerak lambat, menang, kalah, dan tombol. Tiap sepatu punya nada sendiri. Klakson tetap paling keras. Sakelar **Efek suara** ada di Pengaturan.

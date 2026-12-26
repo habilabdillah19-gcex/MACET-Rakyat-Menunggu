@@ -161,7 +161,6 @@ func _apply_settings() -> void:
 	world.round_view.strobe = session.progress.strobe
 	_sound.enabled = session.progress.street_sound
 	effects.enabled = session.progress.effects_sound
-	_aim.look = session.progress.aim_look as AimLine.Look
 	_save()
 
 

@@ -34,8 +34,6 @@ var horn_sound := true
 var effects_sound := true
 ## Flashing lights of the escort. Off means they stay lit without flashing.
 var strobe := true
-## How the planned throw is drawn, one of AimLine.Look.
-var aim_look := 0
 ## Index into ShoeType.all.
 var shoe := 0
 
@@ -76,7 +74,6 @@ func _init(data: Variant, level_count: int) -> void:
 		horn_sound = settings.get("hornSound") != false
 		effects_sound = settings.get("effectsSound") != false
 		strobe = settings.get("strobe") != false
-		aim_look = clampi(_number(settings, "aimLook", 0), 0, 2)
 	if not owns(ShoeType.of(shoe)):
 		shoe = 0
 
@@ -118,7 +115,7 @@ func to_save() -> Dictionary:
 		"daily": {"last": daily_last, "streak": daily_streak, "bestStreak": best_streak, "wins": daily_wins},
 		"settings": {"quality": quality, "reducedMotion": reduced_motion, "shoe": shoe,
 			"streetSound": street_sound, "hornSound": horn_sound, "effectsSound": effects_sound,
-			"strobe": strobe, "aimLook": aim_look, "junction": junction},
+			"strobe": strobe, "junction": junction},
 	})
 	return save
 

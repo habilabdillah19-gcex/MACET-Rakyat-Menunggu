@@ -65,3 +65,11 @@ func test_every_shoe_is_worth_taking() -> void:
 	var rates := _win_rates(cases)
 	for i in cases.size():
 		check(rates[i] >= 0.65, "%s on level %d: %.2f" % [cases[i][3].name, cases[i][0].id, rates[i]])
+
+
+func test_start_grid_goes_from_the_front_row_to_the_last() -> void:
+	var catalog := LevelCatalog.load_file()
+	equal(catalog.get_level(1).grid_row(), 1)
+	equal(catalog.get_level(20).grid_row(), LevelDefinition.GRID_ROWS)
+	for i in range(2, 21):
+		check(catalog.get_level(i).grid_row() >= catalog.get_level(i - 1).grid_row(), "level %d" % i)

@@ -187,7 +187,7 @@ func test_interface_fits_phones_and_tablets() -> void:
 	_game.session.begin()
 	_game.step(FRAME)
 	var names: Array[String] = ["Top/Title", "Top/ScoreBox", "Top/LevelBox", "Top/Pause", "Top/Traffic", "Top/Objective",
-		"Top/Shoes", "Top/Anger", "Top/Extra", "Bottom/Minimap", "Bottom/RowBox", "Bottom/Power", "Bottom/Throw", "Bottom/Horn"]
+		"Top/Shoes", "Top/Anger", "Top/Extra", "Bottom/Minimap", "Bottom/Power", "Bottom/Throw", "Bottom/Horn"]
 	for screen: Vector2i in [Vector2i(900, 1600), Vector2i(1080, 2400), Vector2i(2136, 3200), Vector2i(1600, 2560)]:
 		tree.root.size = screen
 		await tree.process_frame
@@ -410,25 +410,72 @@ func test_horn_button_is_an_icon_without_words() -> void:
 
 
 func test_aim_line_changes_colour_when_it_is_time_to_let_go() -> void:
-	for look: int in AimLine.NAMES.size():
-		await _open(2)
-		(_screen("Aim%d" % look) as Button).pressed.emit()
-		_game.session.start_level(2)
-		_game.session.begin()
-		var line: AimLine = _game.get_node("%AimLine")
-		equal(line.look, look as AimLine.Look, "chosen in the settings")
-		_until(func() -> bool: return not _game.session.round.movers.is_empty(), "the convoy")
-		_touch(_game.hud.throw_button, true)
+	await _open(2)
+	_game.session.start_level(2)
+	_game.session.begin()
+	var line: AimLine = _game.get_node("%AimLine")
+	_until(func() -> bool: return not _game.session.round.movers.is_empty(), "the convoy")
+	_touch(_game.hud.throw_button, true)
+	_game.step(FRAME)
+	var early := line.color()
+	equal((_game.hud.get_node("%ThrowText") as Label).text, "Tahan")
+	_until(_game.session.round.will_hit, "the moment to let go")
+	check(_apart(early, line.color()) > 0.5, "%s is too much like %s" % [early, line.color()])
+	check(_game.effects.player(&"ready").playing, "and it can be heard")
+	_touch(_game.hud.throw_button, false)
+	_until(func() -> bool: return not _game.session.round.flying, "the shoe lands")
+	equal(_game.session.round.hits, 1, "the colour keeps its promise")
+	_close()
+
+
+func test_start_grid_shows_the_place_in_the_queue_for_a_moment() -> void:
+	await _open(20)
+	_game.session.start_level(20)
+	_game.session.finish_story()
+	_game.session.begin()
+	_game.step(FRAME)
+	var grid: StartGrid = _game.hud.get_node("%StartGrid")
+	check(grid.visible and grid.size.x >= 800.0 and grid.size.y >= 600.0, "large: %s" % grid.size)
+	equal(grid.place, "P29")
+	equal(grid.note, "Barisan belakang")
+	for label: Label in _game.hud.find_children("*", "Label", true, false):
+		check(not "posisi" in label.text.to_lower() and not "barisan" in label.text.to_lower(), "%s stays on the screen" % label.name)
+	var shown := 0
+	while grid.visible and shown < 1000:
 		_game.step(FRAME)
-		var early := line.color()
-		equal((_game.hud.get_node("%ThrowText") as Label).text, "Tahan")
-		_until(_game.session.round.will_hit, "the moment to let go")
-		check(_apart(early, line.color()) > 0.5, "%s: %s is too much like %s" % [AimLine.NAMES[look], early, line.color()])
-		check((_game.effects.player(&"ready") as AudioStreamPlayer).playing, "and it can be heard")
-		_touch(_game.hud.throw_button, false)
-		_until(func() -> bool: return not _game.session.round.flying, "the shoe lands")
-		equal(_game.session.round.hits, 1, "the colour keeps its promise")
-		_close()
+		shown += 1
+	check(shown > 90 and shown < 180, "%d frames" % shown)
+	_game.session.pause()
+	_game.session.resume()
+	_game.step(FRAME)
+	check(not grid.visible, "not again after a pause")
+	_game.session.pause()
+	_game.session.retry()
+	_game.session.begin()
+	_game.step(FRAME)
+	check(grid.visible, "again in a new attempt")
+	_touch(_game.hud.throw_button, true)
+	for i in 25:
+		_game.step(FRAME)
+	check(not grid.visible, "makes way for a throw")
+	_close()
+
+
+func test_the_game_is_called_puk_puk_timpuk_everywhere() -> void:
+	equal(ProjectSettings.get_setting("application/config/name"), "Puk-Puk-Timpuk")
+	var export := ConfigFile.new()
+	export.load("res://export_presets.cfg")
+	equal(export.get_value("preset.0.options", "package/name"), "Puk-Puk-Timpuk")
+	equal(export.get_value("preset.0.options", "package/unique_name"), "com.habilabdillah.nimpuk", "updates still install over the old one")
+	check("Puk-Puk-Timpuk" in Pages.about())
+	await _open()
+	var titles := 0
+	for label: Node in _game.find_children("*", "Label", true, false):
+		var words := (label as Label).text.to_upper().replace("\n", "")
+		check(not "NIMPUK-" in words, label.name)
+		titles += int(words == "PUK-PUK-TIMPUK")
+	equal(titles, 2, "in the menu and while playing")
+	_close()
 
 
 func _apart(a: Color, b: Color) -> float:

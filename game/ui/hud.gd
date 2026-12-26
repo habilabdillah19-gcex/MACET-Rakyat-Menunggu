@@ -28,6 +28,7 @@ var _answer_left := 0.0
 @onready var horn_button: HoldButton = %Horn
 @onready var pause_button: Button = %Pause
 @onready var burst: HitBurst = %HitBurst
+@onready var start_grid: StartGrid = %StartGrid
 @onready var _anger_width: float = %AngerFill.size.x
 @onready var _power_height: float = %PowerFill.size.y
 
@@ -35,6 +36,7 @@ var _answer_left := 0.0
 func setup(session: GameSession) -> void:
 	_session = session
 	throw_button.pressed.connect(session.press)
+	throw_button.pressed.connect(start_grid.dismiss)
 	throw_button.released.connect(session.release)
 	horn_button.pressed.connect(session.horn)
 	pause_button.pressed.connect(session.pause)
@@ -55,7 +57,7 @@ func clear_view(clear: bool) -> void:
 	$Shade.visible = not clear
 	$Bottom.visible = not clear
 	for part: Control in $Top.get_children():
-		if part != burst and part != %Toast:
+		if part not in [burst, start_grid, %Toast]:
 			part.visible = not clear
 
 
@@ -64,6 +66,7 @@ func reset_attempt() -> void:
 	_toast_left = 0.0
 	_answer_left = 0.0
 	burst.stop()
+	start_grid.play(_session.level.grid_row(), _session.level.row_label)
 
 
 ## dt is 0 while paused, which freezes every animation.
@@ -74,7 +77,6 @@ func tick(dt: float, reduced_motion: bool) -> void:
 	%Score.write(str(round.score))
 	_show_goal(round, level)
 	%Shoes.write("%s %d" % [round.shoe.name, round.shoes_left])
-	%Row.write(level.row_label)
 	_answer_left = maxf(0.0, _answer_left - dt)
 	%Answer.visible = _answer_left > 0.0
 	var wave := 0.0 if reduced_motion else sin(_clock * 7.0)
@@ -85,6 +87,7 @@ func tick(dt: float, reduced_motion: bool) -> void:
 	%HornRing.visible = round.crowd_ready()
 	%HornRing.scale = Vector2.ONE * (1.15 + 0.06 * wave)
 	burst.tick(dt, reduced_motion)
+	start_grid.tick(dt, reduced_motion)
 	_toast_left = maxf(0.0, _toast_left - dt)
 	%Toast.visible = _toast_left > 0.0
 	var fresh := clampf((_toast_left - TOAST_SECONDS + 0.15) / 0.15, 0.0, 1.0)

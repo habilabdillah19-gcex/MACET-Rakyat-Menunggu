@@ -2,6 +2,11 @@ class_name LevelDefinition
 extends RefCounted
 ## One level, as written in data/levels.json.
 
+## Rows of waiting motorbikes between the front and the furthest level.
+const GRID_ROWS := 10
+const FRONT := 12.0
+const BACK := 30.0
+
 var id := 1
 ## Number of the junction, so the same level brings other traffic there.
 var traffic := 0
@@ -67,6 +72,11 @@ static func endless_run() -> LevelDefinition:
 	l.required_hits = 1
 	l.endless = true
 	return l
+
+
+## The row of the queue in which the player waits, 1 at the stop line.
+func grid_row() -> int:
+	return clampi(1 + roundi((distance - FRONT) / (BACK - FRONT) * (GRID_ROWS - 1)), 1, GRID_ROWS)
 
 
 func copy() -> LevelDefinition:

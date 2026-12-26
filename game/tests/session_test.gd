@@ -149,12 +149,9 @@ func test_new_settings_start_switched_on_and_are_saved() -> void:
 	equal([p.street_sound, p.horn_sound, p.strobe], [false, true, false])
 
 
-func test_effects_and_the_look_of_the_aim_line_are_saved() -> void:
+func test_effects_switch_is_saved() -> void:
 	var p := LevelProgress.new({"schemaVersion": 1, "settings": {"quality": 2}}, 3)
-	equal([p.effects_sound, p.aim_look], [true, 0], "an older save")
+	check(p.effects_sound, "an older save")
 	p.effects_sound = false
-	p.aim_look = 2
 	p = LevelProgress.new(JSON.parse_string(JSON.stringify(p.to_save())), 3)
-	equal([p.effects_sound, p.aim_look], [false, 2])
-	p = LevelProgress.new({"schemaVersion": 1, "settings": {"aimLook": 9}}, 3)
-	equal(p.aim_look, 2, "a damaged save")
+	check(not p.effects_sound)

@@ -1,12 +1,12 @@
-# Laporan uji v0.12.0, 26 Desember 2026
+# Laporan uji v0.13.0, 26 Desember 2026
 
 Semua dijalankan dengan Godot 4.8 stable di komputer Linux tanpa kartu grafis.
 
 ## Sudah diverifikasi
 
 - **Aturan sama dengan versi Unity:** 120 permainan direkam dari aturan C# versi 0.7.0, lalu diputar ulang dengan aturan GDScript. Hasil, skor, dan jumlah kena sama. Aturan yang ditambahkan sejak 0.9.0 dimatikan saat diputar ulang, dan 15 permainan hanya dibandingkan sampai payung pertama jatuh.
-- **Tes otomatis:** 116 dari 116 lulus. Isinya aturan lemparan, lima simpang, lemparan terakhir, Emosi Warga, Tanpa Henti, Tantangan Harian, Pengaturan, alur layar, simpanan, model, dan permainan lengkap di scene asli.
-- **Garis lemparan:** tes melepas tombol tepat saat garis berganti warna, untuk ketiga bentuk, dan memastikan sepatunya kena, juga saat ada payung dan motor pengawal.
+- **Tes otomatis:** 119 dari 119 lulus. Isinya aturan lemparan, lima simpang, lemparan terakhir, Emosi Warga, Tanpa Henti, Tantangan Harian, Pengaturan, alur layar, simpanan, model, dan permainan lengkap di scene asli.
+- **Garis lemparan:** tes melepas tombol tepat saat garis berganti warna dan memastikan sepatunya kena, juga saat ada payung dan motor pengawal.
 - **Sentuhan:** tes menekan tombol dengan sentuhan sungguhan dari Godot. Klakson bisa dibunyikan dengan jari kedua sambil menahan Lempar.
 - **Ukuran layar:** tombol dan panel tidak keluar layar dan tidak bertumpuk di 900x1600, 1080x2400, 1600x2560, dan 2136x3200 (Xiaomi Pad 7).
 - **Tampilan:** semua layar dilihat lewat tangkapan layar dengan Vulkan. Permainan juga dilihat dengan OpenGL, cadangan untuk ponsel tanpa Vulkan.
