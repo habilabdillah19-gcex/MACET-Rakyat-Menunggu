@@ -3,6 +3,8 @@ render_mode unshaded, blend_add, depth_draw_never, depth_test_disabled, cull_dis
 // Sunlight in the dusty air: a low haze over the ground and shafts that fan out from the sun wherever trees, wires, walls and riders leave a gap.
 // The mobile renderer has no volumetric fog, so every pixel looks towards the sun on the screen and counts the open sky.
 
+#include "res://world/depth.gdshaderinc"
+
 uniform sampler2D depth_texture : hint_depth_texture, filter_nearest, repeat_disable;
 /// Points towards the sun, in the world.
 uniform vec3 sun = vec3(0.0, 0.2, -1.0);
@@ -50,7 +52,7 @@ void fragment() {
 	float phase = 0.16 + 0.84 * pow(near_sun, 10.0);
 	// Little air lies in front of what is close.
 	float raw = textureLod(depth_texture, SCREEN_UV, 0.0).r;
-	vec4 seen = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, raw, 1.0);
+	vec4 seen = INV_PROJECTION_MATRIX * clip(SCREEN_UV, raw);
 	float air = raw <= 0.000001 ? 0.22 : 1.0 - exp(seen.z / seen.w / 55.0);
 	float height = (INV_VIEW_MATRIX * vec4(seen.xyz / seen.w, 1.0)).y;
 	float low = raw <= 0.000001 ? 0.0 : haze.x * air * exp(-max(height, 0.0) / haze.y) * (0.35 + phase);

@@ -4,6 +4,9 @@ extends Node
 
 ## Speed of time in the film of the last throw after a tap.
 const HURRY_SPEED := 2.0
+## The horns of the queue, one after the other.
+const CROWD_HORNS: Array[float] = [0.8, 1.12, 0.92, 1.25, 0.86]
+const CROWD_HORN_SECONDS := 0.16
 
 ## Tests point this at another file, so they never touch a real save.
 static var save_file := SaveStore.FILE
@@ -14,6 +17,8 @@ var governor := FrameGovernor.new()
 
 var _store: SaveStore
 var _hurry := false
+var _honks: Array[float] = []
+var _next_honk := 0.0
 var _frames := PackedFloat32Array()
 
 @onready var world: World = $World
@@ -66,19 +71,21 @@ func step(dt: float) -> void:
 	_sound.tick(session.phase, StoryStage.NEARNESS if session.in_story() else view.convoy_nearness, dt)
 	if session.phase == GameSession.Phase.PAUSED:
 		return
+	_lean_on_horns(dt)
 	if session.phase == GameSession.Phase.STORY:
 		world.story.tick(dt)
 	world.tick()
 	# The last throw is a film, slower than life. A tap winds it on.
 	var filming := session.round.showing_last_throw() and not calm
 	_hurry = _hurry and filming
-	var slow := dt * (HURRY_SPEED if _hurry else ThrowFilm.PACE[0] if filming and view.film == null else view.film.pace() if filming else 1.0)
+	var pace := HURRY_SPEED if _hurry else ThrowFilm.PACE[0] if filming and view.film == null else view.film.pace() if filming else 1.0
+	var slow := dt * pace
 	session.tick(slow)
 	if session.in_story():
 		return
 	view.outside = session.round.showing_last_throw() and not calm
 	view.tick(dt, calm)
-	view.draw(session.round, session.level, slow, calm)
+	view.draw(session.round, session.level, slow, calm, pace)
 	hud.clear_view(view.outside)
 	if session.phase == GameSession.Phase.PLAYING:
 		if view.outside:
@@ -120,9 +127,15 @@ func _honk(pitch := 1.0) -> void:
 
 ## Everybody in the queue leans on the horn.
 func _honk_together() -> void:
-	for pitch: float in [0.8, 1.12, 0.92, 1.25, 0.86]:
-		_honk(pitch)
-		await get_tree().create_timer(0.16).timeout
+	_honks.assign(CROWD_HORNS)
+	_next_honk = 0.0
+
+
+func _lean_on_horns(dt: float) -> void:
+	_next_honk -= dt
+	if not _honks.is_empty() and _next_honk <= 0.0:
+		_honk(_honks.pop_front())
+		_next_honk = CROWD_HORN_SECONDS
 
 
 func _on_phase(phase: GameSession.Phase) -> void:
@@ -137,8 +150,13 @@ func _on_phase(phase: GameSession.Phase) -> void:
 	if phase != GameSession.Phase.PLAYING and phase != GameSession.Phase.PAUSED:
 		_aim.clear()
 	var in_round := phase in [GameSession.Phase.PLAYING, GameSession.Phase.PAUSED]
+	if not in_round:
+		_honks.clear()
 	hud.visible = in_round and not session.in_story()
+	# Smoke and dust stand still as well.
+	world.process_mode = Node.PROCESS_MODE_DISABLED if phase == GameSession.Phase.PAUSED else Node.PROCESS_MODE_INHERIT
 	if phase == GameSession.Phase.PAUSED:
+		_horn.stop()
 		effects.silence()
 	elif phase == GameSession.Phase.RESULT:
 		effects.play(&"win" if session.result.passed or session.result.new_best else &"lose")

@@ -14,6 +14,8 @@ const HOLDS: Array[int] = [2, 4, 6]
 ## Metres. Beyond this nothing is played.
 const REACH := 45.0
 const FADE_PER_SECOND := 6.0
+## A sound that is running keeps its player unless another is worth this much more, or two engines would take turns.
+const KEEPS := 0.08
 ## Chance alone never gives the same pitch twice.
 const PITCH_SPREAD := 0.05
 const LEAST := 0.012
@@ -140,6 +142,9 @@ func hold(key: StringName, name: StringName, place: Vector3, volume: float, pitc
 
 ## Gives the running sounds of this frame their players and lets the others fade.
 func settle(dt: float) -> void:
+	for voice in _holds:
+		if voice.wanted > 0.0 and _wishes.has(voice.key):
+			_wishes[voice.key].worth += KEEPS
 	var keys := _wishes.keys()
 	keys.sort_custom(func(a: StringName, b: StringName) -> bool: return _wishes[a].worth > _wishes[b].worth)
 	keys.resize(mini(keys.size(), HOLDS[quality]))

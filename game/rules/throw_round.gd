@@ -214,6 +214,18 @@ func stroll(dt: float) -> void:
 		hawkers[i].tick(dt, not hawkers[1 - i].in_front)
 
 
+## After the round the convoy goes its way. Nothing counts any more.
+func drive_on(dt: float) -> void:
+	if not finished:
+		return
+	for i in range(movers.size() - 1, -1, -1):
+		var m := movers[i]
+		m.speed = m.direction * convoy_speed()
+		m.x += m.speed * dt
+		if m.x * m.direction > edge() + m.half_length:
+			movers.remove_at(i)
+
+
 func can_charge() -> bool:
 	return not finished and not _over and not charging and not flying and _reload <= 0.0 and shoes_left > 0
 

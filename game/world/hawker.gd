@@ -25,7 +25,9 @@ func _init(model: PackedScene) -> void:
 	_make_spill()
 
 
-func follow(walk: HawkerWalk, calm: bool) -> void:
+## pace is the speed of time in the picture.
+func follow(walk: HawkerWalk, calm: bool, pace: float) -> void:
+	_spill.speed_scale = pace
 	position = Vector3(walk.place.x, 0.0, walk.place.y)
 	rotation.y = walk.heading
 	var moment := walk.walked / STRIDE * STEPS

@@ -1,0 +1,211 @@
+extends TestSuite
+## Everything in the street has one clock: it stops, slows down and speeds up together, and what is seen fits what is heard.
+
+const SAVE := "user://test_street.json"
+const FRAME := 1.0 / 60.0
+
+var _game: Game
+
+
+func _play(level := 2) -> void:
+	Game.save_file = SAVE
+	SaveStore.new(SAVE).save({"schemaVersion": 1, "maxUnlockedLevel": level})
+	_game = load("res://game.tscn").instantiate()
+	tree.root.size = Vector2i(900, 1600)
+	tree.root.add_child(_game)
+	_game.set_process(false)
+	await tree.process_frame
+	_game.session.start_level(level)
+	_game.session.begin()
+
+
+func _close() -> void:
+	_game.free()
+	DirAccess.remove_absolute(SAVE)
+
+
+func _until(condition: Callable, what: String) -> void:
+	for i in 60 * 60:
+		if condition.call():
+			return
+		_game.step(FRAME)
+	check(false, "never happened: " + what)
+
+
+## Lets go of the last shoe at the moment that hits, and waits until the film runs.
+func _last_throw() -> void:
+	var round := _game.session.round
+	round.shoes_left = 1
+	_until(func() -> bool:
+		if not round.charging:
+			_game.session.press()
+		return round.will_hit(), "a good moment")
+	_game.session.release()
+	_game.step(FRAME)
+	_game.step(FRAME)
+	check(_game.world.round_view.outside, "the film runs")
+
+
+func test_smoke_and_dust_stand_still_during_a_pause() -> void:
+	await _play()
+	_until(func() -> bool: return _game.world.round_view.vehicle_count() > 0, "the convoy")
+	_game.session.pause()
+	var clouds := _game.world.round_view.find_children("*", "CPUParticles3D", true, false)
+	check(clouds.size() > 10)
+	for cloud: Node in clouds:
+		check(not cloud.can_process(), "%s goes on" % cloud.name)
+	_game.session.resume()
+	for cloud: Node in clouds:
+		check(cloud.can_process(), "%s goes on again" % cloud.name)
+	_close()
+
+
+func test_all_clouds_are_as_slow_as_the_film() -> void:
+	await _play()
+	_last_throw()
+	var view := _game.world.round_view
+	var pace := view.film.pace()
+	_game.step(FRAME)
+	check(pace < 0.6)
+	for car in view.vehicles():
+		near(car._dust.speed_scale, pace, 0.001, "dust behind the wheels")
+	for hawker: Hawker in view._hawkers.get_children():
+		near(hawker._spill.speed_scale, pace, 0.001, "goods of the hawker")
+	near(view.reactor.bursts.get_child(0).speed_scale, pace, 0.001, "clouds of a knock")
+	_close()
+
+
+func test_a_film_that_is_wound_on_takes_its_effects_along() -> void:
+	await _play()
+	_last_throw()
+	_game._hurry = true
+	_game.step(FRAME)
+	near(_game.world.round_view.reactor.bursts.get_child(0).speed_scale, Game.HURRY_SPEED, 0.001)
+	_close()
+
+
+## The street must not freeze with running engines and dust behind wheels that stand still.
+func test_the_convoy_drives_on_behind_the_result() -> void:
+	await _play()
+	_last_throw()
+	_until(func() -> bool: return _game.session.phase == GameSession.Phase.RESULT, "the result")
+	var round := _game.session.round
+	check(not round.movers.is_empty(), "the car is still there")
+	var car := round.movers[0]
+	var from := car.x
+	var score := round.score
+	for i in 30:
+		_game.step(FRAME)
+	near((car.x - from) * car.direction, absf(car.speed) * 0.5, 0.3, "metres in half a second")
+	_until(func() -> bool: return round.movers.is_empty(), "it leaves")
+	equal(round.score, score)
+	equal(_game.world.round_view.vehicle_count(), 0)
+	_close()
+
+
+func test_skidding_tyres_smoke_where_they_touch_the_road() -> void:
+	for kind: ThrowRound.MoverKind in Vehicle.MODELS:
+		var mover := ThrowRound.Mover.new()
+		mover.kind = kind
+		mover.direction = 1
+		var vehicle := Vehicle.new(mover, false)
+		tree.root.add_child(vehicle)
+		var hubs: Array[Vector3] = []
+		for wheel: Node3D in vehicle.find_children("Wheel_R*", "", true, false):
+			hubs.append(wheel.global_position)
+		var tyres := vehicle.tyres()
+		equal(tyres.size(), 1 if kind == ThrowRound.MoverKind.ESCORT else 2, "back tyres")
+		for tyre in tyres:
+			check(hubs.any(func(hub: Vector3) -> bool: return Vector2(hub.x - tyre.x, hub.z - tyre.z).length() < 0.1 and tyre.y < 0.1), "smoke at %s, wheels at %s" % [tyre, hubs])
+		vehicle.free()
+
+
+func test_every_wheel_rolls_without_slipping() -> void:
+	for kind: ThrowRound.MoverKind in Vehicle.MODELS:
+		var mover := ThrowRound.Mover.new()
+		mover.kind = kind
+		mover.direction = 1
+		var vehicle := Vehicle.new(mover, false)
+		tree.root.add_child(vehicle)
+		vehicle.follow(mover, Vector3(0.3, 0.0, 0.0), 0.0, FRAME, true, false)
+		for wheel: Node3D in vehicle.find_children("Wheel_*", "", true, false):
+			near(wheel.rotation.x * wheel.position.y, 0.3, 0.003, "%s of %s" % [wheel.name, ThrowRound.MoverKind.keys()[kind]])
+		vehicle.free()
+
+
+## Two engines that are about as loud must not take the player from each other in every frame.
+func test_engines_do_not_take_turns() -> void:
+	var voices := Voices.new()
+	tree.root.add_child(voices)
+	voices.quality = 0
+	var changes := 0
+	var last: Array[StringName] = []
+	for i in 120:
+		for n in 3:
+			voices.hold(StringName("motor%d" % n), &"engine", Vector3.ZERO, 0.3 + 0.01 * sin(i * 0.5 + n * 2.1), 1.0, 0.3)
+		voices.settle(FRAME)
+		var now := voices.holding()
+		now.sort()
+		if i > 20 and now != last:
+			changes += 1
+		last = now
+	equal(changes, 0, "changes in two seconds")
+	voices.hold(&"near", &"skid", Vector3.ZERO, 0.4, 1.0, 0.7)
+	for i in 20:
+		for n in 3:
+			voices.hold(StringName("motor%d" % n), &"engine", Vector3.ZERO, 0.3, 1.0, 0.3)
+		voices.hold(&"near", &"skid", Vector3.ZERO, 0.4, 1.0, 0.7)
+		voices.settle(FRAME)
+	check(&"near" in voices.holding(), "what matters more still gets one")
+	voices.free()
+
+
+func test_sounds_come_in_at_once_in_slow_motion() -> void:
+	await _play()
+	var reactor := _game.world.round_view.reactor
+	var shoe := Node3D.new()
+	reactor.add_child(shoe)
+	reactor.forget()
+	reactor.pace = 0.1
+	for i in 6:
+		reactor.follow(FRAME * 0.1, [], _game.world.round_view.loose, shoe, 25.0, 0.0)
+	for voice in reactor.voices._holds:
+		if voice.key == &"air":
+			check(voice.player.volume_linear > 0.25, "%.2f after a tenth of a second" % voice.player.volume_linear)
+	check(&"air" in reactor.voices.holding())
+	_close()
+
+
+func test_nobody_honks_during_a_pause() -> void:
+	await _play()
+	_game.session.crowd_started.emit()
+	_game.step(FRAME)
+	check(_game._horn.playing, "the queue leans on the horn")
+	_game.session.pause()
+	for i in 4:
+		await tree.create_timer(0.1).timeout
+		_game.step(FRAME)
+		check(not _game._horn.playing, "silent after %d tenths" % (i + 1))
+	_close()
+
+
+func test_nothing_is_kept_of_shoes_that_are_gone() -> void:
+	await _play()
+	var view := _game.world.round_view
+	var type := ShoeType.all[0]
+	view.loose.add(type, view._shoe_model(type), Vector3(0.0, 0.3, 4.0), Vector3(0.0, 0.3, 4.0), Vector3(0.0, 0.0, -6.0), Vector3.ZERO)
+	var slid := false
+	for i in 60 * 10:
+		_game.step(FRAME)
+		slid = slid or view.reactor._trails.keys().any(func(key: Object) -> bool: return key is ShoeTumble)
+	check(slid, "it slid")
+	check(not view.reactor._trails.keys().any(func(key: Variant) -> bool: return not is_instance_valid(key) or key is ShoeTumble), "forgotten")
+	_close()
+
+
+## OpenGL counts depth from -1 to 1. Without this, smoke is invisible and haze lies on the lens there.
+func test_shaders_that_read_depth_know_both_renderers() -> void:
+	for name: String in ["smoke", "rays", "smear"]:
+		var code: String = (load("res://world/%s.gdshader" % name) as Shader).code
+		check("depth.gdshaderinc" in code, name)
+		check(not RegEx.create_from_string("vec4\\([^;]*2\\.0 - 1\\.0, (raw|textureLod)").search(code), "%s mixes them up" % name)

@@ -169,16 +169,17 @@ func tick(dt: float, reduced_motion: bool) -> void:
 		_cockpit.position.y += sin(_clock * 38.0) * 0.0012  # the engine idles
 
 
-func draw(round: ThrowRound, level: LevelDefinition, dt: float, reduced_motion: bool) -> void:
+## dt is time in the street, which runs at this pace compared with a clock.
+func draw(round: ThrowRound, level: LevelDefinition, dt: float, reduced_motion: bool, pace := 1.0) -> void:
 	_draw_vehicles(round, level, dt, reduced_motion)
 	_draw_hand(round)
 	_draw_crowd(round, dt)
 	loose.tick(dt, vehicles())
 	var speed := ThrowPhysics.velocity(round.aim_power(), round.flight_time()).length() if round.flying else 0.0
 	reactor.calm = reduced_motion
-	reactor.pace = film.pace() if film != null else 1.0
+	reactor.pace = pace
 	reactor.follow(dt, vehicles(), loose, flying_shoe() if round.flying else null, speed, round.anger)
-	_hawkers.follow(round.hawkers, reduced_motion)
+	_hawkers.follow(round.hawkers, reduced_motion, pace)
 	for i in _flying.size():
 		_flying[i].visible = round.flying and i == round.shoe.kind
 	if round.flying:

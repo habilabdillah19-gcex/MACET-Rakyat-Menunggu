@@ -200,6 +200,7 @@ func tick(dt: float) -> void:
 	if phase != Phase.PLAYING:
 		if phase != Phase.PAUSED:
 			round.stroll(dt)
+			round.drive_on(dt)
 		return
 	round.tick(dt)
 	if round.finished:

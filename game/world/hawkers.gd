@@ -13,9 +13,9 @@ func _init() -> void:
 		add_child(Hawker.new(model))
 
 
-func follow(walks: Array[HawkerWalk], calm: bool) -> void:
+func follow(walks: Array[HawkerWalk], calm: bool, pace: float) -> void:
 	var camera := get_viewport().get_camera_3d()
 	for i in walks.size():
 		var hawker: Hawker = get_child(i)
-		hawker.follow(walks[i], calm)
+		hawker.follow(walks[i], calm, pace)
 		hawker.visible = camera == null or Vector2(camera.global_position.x - hawker.global_position.x, camera.global_position.z - hawker.global_position.z).length() > TOO_CLOSE

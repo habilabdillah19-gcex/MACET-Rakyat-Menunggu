@@ -96,6 +96,8 @@ var solid: ShoeTumble.Solid
 
 var _model: Node3D
 var _wheels: Array[Node]
+## Middle of the back wheels, in its own axes.
+var _back_hubs: Array[Vector3] = []
 var _last_x: float
 var _prints: Array[Decal] = []
 var _dust_speed: float
@@ -131,6 +133,8 @@ func _init(mover: ThrowRound.Mover, guarded: bool) -> void:
 		solid = ShoeTumble.Solid.new(shape(kind))
 		solid.owner = self
 	_wheels = find_children("Wheel_*", "", true, false)
+	for wheel: Node3D in find_children("Wheel_R*", "", true, false):
+		_back_hubs.append(wheel.position)
 	if mover.kind == ThrowRound.MoverKind.CONVOY:
 		_add_strobes(self, 0.55, 1.52, 0.1)
 		_flicker = OmniLight3D.new()
@@ -188,13 +192,17 @@ func stuff_at(spot: Vector3) -> Knock.Stuff:
 	return Knock.Stuff.GLASS if spot.y > window.x and spot.y < window.y else Knock.Stuff.PAINT
 
 
-## Where the back tyres touch the road.
+## Where the back tyres touch the road: two of a car, one of a motorbike.
 func tyres() -> Array[Vector3]:
-	return [position + basis * Vector3(0.75, 0.05, -1.7), position + basis * Vector3(-0.75, 0.05, -1.7)]
+	var spots: Array[Vector3] = []
+	for hub in _back_hubs:
+		spots.append(position + basis * Vector3(hub.x, 0.05, hub.z))
+	return spots
 
 
-## Dust behind the wheels: with the speed, the dryness of the road and how near it is.
-func raise_dust(share: float, wind: Vector3) -> void:
+## Dust behind the wheels: with the speed, the dryness of the road and how near it is. pace is the speed of time.
+func raise_dust(share: float, wind: Vector3, pace := 1.0) -> void:
+	_dust.speed_scale = pace
 	var rush := clampf(absf(speed) / 9.0, 0.0, 1.5)
 	_dust.emitting = share * rush > 0.06
 	_dust.initial_velocity_max = _dust_speed * (0.4 + 1.2 * rush)
@@ -293,7 +301,7 @@ func follow(mover: ThrowRound.Mover, place: Vector3, clock: float, dt: float, re
 		_flicker.light_color = STROBE_COLORS[0] if left >= right else STROBE_COLORS[1]
 		_flicker.light_energy = STROBE_SPILL * maxf(left, right)
 	for wheel: Node3D in _wheels:
-		wheel.rotation.x += absf(place.x - _last_x) / WHEEL_RADIUS
+		wheel.rotation.x += absf(place.x - _last_x) / wheel.position.y  # its middle is one radius above the road
 	_last_x = place.x
 	if mover.kind != ThrowRound.MoverKind.TARGET:
 		return

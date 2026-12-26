@@ -3,6 +3,8 @@ render_mode unshaded, depth_draw_never, depth_test_disabled, cull_disabled, fog_
 // Motion blur of the camera, for the film of the last throw. Every pixel looks along the way it came since the frame before.
 // What is close to the lens travels with it and stays sharp. The quad is drawn before everything else that is transparent.
 
+#include "res://world/depth.gdshaderinc"
+
 uniform sampler2D depth_texture : hint_depth_texture, filter_nearest, repeat_disable;
 uniform sampler2D screen_texture : hint_screen_texture, filter_linear, repeat_disable;
 /// From the world to the screen, now and in the frame before.
@@ -19,14 +21,14 @@ void vertex() {
 }
 
 float metres(vec2 uv, mat4 inverse) {
-	vec4 seen = inverse * vec4(uv * 2.0 - 1.0, textureLod(depth_texture, uv, 0.0).r, 1.0);
+	vec4 seen = inverse * clip(uv, textureLod(depth_texture, uv, 0.0).r);
 	return -seen.z / seen.w;
 }
 
 void fragment() {
 	// The sky has no depth; a tiny one keeps the sums finite.
 	float raw = max(textureLod(depth_texture, SCREEN_UV, 0.0).r, 0.0001);
-	vec4 seen = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, raw, 1.0);
+	vec4 seen = INV_PROJECTION_MATRIX * clip(SCREEN_UV, raw);
 	vec4 world = INV_VIEW_MATRIX * vec4(seen.xyz / seen.w, 1.0);
 	vec4 here = now * world;
 	vec4 there = before * world;

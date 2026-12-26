@@ -3,6 +3,8 @@ render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
 // Puffs of smoke and dust. Each one is lit like a soft ball with the sun low behind it, and fades where it meets something solid,
 // so it reads as a cloud with depth and not as a card.
 
+#include "res://world/depth.gdshaderinc"
+
 uniform sampler2D albedo_texture : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D depth_texture : hint_depth_texture, filter_nearest, repeat_disable;
 /// Points towards the sun, in the world.
@@ -33,7 +35,7 @@ void fragment() {
 	float wrapped = dot(ball, towards) * 0.5 + 0.5;
 	float through = pow(max(dot(normalize(VERTEX), towards), 0.0), 6.0) * (1.0 - puff.a);
 	ALBEDO = puff.rgb * COLOR.rgb * mix(shade, lit, wrapped) * (1.0 + 0.9 * through);
-	vec4 behind = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, textureLod(depth_texture, SCREEN_UV, 0.0).r, 1.0);
+	vec4 behind = INV_PROJECTION_MATRIX * clip(SCREEN_UV, textureLod(depth_texture, SCREEN_UV, 0.0).r);
 	float gap = VERTEX.z - behind.z / behind.w;
 	ALPHA = puff.a * COLOR.a * clamp(gap / softness, 0.0, 1.0) * smoothstep(0.2, 0.9, -VERTEX.z);
 }

@@ -31,7 +31,7 @@ var weather := Weather.new()
 var detail := EffectDetail.new()
 var voices := Voices.new()
 var bursts := BurstPool.new()
-## Speed of time in the picture.
+## Speed of time in the picture, more than 0.
 var pace := 1.0
 ## The player asked for little movement: no trails behind the cars.
 var calm := false
@@ -102,7 +102,8 @@ func follow(dt: float, vehicles: Array[Vehicle], loose: LooseShoes, flying: Node
 		var rush := flying_speed / FULL_SPEED
 		voices.hold(&"air", &"air", flying.position, AIR_VOLUME * rush * rush, 0.6 + 0.8 * rush, 0.6)
 	_wait(dt, anger)
-	voices.settle(maxf(dt, 0.0))
+	# Ears live in real time, also while the picture is slow.
+	voices.settle(dt / pace)
 
 
 func forget() -> void:
@@ -116,7 +117,7 @@ func _drive(dt: float, vehicle: Vehicle) -> void:
 	voices.hold(StringName("motor%d" % vehicle.number), name, vehicle.position, ENGINE_VOLUME * (0.45 + 0.55 * motor.load) * minf(motor.rpm / 1500.0, 1.4),
 			motor.rpm / LOOP_RPM[name], 0.3)
 	var share := share_at(vehicle.position + Vector3.UP * 0.5)
-	vehicle.raise_dust(0.0 if calm else share * weather.dryness, weather.wind)
+	vehicle.raise_dust(0.0 if calm else share * weather.dryness, weather.wind, pace)
 	if vehicle.skid <= 0.0:
 		_trails.erase(vehicle)
 		return
@@ -130,6 +131,7 @@ func _drive(dt: float, vehicle: Vehicle) -> void:
 
 func _scrape(dt: float, body: ShoeTumble) -> void:
 	if body.scrape < 0.3:
+		_trails.erase(body)
 		return
 	var rush := clampf(body.scrape / 6.0, 0.0, 1.0)
 	voices.hold(StringName("scrape%d" % body.get_instance_id()), &"scrape", body.place, SCRAPE_VOLUME * rush, 0.8 + 0.5 * rush, 0.5)
