@@ -5,6 +5,8 @@ extends Panel
 
 signal pressed
 signal released
+## The touch ended without the finger being lifted: the phone took it for a gesture of its own.
+signal dropped
 
 var _finger := -1
 
@@ -24,7 +26,10 @@ func _gui_input(event: InputEvent) -> void:
 		pressed.emit()
 	elif not touch.pressed and touch.index == _finger:
 		_let_go()
-		released.emit()
+		if touch.canceled:
+			dropped.emit()
+		else:
+			released.emit()
 
 
 func _let_go() -> void:

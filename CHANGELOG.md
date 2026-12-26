@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.14.1 (belum dirilis)
+
+Audit gameplay. Semua perbaikan punya tes sendiri di `game/tests/audit_test.gd`.
+
+- **Klakson saja tidak bisa lagi memenangkan level.** Dulu menekan klakson terus tanpa melempar memenangkan semua level, dan Tanpa Henti tidak pernah selesai. Sekarang Emosi Warga berhenti di 90% sampai kamu mengenai mobil pejabat sendiri, lalu warga ikut.
+- **Garis lemparan jujur saat warga menyerbu.** Dulu garis bisa menyala padahal sepatunya akan meleset, karena rombongan melaju lagi begitu serbuan selesai.
+- Kamera luar dengan gerak lambat tidak lagi muncul di akhir level kalau tidak ada lemparan.
+- Emosi Warga yang tampak penuh sekarang selalu benar-benar penuh.
+- Lemparan ke atap saat pejabat merunduk dihitung kena biasa, bukan TEPAT.
+- Sentuhan yang diambil alih ponsel, misalnya gerakan sistem, membatalkan tahanan dan tidak lagi membuang sepatu.
+- Memilih sepatu tidak lagi membuat pedagang melompat ke tempat lain.
+- Pedagang di Tanpa Henti berjalan berbeda setiap kali main.
+- Tombol kembali dari Tanpa Henti dan Tantangan Harian menuju menu, bukan daftar level.
+
 ## 0.14.0 (belum dirilis)
 
 - **Pedagang asongan bisa kena lemparan.** Mereka berkeliaran acak di sela antrean dan kadang lewat di depanmu. Kalau sepatumu mengenai pedagang: skor berkurang 50 (tidak pernah di bawah 0), kombo putus, dan dagangannya berhamburan. Tidak ada yang terluka. Pedagangnya lalu menepi sekitar 13 detik. Garis lemparan tidak menyala selama ada pedagang di jalurnya. Lempar lebih tinggi atau tunggu.

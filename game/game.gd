@@ -147,7 +147,7 @@ func _go_back() -> void:
 		GameSession.Phase.PAUSED: session.resume()
 		GameSession.Phase.JUNCTION_SELECT: session.open_menu()
 		GameSession.Phase.LEVEL_SELECT: session.open_junctions()
-		GameSession.Phase.READY, GameSession.Phase.RESULT: session.open_level_select()
+		GameSession.Phase.READY, GameSession.Phase.RESULT: session.leave()
 		GameSession.Phase.MAIN_MENU: get_tree().quit()
 
 

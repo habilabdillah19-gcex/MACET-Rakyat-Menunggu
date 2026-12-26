@@ -38,6 +38,7 @@ func setup(session: GameSession) -> void:
 	throw_button.pressed.connect(session.press)
 	throw_button.pressed.connect(start_grid.dismiss)
 	throw_button.released.connect(session.release)
+	throw_button.dropped.connect(session.drop)
 	horn_button.pressed.connect(session.horn)
 	pause_button.pressed.connect(session.pause)
 	session.throw_resolved.connect(_show_result)
@@ -122,7 +123,7 @@ func _show_anger(round: ThrowRound, wave: float) -> void:
 	fill.size.x = maxf(fill.size.y, _anger_width * round.anger)
 	fill.self_modulate = MARIGOLD.lerp(CHILI, round.anger)
 	var full := round.anger >= 1.0
-	%AngerText.write("Bunyikan klakson!" if round.crowd_ready() else "Warga siap menyerbu" if full else CALM_NOTE)
+	%AngerText.write("Bunyikan klakson!" if round.crowd_ready() else "Warga siap menyerbu" if full else "Kenai dulu, warga ikut" if round.waits_for_a_hit() else CALM_NOTE)
 	%AngerText.add_theme_color_override(&"font_color", MARIGOLD if full else CREAM)
 	%Anger.scale = Vector2.ONE * (1.0 + 0.04 * wave if full else 1.0)
 
