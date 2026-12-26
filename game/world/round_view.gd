@@ -60,7 +60,7 @@ var _shake := 0.0
 var _followed := 0.0
 var _flight := 0.0
 var _thrown_for := 0.0
-## What the aim line said when the shoe left the hand.
+var _hawkers := Hawkers.new()
 
 @onready var camera: StreetCamera = $Camera
 @onready var _cockpit: Node3D = $Cockpit
@@ -71,6 +71,7 @@ var _thrown_for := 0.0
 
 
 func _ready() -> void:
+	add_child(_hawkers)
 	for shoe in ShoeType.all:
 		var held: Node3D = _cockpit.find_child("Held_" + shoe.model)
 		_held.append(held)
@@ -126,6 +127,7 @@ func tick(dt: float, reduced_motion: bool) -> void:
 		_shake = move_toward(_shake, 0.0, dt * 2.5)
 		_ride(dt)
 	_place()
+	_hawkers.tick(dt, distance, reduced_motion)
 	camera.position += Vector3(sin(_clock * 71.0), sin(_clock * 53.0), 0.0) * 0.05 * _shake
 	_cockpit.visible = not outside
 	thrower.visible = outside

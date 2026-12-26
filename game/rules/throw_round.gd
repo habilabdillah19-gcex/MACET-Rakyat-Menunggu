@@ -54,16 +54,17 @@ const CROWD_FLIGHT := 0.9
 
 ## The passenger standing in the open roof, relative to the target's centre.
 const ROOF_HALF_LENGTH := 0.55
-const ROOF_TOP := 2.45
-const CAR_HEIGHT := 1.72
-const CAR_HALF_LENGTH := 2.42
-const CAR_HALF_WIDTH := 0.96
-const ESCORT_CAR_HEIGHT := 1.48
+## From the roof to just above his head.
+const ROOF_RISE := 0.73
+const CAR_HEIGHT := 1.94
+const CAR_HALF_LENGTH := 2.47
+const CAR_HALF_WIDTH := 0.93
+const ESCORT_CAR_HEIGHT := 1.45
 const CAR_SPACING := 7.2
 ## Rider and motorbike. Only a low throw is caught, a normal arc goes over the helmet.
 const RIDER_HEIGHT := 1.65
-const RIDER_HALF_LENGTH := 0.95
-const RIDER_HALF_WIDTH := 0.3
+const RIDER_HALF_LENGTH := 1.24
+const RIDER_HALF_WIDTH := 0.45
 const RIDER_GAP := 1.75
 const WEAVE_REACH := 3.0
 const WEAVE_RATE := 0.7
@@ -124,6 +125,8 @@ class AimPoint:
 
 
 var movers: Array[Mover] = []
+## Roof of the official's car.
+var car_height := CAR_HEIGHT
 var shoe: ShoeType
 var shoes_left: int
 ## Seconds the horn still slows the convoy.
@@ -289,8 +292,8 @@ func aim(throw_power: float) -> AimPoint:
 		end.y = p.y
 		end.z = p.x
 		var dz := absf(p.x - _level.distance)
-		end.through_roof = _through_roof(0.0, dz, p.y)
-		end.on_target = end.through_roof or (dz < CAR_HALF_WIDTH + shoe.radius and p.y < CAR_HEIGHT + shoe.radius)
+		end.through_roof = _through_roof(0.0, dz, p.y - car_height)
+		end.on_target = end.through_roof or (dz < CAR_HALF_WIDTH + shoe.radius and p.y < car_height + shoe.radius)
 		if end.on_target or p.y <= 0.05:
 			break
 	return end
@@ -425,7 +428,7 @@ func _start_pass() -> void:
 		if i != target_slot:
 			_add(MoverKind.CONVOY, direction, x, _level.distance, CAR_HALF_LENGTH, CAR_HALF_WIDTH, ESCORT_CAR_HEIGHT)
 			continue
-		var target := _add(MoverKind.TARGET, direction, x, _level.distance, CAR_HALF_LENGTH, CAR_HALF_WIDTH, CAR_HEIGHT)
+		var target := _add(MoverKind.TARGET, direction, x, _level.distance, CAR_HALF_LENGTH, CAR_HALF_WIDTH, car_height)
 		var first_phase := 0.0
 		for e in escorts:
 			var m := _add(MoverKind.ESCORT, direction, target.x, target.z - RIDER_GAP, RIDER_HALF_LENGTH, RIDER_HALF_WIDTH, RIDER_HEIGHT)
@@ -472,22 +475,22 @@ func _move_shoe() -> void:
 
 
 func _umbrella_catches(m: Mover, x: float, open: bool, y: float, z: float) -> bool:
-	return open and not shoe.pierces_umbrella and absf(x) < 1.05 and absf(z - (m.z - 0.75)) < 0.35 and y > 1.45 and y < 2.9
+	return open and not shoe.pierces_umbrella and absf(x) < 1.05 and absf(z - (m.z - 0.75)) < 0.35 and y > m.height - 0.27 and y < m.height + 1.18
 
 
 ## What a shoe at this height and distance does to a vehicle at x, or -1 when it does not touch it.
 func _touched(m: Mover, x: float, y: float, z: float) -> int:
 	var dz := absf(z - m.z)
 	var dx := absf(x)
-	if m.kind == MoverKind.TARGET and _through_roof(dx, dz, y):
+	if m.kind == MoverKind.TARGET and _through_roof(dx, dz, y - m.height):
 		return Outcome.BULLSEYE
 	if dx < m.half_length + shoe.radius and dz < m.half_width + shoe.radius and y < m.height + shoe.radius:
 		return [Outcome.HIT, Outcome.ESCORT_CAR, Outcome.GUARDED][m.kind]
 	return -1
 
 
-static func _through_roof(dx: float, dz: float, y: float) -> bool:
-	return dx < ROOF_HALF_LENGTH and dz < 0.6 and y > CAR_HEIGHT and y < ROOF_TOP
+static func _through_roof(dx: float, dz: float, above: float) -> bool:
+	return dx < ROOF_HALF_LENGTH and dz < 0.6 and above > 0.0 and above < ROOF_RISE
 
 
 ## Tells the player what to change after a miss.
@@ -495,7 +498,7 @@ func _diagnose(landing: float) -> Outcome:
 	if landing < _level.distance - 1.0:
 		return Outcome.TOO_SHORT
 	# The shoe lands a little behind the car when it flies over the lane at body height.
-	var ideal := ThrowPhysics.power_for(_level.distance, CAR_HEIGHT + 0.2)
+	var ideal := ThrowPhysics.power_for(_level.distance, car_height + 0.2)
 	if ideal >= 0.0 and _shoe_power > ideal + 0.03:
 		return Outcome.TOO_FAR
 	for m in movers:

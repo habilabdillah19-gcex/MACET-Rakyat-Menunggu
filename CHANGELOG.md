@@ -5,6 +5,9 @@
 - Nama game menjadi **Puk-Puk-Timpuk**. ID aplikasi tetap `com.habilabdillah.nimpuk`, jadi pembaruan terpasang di atas versi lama dan kemajuan tetap ada.
 - Garis lemparan memakai bentuk **Pita**. Titik, Panah, dan pilihannya di Pengaturan dihapus.
 - **Grid start.** Tulisan "Posisi anda" tidak lagi menempel di layar. Di awal level muncul besar selama dua detik: nomor posisi dan antrean motor dari atas, seperti grid MotoGP. Langsung hilang kalau kamu mulai melempar.
+- **Kendaraan mengikuti yang ada di jalan**, dengan ukuran aslinya dan tanpa merek atau lambang. Stang dan dashboard: Honda PCX 160. Antrean: Vario 160, Scoopy, dan NMAX. Lalu lintas: Avanza, HR-V, dan taksi Vios. Rombongan: pejabat di Alphard hitam dengan sunroof, pengawal di BMW K 1600 B, dan sedan Camry.
+- Aturan memakai ukuran baru itu: mobil pejabat lebih tinggi, motor pengawal lebih panjang dan lebar.
+- **Dua pedagang asongan** berjalan di sela antrean, satu membawa kacang, kuaci, dan permen, satu membawa air dan minuman isotonik. Mereka tidak menghalangi lemparan, dan berdiri diam di mode "Kurangi gerakan layar".
 
 ## 0.12.0 (belum dirilis)
 

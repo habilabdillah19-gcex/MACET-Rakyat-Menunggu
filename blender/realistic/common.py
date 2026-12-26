@@ -28,6 +28,8 @@ def material(name):
     b.inputs['Base Color'].default_value = (*c[:3], 1)
     b.inputs['Roughness'].default_value = 1 - s['smoothness']
     b.inputs['Metallic'].default_value = s.get('metallic', 0)
+    if s.get('clear'):
+        b.inputs['Alpha'].default_value = s['clear']
     if s.get('emission'):
         b.inputs['Emission Color'].default_value = (*c[:3], 1)
         b.inputs['Emission Strength'].default_value = s['emission']
@@ -268,8 +270,8 @@ def daylight(objs, reach=1.1, rays=28, ground=True, floor=.22):
         col.data.foreach_set('color', out)
 
 
-def export(name, roots, shade=lambda o: True, ground=True):
-    """shade: which objects get their daylight worked out."""
+def export(name, roots, shade=lambda o: True, ground=True, morph=False):
+    """shade: which objects get their daylight worked out. morph: keep shape keys."""
     bpy.context.view_layer.update()
     bpy.ops.object.select_all(action='DESELECT')
     objs = []
@@ -283,8 +285,8 @@ def export(name, roots, shade=lambda o: True, ground=True):
             c = o.data.color_attributes
             c.active_color_index = c.render_color_index = list(c).index(c['Shade'])
     # Materials go along by name only: the game puts its own on every surface.
-    bpy.ops.export_scene.gltf(filepath=str(MODELS / (name + '.glb')), export_format='GLB', use_selection=True, export_apply=True,
+    bpy.ops.export_scene.gltf(filepath=str(MODELS / (name + '.glb')), export_format='GLB', use_selection=True, export_apply=not morph,
                               export_yup=True, export_materials='EXPORT', export_image_format='NONE', export_animations=False,
-                              export_skins=False, export_vertex_color='ACTIVE', export_all_vertex_colors=False, export_morph=False, export_cameras=False, export_lights=False)
+                              export_skins=False, export_vertex_color='ACTIVE', export_all_vertex_colors=False, export_morph=morph, export_cameras=False, export_lights=False)
     tris = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objs if o.type == 'MESH')
     print('EXPORTED', name, len(objs), 'objects', tris, 'triangles', flush=True)

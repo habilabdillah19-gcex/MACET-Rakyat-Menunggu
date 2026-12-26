@@ -20,7 +20,7 @@ Nama lama game ini MACET: Rakyat Menunggu, dan masih dipakai sebagai nama repo. 
 
 *Tangkapan layar dari game di Godot, dijalankan di komputer.*
 
-Jalan dan tapak gedung diambil dari data peta, lalu disederhanakan: jalan diluruskan dan bangunan penanda digambar ulang. Pejabat, mobil, dan peristiwanya fiktif, tanpa wajah, merek, atau lambang asli. Kena lemparan hanya membuat penumpang menunduk, tidak ada cedera.
+Jalan dan tapak gedung diambil dari data peta, lalu disederhanakan: jalan diluruskan dan bangunan penanda digambar ulang. Pejabat dan peristiwanya fiktif. Kendaraannya mengikuti bentuk dan ukuran kendaraan nyata, tanpa nama merek atau lambang. Kena lemparan hanya membuat penumpang menunduk, tidak ada cedera.
 
 **Status:** 5 simpang dengan 20 level bisa dimainkan dan APK debug bisa dibuat. Kecepatan di ponsel dan tablet belum diukur. Rinciannya di [laporan uji](docs/TEST_REPORT.md).
 

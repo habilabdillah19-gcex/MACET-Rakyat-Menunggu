@@ -1,4 +1,6 @@
-"""Cars and bus. Fictional designs, no real brand or emblem. Front faces -Y (+Z in Godot).
+"""Cars that drive in Jakarta, by their real measurements and typical lights and grilles, without badges or names, and a city bus.
+Car_Target: Toyota Alphard with an open roof, Car_Convoy: Toyota Camry, Car_Suv: Honda HR-V, Car_Mpv: Toyota Avanza, Car_Taxi: Toyota Vios Limo.
+Front faces -Y (+Z in Godot).
 usage: build_vehicles.py <Car_Target|Car_Mpv|Car_Suv|Car_Taxi|Car_Convoy|Bus>"""
 import sys, os
 sys.path.insert(0, os.path.dirname(__file__))
@@ -8,11 +10,11 @@ from mathutils.bvhtree import BVHTree
 
 # y runs from the nose (-) to the tail (+). Heights and widths in metres.
 CARS = {
-    'Car_Target': dict(L=4.85, W=1.93, H=1.72, paint='Paint Black', belt=1.08, hood=1.02, nose=.86, sill=.30, base=-.92, top=-.22, rtop=1.88, rbase=2.18, tailz=1.10, wheel=.375, wy=(-1.50, 1.42), roofw=.60, glass_end=1.75, roof_open=(.02, 1.15), arch='Trim', plate='Plate'),
-    'Car_Convoy': dict(L=5.02, W=1.90, H=1.48, paint='Paint Black', belt=.95, hood=.93, nose=.79, sill=.22, base=-.98, top=-.14, rtop=1.16, rbase=1.86, tailz=1.05, wheel=.345, wy=(-1.55, 1.46), roofw=.58, glass_end=1.30, arch=None, plate='Plate'),
-    'Car_Suv': dict(L=4.60, W=1.86, H=1.70, paint='Paint Red', belt=1.05, hood=1.00, nose=.84, sill=.30, base=-.86, top=-.16, rtop=1.72, rbase=2.08, tailz=1.06, wheel=.36, wy=(-1.40, 1.34), roofw=.58, glass_end=1.60, arch='Trim', plate='Plate'),
-    'Car_Mpv': dict(L=4.40, W=1.73, H=1.68, paint='Paint Silver', belt=.98, hood=.92, nose=.76, sill=.24, base=-1.12, top=-.28, rtop=1.80, rbase=2.08, tailz=1.00, wheel=.315, wy=(-1.36, 1.38), roofw=.56, glass_end=1.68, arch=None, plate='Plate black'),
-    'Car_Taxi': dict(L=4.55, W=1.72, H=1.48, paint='Paint Taxi', belt=.92, hood=.90, nose=.72, sill=.20, base=-.86, top=-.02, rtop=.98, rbase=1.62, tailz=1.02, wheel=.315, wy=(-1.38, 1.26), roofw=.52, glass_end=1.18, arch=None, plate='Plate'),
+    'Car_Target': dict(L=4.95, W=1.85, H=1.935, paint='Paint Black', belt=1.13, hood=1.13, nose=1.00, sill=.22, base=-1.62, top=-.80, rtop=2.10, rbase=2.36, tailz=1.17, wheel=.348, wy=(-1.575, 1.425), roofw=.62, glass_end=1.96, roof_open=(.02, 1.15), arch=None, plate='Plate'),
+    'Car_Convoy': dict(L=4.885, W=1.84, H=1.445, paint='Paint Black', belt=.93, hood=.90, nose=.76, sill=.20, base=-.98, top=-.14, rtop=1.10, rbase=1.80, tailz=1.02, wheel=.335, wy=(-1.48, 1.345), roofw=.56, glass_end=1.24, arch=None, plate='Plate'),
+    'Car_Suv': dict(L=4.33, W=1.79, H=1.59, paint='Paint Red', belt=1.02, hood=.99, nose=.86, sill=.27, base=-.90, top=-.16, rtop=1.22, rbase=1.94, tailz=1.05, wheel=.345, wy=(-1.295, 1.315), roofw=.56, glass_end=1.30, arch='Trim', plate='Plate'),
+    'Car_Mpv': dict(L=4.395, W=1.73, H=1.665, paint='Paint Silver', belt=.99, hood=.95, nose=.82, sill=.24, base=-1.10, top=-.26, rtop=1.80, rbase=2.08, tailz=1.03, wheel=.318, wy=(-1.37, 1.38), roofw=.56, glass_end=1.68, arch=None, plate='Plate black'),
+    'Car_Taxi': dict(L=4.41, W=1.70, H=1.475, paint='Paint Taxi', belt=.92, hood=.90, nose=.75, sill=.20, base=-.88, top=-.04, rtop=.96, rbase=1.58, tailz=1.01, wheel=.31, wy=(-1.335, 1.215), roofw=.52, glass_end=1.14, arch=None, plate='Plate'),
 }
 
 BLACK = ('Car_Target', 'Car_Convoy')     # the official's SUV and his escort sedans
@@ -211,6 +213,162 @@ def wheel(c, name, x, y, root):
 
 
 
+class Face:
+    """Draws on both sides of the nose and the tail. x is a part of the half width, z is in metres."""
+
+    def __init__(self, m, skin, c):
+        self.m, self.skin, self.W, self.L, self.nz, self.tz, self.sill = m, skin, c['W'] / 2, c['L'] / 2, c['nose'], c['tailz'], c['sill']
+
+    def both(self, axis, pts, mat, off=.006, n=8, k=3):
+        for s in (-1, 1):
+            self.skin.patch(self.m, axis, [(s * a * self.W, z) for a, z in pts], mat, off, n, k)
+
+    def stroke(self, axis, pts, w, mat, off=.012):
+        for s in (-1, 1):
+            self.skin.line(self.m, axis, [(s * a * self.W, z) for a, z in pts], w, mat, off)
+
+    def side(self, pts, mat, off=.006, n=6, k=3):
+        for s in (-1, 1):
+            self.skin.patch(self.m, s, pts, mat, off, n, k)
+
+    def slats(self, x0, x1, z0, z1, n, mat, r=.0075, off=.014):
+        """Bars across the grille; it is x0 wide at the bottom and x1 at the top."""
+        for i in range(n):
+            t = (i + .5) / n
+            x, z = lerp(x0, x1, t) * self.W * .97, lerp(z0, z1, t)
+            pts = [self.skin.hit('front', x * u, z, off) for u in (-1, -.6, -.2, .2, .6, 1)]
+            if all(pts):
+                self.m.tube(pts, r, mat, 6)
+
+    def frame(self, pts, mat, r=.012):
+        p = [(a * self.W, z) for a, z in pts]
+        p = p + [(-a, z) for a, z in reversed(p)]
+        out = []
+        for a, b in zip(p, p[1:] + p[:1]):
+            out += [self.skin.hit('front', lerp(a[0], b[0], t), lerp(a[1], b[1], t), .010) for t in (0, .25, .5, .75)]
+        if all(out):
+            self.m.tube(out + out[:1], r, mat, 8, False)
+
+
+def alphard(f):
+    """A wall of upright chrome teeth from the bonnet to the bumper, slim lamps in two steps, a bolt in the window line."""
+    z0, z1, zm = f.sill + .16, f.nz - .035, f.nz - .30
+    f.both('front', [(0, z0), (.66, z0), (.50, zm), (0, zm)], 'Black plastic', .005, 12, 4)
+    f.both('front', [(0, zm), (.50, zm), (.54, z1), (0, z1)], 'Black plastic', .005, 12, 4)
+    for s in (-1, 1):
+        for k in range(6):
+            t = (k + .5) / 6
+            pts = [f.skin.hit('front', s * f.W * x * t, z, .014) for x, z in ((.53, z1 - .02), (.505, lerp(z1, zm, .5)), (.50, zm), (.565, lerp(zm, z0, .5)), (.64, z0 + .02))]
+            if all(pts):
+                f.m.tube(pts, [.013, .012, .012, .014, .017], 'Chrome', 6)
+    for z in (lerp(z0, z1, .28), lerp(z0, z1, .52), lerp(z0, z1, .76)):
+        f.both('front', [(0, z - .008), (.52, z - .008), (.52, z + .008), (0, z + .008)], 'Black plastic', .030, 10, 1)
+    f.frame([(0, z0), (.66, z0), (.50, zm), (.54, z1), (0, z1)], 'Chrome', .014)
+    f.stroke('front', [(0, f.nz - .012), (.56, f.nz + .004)], .034, 'Chrome', .012)
+    # lamps
+    f.both('front', [(.55, f.nz - .200), (.91, f.nz - .150), (.91, f.nz + .035), (.56, f.nz - .035)], 'Black plastic', .005, 10, 4)
+    f.both('front', [(.58, f.nz - .100), (.88, f.nz - .050), (.88, f.nz + .015), (.58, f.nz - .050)], 'Head lamp', .011, 10)
+    f.both('front', [(.58, f.nz - .175), (.84, f.nz - .135), (.86, f.nz - .080), (.58, f.nz - .120)], 'Head lamp', .011, 10)
+    f.stroke('front', [(.57, f.nz - .110), (.88, f.nz - .063)], .014, 'Lamp glass', .016)
+    # hooks beside the grille, with the fog lamps
+    f.both('front', [(.72, z0), (.90, z0 + .03), (.88, z0 + .26), (.62, z0 + .24)], 'Black plastic', .005, 6, 4)
+    f.stroke('front', [(.60, f.nz - .26), (.76, f.nz - .32), (.90, z0 + .30), (.90, z0 + .05)], .026, 'Chrome', .013)
+    f.both('front', [(.76, z0 + .06), (.85, z0 + .07), (.85, z0 + .13), (.76, z0 + .12)], 'Lamp glass', .012, 4, 2)
+    f.both('front', [(0, f.sill + .03), (.80, f.sill + .03), (.72, f.sill + .10), (0, f.sill + .10)], 'Trim', .006, 10, 2)
+    # tail: large lamps that reach up beside the window, tied by a chrome bar
+    f.both('rear', [(.50, f.tz - .24), (.92, f.tz - .28), (.91, f.tz - .02), (.50, f.tz - .10)], 'Tail lamp', .008, 8, 5)
+    f.both('rear', [(.80, f.tz - .05), (.91, f.tz - .02), (.86, f.tz + .30), (.80, f.tz + .20)], 'Tail lamp', .008, 4, 6)
+    f.stroke('rear', [(.54, f.tz - .135), (.86, f.tz - .085), (.84, f.tz + .20)], .018, 'Tail glow', .015)
+    f.stroke('rear', [(.54, f.tz - .205), (.86, f.tz - .225)], .016, 'Tail glow', .015)
+    f.side([(f.L - .34, f.tz - .20), (f.L - .10, f.tz - .26), (f.L - .10, f.tz - .04), (f.L - .22, f.tz - .06)], 'Tail lamp')
+    f.stroke('rear', [(0, f.tz - .13), (.50, f.tz - .13)], .050, 'Chrome', .010)
+    f.both('rear', [(0, f.sill + .04), (.80, f.sill + .04), (.82, f.sill + .20), (0, f.sill + .20)], 'Trim', .006, 10, 3)
+    for s in (-1, 1):
+        f.skin.line(f.m, s, [(.98, 1.145), (1.13, 1.02), (1.30, 1.10), (1.60, 1.155), (2.02, 1.17)], .024, 'Chrome', .010)
+        f.skin.line(f.m, s, [(1.10, .92), (2.20, .92)], .014, 'Black plastic', .003)      # rail of the sliding door
+        f.skin.line(f.m, s, [(-1.20, f.sill + .10), (1.05, f.sill + .10)], .026, 'Chrome', .008)
+
+
+def camry(f):
+    """Slim upper opening between pointed lamps, and a very wide lower grille with level bars."""
+    z0, z1 = f.sill + .05, f.nz - .15
+    f.both('front', [(0, z0), (.74, z0), (.52, z1), (0, z1)], 'Black plastic', .005, 12, 5)
+    f.slats(.72, .54, z0, z1, 6, 'Dark steel', .010)
+    f.frame([(0, z0), (.74, z0), (.52, z1), (0, z1)], 'Chrome', .008)
+    f.both('front', [(0, f.nz - .085), (.44, f.nz - .075), (.46, f.nz - .035), (0, f.nz - .055)], 'Black plastic', .006, 10, 2)
+    f.stroke('front', [(.02, f.nz - .040), (.44, f.nz - .024)], .016, 'Chrome', .012)
+    f.both('front', [(.47, f.nz - .105), (.90, f.nz - .080), (.90, f.nz + .010), (.47, f.nz - .030)], 'Black plastic', .005, 10)
+    f.both('front', [(.56, f.nz - .085), (.86, f.nz - .062), (.86, f.nz + .000), (.56, f.nz - .038)], 'Head lamp', .011, 10)
+    for d in (0, .028, .056):
+        f.stroke('front', [(.68 + d, f.nz - .088 + d), (.87, f.nz - .076 + d)], .010, 'Lamp glass', .016)
+    f.both('front', [(.80, f.sill + .10), (.90, f.sill + .12), (.88, f.sill + .34), (.84, f.sill + .34)], 'Black plastic', .005, 4)
+    f.both('rear', [(.44, f.tz - .19), (.90, f.tz - .22), (.90, f.tz - .06), (.44, f.tz - .10)], 'Tail lamp', .008)
+    f.stroke('rear', [(.50, f.tz - .115), (.86, f.tz - .085), (.86, f.tz - .195), (.62, f.tz - .180)], .016, 'Tail glow', .015)
+    f.side([(f.L - .32, f.tz - .16), (f.L - .10, f.tz - .20), (f.L - .10, f.tz - .08), (f.L - .28, f.tz - .10)], 'Tail lamp')
+    f.stroke('rear', [(0, f.tz - .105), (.43, f.tz - .115)], .024, 'Chrome', .010)
+    f.both('rear', [(0, f.sill + .05), (.66, f.sill + .05), (.60, f.sill + .20), (0, f.sill + .20)], 'Trim', .006, 10, 3)
+    f.both('rear', [(.44, f.sill + .07), (.60, f.sill + .07), (.60, f.sill + .13), (.44, f.sill + .13)], 'Chrome', .012, 4, 1)
+
+
+def hrv(f):
+    """Clean nose with bars in the colour of the car, and one light across the whole tail."""
+    z0, z1 = f.sill + .24, f.nz - .06
+    f.both('front', [(0, z0), (.56, z0), (.60, z1), (0, z1)], 'Black plastic', .004, 10, 4)
+    f.slats(.56, .60, z0, z1, 6, 'Paint Red', .012, .010)
+    f.both('front', [(.58, f.nz - .115), (.91, f.nz - .085), (.90, f.nz + .000), (.58, f.nz - .050)], 'Black plastic', .005, 10)
+    f.both('front', [(.62, f.nz - .100), (.87, f.nz - .075), (.87, f.nz - .035), (.62, f.nz - .070)], 'Head lamp', .011, 10)
+    f.both('front', [(.59, f.nz - .062), (.90, f.nz - .020), (.90, f.nz - .004), (.59, f.nz - .048)], 'Lamp glass', .014, 10, 1)
+    f.both('front', [(0, f.sill + .03), (.70, f.sill + .03), (.62, f.sill + .17), (0, f.sill + .17)], 'Trim', .006, 10, 3)
+    f.both('front', [(.74, f.sill + .12), (.89, f.sill + .14), (.87, f.sill + .22), (.74, f.sill + .20)], 'Black plastic', .005, 4)
+    f.both('front', [(.77, f.sill + .145), (.85, f.sill + .155), (.85, f.sill + .185), (.77, f.sill + .180)], 'Lamp glass', .012, 4, 1)
+    f.both('rear', [(0, f.tz - .125), (.89, f.tz - .150), (.89, f.tz - .050), (0, f.tz - .070)], 'Tail lamp', .008, 14)
+    f.stroke('rear', [(0, f.tz - .098), (.45, f.tz - .100), (.86, f.tz - .078)], .014, 'Tail glow', .015)
+    f.side([(f.L - .28, f.tz - .12), (f.L - .10, f.tz - .14), (f.L - .10, f.tz - .07), (f.L - .24, f.tz - .08)], 'Tail lamp')
+    f.both('rear', [(0, f.sill + .04), (.80, f.sill + .04), (.80, f.sill + .24), (0, f.sill + .24)], 'Trim', .006, 10, 3)
+
+
+def avanza(f):
+    """Tall dark grille between sharp lamps, tied by a chrome line, and level tail lamps."""
+    z0, z1 = f.sill + .13, f.nz - .10
+    f.both('front', [(0, z0), (.60, z0), (.50, z1), (0, z1)], 'Black plastic', .005, 10, 5)
+    f.slats(.60, .50, z0, z1, 6, 'Trim', .009)
+    f.frame([(0, z0), (.60, z0), (.50, z1), (0, z1)], 'Dark steel', .010)
+    f.stroke('front', [(0, f.nz - .070), (.50, f.nz - .058), (.66, f.nz - .10)], .020, 'Chrome', .012)
+    f.both('front', [(.52, f.nz - .120), (.91, f.nz - .105), (.90, f.nz + .015), (.52, f.nz - .035)], 'Black plastic', .005, 10)
+    f.both('front', [(.60, f.nz - .105), (.87, f.nz - .090), (.87, f.nz - .020), (.60, f.nz - .055)], 'Head lamp', .011, 10)
+    f.stroke('front', [(.54, f.nz - .046), (.88, f.nz - .002)], .012, 'Lamp glass', .015)
+    f.both('front', [(.70, f.sill + .10), (.90, f.sill + .12), (.86, f.sill + .36), (.78, f.sill + .34)], 'Black plastic', .005, 4)
+    f.both('front', [(.76, f.sill + .15), (.85, f.sill + .16), (.85, f.sill + .21), (.76, f.sill + .20)], 'Lamp glass', .012, 4, 1)
+    f.both('rear', [(.46, f.tz - .17), (.90, f.tz - .20), (.90, f.tz - .04), (.46, f.tz - .08)], 'Tail lamp', .008)
+    f.stroke('rear', [(.50, f.tz - .105), (.86, f.tz - .070)], .016, 'Tail glow', .015)
+    f.stroke('rear', [(.50, f.tz - .145), (.86, f.tz - .165)], .012, 'Tail glow', .015)
+    f.side([(f.L - .30, f.tz - .16), (f.L - .10, f.tz - .19), (f.L - .10, f.tz - .06), (f.L - .22, f.tz - .08)], 'Tail lamp')
+    f.both('rear', [(0, f.tz - .150), (.45, f.tz - .150), (.45, f.tz - .090), (0, f.tz - .090)], 'Black plastic', .007, 8, 2)
+    f.both('rear', [(0, f.sill + .05), (.72, f.sill + .05), (.76, f.sill + .20), (0, f.sill + .20)], 'Trim', .006, 10, 3)
+    f.both('rear', [(.80, f.sill + .22), (.89, f.sill + .22), (.89, f.sill + .34), (.80, f.sill + .34)], 'Tail lamp', .008, 3)
+
+
+def vios(f):
+    """Thin upper line in a V, large open lower mouth, lamps that sweep far back."""
+    z0, z1 = f.sill + .06, f.nz - .15
+    f.both('front', [(0, z0), (.56, z0), (.66, z1), (0, z1)], 'Black plastic', .005, 10, 5)
+    f.slats(.56, .66, z0, z1, 5, 'Trim', .010)
+    f.both('front', [(0, f.nz - .115), (.46, f.nz - .070), (.48, f.nz - .035), (0, f.nz - .075)], 'Black plastic', .006, 10, 2)
+    f.stroke('front', [(.0, f.nz - .092), (.46, f.nz - .050)], .014, 'Chrome', .012)
+    f.both('front', [(.50, f.nz - .125), (.91, f.nz - .080), (.90, f.nz + .035), (.50, f.nz - .030)], 'Black plastic', .005, 10)
+    f.both('front', [(.53, f.nz - .110), (.88, f.nz - .065), (.88, f.nz + .022), (.53, f.nz - .042)], 'Head lamp', .011, 10)
+    f.both('front', [(.76, f.sill + .10), (.90, f.sill + .12), (.88, f.sill + .27), (.76, f.sill + .24)], 'Black plastic', .005, 4)
+    f.both('front', [(.79, f.sill + .14), (.86, f.sill + .15), (.86, f.sill + .21), (.79, f.sill + .20)], 'Lamp glass', .012, 4, 2)
+    f.both('rear', [(.50, f.tz - .20), (.90, f.tz - .23), (.90, f.tz - .05), (.50, f.tz - .08)], 'Tail lamp', .008)
+    f.stroke('rear', [(.56, f.tz - .105), (.86, f.tz - .085), (.86, f.tz - .20)], .016, 'Tail glow', .015)
+    f.side([(f.L - .34, f.tz - .16), (f.L - .10, f.tz - .21), (f.L - .10, f.tz - .07), (f.L - .28, f.tz - .09)], 'Tail lamp')
+    f.stroke('rear', [(0, f.tz - .17), (.40, f.tz - .17)], .024, 'Chrome', .010)
+    f.both('rear', [(0, f.sill + .04), (.60, f.sill + .04), (.56, f.sill + .16), (0, f.sill + .16)], 'Trim', .006, 10, 3)
+
+
+FACES = {'Car_Target': alphard, 'Car_Convoy': camry, 'Car_Suv': hrv, 'Car_Mpv': avanza, 'Car_Taxi': vios}
+
+
 def car(name, levels):
     c = CARS[name]
     root = empty(name)
@@ -234,7 +392,7 @@ def car(name, levels):
         ks.append(k.object('k'))
         # hollow cabin so the opening is a real opening
         k = Mesh()
-        k.box((0, .70, 1.12), (1.10, 1.75, 1.0), 'Interior')
+        k.box((0, .70, c['H'] - .62), (1.10, 1.75, 1.05), 'Interior')
         ks.append(k.object('k'))
     # shell volume between arches is filled, wheels sit in the cuts
     cut(b, ks)
@@ -262,21 +420,10 @@ def car(name, levels):
             back = [p + Vector((-s * .30, 0, 0)) for p in inner]
             m.grid([outer, inner], c['arch'] or P, flip=s > 0)
             m.grid([inner, back], 'Trim', flip=s > 0)
-    # lamps
+    # lamps and grille, which make each car the one it is
     nz = c['nose']
+    FACES[name](Face(m, skin, c))
     for s in (-1, 1):
-        f = lambda pts: [(s * a, z) for a, z in pts]
-        skin.patch(m, 'front', f([(W * .50, nz - .135), (W * .865, nz - .10), (W * .865, nz + .015), (W * .50, nz - .045)]), 'Black plastic', .004, 10, 4)
-        skin.patch(m, 'front', f([(W * .52, nz - .125), (W * .85, nz - .092), (W * .85, nz + .003), (W * .52, nz - .055)]), 'Head lamp', .010, 10, 4)
-        skin.patch(m, 'front', f([(W * .50, nz - .150), (W * .87, nz - .113), (W * .87, nz - .098), (W * .50, nz - .135)]), 'Lamp glass', .012, 10, 1)
-        # fog lamp pocket
-        skin.patch(m, 'front', f([(W * .60, c['sill'] + .13), (W * .84, c['sill'] + .15), (W * .82, c['sill'] + .27), (W * .60, c['sill'] + .23)]), 'Black plastic', .005, 6, 3)
-        skin.patch(m, 'front', f([(W * .66, c['sill'] + .16), (W * .76, c['sill'] + .17), (W * .76, c['sill'] + .23), (W * .66, c['sill'] + .22)]), 'Lamp glass', .012, 4, 2)
-        tz = c['tailz']
-        high = H > 1.6
-        skin.patch(m, 'rear', f([(W * .52, tz - .20), (W * .87, tz - .20), (W * .88, tz - .05), (W * .52, tz - .09)]), 'Tail lamp', .008, 8, 4)
-        skin.patch(m, 'rear', f([(W * .56, tz - .165), (W * .84, tz - .165), (W * .84, tz - .135), (W * .56, tz - .135)]), 'Tail glow', .014, 8, 1)
-        skin.patch(m, s, [(L - .34, tz - .19), (L - .10, tz - .19), (L - .10, tz - .07), (L - .28, tz - .08)], 'Tail lamp', .006, 6, 3)
         # panel gaps, handles, sill line
         top = c['belt'] - .015
         mid = (c['top'] + c['rtop']) / 2
@@ -294,7 +441,7 @@ def car(name, levels):
             if all(h):
                 m.tube(h, [.009, .012, .012, .009], 'Chrome' if name in BLACK else P, 8)
         # chrome belt line
-        skin.line(m, s, [(c['base'] + .40, c['belt'] + .004), (mid, c['belt'] + .009), (c['glass_end'] + .02, c['belt'] + .02)], .016, 'Chrome' if name != 'Car_Mpv' else 'Trim', .006)
+        skin.line(m, s, [(c['base'] + .40, c['belt'] + .004), (mid, c['belt'] + .009), (c['glass_end'] + .02, c['belt'] + .02)], .016, 'Chrome' if name in (*BLACK, 'Car_Taxi') else 'Trim', .006)
         # mirror
         mx, my, mz = W * .97, c['base'] + .50, c['belt'] + .115
         m.tube([(s * W * .90, my + .02, mz - .09), (s * mx, my, mz - .05)], [.03, .022], 'Trim', 8)
@@ -312,25 +459,7 @@ def car(name, levels):
         e = skin.hit('top', x + .52, c['base'] + .13, .018)
         if a and e:
             m.tube([a, (a + e) / 2 + Vector((0, 0, .02)), e], .008, 'Black plastic', 6)
-    # grille
-    gz0, gz1, gw = c['sill'] + .30, nz - .055, W * .47
-    if name in BLACK:
-        gz0, gz1, gw = (c['sill'] + .16, nz - .035, W * .46) if name == 'Car_Target' else (c['sill'] + .20, nz - .045, W * .42)
-    skin.patch(m, 'front', [(-gw, gz0), (gw, gz0), (gw * 1.02, gz1), (-gw * 1.02, gz1)], 'Black plastic', .006, 14, 4)
-    n = 7 if name in BLACK else 4
-    for i in range(n):
-        z = lerp(gz0 + .02, gz1 - .02, i / (n - 1))
-        pts = [skin.hit('front', gw * u, z, .014) for u in (-.96, -.6, -.2, .2, .6, .96)]
-        if all(pts):
-            m.tube(pts, .0075, 'Chrome' if name in (*BLACK, 'Car_Suv') else 'Trim', 6)
-    fr = [skin.hit('front', a, z, .012) for a, z in ((-gw, gz0), (-gw * .5, gz0), (0, gz0), (gw * .5, gz0), (gw, gz0), (gw * 1.02, (gz0 + gz1) / 2), (gw * 1.02, gz1), (gw * .5, gz1), (0, gz1), (-gw * .5, gz1), (-gw * 1.02, gz1), (-gw * 1.02, (gz0 + gz1) / 2), (-gw, gz0))]
-    if all(fr):
-        m.tube(fr, .013, 'Chrome', 8, False)
-    # lower intake and bumpers
-    skin.patch(m, 'front', [(-W * .52, c['sill'] + .06), (W * .52, c['sill'] + .06), (W * .50, c['sill'] + .20), (-W * .50, c['sill'] + .20)], 'Black plastic', .005, 12, 3)
-    skin.patch(m, 'rear', [(-W * .70, c['sill'] + .12), (W * .70, c['sill'] + .12), (W * .72, c['sill'] + .25), (-W * .72, c['sill'] + .25)], 'Trim', .006, 12, 3)
     skin.line(m, 'rear', [(-W * .82, c['sill'] + .38), (W * .82, c['sill'] + .38)], .008, 'Black plastic')
-    skin.line(m, 'rear', [(-W * .50, c['tailz'] - .06), (W * .50, c['tailz'] - .06)], .03, 'Chrome', .008)
     # plates
     for ax, y, z in (('front', -1, c['sill'] + .24), ('rear', 1, c['sill'] + .49)):
         h = skin.hit(ax, 0, z, .02)
@@ -338,7 +467,7 @@ def car(name, levels):
         text_plate(name, h + Vector((0, y * .008, 0)), ax, 'Plate' if c['plate'] == 'Plate black' else 'Plate black', root)
     # exhaust, under body
     m.box((0, 0, c['sill'] + .05), (W * 1.3, L * 1.5, .10), 'Black plastic')
-    if H > 1.6 and name != 'Car_Target':
+    if name in ('Car_Mpv', 'Car_Suv'):
         for s in (-1, 1):
             m.tube([(s * (c['roofw'] - .02), c['top'] + .18, H - .02), (s * (c['roofw'] - .01), c['top'] + .28, H + .035), (s * (c['roofw'] - .01), c['rtop'] - .28, H + .03), (s * (c['roofw'] - .02), c['rtop'] - .16, H - .03)], .014, 'Black plastic', 8)
     if name == 'Car_Taxi':
@@ -381,7 +510,7 @@ def text3(body_, loc, size, mat, rot, root):
 
 
 def text_plate(name, loc, ax, mat, root):
-    words = {'Car_Target': 'N 1 MPUK', 'Car_Convoy': 'N 2 MPUK', 'Car_Suv': 'S 4 BAR', 'Car_Mpv': 'M 3 PET', 'Car_Taxi': 'T 4 KSI', 'Bus': 'B 1 S'}
+    words = {'Car_Target': 'T 1 MPUK', 'Car_Convoy': 'T 2 MPUK', 'Car_Suv': 'S 4 BAR', 'Car_Mpv': 'M 3 PET', 'Car_Taxi': 'T 4 KSI', 'Bus': 'B 1 S'}
     text3(words[name], loc, .105, mat, (math.pi / 2, 0, 0 if ax == 'front' else math.pi), root)
 
 
@@ -397,7 +526,7 @@ def interior(m, c):
 def escort_flags(m, skin, c):
     """Plain fictional pennants on the front wings, in the game's accent colour."""
     for s in (-1, 1):
-        h = skin.hit('top', s * .74, -1.95, 0)
+        h = skin.hit('top', s * .74, -2.02, 0)
         if not h:
             continue
         m.tube([h, h + Vector((0, 0, .38))], .006, 'Chrome', 6)

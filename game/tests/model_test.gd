@@ -58,7 +58,7 @@ func test_every_surface_uses_a_game_material() -> void:
 
 ## Vertex colours hold how much daylight reaches a spot, worked out by blender/realistic/common.py.
 func test_things_are_darker_where_daylight_does_not_reach() -> void:
-	for model: String in ["Car_Target", "Car_Convoy", "Car_Mpv", "Bus", "Escort", "Rider_A", "Walker_C", "Tree"]:
+	for model: String in ["Car_Target", "Car_Convoy", "Car_Mpv", "Bus", "Escort", "Rider_A", "Walker_C", "Hawker_A", "Tree"]:
 		var node := _open(model)
 		var darkest := 1.0
 		var brightest := 0.0
@@ -79,7 +79,7 @@ func test_things_are_darker_where_daylight_does_not_reach() -> void:
 
 
 func test_everything_on_the_road_has_a_contact_shadow() -> void:
-	for model: String in ["Car_Target", "Car_Suv", "Car_Mpv", "Car_Taxi", "Car_Convoy", "Bus", "Escort", "Rider_A", "Rider_B", "Rider_C", "Thrower", "Walker_A", "Walker_D", "Tree"]:
+	for model: String in ["Car_Target", "Car_Suv", "Car_Mpv", "Car_Taxi", "Car_Convoy", "Bus", "Escort", "Rider_A", "Rider_B", "Rider_C", "Thrower", "Walker_A", "Walker_D", "Hawker_A", "Hawker_B", "Tree"]:
 		var node := _open(model)
 		var contact: MeshInstance3D = node.find_child("Contact")
 		check(contact != null, model + ": contact shadow")
@@ -96,3 +96,33 @@ func test_every_junction_has_the_small_things_of_a_street() -> void:
 		for part: String in ["Cables", "Litter", "Contact"]:
 			check(city.find_child(part) != null, "%s: %s" % [junction.id, part])
 		city.free()
+
+
+## A Toyota Alphard, a Toyota Camry and a BMW K 1600 B, in metres: length, width, height.
+func test_the_convoy_has_the_size_of_the_real_vehicles_and_of_the_rules() -> void:
+	var real := {"Car_Target": Vector3(4.95, 1.85, 1.94), "Car_Convoy": Vector3(4.89, 1.84, 1.45)}
+	var rules := {
+		"Car_Target": Vector3(ThrowRound.CAR_HALF_LENGTH * 2.0, ThrowRound.CAR_HALF_WIDTH * 2.0, ThrowRound.CAR_HEIGHT),
+		"Car_Convoy": Vector3(ThrowRound.CAR_HALF_LENGTH * 2.0, ThrowRound.CAR_HALF_WIDTH * 2.0, ThrowRound.ESCORT_CAR_HEIGHT),
+	}
+	for name: String in real:
+		var car := _open(name)
+		var body: AABB = (car.find_child("Body") as MeshInstance3D).get_aabb()
+		var size := Vector3(body.size.z, body.size.x, body.end.y)
+		for axis in 3:
+			near(size[axis], real[name][axis], 0.06, "%s, real, side %d" % [name, axis])
+			near(size[axis], rules[name][axis], 0.08, "%s, rules, side %d" % [name, axis])
+		car.free()
+	var bike := _open("Escort")
+	var front: Node3D = bike.find_child("Wheel_F")
+	var rear: Node3D = bike.find_child("Wheel_R")
+	check(front != null and rear != null, "the escort's wheels turn")
+	if front and rear:
+		near(front.position.z - rear.position.z, 1.618, 0.02, "wheelbase of a K 1600 B")
+	var length := 0.0
+	for part: MeshInstance3D in bike.find_children("*", "MeshInstance3D"):
+		if part.name != "Contact":
+			length = maxf(length, (part.global_transform * part.get_aabb()).size.z)
+	near(length, 2.49, 0.1, "length of a K 1600 B")
+	near(length, ThrowRound.RIDER_HALF_LENGTH * 2.0, 0.1, "the rules know that length")
+	bike.free()

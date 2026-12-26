@@ -49,6 +49,11 @@ func _make(spec: Dictionary) -> Material:
 		# Sunlight shines through the leaves.
 		m.backlight_enabled = true
 		m.backlight = Color(0.16, 0.22, 0.05)
+	if spec.has("clear"):
+		# Tinted glass to look through, from both sides.
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.albedo_color.a = spec.clear
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	if spec.get("fade", false):
 		# The dark contact shadow under things, thinner towards its edge.
 		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA

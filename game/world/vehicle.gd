@@ -9,7 +9,7 @@ const MODELS := {
 }
 const DUST := preload("res://world/dust.tscn")
 const GLOW := preload("res://world/glow.tres")
-const WHEEL_RADIUS := 0.375
+const WHEEL_RADIUS := 0.335
 const DUCK_DEPTH := 0.62
 const UMBRELLA_LEAN := deg_to_rad(50.0)
 const UMBRELLA_CLOSED := 0.02
@@ -40,9 +40,9 @@ func _init(mover: ThrowRound.Mover, guarded: bool) -> void:
 	_last_x = mover.x
 	_wheels = find_children("Wheel_*", "", true, false)
 	if mover.kind == ThrowRound.MoverKind.CONVOY:
-		_add_strobes(self, 0.55, 1.62, 0.1)
+		_add_strobes(self, 0.55, 1.52, 0.1)
 	if mover.kind == ThrowRound.MoverKind.ESCORT:
-		_add_strobes(self, 0.2, 1.02, 0.62)
+		_add_strobes(self, 0.21, 1.06, 0.85)
 	if mover.kind != ThrowRound.MoverKind.TARGET:
 		return
 	_official = WavingOfficial.new(self)
@@ -56,7 +56,8 @@ func _init(mover: ThrowRound.Mover, guarded: bool) -> void:
 		# Local axes: +Z is the driving direction, and the far side is left or right of it.
 		rider.position = Vector3(OUTRIDER_LANE * mover.direction, 0.0, ahead)
 		add_child(rider)
-		_add_strobes(rider, 0.2, 1.02, 0.62)
+		_add_strobes(rider, 0.21, 1.06, 0.85)
+		_wheels.append_array(rider.find_children("Wheel_*", "", true, false))
 
 
 ## How bright the left (0) or right (1) light is, 0 to 1.

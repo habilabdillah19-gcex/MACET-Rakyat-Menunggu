@@ -20,7 +20,7 @@ Suara jalan dan sirene dihitung oleh `tools/audio/make_street_sound.py`, klakson
 
 Noda, retakan, kain, ubin pemandu, dan asap (`Wear`, `Cloth`, `Tactile`, `Smoke`) digambar oleh `blender/realistic/sources/make_wear.py` dan `make_cloth.py`.
 
-Sandal, sepatu bot, bakiak, pantofel, hak tinggi, mobil, bus, motor, kokpit, dan perlengkapan jalan dibuat khusus untuk game ini. Desainnya fiktif, tanpa merek dan lambang.
+Sandal, sepatu bot, bakiak, pantofel, hak tinggi, mobil, bus, motor, kokpit, dan perlengkapan jalan dibuat khusus untuk game ini. Bentuk dan ukuran kendaraan mengikuti kendaraan yang ada di jalan Jakarta (Honda PCX 160, Vario 160, Scoopy, dan HR-V; Yamaha NMAX 155; BMW K 1600 B; Toyota Alphard, Camry, Avanza, dan Vios), digambar sendiri dan disederhanakan, tanpa nama merek dan lambang. Nama dan mereknya milik pemegang masing-masing, yang tidak terkait dengan game ini.
 
 Gerbang dan stadion Senayan, jalan layang, patung Pancoran, dan halte Harmoni adalah bentuk sederhana buatan sendiri, bukan salinan model atau foto.
 
