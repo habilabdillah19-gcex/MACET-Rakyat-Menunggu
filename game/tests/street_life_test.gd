@@ -300,3 +300,26 @@ func test_no_shoe_stays_standing_on_its_toe() -> void:
 	equal(standing.size(), 0, "of 240 stand upright: %s" % [standing.slice(0, 5)])
 	check(awake < 6, "%d never lie still" % awake)
 	_close()
+
+
+class Phone:
+	extends Object
+	var backwards := 0
+	func getActivity() -> Phone: return self
+	func moveTaskToBack(_from_anywhere: bool) -> bool:
+		backwards += 1
+		return true
+
+
+## Closing down can hang inside Godot after a street was drawn, so on Android the game steps aside like with the home button.
+func test_back_in_the_menu_puts_the_game_aside_on_android() -> void:
+	await _play()
+	_game.session.pause()
+	_game.session.open_menu()
+	var phone := Phone.new()
+	Engine.register_singleton("AndroidRuntime", phone)
+	_game._go_back()
+	equal(phone.backwards, 1)
+	Engine.unregister_singleton("AndroidRuntime")
+	phone.free()
+	_close()

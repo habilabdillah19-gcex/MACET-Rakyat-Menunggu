@@ -176,7 +176,15 @@ func _go_back() -> void:
 		GameSession.Phase.JUNCTION_SELECT: session.open_menu()
 		GameSession.Phase.LEVEL_SELECT: session.open_junctions()
 		GameSession.Phase.READY, GameSession.Phase.RESULT: session.leave()
-		GameSession.Phase.MAIN_MENU: get_tree().quit()
+		GameSession.Phase.MAIN_MENU: _leave()
+
+
+## Closing down can hang inside Godot, so on Android the game only steps aside, as with the home button.
+func _leave() -> void:
+	if Engine.has_singleton("AndroidRuntime"):
+		Engine.get_singleton("AndroidRuntime").getActivity().moveTaskToBack(true)
+	else:
+		get_tree().quit()
 
 
 func _show_place(now: bool) -> void:

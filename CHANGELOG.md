@@ -31,6 +31,10 @@ Audit rendering, efek visual, dan suara. Setiap perbaikan punya tes sendiri di `
 - Sepatu tidak lagi berhenti berdiri di ujung kakinya. Ia rebah.
 - Setiap roda berputar sesuai ukurannya sendiri.
 
+**Lainnya**
+
+- Tombol kembali di menu Android memindahkan game ke latar belakang, seperti tombol home. Menutup Godot sepenuhnya kadang macet.
+
 ## 0.15.0 (belum dirilis)
 
 - **Sepatu benar-benar memantul.** Sepatu punya massa, daya pantul, dan gesekan sendiri per jenis. Ia mengenai bentuk bodi mobil yang sebenarnya, berputar, jatuh ke aspal, dan tergeletak sebentar. Mobil bergoyang di suspensinya dan catnya kena bekas sol. Goyangannya dilebihkan supaya terlihat.
