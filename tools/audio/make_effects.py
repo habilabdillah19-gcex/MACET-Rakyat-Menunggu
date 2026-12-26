@@ -152,13 +152,6 @@ def throwing():
 
 def landing():
     t = clock(.5)
-    # A car door: a dull thump, the dent, then the sheet rattles.
-    metal = ring(t, ((96, 1.5, .22), (187, 1.2, .3), (311, .8, .34), (523, .55, .3), (842, .4, .24), (1290, .28, .18), (2140, .15, .1)))
-    rattle = np.zeros(len(t))
-    for i, at in enumerate((.05, .083, .11, .13, .146)):
-        k = int(at * RATE)
-        rattle[k:] += slap(t[:len(t) - k], 1500, .03) * .75 ** i
-    save('hit', room(metal + 1.4 * unit(slap(t, 1100, .05)) + .4 * unit(rattle)), 2.2)
     # On the head: a hollow coconut, with a bend in it. Nobody is hurt.
     hollow = tone(620 + 190 * np.exp(-t * 26)) * np.exp(-t * 17) + .45 * tone(1240 + 300 * np.exp(-t * 26)) * np.exp(-t * 26)
     boing = tone(250 + 90 * t + 45 * np.sin(2 * np.pi * 11 * t)) * np.exp(-t * 8) * np.clip(t / .05, 0, 1) * .42
@@ -175,11 +168,6 @@ def landing():
     crackle = sweep(t, foil, np.full(len(t), 4300.), np.full(len(t), 2600.)) * np.clip(t / .01, 0, 1) * np.exp(-t * 6)
     drops = sum(np.append(np.zeros(int(a * RATE)), slap(t, c, .03))[:len(t)] * v for a, c, v in ((.24, 900, .5), (.33, 1300, .4), (.47, 1050, .3)))
     save('goods', room(unit(slap(t, 300, .09)) + .8 * unit(crackle) + drops, .3), 1.5)
-    t = clock(.42)
-    sole = slap(t, 850, .045) + .8 * unit(slap(t, 210, .08))
-    second = np.append(np.zeros(int(.15 * RATE)), slap(t, 1000, .035))[:len(t)] * .42
-    slide = sweep(t, noise(t), np.full(len(t), 2600.), np.full(len(t), 900.)) * np.clip((t - .16) / .03, 0, 1) * np.exp(-np.clip(t - .16, 0, 1) * 16)
-    save('road', room(unit(sole) + second + .13 * unit(slide), .35), 1.8)
 
 
 def people():
