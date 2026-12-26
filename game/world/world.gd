@@ -34,6 +34,8 @@ func _ready() -> void:
 		air.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 		air.tonemap_exposure = 1.3
 		air.adjustment_enabled = false
+		# Without grade and glow the clouds at the horizon would be darker than the hazy towers in front of them.
+		air.fog_sky_affect = 0.45
 
 
 ## Brings another junction. The old one stays until the new one is ready, so nothing stutters.

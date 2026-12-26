@@ -21,6 +21,7 @@ Audit rendering, efek visual, dan suara. Setiap perbaikan punya tes sendiri di `
 **Rendering**
 
 - Di ponsel tanpa Vulkan, asap dan debu hampir tidak terlihat dan kabut salah tempat, karena OpenGL menghitung kedalaman dengan cara lain.
+- Di ponsel tanpa Vulkan, awan di kaki langit lebih gelap daripada gedung berkabut di depannya.
 - Gambar pertama film lemparan terakhir tidak lagi buram.
 - Pelempar terlihat utuh di awal film. Dulu terpotong tepi layar.
 - Tulisan putih dan kuning di atas langit terang punya tepi gelap.
