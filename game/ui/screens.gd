@@ -49,6 +49,7 @@ func setup(session: GameSession) -> void:
 	%OpenCredits.pressed.connect(_open_page.bind("Kredit dan Lisensi", Pages.credits))
 	_bind_switch(%StreetSoundSwitch, &"street_sound")
 	_bind_switch(%HornSwitch, &"horn_sound")
+	_bind_switch(%EffectsSwitch, &"effects_sound")
 	_bind_switch(%StrobeSwitch, &"strobe")
 	_bind_switch(%MotionSwitch, &"reduced_motion")
 	for i in Quality.NAMES.size():
@@ -56,6 +57,11 @@ func setup(session: GameSession) -> void:
 		button.text = "%s\n%d FPS" % [Quality.NAMES[i], Quality.FPS[i]]
 		button.pressed.connect(_choose_quality.bind(i))
 	_mark_quality()
+	for i in AimLine.NAMES.size():
+		var button: Button = get_node("%%Aim%d" % i)
+		button.text = AimLine.NAMES[i]
+		button.pressed.connect(_choose_aim.bind(i))
+	_mark(&"Aim", AimLine.NAMES.size(), _session.progress.aim_look)
 	%ResultNext.pressed.connect(session.next_level)
 	%ResultRetry.pressed.connect(session.retry)
 	%ResultLevels.pressed.connect(session.open_level_select)
@@ -127,9 +133,19 @@ func _choose_quality(quality: int) -> void:
 
 
 func _mark_quality() -> void:
-	for i in Quality.NAMES.size():
-		var chosen := i == _session.progress.quality
-		(get_node("%%Quality%d" % i) as Button).theme_type_variation = &"ChosenCard" if chosen else &"Card"
+	_mark(&"Quality", Quality.NAMES.size(), _session.progress.quality)
+
+
+func _choose_aim(look: int) -> void:
+	_session.progress.aim_look = look
+	_mark(&"Aim", AimLine.NAMES.size(), look)
+	settings_changed.emit()
+
+
+## Shows which of a row of buttons is chosen.
+func _mark(row: StringName, count: int, chosen: int) -> void:
+	for i in count:
+		(get_node("%%%s%d" % [row, i]) as Button).theme_type_variation = &"ChosenCard" if i == chosen else &"Card"
 
 
 ## Measured speed on the pause screen. Debug builds only.

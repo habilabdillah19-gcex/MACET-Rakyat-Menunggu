@@ -19,6 +19,7 @@ var _frames := PackedFloat32Array()
 @onready var screens: Screens = %Screens
 @onready var _aim: AimLine = %AimLine
 @onready var _sound: StreetSound = $StreetSound
+@onready var effects: Effects = $Effects
 @onready var _horn: AudioStreamPlayer = $Horn
 
 
@@ -37,9 +38,15 @@ func _ready() -> void:
 	session.progress_changed.connect(_save)
 	session.horn_sounded.connect(_honk)
 	session.crowd_started.connect(_honk_together)
+	session.crowd_started.connect(effects.play.bind(&"cheer", 0.92))
 	session.crowd_scored.connect(world.round_view.show_crowd_hit)
+	session.crowd_scored.connect(effects.land_crowd)
+	session.target_escaped.connect(effects.play.bind(&"boo"))
 	session.throw_resolved.connect(func(result: ThrowRound.Result) -> void:
-		world.round_view.show_result(result, session.progress.reduced_motion))
+		world.round_view.show_result(result, session.progress.reduced_motion)
+		effects.land(result, session))
+	for button: BaseButton in find_children("*", "BaseButton", true, false):
+		button.pressed.connect(effects.play.bind(&"tap"))
 	_on_phase(session.phase)
 	step(0.0)  # so the first frame is already complete
 
@@ -75,6 +82,7 @@ func step(dt: float) -> void:
 		else:
 			view.show_aim(session.round, _aim)
 			hud.let_go = view.on_target
+	effects.tick(session, view.on_target, view.convoy_nearness)
 	if hud.visible:
 		hud.tick(dt, calm)
 
@@ -121,6 +129,10 @@ func _on_phase(phase: GameSession.Phase) -> void:
 		_aim.clear()
 	var in_round := phase in [GameSession.Phase.PLAYING, GameSession.Phase.PAUSED]
 	hud.visible = in_round and not session.in_story()
+	if phase == GameSession.Phase.PAUSED:
+		effects.silence()
+	elif phase == GameSession.Phase.RESULT:
+		effects.play(&"win" if session.result.passed or session.result.new_best else &"lose")
 	if phase == GameSession.Phase.PAUSED or phase == GameSession.Phase.RESULT:
 		_report_speed()
 	screens.show_phase(phase)
@@ -148,6 +160,8 @@ func _apply_settings() -> void:
 	world.apply_quality(session.progress.quality)
 	world.round_view.strobe = session.progress.strobe
 	_sound.enabled = session.progress.street_sound
+	effects.enabled = session.progress.effects_sound
+	_aim.look = session.progress.aim_look as AimLine.Look
 	_save()
 
 

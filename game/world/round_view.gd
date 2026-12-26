@@ -10,8 +10,13 @@ const NEAR_DISTANCE := 12.0
 const FAR_DISTANCE := 30.0
 const NEAR_LENS := 58.0
 const FAR_LENS := 44.0
-## The throw is drawn from the right hand and meets the aim line at the lane.
+## Metres right of the eye where the thrower's hand is, seen from outside.
 const HAND_OFFSET := 0.26
+## The shoe leaves the hand low and to the right, but the round throws from the eye. The drawing
+## joins the round's flight after this share of the way, long before anything can be hit.
+const JOINS := 0.8
+## It swings wide on the way, up to a seventh of this many metres, so the line is an open arch.
+const CURL := 2.3
 ## The shoe is drawn larger as it flies away, or it would be a dot at the lane.
 const FLIGHT_GROWTH := 1.9
 ## Metres that the crowd's shoes rise above a straight line.
@@ -25,10 +30,9 @@ const OUTSIDE_SHOE := 1.5
 const ARM_BACK := -2.6
 const ARM_FORWARD := -0.9
 const SWING_SECONDS := 0.55
-const PATH_POINTS := 40
-const PATH_START := 0.06
-const RING_POINTS := 40
-const RING_RADIUS := 0.42
+const PATH_POINTS := 64
+## More of the points near the hand, where the flight crosses the screen fastest.
+const PATH_BEND := 1.6
 
 ## Metres between the camera and the target's lane.
 var distance := NEAR_DISTANCE
@@ -47,6 +51,7 @@ var _crowd: Dictionary[ThrowRound.CrowdShoe, Node3D] = {}
 var _held: Array[Node3D] = []
 var _held_rest: Array[Vector3] = []
 var _flying: Array[Node3D] = []
+var _holding := 0
 var _target_x := 0.0
 var _speed := 0.0
 var _clock := 0.0
@@ -142,7 +147,7 @@ func draw(round: ThrowRound, level: LevelDefinition, dt: float, reduced_motion: 
 		_flying[i].visible = round.flying and i == round.shoe.kind
 	if round.flying:
 		var shoe := _flying[round.shoe.kind]
-		shoe.position = to_world(_hand_x(round.shoe_z), round.shoe_y, round.shoe_z)
+		shoe.position = _drawn(round.shoe_z, round.shoe_y)
 		_flight = round.shoe_z / distance
 		shoe.scale = Vector3.ONE * OUTSIDE_SHOE if outside else Vector3.ONE * lerpf(1.0, FLIGHT_GROWTH, clampf(2.0 * round.shoe_z / distance, 0.0, 1.0))
 		shoe.rotation.x -= 2.0 * TAU * dt
@@ -160,16 +165,18 @@ func show_aim(round: ThrowRound, line: AimLine) -> void:
 		on_target = round.will_hit()
 	var path := PackedVector3Array()
 	for i in PATH_POINTS:
-		# Starts a little ahead of the eye so the line does not fill the screen.
-		var p := ThrowPhysics.position(power, end.time * lerpf(PATH_START, 1.0, i / (PATH_POINTS - 1.0)))
-		path.append(to_world(_hand_x(p.x), p.y, p.x))
-	# The ring stands upright on the car and lies flat on the road.
-	var up := Vector3.UP if end.on_target else Vector3.FORWARD
-	var ring := PackedVector3Array()
-	for i in RING_POINTS + 1:
-		var angle := TAU * i / RING_POINTS
-		ring.append(path[-1] + (Vector3.RIGHT * cos(angle) + up * sin(angle)) * RING_RADIUS)
-	line.show_path(camera, path, ring, on_target, _clock)
+		var p := ThrowPhysics.position(power, end.time * pow(i / (PATH_POINTS - 1.0), PATH_BEND))
+		path.append(_drawn(p.x, p.y))
+	line.show_path(camera, path, Vector3.UP if end.on_target else Vector3.FORWARD, on_target, _clock)
+
+
+## The shoe in our own hand, before the arm pulls back.
+func hand() -> Vector3:
+	return _cockpit.global_transform * _held_rest[_holding]
+
+
+func flying_shoe() -> Node3D:
+	return _flying[_holding]
 
 
 ## A shoe of the crowd lands on the official's car.
@@ -179,7 +186,7 @@ func show_crowd_hit() -> void:
 
 
 func show_result(result: ThrowRound.Result, reduced_motion: bool) -> void:
-	_impact.position = to_world(_hand_x(result.z), maxf(0.1, result.y), result.z)
+	_impact.position = _drawn(result.z, maxf(0.1, result.y))
 	_impact.restart()
 	if result.success() and not reduced_motion:
 		_shake = 1.0
@@ -198,8 +205,11 @@ func _film(dt: float) -> void:
 	camera.look_at_from_position(place + Vector3(sin(_clock * 71.0), sin(_clock * 53.0), 0.0) * 0.05 * _shake, look)
 
 
-func _hand_x(z: float) -> float:
-	return HAND_OFFSET * maxf(0.0, 1.0 - z / distance)
+## Where the shoe is drawn when the round has it at this distance and height.
+func _drawn(z: float, y: float) -> Vector3:
+	var from := Vector3(HAND_OFFSET, 0.0, 0.0) if outside else hand() - to_world(0.0, ThrowPhysics.HAND_HEIGHT, 0.0)
+	var share := clampf(z / (distance * JOINS), 0.0, 1.0)
+	return to_world(0.0, y, z) + (from + Vector3.RIGHT * CURL * share) * pow(1.0 - share, 2.0)
 
 
 ## Critically damped spring, exact for any frame time.
@@ -228,6 +238,7 @@ func _draw_hand(round: ThrowRound) -> void:
 	if round.flying:
 		pull = Vector3(0.0, 0.04, -0.12)
 	_arm.position = pull
+	_holding = round.shoe.kind
 	for i in _held.size():
 		_held[i].visible = i == round.shoe.kind and not round.flying and round.shoes_left > 0
 		_held[i].position = _held_rest[i] + pull

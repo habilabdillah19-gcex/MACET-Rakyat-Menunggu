@@ -1,6 +1,6 @@
 # Nimpuk-Nimpuk
 
-Game arcade satire 3D untuk Android, portrait, satu pemain, offline. Pemain adalah pengendara motor yang tertahan di simpang Jakarta, sementara mobil pejabat fiktif melintas. Tahan tombol **Lempar** untuk mengisi tenaga, lepas saat garis lemparan berubah dari merah ke hijau, dan sepatu terbang ke mobil itu. Lemparan terakhir ditonton dari luar dengan gerak lambat. Tombol **Klakson** membuat rombongan mengerem sebentar.
+Game arcade satire 3D untuk Android, portrait, satu pemain, offline. Pemain adalah pengendara motor yang tertahan di simpang Jakarta, sementara mobil pejabat fiktif melintas. Tahan tombol **Lempar** untuk mengisi tenaga, lepas saat garis lemparan berganti warna, dan sepatu terbang ke mobil itu. Lemparan terakhir ditonton dari luar dengan gerak lambat. Tombol **Klakson** membuat rombongan mengerem sebentar.
 
 Ada lima simpang yang bisa dipilih sejak awal, masing-masing 20 level:
 

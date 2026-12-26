@@ -21,7 +21,7 @@
   {
    "id": 2,
    "rowLabel": "Barisan depan",
-   "newThreat": "Garis merah: tahan. Hijau: lepas sekarang!",
+   "newThreat": "Tahan. Garis berganti warna: lepas sekarang!",
    "playsStory": false,
    "distance": 12.95,
    "speed": 3.72,

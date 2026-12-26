@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.12.0 (belum dirilis)
+
+- **15 efek suara**: tarikan tangan yang makin tinggi, tanda saat waktunya lepas, desir sepatu, benturan di mobil, helm, payung, dan aspal, sorak dan "huu" warga, rombongan yang melintas, gerak lambat, menang, kalah, dan tombol. Tiap sepatu punya nada sendiri. Klakson tetap paling keras. Sakelar **Efek suara** ada di Pengaturan.
+- **Tombol klakson hanya ikon.**
+- **Garis lemparan baru.** Garis dimulai dari sepatu di tangan, membentuk lengkung terbuka, dan menipis ke mobil. Ada tiga bentuk di Pengaturan: Pita (krem ke emas), Titik (putih ke toska), Panah (oranye ke hijau limau). Warna berganti dan tanda di ujung mengunci hanya saat lepas sekarang pasti kena, sama seperti sebelumnya. Sepatu terbang persis mengikuti garis itu.
+
 ## 0.11.0 (belum dirilis)
 
 Tampilan lebih realistis, aturan main tidak berubah:

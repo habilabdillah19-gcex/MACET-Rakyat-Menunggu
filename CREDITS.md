@@ -16,7 +16,7 @@ Semua aset pihak ketiga di repo ini boleh dipakai dalam game komersial. Dua sumb
 
 Engine: [Godot](https://godotengine.org), © 2014-sekarang para kontributor Godot, [lisensi MIT](https://godotengine.org/license).
 
-Suara jalan dan sirene dihitung oleh `tools/audio/make_street_sound.py`, klakson oleh `tools/audio/make_horn.py`, tanpa rekaman.
+Suara jalan dan sirene dihitung oleh `tools/audio/make_street_sound.py`, klakson oleh `tools/audio/make_horn.py`, efek suara oleh `tools/audio/make_effects.py`, tanpa rekaman.
 
 Noda, retakan, kain, ubin pemandu, dan asap (`Wear`, `Cloth`, `Tactile`, `Smoke`) digambar oleh `blender/realistic/sources/make_wear.py` dan `make_cloth.py`.
 

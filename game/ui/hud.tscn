@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://ui/fit_label.gd" id="4_spcu4"]
 [ext_resource type="Texture2D" path="res://ui/junctions/thamrin_map.png" id="5_ff8ar"]
 [ext_resource type="Script" path="res://ui/hold_button.gd" id="6_m0eg6"]
+[ext_resource type="Script" path="res://ui/horn_icon.gd" id="7_hornic"]
 
 [sub_resource type="Gradient" id="Gradient_1v5rv"]
 offsets = PackedFloat32Array(0, 0.55, 1)
@@ -480,19 +481,14 @@ pivot_offset = Vector2(70, 70)
 mouse_filter = 2
 theme_type_variation = &"Ring"
 
-[node name="HornText" type="Label" parent="Bottom/Horn" unique_id=776007500]
-unique_name_in_owner = true
+[node name="Icon" type="Control" parent="Bottom/Horn"]
 layout_mode = 0
-offset_left = 8.0
-offset_top = 45.0
-offset_right = 132.0
-offset_bottom = 95.0
-theme_override_font_sizes/font_size = 26
-theme_override_colors/font_color = Color(0.16470589, 0.0627451, 0.1254902, 1)
-text = "Klakson"
-horizontal_alignment = 1
-vertical_alignment = 1
-script = ExtResource("4_spcu4")
+offset_left = 14.0
+offset_top = 14.0
+offset_right = 126.0
+offset_bottom = 126.0
+mouse_filter = 2
+script = ExtResource("7_hornic")
 
 [node name="Answer" type="Control" parent="Bottom" unique_id=1253041649]
 unique_name_in_owner = true

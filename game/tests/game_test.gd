@@ -287,7 +287,6 @@ func test_angry_crowd_throws_with_the_horn_button() -> void:
 	round.anger = 1.0
 	_until(round.crowd_ready, "the official comes")
 	_game.step(FRAME)
-	equal((_game.hud.get_node("%HornText") as Label).text, "Klakson", "the button never says anything else")
 	_touch(_game.hud.horn_button, true, 0)
 	_touch(_game.hud.horn_button, false, 0)
 	var most := 0
@@ -400,32 +399,185 @@ func _button_above(node: Node) -> bool:
 	return node != null
 
 
-func test_horn_button_says_only_klakson() -> void:
+func test_horn_button_is_an_icon_without_words() -> void:
 	await _open()
-	var words := _game.hud.horn_button.find_children("*", "Label", true, false)
-	equal(words.size(), 1)
-	equal((words[0] as Label).text, "Klakson")
+	var button := _game.hud.horn_button
+	equal(button.find_children("*", "Label", true, false).size(), 0, "no words")
+	var icons := button.find_children("*", "HornIcon", true, false)
+	equal(icons.size(), 1)
+	near((icons[0] as Control).get_global_rect().get_center().distance_to(button.get_global_rect().get_center()), 0.0, 8.0, "in the middle")
 	_close()
 
 
-func test_aim_line_turns_from_red_to_green_when_it_is_time_to_let_go() -> void:
+func test_aim_line_changes_colour_when_it_is_time_to_let_go() -> void:
+	for look: int in AimLine.NAMES.size():
+		await _open(2)
+		(_screen("Aim%d" % look) as Button).pressed.emit()
+		_game.session.start_level(2)
+		_game.session.begin()
+		var line: AimLine = _game.get_node("%AimLine")
+		equal(line.look, look as AimLine.Look, "chosen in the settings")
+		_until(func() -> bool: return not _game.session.round.movers.is_empty(), "the convoy")
+		_touch(_game.hud.throw_button, true)
+		_game.step(FRAME)
+		var early := line.color()
+		equal((_game.hud.get_node("%ThrowText") as Label).text, "Tahan")
+		_until(_game.session.round.will_hit, "the moment to let go")
+		check(_apart(early, line.color()) > 0.5, "%s: %s is too much like %s" % [AimLine.NAMES[look], early, line.color()])
+		check((_game.effects.player(&"ready") as AudioStreamPlayer).playing, "and it can be heard")
+		_touch(_game.hud.throw_button, false)
+		_until(func() -> bool: return not _game.session.round.flying, "the shoe lands")
+		equal(_game.session.round.hits, 1, "the colour keeps its promise")
+		_close()
+
+
+func _apart(a: Color, b: Color) -> float:
+	return Vector3(a.r, a.g, a.b).distance_to(Vector3(b.r, b.g, b.b))
+
+
+## It used to begin in the middle of the sky, far from the shoe.
+func test_aim_line_runs_from_the_shoe_in_the_hand_to_the_landing_place() -> void:
 	await _open(2)
 	_game.session.start_level(2)
 	_game.session.begin()
-	check(AimLine.OFF_TARGET.r > 0.8 and AimLine.OFF_TARGET.g < 0.3, "red")
-	check(AimLine.ON_TARGET.g > 0.7 and AimLine.ON_TARGET.r < 0.3, "green")
 	var line: AimLine = _game.get_node("%AimLine")
-	_until(func() -> bool: return not _game.session.round.movers.is_empty(), "the convoy")
+	var view := _game.world.round_view
+	var round := _game.session.round
+	_until(func() -> bool: return not round.movers.is_empty(), "the convoy")
+	_touch(_game.hud.throw_button, true)
+	_until(round.will_hit, "the moment to let go")
+	var points := line.points()
+	var hand := view.camera.to_screen(view.hand())
+	check(points[0].distance_to(hand) < 60.0, "starts at %s, the shoe is at %s" % [points[0], hand])
+	var highest := points[0]
+	for p in points:
+		highest = p if p.y < highest.y else highest
+	check(highest.y < points[0].y - 200.0 and highest.y < points[-1].y - 100.0, "an arch that comes down again")
+	check(highest.y > 420.0, "stays below the numbers: %s" % highest)
+	check(highest.x > points[-1].x + 60.0, "an open arch, not a hairpin: %s" % highest)
+	for i in points.size() - 1:
+		check(points[i].x < 790.0, "stays left of the power meter")
+		check(points[i].y > highest.y + 60.0 or points[i + 1].x <= points[i].x + 1.0, "crosses the top once, to the left")
+	# The shoe flies along the line that was drawn.
+	_touch(_game.hud.throw_button, false)
+	while round.flying:
+		_game.step(FRAME)
+		if not round.flying:
+			break
+		var at := view.camera.to_screen(view.flying_shoe().global_position)
+		var off := INF
+		for i in line.points().size() - 1:
+			off = minf(off, at.distance_to(Geometry2D.get_closest_point_to_segment(at, line.points()[i], line.points()[i + 1])))
+		# The line ends on the car's roof. The car may arrive a moment later and be hit lower down.
+		check(off < 12.0 or at.y > line.points()[-1].y, "%.0f pixels beside the line at %s" % [off, at])
+	_close()
+
+
+func test_every_outcome_has_its_own_sound() -> void:
+	await _open(2)
+	_game.session.start_level(2)
+	_game.session.begin()
+	var expected := {
+		ThrowRound.Outcome.HIT: [&"hit", &"cheer"], ThrowRound.Outcome.BULLSEYE: [&"bonk", &"cheer"],
+		ThrowRound.Outcome.GUARDED: [&"helmet", &"boo"], ThrowRound.Outcome.ESCORT_CAR: [&"hit", &"boo"],
+		ThrowRound.Outcome.BLOCKED: [&"umbrella", &"boo"], ThrowRound.Outcome.TOO_SHORT: [&"road", &"boo"],
+		ThrowRound.Outcome.TOO_FAR: [&"road", &"boo"], ThrowRound.Outcome.TOO_EARLY: [&"road", &"boo"],
+		ThrowRound.Outcome.TOO_LATE: [&"road", &"boo"]}
+	equal(expected.size(), ThrowRound.Outcome.size())
+	for outcome: ThrowRound.Outcome in expected:
+		_game.effects.silence()
+		var result := ThrowRound.Result.new()
+		result.outcome = outcome
+		_game.session.throw_resolved.emit(result)
+		equal(_game.effects.heard(), expected[outcome], ThrowRound.Outcome.find_key(outcome))
+	_close()
+
+
+func test_a_throw_is_heard_from_the_pull_to_the_result() -> void:
+	await _open(2)
+	_game.session.start_level(2)
+	_game.session.begin()
+	var effects := _game.effects
+	var round := _game.session.round
+	_until(func() -> bool: return not round.movers.is_empty(), "the convoy")
 	_touch(_game.hud.throw_button, true)
 	_game.step(FRAME)
-	equal(line.color(), AimLine.OFF_TARGET, "too early")
-	equal((_game.hud.get_node("%ThrowText") as Label).text, "Tahan")
-	_until(_game.session.round.will_hit, "the moment to let go")
-	equal(line.color(), AimLine.ON_TARGET)
+	check(effects.player(&"stretch").playing, "the arm pulls back")
+	var low := effects.player(&"stretch").pitch_scale
+	for i in 20:
+		_game.step(FRAME)
+	check(effects.player(&"stretch").pitch_scale > low, "higher with more power")
+	_game.session.pause()
+	check(not effects.player(&"stretch").playing, "silent in a pause")
 	_touch(_game.hud.throw_button, false)
-	_until(func() -> bool: return not _game.session.round.flying, "the shoe lands")
-	equal(_game.session.round.hits, 1, "green keeps its promise")
+	_game.session.resume()
+	_throw_at_target()
+	_game.step(FRAME)
+	check(not effects.player(&"stretch").playing and effects.player(&"throw").playing, "it leaves the hand")
+	round.shoes_left = 1
+	_until(round.can_charge, "the next shoe")
+	effects.silence()
+	_throw_at_target()
+	_game.step(FRAME)
+	check(effects.player(&"slow").playing and not effects.player(&"throw").playing, "the last one in slow motion")
+	_until(func() -> bool: return _game.session.phase == GameSession.Phase.RESULT, "the end")
+	check(effects.player(&"win" if _game.session.result.passed else &"lose").playing, "the verdict")
 	_close()
+
+
+func test_convoy_that_drives_by_is_heard_once() -> void:
+	await _open(2)
+	_game.session.start_level(2)
+	_game.session.begin()
+	_until(func() -> bool: return _game.world.round_view.convoy_nearness > 0.9, "in front")
+	check(_game.effects.player(&"pass").playing)
+	_game.effects.silence()
+	for i in 20:
+		_game.step(FRAME)
+	check(not _game.effects.player(&"pass").playing, "not again for the same car")
+	_close()
+
+
+func test_effects_can_be_switched_off() -> void:
+	await _open(2)
+	(_screen("MenuPlay") as Button).pressed.emit()
+	check(_game.effects.player(&"tap").playing, "buttons click")
+	_game.effects.silence()
+	(_screen("EffectsSwitch") as SwitchRow).button_pressed = false
+	_game.effects.silence()
+	_game.session.finish_story()
+	_game.session.begin()
+	_throw_at_target()
+	_until(func() -> bool: return not _game.session.round.flying, "the shoe lands")
+	equal(_game.effects.heard(), [] as Array[StringName])
+	_close()
+
+
+func test_no_effect_is_louder_than_the_horn() -> void:
+	await _open()
+	var horn := _loudest_moment((_game.get_node("Horn") as AudioStreamPlayer))
+	for name in Effects.VOLUMES:
+		var own := _loudest_moment(_game.effects.player(name))
+		check(own > 0.004 and own < horn * 0.75, "%s %.3f, horn %.3f" % [name, own, horn])
+	_close()
+
+
+## Loudness of the loudest tenth of a second, as it leaves the player.
+func _loudest_moment(player: AudioStreamPlayer) -> float:
+	var wave := player.stream as AudioStreamWAV
+	equal(wave.format, AudioStreamWAV.FORMAT_16_BITS, "not compressed")
+	var window := wave.mix_rate / 10
+	var most := 0.0
+	var total := 0.0
+	var count := 0
+	for i in wave.data.size() / 2:
+		total += pow(wave.data.decode_s16(i * 2) / 32768.0, 2.0)
+		count += 1
+		if count == window:
+			most = maxf(most, total / window)
+			total = 0.0
+			count = 0
+	return sqrt(maxf(most, total / window)) * player.volume_linear
 
 
 func test_horn_is_loud_and_the_street_makes_room_for_it() -> void:
