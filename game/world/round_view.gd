@@ -21,12 +21,11 @@ const CURL := 2.3
 const FLIGHT_GROWTH := 1.9
 ## Metres that the crowd's shoes rise above a straight line.
 const CROWD_ARC := 3.2
-## The camera of the last throw: metres right of the thrower, up and behind them, and where it ends.
-const OUTSIDE_START := Vector3(1.35, 2.4, 4.3)
-const OUTSIDE_END := Vector3(3.4, 1.9, 6.4)
-const OUTSIDE_RISE := 1.6
-const OUTSIDE_LENS := 54.0
 const OUTSIDE_SHOE := 1.5
+## Turns of a flying shoe, radians per second.
+const SPIN := Vector3(-2.0 * TAU, 0.0, 0.0)
+const SOFT := Vector3(0.0, 0.35, 0.94)
+const SMEAR_FRAME := 1.0 / 60.0
 const ARM_BACK := -2.6
 const ARM_FORWARD := -0.9
 const SWING_SECONDS := 0.55
@@ -43,6 +42,11 @@ var strobe := true
 var on_target := false
 ## Watches the throw from beside the thrower instead of through their eyes.
 var outside := false
+## The camera work of the last throw, while outside is true.
+var film: ThrowFilm
+## Blur of lens and movement in the film. Off for slow phones.
+var lens_effects := true
+var loose := LooseShoes.new()
 ## 0 when the official is out of sight, 1 when the car is right in front.
 var convoy_nearness := 0.0
 
@@ -56,22 +60,27 @@ var _target_x := 0.0
 var _speed := 0.0
 var _clock := 0.0
 var _shake := 0.0
-## How far the outside camera travelled with the shoe, 0 to 1.
-var _followed := 0.0
+## How much of the way the shoe has flown.
 var _flight := 0.0
 var _thrown_for := 0.0
 var _hawkers := Hawkers.new()
+var _seen_before := Projection.IDENTITY
 
 @onready var camera: StreetCamera = $Camera
 @onready var _cockpit: Node3D = $Cockpit
 @onready var thrower: Node3D = $Thrower
 @onready var _thrower_arm: Node3D = $Thrower.find_child("ThrowArm")
 @onready var _arm: Node3D = $Cockpit.find_child("ThrowArm")
+@onready var _smear: MeshInstance3D = $Smear
 @onready var _impact: CPUParticles3D = $Impact
 
 
 func _ready() -> void:
 	add_child(_hawkers)
+	add_child(loose)
+	loose.knocked.connect(_puff)
+	for kind: ThrowRound.MoverKind in Vehicle.HARD_PARTS:
+		Vehicle.shape(kind)  # takes a moment, so not during the first throw
 	for shoe in ShoeType.all:
 		var held: Node3D = _cockpit.find_child("Held_" + shoe.model)
 		_held.append(held)
@@ -105,7 +114,13 @@ func clear_round() -> void:
 	for thrown in _crowd:
 		_crowd[thrown].queue_free()
 	_crowd.clear()
+	loose.clear()
+	film = null
 	convoy_nearness = 0.0
+
+
+func vehicles() -> Array[Vehicle]:
+	return _vehicles.values()
 
 
 func vehicle_count() -> int:
@@ -133,8 +148,11 @@ func tick(dt: float, reduced_motion: bool) -> void:
 	if outside:
 		_film(dt)
 		return
+	if film != null:
+		film = null
+		camera.attributes = null
+		_smear.hide()
 	_flight = 0.0
-	_followed = 0.0
 	_thrown_for = 0.0
 	if not reduced_motion:
 		_cockpit.position.y += sin(_clock * 38.0) * 0.0012  # the engine idles
@@ -144,15 +162,17 @@ func draw(round: ThrowRound, level: LevelDefinition, dt: float, reduced_motion: 
 	_draw_vehicles(round, level, dt, reduced_motion)
 	_draw_hand(round)
 	_draw_crowd(round, dt)
+	loose.tick(dt, vehicles())
 	_hawkers.follow(round.hawkers, reduced_motion)
 	for i in _flying.size():
 		_flying[i].visible = round.flying and i == round.shoe.kind
 	if round.flying:
 		var shoe := _flying[round.shoe.kind]
-		shoe.position = _drawn(round.shoe_z, round.shoe_y)
+		var at := round.shoe_now()
+		shoe.position = _drawn(at.x, at.y)
 		_flight = round.shoe_z / distance
 		shoe.scale = Vector3.ONE * OUTSIDE_SHOE if outside else Vector3.ONE * lerpf(1.0, FLIGHT_GROWTH, clampf(2.0 * round.shoe_z / distance, 0.0, 1.0))
-		shoe.rotation.x -= 2.0 * TAU * dt
+		shoe.rotation += SPIN * dt
 
 
 ## The whole flight from the hand to the point where it ends, or nothing when no throw is planned.
@@ -183,28 +203,86 @@ func flying_shoe() -> Node3D:
 
 ## A shoe of the crowd lands on the official's car.
 func show_crowd_hit() -> void:
-	_impact.position = to_world(_target_x, ThrowRound.CAR_HEIGHT, distance)
-	_impact.restart()
+	_burst(to_world(_target_x, ThrowRound.CAR_HEIGHT, distance))
 
 
 func show_result(result: ThrowRound.Result, reduced_motion: bool) -> void:
-	_impact.position = _drawn(result.z, maxf(0.1, result.y))
-	_impact.restart()
+	_burst(_drawn(result.z, maxf(0.1, result.y)))
+	_let_go(result)
 	if result.success() and not reduced_motion:
 		_shake = 1.0
 
 
-## Starts behind the thrower's shoulder and rises over the queue after the shoe, down to the car.
+## From here on the shoe obeys mechanics instead of the rules.
+func _let_go(result: ThrowRound.Result) -> void:
+	var type := ShoeType.all[_holding]
+	var flown := flying_shoe()
+	var model := _shoe_model(type)
+	model.quaternion = flown.quaternion
+	model.scale = flown.scale
+	var place := to_world(0.0, result.y, result.z)
+	var soft := Vector3.ZERO
+	match result.outcome:
+		ThrowRound.Outcome.HIT: place = _contact(ThrowRound.MoverKind.TARGET, result)
+		ThrowRound.Outcome.ESCORT_CAR: place = _contact(ThrowRound.MoverKind.CONVOY, result)
+		ThrowRound.Outcome.BULLSEYE, ThrowRound.Outcome.GUARDED, ThrowRound.Outcome.BLOCKED, ThrowRound.Outcome.HAWKER: soft = SOFT.normalized()
+	loose.add(type, model, _drawn(result.z, result.y), place, Vector3(0.0, result.velocity.y, -result.velocity.x), SPIN, soft)
+
+
+## Where the shoe really touches the bodywork that the rules say it hit.
+func _contact(kind: ThrowRound.MoverKind, result: ThrowRound.Result) -> Vector3:
+	var ahead := 0.0
+	var nearest := INF
+	for vehicle in vehicles():
+		if vehicle.kind == kind and absf(vehicle.position.x) < nearest:
+			nearest = absf(vehicle.position.x)
+			ahead = -vehicle.position.x * vehicle.direction
+	var spot := ThrowRound.contact(kind, ahead, result.y, result.z - distance)
+	return Vector3(0.0, spot.x, -spot.y)
+
+
+func _burst(place: Vector3) -> void:
+	_impact.position = place
+	_impact.restart()
+
+
+## Dust where a shoe knocks again, on paint or asphalt.
+func _puff(speed: float, place: Vector3, on_car: bool) -> void:
+	if speed > 2.5 and not (on_car and _impact.emitting):
+		_burst(place)
+
+
+## The camera of the last throw. The picture stays with the shoe until it lies on the road.
 func _film(dt: float) -> void:
-	_thrown_for += dt
-	_followed = maxf(_followed, smoothstep(0.05, 1.0, _flight))
+	if film == null:
+		film = ThrowFilm.new(-1.0 if _target_side() < 0 else 1.0)
+	_thrown_for += dt * film.pace()
 	thrower.position = Vector3(0.0, 0.0, distance)
-	_thrower_arm.rotation.x = lerpf(ARM_BACK, ARM_FORWARD, smoothstep(0.0, SWING_SECONDS, _thrown_for))
-	var from := Vector3(OUTSIDE_START.x, OUTSIDE_START.y, distance + OUTSIDE_START.z)
-	var place := from.lerp(OUTSIDE_END, _followed) + Vector3.UP * OUTSIDE_RISE * sin(PI * _followed)
-	var look := Vector3(-0.35, 1.55, distance - 5.0).lerp(Vector3(0.0, 1.3, 0.0), _followed)
-	camera.lens = OUTSIDE_LENS
-	camera.look_at_from_position(place + Vector3(sin(_clock * 71.0), sin(_clock * 53.0), 0.0) * 0.05 * _shake, look)
+	_thrower_arm.rotation.x = lerpf(ARM_BACK, ARM_FORWARD, smoothstep(0.0, SWING_SECONDS * 0.4, _thrown_for))
+	var flying := flying_shoe().visible
+	var shoe := flying_shoe() if flying or loose.latest() == null else loose.latest()
+	var shot := film.shot
+	film.tick(dt, _flight, flying, shoe.position, thrower.position)
+	camera.lens = film.lens
+	camera.look_at_from_position(film.place + Vector3(sin(_clock * 71.0), sin(_clock * 53.0), 0.0) * 0.02 * _shake, film.look)
+	camera.attributes = film.lens_blur if lens_effects else null
+	var seen := camera.get_camera_projection() * Projection(camera.global_transform.affine_inverse())
+	_smear.visible = lens_effects and dt > 0.0 and shot == film.shot
+	if _smear.visible:
+		var material: ShaderMaterial = _smear.mesh.surface_get_material(0)
+		material.set_shader_parameter(&"now", seen)
+		material.set_shader_parameter(&"before", _seen_before)
+		# The film runs slower than life, but its blur is that of a fast camera.
+		material.set_shader_parameter(&"strength", film.smear() * SMEAR_FRAME / dt * 1.4)
+	_seen_before = seen
+
+
+## The side the official's car comes from: the camera looks at its face.
+func _target_side() -> int:
+	for vehicle in vehicles():
+		if vehicle.kind == ThrowRound.MoverKind.TARGET:
+			return vehicle.direction
+	return 1
 
 
 ## Where the shoe is drawn when the round has it at this distance and height.
@@ -278,7 +356,7 @@ func _draw_vehicles(round: ThrowRound, level: LevelDefinition, dt: float, reduce
 			# The first levels have just the one car.
 			_vehicles[mover.id] = Vehicle.new(mover, level.convoy + level.escorts > 0)
 			add_child(_vehicles[mover.id])
-		_vehicles[mover.id].follow(mover, to_world(mover.x, 0.0, mover.z), _clock, dt, reduced_motion, strobe)
+		_vehicles[mover.id].follow(mover, to_world(mover.x + mover.speed * round.since_step(), 0.0, mover.z), _clock, dt, reduced_motion, strobe)
 		if mover.kind == ThrowRound.MoverKind.TARGET:
 			_target_x = mover.x
 			convoy_nearness = 1.0 - clampf(absf(mover.x) / round.edge(), 0.0, 1.0)

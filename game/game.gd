@@ -2,9 +2,8 @@ class_name Game
 extends Node
 ## Entry point. Connects the rules (GameSession) to the street, the interface, sound and the save.
 
-## Speed of time during the last throw, while the shoe flies and after it landed.
-const FLIGHT_SPEED := 0.3
-const LANDED_SPEED := 0.55
+## Speed of time in the film of the last throw after a tap.
+const HURRY_SPEED := 2.0
 
 ## Tests point this at another file, so they never touch a real save.
 static var save_file := SaveStore.FILE
@@ -12,6 +11,7 @@ static var save_file := SaveStore.FILE
 var session: GameSession
 
 var _store: SaveStore
+var _hurry := false
 var _frames := PackedFloat32Array()
 
 @onready var world: World = $World
@@ -45,6 +45,7 @@ func _ready() -> void:
 	session.throw_resolved.connect(func(result: ThrowRound.Result) -> void:
 		world.round_view.show_result(result, session.progress.reduced_motion)
 		effects.land(result, session))
+	world.round_view.loose.knocked.connect(effects.knock)
 	for button: BaseButton in find_children("*", "BaseButton", true, false):
 		button.pressed.connect(effects.play.bind(&"tap"))
 	_on_phase(session.phase)
@@ -67,8 +68,10 @@ func step(dt: float) -> void:
 	if session.phase == GameSession.Phase.STORY:
 		world.story.tick(dt)
 	world.tick()
-	# The last throw is watched from outside, slower than life.
-	var slow := dt * (1.0 if calm or not session.round.showing_last_throw() else FLIGHT_SPEED if session.round.flying else LANDED_SPEED)
+	# The last throw is a film, slower than life. A tap winds it on.
+	var filming := session.round.showing_last_throw() and not calm
+	_hurry = _hurry and filming
+	var slow := dt * (HURRY_SPEED if _hurry else ThrowFilm.PACE[0] if filming and view.film == null else view.film.pace() if filming else 1.0)
 	session.tick(slow)
 	if session.in_story():
 		return
@@ -94,6 +97,11 @@ func _notification(what: int) -> void:
 		_go_back()
 	elif what == NOTIFICATION_APPLICATION_PAUSED:
 		session.pause()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch and event.pressed and world.round_view.film != null:
+		_hurry = true
 
 
 func _unhandled_key_input(event: InputEvent) -> void:

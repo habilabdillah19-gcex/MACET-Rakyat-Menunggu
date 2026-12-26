@@ -711,6 +711,59 @@ func test_last_throw_is_shown_from_outside_in_slow_motion() -> void:
 	_close()
 
 
+## After a hit the shoe stays in the picture: it springs back, falls and lies on the road.
+func test_a_shoe_that_hits_the_car_bounces_and_lies_on_the_road() -> void:
+	await _open(2)
+	_game.session.start_level(2)
+	_game.session.begin()
+	var view := _game.world.round_view
+	var car := [false]
+	view.loose.knocked.connect(func(_speed: float, _place: Vector3, on_car: bool) -> void: car[0] = car[0] or on_car)
+	_throw_at_target()
+	_until(func() -> bool: return not _game.session.round.flying, "the landing")
+	equal(view.loose.count(), 1, "the thrown shoe is still there")
+	var leaned := 0.0
+	for i in 200:
+		_game.step(FRAME)
+		for vehicle: Vehicle in view.vehicles():
+			leaned = maxf(leaned, absf(vehicle.springs.roll))
+	check(car[0], "it touched the car")
+	check(leaned > 0.002, "the car rocks")
+	check(view.loose.lying() == 1, "it lies still")
+	for i in 60 * 8:
+		_game.step(FRAME)
+	equal(view.loose.count(), 0, "cleared away")
+	_close()
+
+
+func test_the_last_throw_is_a_film_of_three_shots() -> void:
+	await _open(2)
+	_game.session.progress.quality = 2
+	_game.session.start_level(2)
+	_game.session.begin()
+	var view := _game.world.round_view
+	_game.session.round.shoes_left = 1
+	_throw_at_target()
+	var shots: Array[int] = []
+	var slowest := 1.0
+	var last := Vector3.ZERO
+	while _game.session.phase == GameSession.Phase.PLAYING:
+		_game.step(FRAME)
+		if not view.outside:
+			break
+		if view.film.shot not in shots:
+			shots.append(view.film.shot)
+		elif view.film.shot == shots[-1]:
+			check(view.camera.position.distance_to(last) < 1.2, "a jump within shot %d" % view.film.shot)
+		last = view.camera.position
+		check(last.y > 0.25, "the camera is above the road")
+		slowest = minf(slowest, view.film.pace())
+	equal(shots, [0, 1, 2] as Array[int])
+	check(slowest < 0.2, "very slow at the knock")
+	check(view.camera.attributes == null, "sharp again behind the handlebar")
+	_close()
+
+
 func test_reduced_motion_keeps_the_own_view_and_speed() -> void:
 	await _open(2)
 	_game.session.progress.reduced_motion = true

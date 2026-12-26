@@ -22,3 +22,4 @@ shader_parameter/stain_size = null
 shader_parameter/stain = 0.2
 shader_parameter/dust = Vector3(0.15, 0.7, 0.2)
 shader_parameter/rust = 0.0
+shader_parameter/flake = 0.0

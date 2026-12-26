@@ -8,7 +8,7 @@ Semua aset pihak ketiga di repo ini boleh dipakai dalam game komersial. Dua sumb
 | Sumbu jalan dan tapak gedung lima simpang (`blender/realistic/*.json`, `City_*.glb`, `ui/junctions/*`) | [Overture Maps](https://overturemaps.org) rilis 2026-12-16.0, memuat data © [kontributor OpenStreetMap](https://www.openstreetmap.org/copyright) | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) |
 | Fasad gedung `Facade_*` | [ambientCG](https://ambientcg.com): Facade 001, 005, 006, 019A, 021A, 023A, 024A, 025A | CC0 |
 | Aspal, paving, beton, rumput, tembok, genteng | [Poly Haven](https://polyhaven.com): asphalt_01, herringbone_pavement, concrete_wall_006, grass_medium_01, white_plaster_02, clay_roof_tiles_02 | CC0 |
-| Langit `Sky.hdr` | Poly Haven: scythian_tombs_puresky | CC0 |
+| Langit `Sky.hdr` | Poly Haven: evening_road_01_puresky | CC0 |
 | Batang dan daun pohon | Poly Haven: jacaranda_tree | CC0 |
 | Font `Bungee-Regular` | [Bungee](https://github.com/djrrb/Bungee), © 2023 The Bungee Project Authors | [OFL 1.1](game/fonts/Bungee-OFL.txt) |
 | Font `Archivo-Regular`, `Archivo-Bold` | [Archivo](https://github.com/Omnibus-Type/Archivo), © 2020 The Archivo Project Authors, diambil dari font variabelnya | [OFL 1.1](game/fonts/Archivo-OFL.txt) |

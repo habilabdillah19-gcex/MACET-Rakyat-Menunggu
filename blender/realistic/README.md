@@ -23,6 +23,8 @@ Skrip bantuannya:
 
 `City_*.glb` berisi penanda `Spawn_<Model>_<nomor>`. `game/tools/build_street.gd` dan `render_preview.py` menaruh pohon, kendaraan, dan orang di sana.
 
+`sources/make_sky.py` membuat langit dari foto HDR, dan `sources/make_twigs.py` memotret ranting, rumput, dan daun gugur untuk ditebar. `game/tools/build_grade.gd` menulis tabel color grading `Grade.png`.
+
 Kelima simpang diatur di `junctions.py`, bangunan penandanya di `landmarks.py`. Data petanya dibuat `sources/read_map.py` dari Overture Maps. Yang disederhanakan: jalan utama dibuat lurus dan saling tegak lurus, jalur LRT di atas Gatot Subroto tidak digambar, dan stadion Senayan digambar lebih dekat dan lebih kecil (55%) supaya terlihat dari antrean.
 
 `common.py` menghitung seberapa banyak cahaya langit sampai ke tiap titik dan menyimpannya di warna titik (`Shade`). Di game, bagian itu jadi lebih gelap. `game/materials/ground.gdshader` menambah noda dan retakan di jalan, `weathered.gdshader` menambah debu dan karat di tembok dan kendaraan, `body.gdshader` menggambar cat, kaca, dan plastik bodi.
@@ -37,5 +39,5 @@ Setelah mengubah model atau `materials.json`, jalankan dari folder repo:
 godot --headless --path game --import                                  # tekstur baru dulu, supaya bahan bisa memuatnya
 godot --headless --path game --script res://tools/build_materials.gd   # materials.json berubah
 godot --headless --path game --import
-godot --headless --path game --script res://tools/build_street.gd      # City_*.glb berubah
+godot --path game --script res://tools/build_street.gd                 # City_*.glb berubah; tanpa --headless
 ```

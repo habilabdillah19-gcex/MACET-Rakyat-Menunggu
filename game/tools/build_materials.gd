@@ -30,6 +30,9 @@ func _make(spec: Dictionary) -> Material:
 	m.uv1_scale = Vector3.ONE * spec.get("repeat", 1.0)
 	m.metallic = spec.metallic
 	m.roughness = 1.0 - spec.smoothness
+	if spec.smoothness == 0:
+		# Quite dull: thin cables would glitter against the low sun.
+		m.metallic_specular = 0.0
 	if spec.has("albedo"):
 		m.albedo_texture = load(TEXTURES + spec.albedo)
 	if spec.has("roughness"):
@@ -53,9 +56,10 @@ func _make(spec: Dictionary) -> Material:
 		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 		m.alpha_scissor_threshold = 0.45
 		m.alpha_antialiasing_mode = BaseMaterial3D.ALPHA_ANTIALIASING_ALPHA_TO_COVERAGE
-		# Sunlight shines through the leaves.
+		# Leaves are dull, or the low sun would turn them white. It shines through them instead.
+		m.metallic_specular = 0.12
 		m.backlight_enabled = true
-		m.backlight = Color(0.16, 0.22, 0.05)
+		m.backlight = Color(0.05, 0.075, 0.012)
 	if spec.has("clear"):
 		# Tinted glass to look through, from both sides.
 		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -69,11 +73,14 @@ func _make(spec: Dictionary) -> Material:
 	return m
 
 
-## A surface that shows its age: ground.gdshader for what lies on the street, weathered.gdshader for the rest.
+## A surface that shows its age: ground.gdshader for what lies on the street, water.gdshader for the
+## canal, body.gdshader for bodywork and weathered.gdshader for the rest.
 func _make_aged(spec: Dictionary) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.resource_name = spec.name
 	m.shader = load(MATERIALS + spec.shader + ".gdshader")
+	if spec.shader == "water":
+		return m
 	var values := {
 		"albedo": Color(spec.color[0], spec.color[1], spec.color[2]).linear_to_srgb(),
 		"roughness": 1.0 if spec.has("roughness") else 1.0 - spec.smoothness,
@@ -92,6 +99,7 @@ func _make_aged(spec: Dictionary) -> ShaderMaterial:
 		values.metallic = spec.metallic
 		values.stain = spec.stain
 		values.rust = spec.get("rust", 0.0)
+		values.flake = spec.get("flake", 0.0)
 		values.dust = Vector3(spec.dust[0], spec.dust[1], spec.dust[2])
 		values.normal_depth = 1.0 if spec.has("normal") else 0.0
 	for key: String in values:

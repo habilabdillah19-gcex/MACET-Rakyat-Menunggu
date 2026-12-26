@@ -540,7 +540,7 @@
     0.012,
     0.013
    ],
-   "smoothness": 0.3,
+   "smoothness": 0.0,
    "metallic": 0
   },
   {
@@ -611,7 +611,7 @@
    ],
    "smoothness": 0.6,
    "metallic": 0,
-   "emission": 4
+   "emission": 7
   },
   {
    "name": "Signal off",
@@ -892,7 +892,7 @@
    "smoothness": 0.94,
    "metallic": 0,
    "albedo": "Lamp_Head.jpg",
-   "emission": 0.35
+   "emission": 0.9
   },
   {
    "name": "Tail lamp",
@@ -904,7 +904,7 @@
    "smoothness": 0.92,
    "metallic": 0,
    "albedo": "Lamp_Tail.jpg",
-   "emission": 0.12
+   "emission": 1.1
   },
   {
    "name": "Tail glow",
@@ -915,7 +915,7 @@
    ],
    "smoothness": 0.8,
    "metallic": 0,
-   "emission": 1.5
+   "emission": 4.5
   },
   {
    "name": "Plate",
@@ -1463,7 +1463,8 @@
     0.045
    ],
    "smoothness": 0.95,
-   "metallic": 0
+   "metallic": 0,
+   "shader": "water"
   },
   {
    "name": "Bronze",
@@ -1508,8 +1509,32 @@
    "metallic": 0,
    "clear": 0.34
   },
-  {"name": "People Hawker B", "color": [1, 1, 1], "smoothness": 0.3, "metallic": 0, "albedo": "People_Hawker_B.jpg", "normal": "People_Hawker_B_N.jpg", "roughness": "People_Hawker_B_R.jpg"},
-  {"name": "People Hawker A", "color": [1, 1, 1], "smoothness": 0.3, "metallic": 0, "albedo": "People_Hawker_A.jpg", "normal": "People_Hawker_A_N.jpg", "roughness": "People_Hawker_A_R.jpg"},
+  {
+   "name": "People Hawker B",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.3,
+   "metallic": 0,
+   "albedo": "People_Hawker_B.jpg",
+   "normal": "People_Hawker_B_N.jpg",
+   "roughness": "People_Hawker_B_R.jpg"
+  },
+  {
+   "name": "People Hawker A",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.3,
+   "metallic": 0,
+   "albedo": "People_Hawker_A.jpg",
+   "normal": "People_Hawker_A_N.jpg",
+   "roughness": "People_Hawker_A_R.jpg"
+  },
   {
    "name": "Grille",
    "color": [
@@ -1542,19 +1567,259 @@
     0.12
    ]
   },
-  {"name": "Body Rider_B", "color": [0.52, 0.45, 0.34], "smoothness": 0.88, "metallic": 0.05, "albedo": "Body_Rider_B.jpg", "normal": "Body_Rider_B_N.jpg", "roughness": "Body_Rider_B_R.jpg", "shader": "body", "stain": 0.2, "dust": [0.15, 0.7, 0.2]},
-  {"name": "Body Escort", "color": [0.8, 0.8, 0.79], "smoothness": 0.88, "metallic": 0.05, "albedo": "Body_Escort.jpg", "normal": "Body_Escort_N.jpg", "roughness": "Body_Escort_R.jpg", "shader": "body", "stain": 0.2, "dust": [0.15, 0.7, 0.2]},
-  {"name": "Body Rider_A", "color": [0.38, 0.02, 0.02], "smoothness": 0.88, "metallic": 0.05, "albedo": "Body_Rider_A.jpg", "normal": "Body_Rider_A_N.jpg", "roughness": "Body_Rider_A_R.jpg", "shader": "body", "stain": 0.2, "dust": [0.15, 0.7, 0.2]},
-  {"name": "Body Rider_C", "color": [0.13, 0.14, 0.15], "smoothness": 0.88, "metallic": 0.35, "albedo": "Body_Rider_C.jpg", "normal": "Body_Rider_C_N.jpg", "roughness": "Body_Rider_C_R.jpg", "shader": "body", "stain": 0.2, "dust": [0.15, 0.7, 0.2]},
-  {"name": "People Rider A", "color": [1, 1, 1], "smoothness": 0.3, "metallic": 0, "albedo": "People_Rider_A.jpg", "normal": "People_Rider_A_N.jpg", "roughness": "People_Rider_A_R.jpg"},
-  {"name": "People Rider C", "color": [1, 1, 1], "smoothness": 0.3, "metallic": 0, "albedo": "People_Rider_C.jpg", "normal": "People_Rider_C_N.jpg", "roughness": "People_Rider_C_R.jpg"},
-  {"name": "People Escort", "color": [1, 1, 1], "smoothness": 0.3, "metallic": 0, "albedo": "People_Escort.jpg", "normal": "People_Escort_N.jpg", "roughness": "People_Escort_R.jpg"},
-  {"name": "People Rider B", "color": [1, 1, 1], "smoothness": 0.3, "metallic": 0, "albedo": "People_Rider_B.jpg", "normal": "People_Rider_B_N.jpg", "roughness": "People_Rider_B_R.jpg"},
-  {"name": "Body Suv", "color": [0.38, 0.02, 0.02], "smoothness": 0.88, "metallic": 0.05, "albedo": "Body_Suv.jpg", "normal": "Body_Suv_N.jpg", "roughness": "Body_Suv_R.jpg", "shader": "body", "stain": 0.22, "dust": [0.12, 0.85, 0.34]},
-  {"name": "Body Taxi", "color": [0.1, 0.42, 0.66], "smoothness": 0.88, "metallic": 0.05, "albedo": "Body_Taxi.jpg", "normal": "Body_Taxi_N.jpg", "roughness": "Body_Taxi_R.jpg", "shader": "body", "stain": 0.22, "dust": [0.12, 0.85, 0.34]},
-  {"name": "Body Mpv", "color": [0.52, 0.54, 0.56], "smoothness": 0.88, "metallic": 0.35, "albedo": "Body_Mpv.jpg", "normal": "Body_Mpv_N.jpg", "roughness": "Body_Mpv_R.jpg", "shader": "body", "stain": 0.22, "dust": [0.12, 0.85, 0.34]},
-  {"name": "Body Target", "color": [0.012, 0.013, 0.016], "smoothness": 0.88, "metallic": 0.05, "albedo": "Body_Target.jpg", "normal": "Body_Target_N.jpg", "roughness": "Body_Target_R.jpg", "shader": "body", "stain": 0.12, "dust": [0.12, 0.75, 0.1]},
-  {"name": "Body Player", "color": [0.38, 0.02, 0.02], "smoothness": 0.88, "metallic": 0.05, "albedo": "Body_Player.jpg", "normal": "Body_Player_N.jpg", "roughness": "Body_Player_R.jpg", "shader": "body", "stain": 0.2, "dust": [0.15, 0.7, 0.2]},
-  {"name": "Body Convoy", "color": [0.012, 0.013, 0.016], "smoothness": 0.88, "metallic": 0.05, "albedo": "Body_Convoy.jpg", "normal": "Body_Convoy_N.jpg", "roughness": "Body_Convoy_R.jpg", "shader": "body", "stain": 0.12, "dust": [0.12, 0.75, 0.1]}
+  {
+   "name": "Body Rider_B",
+   "color": [
+    0.52,
+    0.45,
+    0.34
+   ],
+   "smoothness": 0.88,
+   "metallic": 0.05,
+   "albedo": "Body_Rider_B.jpg",
+   "normal": "Body_Rider_B_N.jpg",
+   "roughness": "Body_Rider_B_R.jpg",
+   "shader": "body",
+   "stain": 0.2,
+   "dust": [
+    0.15,
+    0.7,
+    0.2
+   ]
+  },
+  {
+   "name": "Body Escort",
+   "color": [
+    0.8,
+    0.8,
+    0.79
+   ],
+   "smoothness": 0.88,
+   "metallic": 0.05,
+   "albedo": "Body_Escort.jpg",
+   "normal": "Body_Escort_N.jpg",
+   "roughness": "Body_Escort_R.jpg",
+   "shader": "body",
+   "stain": 0.2,
+   "dust": [
+    0.15,
+    0.7,
+    0.2
+   ]
+  },
+  {
+   "name": "Body Rider_A",
+   "color": [
+    0.38,
+    0.02,
+    0.02
+   ],
+   "smoothness": 0.88,
+   "metallic": 0.05,
+   "albedo": "Body_Rider_A.jpg",
+   "normal": "Body_Rider_A_N.jpg",
+   "roughness": "Body_Rider_A_R.jpg",
+   "shader": "body",
+   "stain": 0.2,
+   "dust": [
+    0.15,
+    0.7,
+    0.2
+   ]
+  },
+  {
+   "name": "Body Rider_C",
+   "color": [
+    0.13,
+    0.14,
+    0.15
+   ],
+   "smoothness": 0.88,
+   "metallic": 0.35,
+   "albedo": "Body_Rider_C.jpg",
+   "normal": "Body_Rider_C_N.jpg",
+   "roughness": "Body_Rider_C_R.jpg",
+   "shader": "body",
+   "stain": 0.2,
+   "dust": [
+    0.15,
+    0.7,
+    0.2
+   ]
+  },
+  {
+   "name": "People Rider A",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.3,
+   "metallic": 0,
+   "albedo": "People_Rider_A.jpg",
+   "normal": "People_Rider_A_N.jpg",
+   "roughness": "People_Rider_A_R.jpg"
+  },
+  {
+   "name": "People Rider C",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.3,
+   "metallic": 0,
+   "albedo": "People_Rider_C.jpg",
+   "normal": "People_Rider_C_N.jpg",
+   "roughness": "People_Rider_C_R.jpg"
+  },
+  {
+   "name": "People Escort",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.3,
+   "metallic": 0,
+   "albedo": "People_Escort.jpg",
+   "normal": "People_Escort_N.jpg",
+   "roughness": "People_Escort_R.jpg"
+  },
+  {
+   "name": "People Rider B",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.3,
+   "metallic": 0,
+   "albedo": "People_Rider_B.jpg",
+   "normal": "People_Rider_B_N.jpg",
+   "roughness": "People_Rider_B_R.jpg"
+  },
+  {
+   "name": "Body Suv",
+   "color": [
+    0.38,
+    0.02,
+    0.02
+   ],
+   "smoothness": 0.88,
+   "metallic": 0.05,
+   "albedo": "Body_Suv.jpg",
+   "normal": "Body_Suv_N.jpg",
+   "roughness": "Body_Suv_R.jpg",
+   "shader": "body",
+   "stain": 0.22,
+   "dust": [
+    0.12,
+    0.85,
+    0.34
+   ]
+  },
+  {
+   "name": "Body Taxi",
+   "color": [
+    0.1,
+    0.42,
+    0.66
+   ],
+   "smoothness": 0.88,
+   "metallic": 0.05,
+   "albedo": "Body_Taxi.jpg",
+   "normal": "Body_Taxi_N.jpg",
+   "roughness": "Body_Taxi_R.jpg",
+   "shader": "body",
+   "stain": 0.22,
+   "dust": [
+    0.12,
+    0.85,
+    0.34
+   ]
+  },
+  {
+   "name": "Body Mpv",
+   "color": [
+    0.52,
+    0.54,
+    0.56
+   ],
+   "smoothness": 0.88,
+   "metallic": 0.35,
+   "albedo": "Body_Mpv.jpg",
+   "normal": "Body_Mpv_N.jpg",
+   "roughness": "Body_Mpv_R.jpg",
+   "shader": "body",
+   "stain": 0.22,
+   "dust": [
+    0.12,
+    0.85,
+    0.34
+   ]
+  },
+  {
+   "name": "Body Target",
+   "color": [
+    0.012,
+    0.013,
+    0.016
+   ],
+   "smoothness": 0.88,
+   "metallic": 0.05,
+   "albedo": "Body_Target.jpg",
+   "normal": "Body_Target_N.jpg",
+   "roughness": "Body_Target_R.jpg",
+   "shader": "body",
+   "stain": 0.06,
+   "dust": [
+    0.1,
+    0.6,
+    0.07
+   ],
+   "flake": 0.7
+  },
+  {
+   "name": "Body Player",
+   "color": [
+    0.38,
+    0.02,
+    0.02
+   ],
+   "smoothness": 0.88,
+   "metallic": 0.05,
+   "albedo": "Body_Player.jpg",
+   "normal": "Body_Player_N.jpg",
+   "roughness": "Body_Player_R.jpg",
+   "shader": "body",
+   "stain": 0.2,
+   "dust": [
+    0.15,
+    0.7,
+    0.2
+   ]
+  },
+  {
+   "name": "Body Convoy",
+   "color": [
+    0.012,
+    0.013,
+    0.016
+   ],
+   "smoothness": 0.88,
+   "metallic": 0.05,
+   "albedo": "Body_Convoy.jpg",
+   "normal": "Body_Convoy_N.jpg",
+   "roughness": "Body_Convoy_R.jpg",
+   "shader": "body",
+   "stain": 0.06,
+   "dust": [
+    0.1,
+    0.6,
+    0.07
+   ],
+   "flake": 0.7
+  }
  ]
 }

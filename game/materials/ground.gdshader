@@ -48,7 +48,7 @@ void fragment() {
 	color *= (1.0 - 0.52 * patched) * (1.0 - 0.72 * crack);
 	float rough = texture(roughness_texture, uv).g * roughness;
 	// The oily middle of a lane shines a little.
-	rough = clamp(rough - 0.16 * broken * (1.0 - track) + 0.1 * patched, 0.2, 1.0);
+	rough = clamp(rough - 0.16 * broken * (1.0 - track) - 0.1 * broken * near.r + 0.1 * patched, 0.2, 1.0);
 	if (paint.a > 0.0) {
 		float grain = dot(texture(albedo_texture, uv * 1.7).rgb, vec3(1.6));
 		float left = smoothstep(0.0, 0.35, 0.12 + grain * 0.6 + near.r * 0.5 + far.r * 0.3 - (1.0 - paint.a) * 0.75);
@@ -59,5 +59,6 @@ void fragment() {
 	ROUGHNESS = rough;
 	SPECULAR = 0.35;
 	NORMAL_MAP = texture(normal_texture, uv).rgb;
-	NORMAL_MAP_DEPTH = step(0.7, abs(facing.y));
+	// The low sun already makes every stone cast a shadow.
+	NORMAL_MAP_DEPTH = 0.6 * step(0.7, abs(facing.y));
 }

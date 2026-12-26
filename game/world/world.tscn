@@ -10,42 +10,42 @@
 [ext_resource type="PackedScene" path="res://models/Car_Target.glb" id="8_b2suy"]
 [ext_resource type="Shader" path="res://world/edge.gdshader" id="11_edge"]
 [ext_resource type="Material" path="res://world/smoke.tres" id="10_smoke"]
+[ext_resource type="Shader" path="res://world/rays.gdshader" id="13_rays"]
+[ext_resource type="Shader" path="res://world/smear.gdshader" id="14_smear"]
+[ext_resource type="Shader" path="res://world/heat.gdshader" id="15_heat"]
+[ext_resource type="Texture2D" path="res://textures/Wear.png" id="16_wear"]
+[ext_resource type="Texture3D" path="res://textures/Grade.png" id="12_grade"]
 
 [sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_h8lre"]
 panorama = ExtResource("3_fyhu2")
-energy_multiplier = 0.55
+energy_multiplier = 0.33
 
 [sub_resource type="Sky" id="Sky_ysn08"]
 sky_material = SubResource("PanoramaSkyMaterial_h8lre")
-
-[sub_resource type="Gradient" id="Gradient_grade"]
-offsets = PackedFloat32Array(0, 0.5, 1)
-colors = PackedColorArray(0.028, 0.026, 0.02, 1, 0.505, 0.495, 0.465, 1, 1, 0.98, 0.92, 1)
-
-[sub_resource type="GradientTexture1D" id="GradientTexture1D_grade"]
-gradient = SubResource("Gradient_grade")
 
 [sub_resource type="Environment" id="Environment_m0cxt"]
 background_mode = 2
 sky = SubResource("Sky_ysn08")
 ambient_light_source = 3
+ambient_light_energy = 2.7
 reflected_light_source = 2
-tonemap_mode = 4
-tonemap_exposure = 1.25
+tonemap_mode = 3
+tonemap_white = 6.0
+tonemap_exposure = 1.0
 glow_enabled = true
-glow_intensity = 0.5
-glow_bloom = 0.03
+glow_intensity = 0.7
+glow_strength = 1.1
+glow_bloom = 0.0
+glow_hdr_threshold = 1.0
 adjustment_enabled = true
-adjustment_contrast = 1.2
-adjustment_saturation = 0.92
-adjustment_color_correction = SubResource("GradientTexture1D_grade")
+adjustment_color_correction = ExtResource("12_grade")
 fog_enabled = true
 fog_mode = 1
-fog_light_color = Color(0.86, 0.75, 0.57, 1)
-fog_sun_scatter = 0.15
-fog_light_energy = 0.8
-fog_density = 0.55
-fog_sky_affect = 0.35
+fog_light_color = Color(0.78, 0.74, 0.69, 1)
+fog_sun_scatter = 0.12
+fog_light_energy = 0.42
+fog_density = 0.5
+fog_sky_affect = 0.08
 fog_depth_curve = 0.9
 fog_depth_begin = 8.0
 fog_depth_end = 420.0
@@ -68,6 +68,29 @@ point_count = 2
 offsets = PackedFloat32Array(0, 0.15, 1)
 colors = PackedColorArray(0.62, 0.53, 0.42, 0, 0.62, 0.53, 0.42, 0.34, 0.68, 0.59, 0.47, 0)
 
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_rays"]
+render_priority = -1
+shader = ExtResource("13_rays")
+
+[sub_resource type="QuadMesh" id="QuadMesh_rays"]
+material = SubResource("ShaderMaterial_rays")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_smear"]
+render_priority = -128
+shader = ExtResource("14_smear")
+
+[sub_resource type="QuadMesh" id="QuadMesh_smear"]
+material = SubResource("ShaderMaterial_smear")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_heat"]
+render_priority = -100
+shader = ExtResource("15_heat")
+shader_parameter/noise = ExtResource("16_wear")
+
+[sub_resource type="QuadMesh" id="QuadMesh_heat"]
+material = SubResource("ShaderMaterial_heat")
+size = Vector2(46, 1.7)
+
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_edge"]
 shader = ExtResource("11_edge")
 
@@ -78,13 +101,26 @@ script = ExtResource("1_ai45w")
 environment = SubResource("Environment_m0cxt")
 
 [node name="Sun" type="DirectionalLight3D" parent="." unique_id=2017050585]
-transform = Transform3D(0.1218693, 0.4194681, -0.8995523, 0.0000000, 0.9063078, 0.4226183, 0.9925462, -0.0515042, 0.1104511, -18, 8.5, 2)
-light_color = Color(1, 0.85, 0.67, 1)
+transform = Transform3D(-0.9914449, 0.0337827, -0.1260786, 0.0000000, 0.9659258, 0.2588190, 0.1305262, 0.2566048, -0.9576622, -5, 9, -30)
+light_color = Color(1, 0.82, 0.6, 1)
 shadow_blur = 1.4
-light_energy = 2.8
+light_energy = 2.2
 shadow_enabled = true
 directional_shadow_mode = 1
 directional_shadow_max_distance = 50.0
+directional_shadow_split_1 = 0.3
+shadow_bias = 0.05
+shadow_normal_bias = 0.9
+
+[node name="Rays" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+extra_cull_margin = 16384.0
+mesh = SubResource("QuadMesh_rays")
+
+[node name="Heat" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, -9)
+cast_shadow = 0
+mesh = SubResource("QuadMesh_heat")
 
 [node name="Mirror" type="ReflectionProbe" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 8)
@@ -112,6 +148,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 12)
 
 [node name="Thrower" parent="RoundView" instance=ExtResource("9_thrwr")]
 visible = false
+
+[node name="Smear" type="MeshInstance3D" parent="RoundView"]
+visible = false
+cast_shadow = 0
+extra_cull_margin = 16384.0
+mesh = SubResource("QuadMesh_smear")
 
 [node name="Impact" type="CPUParticles3D" parent="RoundView" unique_id=952080051]
 cast_shadow = 0

@@ -7,5 +7,5 @@ albedo_color = Color(1, 0.18974829, 0.15170372, 1)
 roughness = 0.4
 emission_enabled = true
 emission = Color(1, 0.18974829, 0.15170372, 1)
-emission_energy_multiplier = 4.0
+emission_energy_multiplier = 7.0
 texture_filter = 5

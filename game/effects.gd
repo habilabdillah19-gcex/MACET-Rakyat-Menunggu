@@ -96,6 +96,13 @@ func land(result: ThrowRound.Result, session: GameSession) -> void:
 	play(&"cheer" if result.success() else &"boo", randf_range(0.95, 1.06))
 
 
+## The shoe bounces on: softer and higher the slower it knocks. The first knock has its own sound.
+func knock(speed: float, _place: Vector3, on_car: bool) -> void:
+	if on_car or speed < 1.5:
+		return
+	play(&"road", clampf(1.7 - speed * 0.08, 1.0, 1.6))
+
+
 ## One of the crowd's many shoes.
 func land_crowd() -> void:
 	_crowd_hits += 1

@@ -28,6 +28,9 @@ func test_paint_and_glass_mirror_the_street() -> void:
 	world.show_street(Junction.all[1], true)
 	check(mirror.position != before, "and once more for the next street")
 	for part: VisualInstance3D in world.find_children("*", "GeometryInstance3D", true, false):
+		if part.name in ["Rays", "Heat"]:
+			check(part.layers & mirror.cull_mask == 0, "%s belongs to the lens, not to the street" % part.name)
+			continue
 		var in_street := not world.round_view.is_ancestor_of(part) and not world.story.is_ancestor_of(part)
 		check((part.layers & mirror.cull_mask != 0) == in_street, "%s: only the street is in the mirror" % part.name)
 	world.free()
@@ -65,3 +68,25 @@ func test_cars_throw_up_dust_only_while_they_drive() -> void:
 		car.follow(mover, Vector3.ZERO, 0.0, 1.0 / 60.0, true, false)
 		check(not dust.emitting, "none with less motion")
 	car.free()
+
+
+## Leaves, grass and grit are drawn as instances. Built without a screen they would silently be empty.
+func test_every_street_has_its_scattered_plants_and_grit() -> void:
+	for junction in Junction.all:
+		var street: Node3D = (load(junction.street()) as PackedScene).instantiate()
+		var most := 0
+		for part: MultiMeshInstance3D in street.find_children("*", "MultiMeshInstance3D", true, false):
+			var many := part.multimesh
+			check(many.instance_count > 0 and many.mesh != null, "%s: %s is empty" % [street.name, part.name])
+			most += many.instance_count
+		check(most > 2000, "%s has %d instances" % [street.name, most])
+		street.free()
+
+
+func test_the_film_grade_keeps_black_and_white_apart() -> void:
+	var grade: Texture3D = load("res://textures/Grade.png")
+	equal(Vector3i(grade.get_width(), grade.get_height(), grade.get_depth()), Vector3i(32, 32, 32))
+	# Without a screen the texture itself has no pixels.
+	var sheet := Image.load_from_file("res://textures/Grade.png")
+	check(sheet.get_pixel(0, 0).get_luminance() < 0.1, "black stays dark")
+	check(sheet.get_pixel(sheet.get_width() - 1, sheet.get_height() - 1).get_luminance() > 0.85, "white stays bright")

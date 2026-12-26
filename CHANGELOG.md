@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.15.0 (belum dirilis)
+
+- **Sepatu benar-benar memantul.** Sepatu punya massa, daya pantul, dan gesekan sendiri per jenis. Ia mengenai bentuk bodi mobil yang sebenarnya, berputar, jatuh ke aspal, dan tergeletak sebentar. Mobil bergoyang di suspensinya dan catnya kena bekas sol. Goyangannya dilebihkan supaya terlihat.
+- **Kap mesin tidak lagi setinggi atap.** Dulu sepatu yang lewat hampir satu meter di atas kap mesin dihitung kena. Uji benturan yang menemukannya.
+- **Lemparan terakhir seperti film.** Tiga sudut kamera: rendah di belakang pelempar, ikut di samping sepatu, lalu dekat mobil. Waktu paling lambat saat benturan. Ada latar buram dan motion blur. Ketuk layar untuk mempercepat.
+- **Sore yang lebih nyata.** Matahari 15 derajat, bayangan panjang yang menempel ke ban, berkas cahaya, kabut tipis dekat tanah, tone mapping ACES, dan color grading.
+- **Tanaman dan jalan.** Daun per ranting dengan cahaya tembus, rumput, daun gugur, dan kerikil digambar sebagai instance.
+- **Cat dan lampu.** Lapisan bening dan serbuk metalik di mobil hitam. Lampu rem, lampu merah, dan strobo berpendar, dan strobo menerangi jalan.
+- **Udara.** Asap knalpot lebih bervolume, dan udara panas bergetar di atas aspal (kualitas Tinggi).
+- Air kanal Harmoni beriak.
+
 ## 0.14.1 (belum dirilis)
 
 Audit gameplay. Semua perbaikan punya tes sendiri di `game/tests/audit_test.gd`.

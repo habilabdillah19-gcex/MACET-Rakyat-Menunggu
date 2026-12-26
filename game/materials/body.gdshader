@@ -20,6 +20,10 @@ uniform vec3 dust = vec3(0.0, 3.0, 0.5);
 /// Bare rusty spots where paint came off, mostly low on the body.
 uniform float rust : hint_range(0.0, 1.0) = 0.0;
 
+/// Metal flakes in the lacquer.
+uniform float flake : hint_range(0.0, 1.0) = 0.0;
+const float FLAKES_PER_METRE = 240.0;
+
 const vec3 RUST = vec3(0.16, 0.055, 0.02);
 const vec3 GLASS = vec3(0.010, 0.012, 0.013);
 const vec3 PLASTIC = vec3(0.016, 0.016, 0.017);
@@ -27,6 +31,13 @@ const vec3 DUST = vec3(0.19, 0.145, 0.10);
 
 varying vec3 local;
 varying float height;
+
+// Three random numbers for one cell.
+vec3 scatter(vec3 cell) {
+	cell = fract(cell * vec3(0.1031, 0.1030, 0.0973));
+	cell += dot(cell, cell.yxz + 33.33);
+	return fract((cell.xxy + cell.yxx) * cell.zyx);
+}
 
 void vertex() {
 	local = VERTEX;
@@ -55,6 +66,17 @@ void fragment() {
 	ROUGHNESS = mix(kind.r * roughness, 0.95, max(dusty, bare));
 	// Smooth lacquer and glass mirror the sky.
 	SPECULAR = mix(mix(0.6, 0.4, smoothstep(0.1, 0.5, ROUGHNESS)), 0.5, kind.g) * COLOR.r;
+	// A clear coat lies over the paint: a second, mirror-smooth layer that dust makes dull.
+	CLEARCOAT = (1.0 - kind.g) * (1.0 - kind.b) * (1.0 - max(dusty, bare)) * COLOR.r;
+	CLEARCOAT_ROUGHNESS = 0.06 + 0.3 * dirt * stain;
+	if (flake > 0.0) {
+		// Every flake lies a little askew, so single ones catch the sun. Far away they melt into the paint.
+		vec3 tilt = scatter(floor(local * FLAKES_PER_METRE)) - 0.5;
+		float seen = flake * CLEARCOAT * smoothstep(9.0, 2.5, -VERTEX.z);
+		NORMAL = normalize(NORMAL + tilt * 0.35 * seen);
+		METALLIC = mix(METALLIC, 0.9, seen * 0.5);
+		ALBEDO += vec3(0.05, 0.055, 0.065) * seen * step(0.32, tilt.x);
+	}
 	NORMAL_MAP = texture(normal_texture, UV).rgb;
 	NORMAL_MAP_DEPTH = normal_depth;
 }

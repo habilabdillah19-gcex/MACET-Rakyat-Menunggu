@@ -31,7 +31,7 @@ const HORN_SPEED := 0.45
 const BRAKE_PER_SECOND := 2.2
 const DUCK_SECONDS := 1.4
 ## Time to see the last throw land before the result comes.
-const OUTRO_SECONDS := 0.8
+const OUTRO_SECONDS := 1.7
 
 ## Emosi Warga: at full anger the horn makes everybody in the queue throw.
 const ANGER_PER_HIT := 0.3
@@ -65,6 +65,8 @@ const CAR_HEIGHT := 1.94
 const CAR_HALF_LENGTH := 2.47
 const CAR_HALF_WIDTH := 0.93
 const ESCORT_CAR_HEIGHT := 1.45
+## Bodywork lower than the roof: from this many metres ahead of the middle to the front, and how high it is there.
+const BONNETS: Dictionary[MoverKind, Vector2] = {MoverKind.TARGET: Vector2(1.5, 1.2), MoverKind.CONVOY: Vector2(0.9, 1.0)}
 const CAR_SPACING := 7.2
 ## Rider and motorbike. Only a low throw is caught, a normal arc goes over the helmet.
 const RIDER_HEIGHT := 1.65
@@ -93,6 +95,8 @@ class Mover:
 	var umbrella_open := false
 	## A shoe knocked the umbrella out of the aide's hand.
 	var umbrella_lost := false
+	## Metres per second to the right at this moment.
+	var speed := 0.0
 	## Escort only: where in its weave it started.
 	var phase := 0.0
 
@@ -115,6 +119,8 @@ class Result:
 	var combo := 0
 	var y := 0.0
 	var z := 0.0
+	## How fast the shoe was going: away from the player (x) and upwards (y).
+	var velocity := Vector2.ZERO
 
 	func success() -> bool:
 		return outcome == Outcome.HIT or outcome == Outcome.BULLSEYE
@@ -132,6 +138,7 @@ class AimPoint:
 var movers: Array[Mover] = []
 ## Roof of the official's car.
 var car_height := CAR_HEIGHT
+var bonnets := BONNETS
 ## The two who sell snacks and drinks to the queue.
 var hawkers: Array[HawkerWalk] = []
 var shoe: ShoeType
@@ -420,9 +427,11 @@ func _move_traffic() -> void:
 	var speed := _pace * _speed_at(_clock, hits)
 	for i in range(movers.size() - 1, -1, -1):
 		var m := movers[i]
+		var before := m.x
 		if m.kind == MoverKind.ESCORT:
 			m.x += m.weave(_clock) - m.weave(_clock - STEP)
 		m.x += m.direction * speed * STEP
+		m.speed = (m.x - before) / STEP
 		if m.ducking > 0.0:
 			m.ducking -= STEP
 		if m.kind == MoverKind.TARGET:
@@ -537,9 +546,37 @@ func _touched(m: Mover, x: float, y: float, z: float) -> int:
 	if m.kind == MoverKind.TARGET and _through_roof(dx, dz, y - m.height):
 		# While he ducks the shoe drops into the car without touching him.
 		return Outcome.HIT if m.ducking > 0.0 else Outcome.BULLSEYE
-	if dx < m.half_length + shoe.radius and dz < m.half_width + shoe.radius and y < m.height + shoe.radius:
+	if dx < m.half_length + shoe.radius and dz < m.half_width + shoe.radius and y < _height_of(m, x) + shoe.radius:
 		return [Outcome.HIT, Outcome.ESCORT_CAR, Outcome.GUARDED][m.kind]
 	return -1
+
+
+## Height of the bodywork of a vehicle whose middle is at x, where the shoe passes.
+func _height_of(m: Mover, x: float) -> float:
+	return minf(m.height, height_at(m.kind, -x * m.direction)) if bonnets.has(m.kind) else m.height
+
+
+## Height of a vehicle this many metres ahead of its middle.
+static func height_at(kind: MoverKind, ahead: float) -> float:
+	if BONNETS.has(kind) and ahead > BONNETS[kind].x:
+		return BONNETS[kind].y
+	return [CAR_HEIGHT, ESCORT_CAR_HEIGHT, RIDER_HEIGHT][kind]
+
+
+## Where a shoe touches the bodywork: height, and metres behind the middle of the lane. The rules forgive a few
+## centimetres, but the picture must not show a hit in thin air.
+static func contact(kind: MoverKind, ahead: float, y: float, behind: float) -> Vector2:
+	return Vector2(clampf(y, 0.35, height_at(kind, ahead) - 0.05), minf(behind, 0.4))
+
+
+## Seconds that have passed since the last step, for a picture that moves on in every frame.
+func since_step() -> float:
+	return _accumulator
+
+
+## Height and distance of the flying shoe at this very moment.
+func shoe_now() -> Vector2:
+	return ThrowPhysics.position(_shoe_power, _flight + _accumulator)
 
 
 static func _through_roof(dx: float, dz: float, above: float) -> bool:
@@ -580,6 +617,7 @@ func _resolve(outcome: Outcome, mover: Mover) -> void:
 	result.combo = combo
 	result.y = shoe_y
 	result.z = shoe_z
+	result.velocity = ThrowPhysics.velocity(_shoe_power, _flight)
 	resolved.emit(result)
 	if hits >= _level.required_hits and not crowd_active() and not _level.endless:
 		_end()

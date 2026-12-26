@@ -33,6 +33,7 @@ func _replay(game: Dictionary, level: LevelDefinition) -> void:
 		return draws[next[0] - 1]
 	level.hawkers = 0
 	var round := ThrowRound.new(level, ShoeType.of(int(game.shoe)), draw)
+	round.bonnets = {} as Dictionary[ThrowRound.MoverKind, Vector2]  # the whole car was one box
 	round.car_height = OLD_SIZES[ThrowRound.MoverKind.TARGET].z
 	# The goals of that time. Later levels ask for more hits now.
 	level.required_hits = 2 if level.id <= 6 else 3 if level.id <= 14 else 4

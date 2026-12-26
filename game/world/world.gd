@@ -9,19 +9,25 @@ var _place := ""
 ## The street that is still being loaded.
 var _next := ""
 var _street: Node3D
+var _hot := false
 
 @onready var round_view: RoundView = $RoundView
 @onready var story: StoryStage = $Story
 @onready var _sun: DirectionalLight3D = $Sun
 @onready var _mirror: ReflectionProbe = $Mirror
+@onready var _rays: MeshInstance3D = $Rays
+@onready var _heat: MeshInstance3D = $Heat
 
 
 func _ready() -> void:
-	# Phones without Vulkan get the OpenGL renderer, which adds sunlight much more strongly.
+	(_rays.mesh.surface_get_material(0) as ShaderMaterial).set_shader_parameter(&"sun", _sun.global_basis.z)
+	# Phones without Vulkan get the OpenGL renderer: sunlight is stronger there, shade much darker.
 	if RenderingServer.get_current_rendering_method() == "gl_compatibility":
 		_sun.light_energy *= 0.8
 		var air: Environment = $Environment.environment
-		air.ambient_light_energy *= 0.8
+		air.ambient_light_energy *= 3.2
+		air.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+		air.tonemap_exposure = 1.3
 		air.adjustment_enabled = false
 
 
@@ -38,6 +44,8 @@ func show_street(junction: Junction, now: bool) -> void:
 
 
 func tick() -> void:
+	# The film has its own blur over the same picture.
+	_heat.visible = _hot and not round_view.outside
 	if _next != "" and ResourceLoader.load_threaded_get_status(_next) != ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 		finish_loading()
 
@@ -76,6 +84,9 @@ func show_story(on: bool) -> void:
 
 func apply_quality(quality: int) -> void:
 	Quality.apply(quality, get_viewport(), _sun)
+	_rays.visible = quality > 0
+	_hot = quality > 1  # copies the whole picture once more
+	round_view.lens_effects = quality > 0 and RenderingServer.get_current_rendering_method() != "gl_compatibility"
 	for smoke: CPUParticles3D in find_children("Exhaust*", "CPUParticles3D"):
 		smoke.emitting = quality > 0
 		smoke.visible = quality > 0

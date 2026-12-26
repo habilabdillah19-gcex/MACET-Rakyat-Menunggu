@@ -4,5 +4,5 @@
 resource_name = "Cable"
 vertex_color_use_as_albedo = true
 albedo_color = Color(0.11207495, 0.11207495, 0.11774104, 1)
-roughness = 0.7
+metallic_specular = 0.0
 texture_filter = 5
