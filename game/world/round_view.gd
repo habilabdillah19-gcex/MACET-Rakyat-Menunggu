@@ -253,7 +253,8 @@ func _contact(kind: ThrowRound.MoverKind, result: ThrowRound.Result) -> Vector3:
 
 ## The camera of the last throw. The picture stays with the shoe until it lies on the road.
 func _film(dt: float) -> void:
-	if film == null:
+	var first := film == null
+	if first:
 		film = ThrowFilm.new(-1.0 if _target_side() < 0 else 1.0)
 	_thrown_for += dt * film.pace()
 	thrower.position = Vector3(0.0, 0.0, distance)
@@ -266,7 +267,7 @@ func _film(dt: float) -> void:
 	camera.look_at_from_position(film.place + Vector3(sin(_clock * 71.0), sin(_clock * 53.0), 0.0) * 0.02 * _shake, film.look)
 	camera.attributes = film.lens_blur if lens_effects else null
 	var seen := camera.get_camera_projection() * Projection(camera.global_transform.affine_inverse())
-	_smear.visible = lens_effects and dt > 0.0 and shot == film.shot
+	_smear.visible = lens_effects and dt > 0.0 and not first and shot == film.shot
 	if _smear.visible:
 		var material: ShaderMaterial = _smear.mesh.surface_get_material(0)
 		material.set_shader_parameter(&"now", seen)

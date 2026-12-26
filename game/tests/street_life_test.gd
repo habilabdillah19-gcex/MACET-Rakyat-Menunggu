@@ -245,3 +245,31 @@ func test_letters_over_the_street_have_a_dark_edge() -> void:
 	for label: Label in _game.hud.get_node("Top").find_children("*", "Label", true, false):
 		check(label.get_theme_constant(&"outline_size") >= 6 and label.get_theme_color(&"font_outline_color").get_luminance() < 0.15, label.name)
 	_close()
+
+
+## The blur compares two pictures of one shot. The first picture of the film has nothing to compare with.
+func test_the_film_starts_without_a_smear() -> void:
+	await _play()
+	_game.session.progress.quality = 2
+	_game._apply_settings()
+	var view := _game.world.round_view
+	view.lens_effects = true
+	view.outside = true
+	view.tick(FRAME, false)
+	check(not view._smear.visible, "first picture")
+	view.tick(FRAME, false)
+	check(view._smear.visible, "second picture")
+	_close()
+
+
+## Whichever way the convoy drives, the first shot shows the back of the thrower and the shoe that leaves the hand.
+func test_the_film_begins_with_the_whole_thrower_in_the_picture() -> void:
+	for side: float in [-1.0, 1.0]:
+		var film := ThrowFilm.new(side)
+		var start := Vector3(0.0, 0.0, 12.0)
+		film.tick(FRAME, 0.0, true, Vector3(RoundView.HAND_OFFSET, 1.8, 12.0), start)
+		var pose := Transform3D.IDENTITY.translated(film.place).looking_at(film.look)
+		var half := tan(deg_to_rad(film.lens) / 2.0) * StreetCamera.SHAPE
+		for x: float in [-0.25, RoundView.HAND_OFFSET + 0.08]:
+			var seen := pose.affine_inverse() * (start + Vector3(x, 1.5, 0.0))
+			check(absf(seen.x / -seen.z) < half, "%.2f m beside the middle, from side %d: %.0f %% of the way to the edge" % [x, side, 100.0 * absf(seen.x / -seen.z) / half])
