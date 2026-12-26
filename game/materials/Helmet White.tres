@@ -1,7 +1,18 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://materials/weathered.gdshader" id="1_ji8xi"]
+[ext_resource type="Texture2D" path="res://textures/Wear.png" id="2_443db"]
 
 [resource]
 resource_name = "Helmet White"
-albedo_color = Color(0.8962439, 0.8962439, 0.89114326, 1)
-roughness = 0.12
-texture_filter = 5
+render_priority = 0
+shader = ExtResource("1_ji8xi")
+shader_parameter/albedo = Color(0.8339618, 0.8339618, 0.8291952, 1)
+shader_parameter/wear_texture = ExtResource("2_443db")
+shader_parameter/roughness = 0.19999999999999996
+shader_parameter/metallic = 0.0
+shader_parameter/normal_depth = 0.0
+shader_parameter/stain_size = null
+shader_parameter/stain = 0.45
+shader_parameter/dust = Vector3(0, 1.9, 0.1)
+shader_parameter/rust = 0.0

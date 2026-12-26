@@ -54,3 +54,45 @@ func test_every_surface_uses_a_game_material() -> void:
 			for i in node.mesh.get_surface_count():
 				check(node.mesh.surface_get_material(i).resource_path.begins_with("res://materials/"), file + "/" + node.name)
 		model.free()
+
+
+## Vertex colours hold how much daylight reaches a spot, worked out by blender/realistic/common.py.
+func test_things_are_darker_where_daylight_does_not_reach() -> void:
+	for model: String in ["Car_Target", "Car_Convoy", "Car_Mpv", "Bus", "Escort", "Rider_A", "Walker_C", "Tree"]:
+		var node := _open(model)
+		var darkest := 1.0
+		var brightest := 0.0
+		for part: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
+			if part.name == "Contact":
+				continue
+			for i in part.mesh.get_surface_count():
+				var colors: Variant = part.mesh.surface_get_arrays(i)[Mesh.ARRAY_COLOR]
+				if colors == null:
+					failures.append("%s/%s has no vertex colours" % [model, part.name])
+					break
+				for color: Color in colors:
+					darkest = minf(darkest, color.r)
+					brightest = maxf(brightest, color.r)
+		check(darkest < 0.5, "%s: darkest is %.2f" % [model, darkest])
+		check(brightest > 0.9, "%s: brightest is %.2f" % [model, brightest])
+		node.free()
+
+
+func test_everything_on_the_road_has_a_contact_shadow() -> void:
+	for model: String in ["Car_Target", "Car_Suv", "Car_Mpv", "Car_Taxi", "Car_Convoy", "Bus", "Escort", "Rider_A", "Rider_B", "Rider_C", "Thrower", "Walker_A", "Walker_D", "Tree"]:
+		var node := _open(model)
+		var contact: MeshInstance3D = node.find_child("Contact")
+		check(contact != null, model + ": contact shadow")
+		if contact != null:
+			equal(contact.cast_shadow, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, model + ": casts no shadow of its own")
+			var box := contact.global_transform * contact.get_aabb()
+			check(box.position.y > 0.012 and box.end.y < 0.06, "%s: lies just above the road paint, %s" % [model, box])
+		node.free()
+
+
+func test_every_junction_has_the_small_things_of_a_street() -> void:
+	for junction in Junction.all:
+		var city := _open("City_" + junction.id)
+		for part: String in ["Cables", "Litter", "Contact"]:
+			check(city.find_child(part) != null, "%s: %s" % [junction.id, part])
+		city.free()

@@ -1,7 +1,18 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://materials/weathered.gdshader" id="1_yqocv"]
+[ext_resource type="Texture2D" path="res://textures/Wear.png" id="2_40fpm"]
 
 [resource]
 resource_name = "Helmet Blue"
-albedo_color = Color(0.18974829, 0.3491902, 0.6262097, 1)
-roughness = 0.12
-texture_filter = 5
+render_priority = 0
+shader = ExtResource("1_yqocv")
+shader_parameter/albedo = Color(0.17372355, 0.32272613, 0.58160794, 1)
+shader_parameter/wear_texture = ExtResource("2_40fpm")
+shader_parameter/roughness = 0.19999999999999996
+shader_parameter/metallic = 0.0
+shader_parameter/normal_depth = 0.0
+shader_parameter/stain_size = null
+shader_parameter/stain = 0.45
+shader_parameter/dust = Vector3(0, 1.9, 0.1)
+shader_parameter/rust = 0.0

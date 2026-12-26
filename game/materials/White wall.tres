@@ -1,7 +1,24 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://materials/weathered.gdshader" id="1_0c5mh"]
+[ext_resource type="Texture2D" path="res://textures/Plaster.jpg" id="2_kwhgq"]
+[ext_resource type="Texture2D" path="res://textures/Plaster_N.jpg" id="3_co638"]
+[ext_resource type="Texture2D" path="res://textures/Plaster_R.jpg" id="4_qga0u"]
+[ext_resource type="Texture2D" path="res://textures/Wear.png" id="5_lilcy"]
 
 [resource]
 resource_name = "White wall"
-albedo_color = Color(0.8756056, 0.87034494, 0.8488706, 1)
-roughness = 0.75
-texture_filter = 5
+render_priority = 0
+shader = ExtResource("1_0c5mh")
+shader_parameter/albedo = Color(0.97769153, 0.9685766, 0.935741, 1)
+shader_parameter/albedo_texture = ExtResource("2_kwhgq")
+shader_parameter/normal_texture = ExtResource("3_co638")
+shader_parameter/roughness_texture = ExtResource("4_qga0u")
+shader_parameter/wear_texture = ExtResource("5_lilcy")
+shader_parameter/roughness = 1.0
+shader_parameter/metallic = 0.0
+shader_parameter/normal_depth = 1.0
+shader_parameter/stain_size = null
+shader_parameter/stain = 0.55
+shader_parameter/dust = Vector3(0, 3.2, 0.55)
+shader_parameter/rust = 0.0

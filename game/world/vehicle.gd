@@ -7,6 +7,7 @@ const MODELS := {
 	ThrowRound.MoverKind.CONVOY: preload("res://models/Car_Convoy.glb"),
 	ThrowRound.MoverKind.ESCORT: preload("res://models/Escort.glb"),
 }
+const DUST := preload("res://world/dust.tscn")
 const GLOW := preload("res://world/glow.tres")
 const WHEEL_RADIUS := 0.375
 const DUCK_DEPTH := 0.62
@@ -28,10 +29,13 @@ var _umbrella: Node3D
 ## Left and right lights in turn.
 var _strobes: Array[MeshInstance3D] = []
 var _open := UMBRELLA_CLOSED
+var _dust: CPUParticles3D
 
 
 func _init(mover: ThrowRound.Mover, guarded: bool) -> void:
 	add_child(MODELS[mover.kind].instantiate())
+	_dust = DUST.instantiate()
+	add_child(_dust)
 	rotation.y = PI / 2.0 * mover.direction
 	_last_x = mover.x
 	_wheels = find_children("Wheel_*", "", true, false)
@@ -92,6 +96,7 @@ func follow(mover: ThrowRound.Mover, place: Vector3, clock: float, dt: float, re
 		_strobes[i].scale = Vector3.ONE * 0.75 * strobe_level(clock, i % 2, flashing and not reduced_motion)
 	for wheel: Node3D in _wheels:
 		wheel.rotation.x += absf(mover.x - _last_x) / WHEEL_RADIUS
+	_dust.emitting = not reduced_motion and mover.x != _last_x
 	_last_x = mover.x
 	if mover.kind != ThrowRound.MoverKind.TARGET:
 		return

@@ -1,14 +1,22 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Texture2D" path="res://textures/Grass.jpg" id="1_0dkfi"]
-[ext_resource type="Texture2D" path="res://textures/Grass_N.jpg" id="2_kapc3"]
-[ext_resource type="Texture2D" path="res://textures/Grass_R.jpg" id="3_nxw6l"]
+[ext_resource type="Shader" path="res://materials/ground.gdshader" id="1_nxw6l"]
+[ext_resource type="Texture2D" path="res://textures/Grass.jpg" id="2_3288y"]
+[ext_resource type="Texture2D" path="res://textures/Grass_N.jpg" id="3_cd4eo"]
+[ext_resource type="Texture2D" path="res://textures/Grass_R.jpg" id="4_jrkc3"]
+[ext_resource type="Texture2D" path="res://textures/Wear.png" id="5_2sv48"]
 
 [resource]
 resource_name = "Grass"
-albedo_color = Color(0.9063318, 0.97769153, 0.88082504, 1)
-albedo_texture = ExtResource("1_0dkfi")
-roughness_texture = ExtResource("3_nxw6l")
-normal_enabled = true
-normal_texture = ExtResource("2_kapc3")
-texture_filter = 5
+render_priority = 0
+shader = ExtResource("1_nxw6l")
+shader_parameter/albedo = Color(0.9063318, 0.97769153, 0.88082504, 1)
+shader_parameter/albedo_texture = ExtResource("2_3288y")
+shader_parameter/normal_texture = ExtResource("3_cd4eo")
+shader_parameter/roughness_texture = ExtResource("4_jrkc3")
+shader_parameter/wear_texture = ExtResource("5_2sv48")
+shader_parameter/roughness = 1.0
+shader_parameter/tile = 3.0
+shader_parameter/wear = 0.7
+shader_parameter/broken = 0.0
+shader_parameter/paint = null

@@ -1,13 +1,22 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Texture2D" path="res://textures/Asphalt.jpg" id="1_2myuh"]
-[ext_resource type="Texture2D" path="res://textures/Asphalt_N.jpg" id="2_w7c1v"]
-[ext_resource type="Texture2D" path="res://textures/Asphalt_R.jpg" id="3_8h0nq"]
+[ext_resource type="Shader" path="res://materials/ground.gdshader" id="1_8h0nq"]
+[ext_resource type="Texture2D" path="res://textures/Asphalt.jpg" id="2_505nq"]
+[ext_resource type="Texture2D" path="res://textures/Asphalt_N.jpg" id="3_ur0pi"]
+[ext_resource type="Texture2D" path="res://textures/Asphalt_R.jpg" id="4_h1nn3"]
+[ext_resource type="Texture2D" path="res://textures/Wear.png" id="5_xftfw"]
 
 [resource]
 resource_name = "Asphalt"
-albedo_texture = ExtResource("1_2myuh")
-roughness_texture = ExtResource("3_8h0nq")
-normal_enabled = true
-normal_texture = ExtResource("2_w7c1v")
-texture_filter = 5
+render_priority = 0
+shader = ExtResource("1_8h0nq")
+shader_parameter/albedo = Color(0.6180314, 0.694361, 0.7735731, 1)
+shader_parameter/albedo_texture = ExtResource("2_505nq")
+shader_parameter/normal_texture = ExtResource("3_ur0pi")
+shader_parameter/roughness_texture = ExtResource("4_h1nn3")
+shader_parameter/wear_texture = ExtResource("5_xftfw")
+shader_parameter/roughness = 1.0
+shader_parameter/tile = 4.0
+shader_parameter/wear = 1.0
+shader_parameter/broken = 1.0
+shader_parameter/paint = null

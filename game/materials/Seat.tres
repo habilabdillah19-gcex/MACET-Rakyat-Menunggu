@@ -2,6 +2,7 @@
 
 [resource]
 resource_name = "Seat"
+vertex_color_use_as_albedo = true
 albedo_color = Color(0.17184411, 0.1680183, 0.1680183, 1)
 roughness = 0.6
 texture_filter = 5

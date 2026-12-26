@@ -1,11 +1,15 @@
 [gd_resource type="StandardMaterial3D" format=3]
 
-[ext_resource type="Texture2D" path="res://textures/Fabric_N.jpg" id="1_276lh"]
+[ext_resource type="Texture2D" path="res://textures/Cloth.jpg" id="1_k0aov"]
+[ext_resource type="Texture2D" path="res://textures/Cloth_N.jpg" id="2_dw1ae"]
 
 [resource]
 resource_name = "Cloth Black"
-albedo_color = Color(0.16007765, 0.16007765, 0.17184411, 1)
-roughness = 0.82
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.16879079, 0.16879079, 0.18103392, 1)
+albedo_texture = ExtResource("1_k0aov")
+roughness = 0.86
 normal_enabled = true
-normal_texture = ExtResource("1_276lh")
+normal_texture = ExtResource("2_dw1ae")
+uv1_scale = Vector3(0.45, 0.45, 0.45)
 texture_filter = 5

@@ -1,8 +1,18 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://materials/weathered.gdshader" id="1_gwmu0"]
+[ext_resource type="Texture2D" path="res://textures/Wear.png" id="2_xd426"]
 
 [resource]
 resource_name = "Steel"
-albedo_color = Color(0.72202736, 0.735357, 0.7483791, 1)
-metallic = 0.9
-roughness = 0.35
-texture_filter = 5
+render_priority = 0
+shader = ExtResource("1_gwmu0")
+shader_parameter/albedo = Color(0.6342527, 0.6342527, 0.6262097, 1)
+shader_parameter/wear_texture = ExtResource("2_xd426")
+shader_parameter/roughness = 0.55
+shader_parameter/metallic = 0.6
+shader_parameter/normal_depth = 0.0
+shader_parameter/stain_size = null
+shader_parameter/stain = 0.55
+shader_parameter/dust = Vector3(0, 3.2, 0.55)
+shader_parameter/rust = 0.0

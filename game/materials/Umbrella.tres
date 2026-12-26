@@ -2,6 +2,7 @@
 
 [resource]
 resource_name = "Umbrella"
+vertex_color_use_as_albedo = true
 albedo_color = Color(0.15170372, 0.15170372, 0.17184411, 1)
 roughness = 0.65
 texture_filter = 5

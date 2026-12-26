@@ -6,6 +6,7 @@
 
 [resource]
 resource_name = "Facade GlassGrid"
+vertex_color_use_as_albedo = true
 albedo_texture = ExtResource("1_sg776")
 metallic = 0.25
 roughness_texture = ExtResource("3_qsxme")

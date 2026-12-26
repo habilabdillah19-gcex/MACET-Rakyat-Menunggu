@@ -1,11 +1,15 @@
 [gd_resource type="StandardMaterial3D" format=3]
 
-[ext_resource type="Texture2D" path="res://textures/Fabric_N.jpg" id="1_fslgb"]
+[ext_resource type="Texture2D" path="res://textures/Cloth.jpg" id="1_06457"]
+[ext_resource type="Texture2D" path="res://textures/Cloth_N.jpg" id="2_qans1"]
 
 [resource]
 resource_name = "Cloth Batik"
-albedo_color = Color(0.5657284, 0.38109186, 0.22091636, 1)
-roughness = 0.82
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.59087515, 0.39875868, 0.23209421, 1)
+albedo_texture = ExtResource("1_06457")
+roughness = 0.86
 normal_enabled = true
-normal_texture = ExtResource("1_fslgb")
+normal_texture = ExtResource("2_qans1")
+uv1_scale = Vector3(0.45, 0.45, 0.45)
 texture_filter = 5

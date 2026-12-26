@@ -1,11 +1,22 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Texture2D" path="res://textures/Concrete_N.jpg" id="1_3sph5"]
+[ext_resource type="Shader" path="res://materials/weathered.gdshader" id="1_myqxa"]
+[ext_resource type="Texture2D" path="res://textures/Plaster.jpg" id="2_skj62"]
+[ext_resource type="Texture2D" path="res://textures/Plaster_N.jpg" id="3_7fjke"]
+[ext_resource type="Texture2D" path="res://textures/Wear.png" id="4_yfxx8"]
 
 [resource]
 resource_name = "Bridge"
-albedo_color = Color(0.5563933, 0.5516501, 0.5370987, 1)
-roughness = 0.75
-normal_enabled = true
-normal_texture = ExtResource("1_3sph5")
-texture_filter = 5
+render_priority = 0
+shader = ExtResource("1_myqxa")
+shader_parameter/albedo = Color(0.6342527, 0.6262097, 0.60124344, 1)
+shader_parameter/albedo_texture = ExtResource("2_skj62")
+shader_parameter/normal_texture = ExtResource("3_7fjke")
+shader_parameter/wear_texture = ExtResource("4_yfxx8")
+shader_parameter/roughness = 0.75
+shader_parameter/metallic = 0.0
+shader_parameter/normal_depth = 1.0
+shader_parameter/stain_size = null
+shader_parameter/stain = 0.8
+shader_parameter/dust = Vector3(0, 1, 0.3)
+shader_parameter/rust = 0.0

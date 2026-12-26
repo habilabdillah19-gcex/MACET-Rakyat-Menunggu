@@ -68,3 +68,6 @@ func show_story(on: bool) -> void:
 
 func apply_quality(quality: int) -> void:
 	Quality.apply(quality, get_viewport(), _sun)
+	for smoke: CPUParticles3D in find_children("Exhaust*", "CPUParticles3D"):
+		smoke.emitting = quality > 0
+		smoke.visible = quality > 0

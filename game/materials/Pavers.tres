@@ -1,13 +1,22 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Texture2D" path="res://textures/Pavers.jpg" id="1_k6hme"]
-[ext_resource type="Texture2D" path="res://textures/Pavers_N.jpg" id="2_i12p0"]
-[ext_resource type="Texture2D" path="res://textures/Pavers_R.jpg" id="3_htuov"]
+[ext_resource type="Shader" path="res://materials/ground.gdshader" id="1_htuov"]
+[ext_resource type="Texture2D" path="res://textures/Pavers.jpg" id="2_ypt42"]
+[ext_resource type="Texture2D" path="res://textures/Pavers_N.jpg" id="3_o57vg"]
+[ext_resource type="Texture2D" path="res://textures/Pavers_R.jpg" id="4_vwx4c"]
+[ext_resource type="Texture2D" path="res://textures/Wear.png" id="5_es86n"]
 
 [resource]
 resource_name = "Pavers"
-albedo_texture = ExtResource("1_k6hme")
-roughness_texture = ExtResource("3_htuov")
-normal_enabled = true
-normal_texture = ExtResource("2_i12p0")
-texture_filter = 5
+render_priority = 0
+shader = ExtResource("1_htuov")
+shader_parameter/albedo = Color(0.86504203, 0.7735731, 0.735357, 1)
+shader_parameter/albedo_texture = ExtResource("2_ypt42")
+shader_parameter/normal_texture = ExtResource("3_o57vg")
+shader_parameter/roughness_texture = ExtResource("4_vwx4c")
+shader_parameter/wear_texture = ExtResource("5_es86n")
+shader_parameter/roughness = 1.0
+shader_parameter/tile = 2.2
+shader_parameter/wear = 0.8
+shader_parameter/broken = 0.0
+shader_parameter/paint = null

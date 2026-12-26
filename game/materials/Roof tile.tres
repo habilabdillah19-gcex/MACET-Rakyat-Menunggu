@@ -1,7 +1,24 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://materials/weathered.gdshader" id="1_umxjo"]
+[ext_resource type="Texture2D" path="res://textures/RoofTile.jpg" id="2_oj7xe"]
+[ext_resource type="Texture2D" path="res://textures/RoofTile_N.jpg" id="3_22pf2"]
+[ext_resource type="Texture2D" path="res://textures/RoofTile_R.jpg" id="4_fctth"]
+[ext_resource type="Texture2D" path="res://textures/Wear.png" id="5_7hjl2"]
 
 [resource]
 resource_name = "Roof tile"
-albedo_color = Color(0.6342527, 0.39588127, 0.29337206, 1)
-roughness = 0.75
-texture_filter = 5
+render_priority = 0
+shader = ExtResource("1_umxjo")
+shader_parameter/albedo = Color(0.9309246, 0.80946815, 0.76737565, 1)
+shader_parameter/albedo_texture = ExtResource("2_oj7xe")
+shader_parameter/normal_texture = ExtResource("3_22pf2")
+shader_parameter/roughness_texture = ExtResource("4_fctth")
+shader_parameter/wear_texture = ExtResource("5_7hjl2")
+shader_parameter/roughness = 1.0
+shader_parameter/metallic = 0.0
+shader_parameter/normal_depth = 1.0
+shader_parameter/stain_size = null
+shader_parameter/stain = 0.55
+shader_parameter/dust = Vector3(0, 3.2, 0.55)
+shader_parameter/rust = 0.0

@@ -1,14 +1,22 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Texture2D" path="res://textures/Asphalt.jpg" id="1_75wxj"]
-[ext_resource type="Texture2D" path="res://textures/Asphalt_N.jpg" id="2_3sl1b"]
-[ext_resource type="Texture2D" path="res://textures/Asphalt_R.jpg" id="3_crvpt"]
+[ext_resource type="Shader" path="res://materials/ground.gdshader" id="1_crvpt"]
+[ext_resource type="Texture2D" path="res://textures/Asphalt.jpg" id="2_pxmyl"]
+[ext_resource type="Texture2D" path="res://textures/Asphalt_N.jpg" id="3_akkhn"]
+[ext_resource type="Texture2D" path="res://textures/Asphalt_R.jpg" id="4_pynvc"]
+[ext_resource type="Texture2D" path="res://textures/Wear.png" id="5_sd7u4"]
 
 [resource]
 resource_name = "Zebra red"
-albedo_color = Color(0.9309246, 0.48452926, 0.42358288, 1)
-albedo_texture = ExtResource("1_75wxj")
-roughness_texture = ExtResource("3_crvpt")
-normal_enabled = true
-normal_texture = ExtResource("2_3sl1b")
-texture_filter = 5
+render_priority = 0
+shader = ExtResource("1_crvpt")
+shader_parameter/albedo = Color(1, 1, 1, 1)
+shader_parameter/albedo_texture = ExtResource("2_pxmyl")
+shader_parameter/normal_texture = ExtResource("3_akkhn")
+shader_parameter/roughness_texture = ExtResource("4_pynvc")
+shader_parameter/wear_texture = ExtResource("5_sd7u4")
+shader_parameter/roughness = 1.0
+shader_parameter/tile = 4.0
+shader_parameter/wear = 1.0
+shader_parameter/broken = 1.0
+shader_parameter/paint = Vector4(0.095, 0.038, 0.032, 0.5)

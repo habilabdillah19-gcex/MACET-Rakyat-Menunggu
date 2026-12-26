@@ -2,6 +2,7 @@
 
 [resource]
 resource_name = "Water"
+vertex_color_use_as_albedo = true
 albedo_color = Color(0.20598418, 0.2716998, 0.2347951, 1)
 roughness = 0.05
 texture_filter = 5

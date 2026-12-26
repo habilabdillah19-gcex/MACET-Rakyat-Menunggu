@@ -1,8 +1,18 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://materials/weathered.gdshader" id="1_2yfy4"]
+[ext_resource type="Texture2D" path="res://textures/Wear.png" id="2_7jdx4"]
 
 [resource]
 resource_name = "Paint Grey"
-albedo_color = Color(0.39588127, 0.4100209, 0.42358288, 1)
-metallic = 0.35
-roughness = 0.07
-texture_filter = 5
+render_priority = 0
+shader = ExtResource("1_2yfy4")
+shader_parameter/albedo = Color(0.39588127, 0.4100209, 0.42358288, 1)
+shader_parameter/wear_texture = ExtResource("2_7jdx4")
+shader_parameter/roughness = 0.12
+shader_parameter/metallic = 0.35
+shader_parameter/normal_depth = 0.0
+shader_parameter/stain_size = null
+shader_parameter/stain = 0.25
+shader_parameter/dust = Vector3(0.12, 0.95, 0.75)
+shader_parameter/rust = 0.5

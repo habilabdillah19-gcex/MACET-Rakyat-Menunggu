@@ -1,7 +1,22 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://materials/ground.gdshader" id="1_mmkxc"]
+[ext_resource type="Texture2D" path="res://textures/Asphalt.jpg" id="2_88yy7"]
+[ext_resource type="Texture2D" path="res://textures/Asphalt_N.jpg" id="3_x7eel"]
+[ext_resource type="Texture2D" path="res://textures/Asphalt_R.jpg" id="4_u23b7"]
+[ext_resource type="Texture2D" path="res://textures/Wear.png" id="5_lxyse"]
 
 [resource]
 resource_name = "Road paint"
-albedo_color = Color(0.91627353, 0.91627353, 0.8962439, 1)
-roughness = 0.7
-texture_filter = 5
+render_priority = 0
+shader = ExtResource("1_mmkxc")
+shader_parameter/albedo = Color(1, 1, 1, 1)
+shader_parameter/albedo_texture = ExtResource("2_88yy7")
+shader_parameter/normal_texture = ExtResource("3_x7eel")
+shader_parameter/roughness_texture = ExtResource("4_u23b7")
+shader_parameter/wear_texture = ExtResource("5_lxyse")
+shader_parameter/roughness = 1.0
+shader_parameter/tile = 4.0
+shader_parameter/wear = 1.0
+shader_parameter/broken = 1.0
+shader_parameter/paint = Vector4(0.4, 0.4, 0.385, 0.46)

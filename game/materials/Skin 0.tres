@@ -2,6 +2,7 @@
 
 [resource]
 resource_name = "Skin 0"
-albedo_color = Color(0.6651851, 0.5370987, 0.44297108, 1)
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.6180314, 0.47312066, 0.37342674, 1)
 roughness = 0.58
 texture_filter = 5

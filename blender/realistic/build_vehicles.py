@@ -358,6 +358,7 @@ def car(name, levels):
     for i, y in enumerate(c['wy']):
         for s in (-1, 1):
             wheel(c, 'Wheel_' + 'FR'[i] + ('L' if s > 0 else 'R'), s * (W - .125), y, root)
+    contact(root, (W - .12, L - .18), .55, .88)
     # auto-smooth equivalent
     bpy.context.view_layer.objects.active = b
     b.select_set(True)
@@ -495,6 +496,7 @@ def bus():
                 a = 2 * math.pi * k / 8
                 w.lathe((s * .10, r * .25 * math.cos(a), r * .25 * math.sin(a)), (s, 0, 0), [(.0, .02), (.045, .018), (.046, 0)], 'Dark steel', 6, False)
             w.object('Wheel_' + 'FR'[i] + ('L' if s > 0 else 'R'), root, loc=(s * 1.09, y, r))
+    contact(root, (W - .1, L - .15), .7, .88)
     return root
 
 

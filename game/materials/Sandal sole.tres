@@ -2,6 +2,7 @@
 
 [resource]
 resource_name = "Sandal sole"
+vertex_color_use_as_albedo = true
 albedo_color = Color(0.8962439, 0.886004, 0.85430586, 1)
 roughness = 0.8
 texture_filter = 5

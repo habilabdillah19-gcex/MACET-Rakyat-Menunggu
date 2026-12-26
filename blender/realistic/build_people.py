@@ -290,6 +290,8 @@ def cockpit():
                 continue
             me = x.data.copy()
             me.transform(x.matrix_world)
+            for a in list(me.color_attributes):
+                me.color_attributes.remove(a)
             for i in range(len(me.materials)):
                 me.materials[i] = material(me.materials[i].name.replace('imported ', '').split('.')[0])
             link(bpy.data.objects.new('Held' + model + 'Mesh', me)).parent = held
@@ -302,4 +304,9 @@ if __name__ == '__main__':
     which = [a for a in sys.argv if a in RIDERS or a in ('Walker_A', 'Walker_B', 'Walker_C', 'Walker_D', 'Passenger', 'Cockpit', 'Thrower')][0]
     bpy.ops.wm.read_factory_settings(use_empty=True)
     r = rider(which) if which in RIDERS else walker(which) if which.startswith('Walker') else passenger() if which == 'Passenger' else thrower() if which == 'Thrower' else cockpit()
-    export(which, [r])
+    if which in RIDERS or which == 'Thrower':
+        contact(r, (.10, .78), .26, .8, (0, 0 if which != 'Thrower' else .03))
+    if which.startswith('Walker'):
+        contact(r, (.13, .10), .22, .75)
+    # the six shoes in the hand lie inside each other
+    export(which, [r], lambda o: not o.name.startswith('Held'), which not in ('Cockpit', 'Passenger'))

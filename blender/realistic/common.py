@@ -89,14 +89,18 @@ class Mesh:
 
     def __init__(self):
         self.v, self.f, self.uv, self.m, self.smooth, self.mats = [], [], [], [], [], []
+        self.tint = {}      # vertex number -> (r, g, b, a), white where missing
 
     def slot(self, name):
         if name not in self.mats:
             self.mats.append(name)
         return self.mats.index(name)
 
-    def face(self, pts, mat, uv=None, smooth=False):
+    def face(self, pts, mat, uv=None, smooth=False, tint=None):
+        """tint: one colour per point."""
         n = len(self.v)
+        for i, c in enumerate(tint or ()):
+            self.tint[n + i] = c
         self.v.extend(tuple(p) for p in pts)
         self.f.append(tuple(range(n, n + len(pts))))
         self.uv.extend(uv or [(0, 0)] * len(pts))
@@ -178,7 +182,10 @@ class Mesh:
         me.polygons.foreach_set('use_smooth', self.smooth)
         layer = me.uv_layers.new(name='UVMap')
         layer.data.foreach_set('uv', [c for uv in self.uv for c in uv])
-        if weld:
+        if self.tint:
+            col = me.color_attributes.new('Shade', 'FLOAT_COLOR', 'POINT')
+            col.data.foreach_set('color', [c for i in range(len(self.v)) for c in self.tint.get(i, (1, 1, 1, 1))])
+        if weld and not self.tint:
             bm = bmesh.new()
             bm.from_mesh(me)
             bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.0004)
@@ -201,7 +208,68 @@ def fix_normals(o):
     bm.free()
 
 
-def export(name, roots):
+def contact(root, half, spread, alpha=.8, at=(0, 0), z=.018, n=20):
+    """Dark patch under a thing that stands on the ground: solid under the rounded rectangle, thinner to the edge."""
+    m = Mesh()
+    ring = lambda k, e: [(at[0] + (half[0] + k) * math.copysign(abs(math.cos(a)) ** e, math.cos(a)), at[1] + (half[1] + k) * math.copysign(abs(math.sin(a)) ** e, math.sin(a)), z)
+                         for a in (2 * math.pi * (i + .5) / n for i in range(n))]
+    steps = [(-min(half) * .45, .45, alpha), (0, .45, alpha * .72), (spread * .45, .6, alpha * .24), (spread, .75, 0)]
+    m.face(ring(*steps[0][:2]), 'Contact', tint=[(1, 1, 1, alpha)] * n)
+    for (k0, e0, a0), (k1, e1, a1) in zip(steps, steps[1:]):
+        p, q = ring(k0, e0), ring(k1, e1)
+        for i in range(n):
+            j = (i + 1) % n
+            m.face([p[i], q[i], q[j], p[j]], 'Contact', tint=[(1, 1, 1, a) for a in (a0, a1, a1, a0)])
+    return m.object('Contact', root)
+
+
+def daylight(objs, reach=1.1, rays=28, ground=True, floor=.22):
+    """Stores in every vertex how much of the sky it sees, so folds, arches and undersides are dark in the game.
+    Things that brought their own vertex colours keep them."""
+    import random
+    from mathutils.bvhtree import BVHTree
+    parts = [o for o in objs if o.type == 'MESH' and o.name.split('.')[0] != 'Contact' and 'Shade' not in o.data.color_attributes]
+    if not parts:
+        return
+    v, f = [], []
+    for o in parts:
+        n = len(v)
+        v += [o.matrix_world @ p.co for p in o.data.vertices]
+        f += [[n + i for i in p.vertices] for p in o.data.polygons]
+    if ground:
+        n = len(v)
+        v += [Vector((x, y, 0)) for x, y in ((-20, -20), (20, -20), (20, 20), (-20, 20))]
+        f.append([n, n + 1, n + 2, n + 3])
+    tree = BVHTree.FromPolygons(v, f)
+    rnd = random.Random(4)
+    dirs = []
+    for i in range(rays):          # cosine weighted, evenly spread
+        r, a = math.sqrt((i + .5) / rays), i * 2.39996 + rnd.random() * .2
+        dirs.append(Vector((r * math.cos(a), r * math.sin(a), math.sqrt(1 - r * r))))
+    for o in parts:
+        turn = o.matrix_world.to_3x3()
+        col = o.data.color_attributes.new('Shade', 'FLOAT_COLOR', 'POINT')
+        out = []
+        for p in o.data.vertices:
+            normal = (turn @ p.normal).normalized() if p.normal.length else Vector((0, 0, 1))
+            frame = normal.to_track_quat('Z', 'Y').to_matrix()
+            start = o.matrix_world @ p.co + normal * .012
+            light = 0.0
+            for d in dirs:
+                w = frame @ d
+                hit = tree.ray_cast(start, w, reach)
+                # a ray that meets the inside of a face started inside another part
+                if hit[0] is not None and hit[1].dot(w) < 0:
+                    light += (hit[3] / reach) ** 1.5
+                else:
+                    light += 1
+            c = max(floor, min(1, light / rays * 1.12))
+            out += (c, c, c, 1)
+        col.data.foreach_set('color', out)
+
+
+def export(name, roots, shade=lambda o: True, ground=True):
+    """shade: which objects get their daylight worked out."""
     bpy.context.view_layer.update()
     bpy.ops.object.select_all(action='DESELECT')
     objs = []
@@ -209,9 +277,14 @@ def export(name, roots):
         objs += [r, *r.children_recursive]
     for o in objs:
         o.select_set(True)
+    daylight([o for o in objs if shade(o)], ground=ground)
+    for o in objs:
+        if o.type == 'MESH' and 'Shade' in o.data.color_attributes:
+            c = o.data.color_attributes
+            c.active_color_index = c.render_color_index = list(c).index(c['Shade'])
     # Materials go along by name only: the game puts its own on every surface.
     bpy.ops.export_scene.gltf(filepath=str(MODELS / (name + '.glb')), export_format='GLB', use_selection=True, export_apply=True,
                               export_yup=True, export_materials='EXPORT', export_image_format='NONE', export_animations=False,
-                              export_skins=False, export_morph=False, export_cameras=False, export_lights=False)
+                              export_skins=False, export_vertex_color='ACTIVE', export_all_vertex_colors=False, export_morph=False, export_cameras=False, export_lights=False)
     tris = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objs if o.type == 'MESH')
     print('EXPORTED', name, len(objs), 'objects', tris, 'triangles', flush=True)

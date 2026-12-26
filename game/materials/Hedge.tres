@@ -5,6 +5,7 @@
 
 [resource]
 resource_name = "Hedge"
+vertex_color_use_as_albedo = true
 albedo_color = Color(0.88082504, 1, 0.85430586, 1)
 albedo_texture = ExtResource("1_oqneg")
 roughness = 0.85

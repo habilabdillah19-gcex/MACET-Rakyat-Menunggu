@@ -1,8 +1,18 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://materials/weathered.gdshader" id="1_abqex"]
+[ext_resource type="Texture2D" path="res://textures/Wear.png" id="2_8ck1u"]
 
 [resource]
 resource_name = "Car glass"
-albedo_color = Color(0.12835404, 0.15170372, 0.16007765, 1)
-metallic = 0.1
-roughness = 0.03
-texture_filter = 5
+render_priority = 0
+shader = ExtResource("1_abqex")
+shader_parameter/albedo = Color(0.39588127, 0.41687012, 0.43016636, 1)
+shader_parameter/wear_texture = ExtResource("2_8ck1u")
+shader_parameter/roughness = 0.040000000000000036
+shader_parameter/metallic = 0.8
+shader_parameter/normal_depth = 0.0
+shader_parameter/stain_size = null
+shader_parameter/stain = 0.12
+shader_parameter/dust = Vector3(0.5, 1.5, 0.06)
+shader_parameter/rust = 0.0

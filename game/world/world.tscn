@@ -8,44 +8,68 @@
 [ext_resource type="Script" path="res://world/story_stage.gd" id="7_dqqhb"]
 [ext_resource type="PackedScene" path="res://models/Thrower.glb" id="9_thrwr"]
 [ext_resource type="PackedScene" path="res://models/Car_Target.glb" id="8_b2suy"]
+[ext_resource type="Shader" path="res://world/edge.gdshader" id="11_edge"]
+[ext_resource type="Material" path="res://world/smoke.tres" id="10_smoke"]
 
 [sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_h8lre"]
 panorama = ExtResource("3_fyhu2")
-energy_multiplier = 1.15
+energy_multiplier = 0.55
 
 [sub_resource type="Sky" id="Sky_ysn08"]
 sky_material = SubResource("PanoramaSkyMaterial_h8lre")
 
+[sub_resource type="Gradient" id="Gradient_grade"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(0.028, 0.026, 0.02, 1, 0.505, 0.495, 0.465, 1, 1, 0.98, 0.92, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_grade"]
+gradient = SubResource("Gradient_grade")
+
 [sub_resource type="Environment" id="Environment_m0cxt"]
 background_mode = 2
 sky = SubResource("Sky_ysn08")
-sky_rotation = Vector3(0, -1.5707964, 0)
 ambient_light_source = 3
-ambient_light_energy = 0.6
 reflected_light_source = 2
-tonemap_mode = 3
+tonemap_mode = 4
+tonemap_exposure = 1.25
+glow_enabled = true
+glow_intensity = 0.5
+glow_bloom = 0.03
 adjustment_enabled = true
-adjustment_contrast = 1.08
-adjustment_saturation = 1.1
+adjustment_contrast = 1.2
+adjustment_saturation = 0.92
+adjustment_color_correction = SubResource("GradientTexture1D_grade")
 fog_enabled = true
 fog_mode = 1
-fog_light_color = Color(0.76, 0.81, 0.86, 1)
-fog_density = 0.85
-fog_sky_affect = 0.0
-fog_depth_begin = 60.0
-fog_depth_end = 1100.0
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_j34ew"]
-shading_mode = 0
-vertex_color_use_as_albedo = true
-billboard_mode = 3
-billboard_keep_scale = true
-
-[sub_resource type="QuadMesh" id="QuadMesh_p2iis"]
-material = SubResource("StandardMaterial3D_j34ew")
+fog_light_color = Color(0.86, 0.75, 0.57, 1)
+fog_sun_scatter = 0.15
+fog_light_energy = 0.8
+fog_density = 0.55
+fog_sky_affect = 0.35
+fog_depth_curve = 0.9
+fog_depth_begin = 8.0
+fog_depth_end = 420.0
 
 [sub_resource type="Gradient" id="Gradient_aysyn"]
-colors = PackedColorArray(1, 0.76, 0.1, 1, 0.91, 0.21, 0.17, 1)
+colors = PackedColorArray(0.8, 0.68, 0.5, 1, 0.55, 0.45, 0.34, 1)
+
+[sub_resource type="Gradient" id="Gradient_burst"]
+offsets = PackedFloat32Array(0, 0.1, 1)
+colors = PackedColorArray(1, 1, 1, 0.75, 1, 1, 1, 0.6, 1, 1, 1, 0)
+
+[sub_resource type="QuadMesh" id="QuadMesh_smoke"]
+material = ExtResource("10_smoke")
+
+[sub_resource type="Curve" id="Curve_smoke"]
+_data = [Vector2(0, 0.2), 0.0, 1.6, 0, 0, Vector2(1, 1), 0.3, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="Gradient_smoke"]
+offsets = PackedFloat32Array(0, 0.15, 1)
+colors = PackedColorArray(0.62, 0.53, 0.42, 0, 0.62, 0.53, 0.42, 0.34, 0.68, 0.59, 0.47, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_edge"]
+shader = ExtResource("11_edge")
 
 [node name="World" type="Node3D" unique_id=1171010448]
 script = ExtResource("1_ai45w")
@@ -54,11 +78,11 @@ script = ExtResource("1_ai45w")
 environment = SubResource("Environment_m0cxt")
 
 [node name="Sun" type="DirectionalLight3D" parent="." unique_id=2017050585]
-transform = Transform3D(0.7348035, 0.50234115, -0.45576012, 0, 0.67193496, 0.7406102, 0.6782801, -0.5442029, 0.49374014, -10, 16, 10)
-light_color = Color(1, 0.95, 0.87, 1)
-light_energy = 0.95
+transform = Transform3D(0.1218693, 0.4194681, -0.8995523, 0.0000000, 0.9063078, 0.4226183, 0.9925462, -0.0515042, 0.1104511, -18, 8.5, 2)
+light_color = Color(1, 0.85, 0.67, 1)
+shadow_blur = 1.4
+light_energy = 2.8
 shadow_enabled = true
-shadow_opacity = 0.9
 directional_shadow_mode = 1
 directional_shadow_max_distance = 50.0
 
@@ -83,21 +107,83 @@ visible = false
 cast_shadow = 0
 emitting = false
 amount = 28
-lifetime = 0.7
+lifetime = 1.0
 one_shot = true
 explosiveness = 1.0
 lifetime_randomness = 0.55
-mesh = SubResource("QuadMesh_p2iis")
+mesh = SubResource("QuadMesh_smoke")
 emission_shape = 1
 emission_sphere_radius = 0.12
 direction = Vector3(0, 1, 0)
 spread = 180.0
-gravity = Vector3(0, -7.8, 0)
-initial_velocity_min = 1.5
-initial_velocity_max = 4.5
-scale_amount_min = 0.05
-scale_amount_max = 0.16
+gravity = Vector3(0, -1.6, 0)
+initial_velocity_min = 0.8
+initial_velocity_max = 3.2
+damping_min = 2.0
+damping_max = 4.0
+angle_max = 360.0
+scale_amount_min = 0.25
+scale_amount_max = 0.9
+scale_amount_curve = SubResource("Curve_smoke")
+color_ramp = SubResource("Gradient_burst")
 color_initial_ramp = SubResource("Gradient_aysyn")
+
+[node name="Exhaust1" type="CPUParticles3D" parent="RoundView" groups=["smoke"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 0.3, 8.0)
+cast_shadow = 0
+amount = 9
+lifetime = 1.8
+preprocess = 1.8
+randomness = 0.5
+mesh = SubResource("QuadMesh_smoke")
+direction = Vector3(0.4, 0.25, 1)
+spread = 18.0
+gravity = Vector3(0.15, 0.28, 0)
+initial_velocity_min = 0.25
+initial_velocity_max = 0.6
+angle_max = 360.0
+scale_amount_min = 0.45
+scale_amount_max = 0.95
+scale_amount_curve = SubResource("Curve_smoke")
+color_ramp = SubResource("Gradient_smoke")
+
+[node name="Exhaust2" type="CPUParticles3D" parent="RoundView" groups=["smoke"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.15, 0.3, 8.65)
+cast_shadow = 0
+amount = 9
+lifetime = 1.8
+preprocess = 1.8
+randomness = 0.5
+mesh = SubResource("QuadMesh_smoke")
+direction = Vector3(0.4, 0.25, 1)
+spread = 18.0
+gravity = Vector3(0.15, 0.28, 0)
+initial_velocity_min = 0.25
+initial_velocity_max = 0.6
+angle_max = 360.0
+scale_amount_min = 0.45
+scale_amount_max = 0.95
+scale_amount_curve = SubResource("Curve_smoke")
+color_ramp = SubResource("Gradient_smoke")
+
+[node name="Exhaust3" type="CPUParticles3D" parent="RoundView" groups=["smoke"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.75, 0.3, 7.75)
+cast_shadow = 0
+amount = 9
+lifetime = 1.8
+preprocess = 1.8
+randomness = 0.5
+mesh = SubResource("QuadMesh_smoke")
+direction = Vector3(0.4, 0.25, 1)
+spread = 18.0
+gravity = Vector3(0.15, 0.28, 0)
+initial_velocity_min = 0.25
+initial_velocity_max = 0.6
+angle_max = 360.0
+scale_amount_min = 0.45
+scale_amount_max = 0.95
+scale_amount_curve = SubResource("Curve_smoke")
+color_ramp = SubResource("Gradient_smoke")
 
 [node name="Story" type="Node3D" parent="." unique_id=2085293082]
 visible = false
@@ -112,3 +198,13 @@ script = ExtResource("5_mad0u")
 
 [node name="Car" type="Node3D" parent="Story" unique_id=395964854 instance=ExtResource("8_b2suy")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0, 0)
+
+[node name="Edge" type="CanvasLayer" parent="."]
+layer = -1
+
+[node name="Vignette" type="ColorRect" parent="Edge"]
+material = SubResource("ShaderMaterial_edge")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2

@@ -1,0 +1,24 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://materials/weathered.gdshader" id="1_1pj2h"]
+[ext_resource type="Texture2D" path="res://textures/Plaster.jpg" id="2_yl7rb"]
+[ext_resource type="Texture2D" path="res://textures/Plaster_N.jpg" id="3_lrsne"]
+[ext_resource type="Texture2D" path="res://textures/Plaster_R.jpg" id="4_1646x"]
+[ext_resource type="Texture2D" path="res://textures/Wear.png" id="5_r7fki"]
+
+[resource]
+resource_name = "Green wall"
+render_priority = 0
+shader = ExtResource("1_1pj2h")
+shader_parameter/albedo = Color(0.7483791, 0.83228356, 0.7735731, 1)
+shader_parameter/albedo_texture = ExtResource("2_yl7rb")
+shader_parameter/normal_texture = ExtResource("3_lrsne")
+shader_parameter/roughness_texture = ExtResource("4_1646x")
+shader_parameter/wear_texture = ExtResource("5_r7fki")
+shader_parameter/roughness = 1.0
+shader_parameter/metallic = 0.0
+shader_parameter/normal_depth = 1.0
+shader_parameter/stain_size = null
+shader_parameter/stain = 0.55
+shader_parameter/dust = Vector3(0, 3.2, 0.55)
+shader_parameter/rust = 0.0

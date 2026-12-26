@@ -107,28 +107,34 @@
   {
    "name": "Asphalt",
    "color": [
-    1,
-    1,
-    1
+    0.34,
+    0.44,
+    0.56
    ],
    "smoothness": 0.42,
    "metallic": 0,
    "albedo": "Asphalt.jpg",
    "normal": "Asphalt_N.jpg",
-   "roughness": "Asphalt_R.jpg"
+   "roughness": "Asphalt_R.jpg",
+   "shader": "ground",
+   "tile": 4,
+   "wear": 1
   },
   {
    "name": "Pavers",
    "color": [
-    1,
-    1,
-    1
+    0.72,
+    0.56,
+    0.5
    ],
    "smoothness": 0.4,
    "metallic": 0,
    "albedo": "Pavers.jpg",
    "normal": "Pavers_N.jpg",
-   "roughness": "Pavers_R.jpg"
+   "roughness": "Pavers_R.jpg",
+   "shader": "ground",
+   "tile": 2.2,
+   "wear": 0.8
   },
   {
    "name": "Concrete",
@@ -154,7 +160,10 @@
    "metallic": 0,
    "albedo": "Grass.jpg",
    "normal": "Grass_N.jpg",
-   "roughness": "Grass_R.jpg"
+   "roughness": "Grass_R.jpg",
+   "shader": "ground",
+   "tile": 3,
+   "wear": 0.7
   },
   {
    "name": "Bark",
@@ -171,9 +180,9 @@
   {
    "name": "Leaves",
    "color": [
-    0.6,
-    0.72,
-    0.54
+    0.33,
+    0.42,
+    0.27
    ],
    "smoothness": 0.25,
    "metallic": 0,
@@ -183,55 +192,137 @@
   {
    "name": "Road paint",
    "color": [
-    0.82,
-    0.82,
-    0.78
+    1,
+    1,
+    1
    ],
    "smoothness": 0.3,
-   "metallic": 0
+   "metallic": 0,
+   "paint": [
+    0.4,
+    0.4,
+    0.385,
+    0.46
+   ],
+   "albedo": "Asphalt.jpg",
+   "normal": "Asphalt_N.jpg",
+   "roughness": "Asphalt_R.jpg",
+   "shader": "ground",
+   "tile": 4,
+   "wear": 1
   },
   {
    "name": "Road paint yellow",
    "color": [
-    0.8,
-    0.55,
-    0.08
+    1,
+    1,
+    1
    ],
    "smoothness": 0.3,
-   "metallic": 0
+   "metallic": 0,
+   "paint": [
+    0.4,
+    0.24,
+    0.04,
+    0.45
+   ],
+   "albedo": "Asphalt.jpg",
+   "normal": "Asphalt_N.jpg",
+   "roughness": "Asphalt_R.jpg",
+   "shader": "ground",
+   "tile": 4,
+   "wear": 1
   },
   {
    "name": "Zebra red",
    "color": [
-    0.85,
-    0.2,
-    0.15
+    1,
+    1,
+    1
    ],
    "smoothness": 0.35,
    "metallic": 0,
+   "paint": [
+    0.095,
+    0.038,
+    0.032,
+    0.5
+   ],
    "albedo": "Asphalt.jpg",
    "normal": "Asphalt_N.jpg",
-   "roughness": "Asphalt_R.jpg"
+   "roughness": "Asphalt_R.jpg",
+   "shader": "ground",
+   "tile": 4,
+   "wear": 1
   },
   {
    "name": "Curb black",
    "color": [
-    0.04,
-    0.04,
-    0.04
+    1,
+    1,
+    1
    ],
    "smoothness": 0.3,
-   "metallic": 0
+   "metallic": 0,
+   "paint": [
+    0.035,
+    0.034,
+    0.032,
+    0.3
+   ],
+   "albedo": "Asphalt.jpg",
+   "normal": "Asphalt_N.jpg",
+   "roughness": "Asphalt_R.jpg",
+   "shader": "ground",
+   "tile": 4,
+   "wear": 1
   },
   {
    "name": "Curb white",
    "color": [
-    0.75,
-    0.75,
-    0.72
+    1,
+    1,
+    1
    ],
    "smoothness": 0.3,
-   "metallic": 0
+   "metallic": 0,
+   "paint": [
+    0.42,
+    0.4,
+    0.35,
+    0.42
+   ],
+   "albedo": "Asphalt.jpg",
+   "normal": "Asphalt_N.jpg",
+   "roughness": "Asphalt_R.jpg",
+   "shader": "ground",
+   "tile": 4,
+   "wear": 1
+  },
+  {
+   "name": "Tactile",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.35,
+   "metallic": 0,
+   "albedo": "Tactile.jpg",
+   "shader": "ground",
+   "tile": 0.3,
+   "wear": 0.9
+  },
+  {
+   "name": "Contact",
+   "color": [
+    0.012,
+    0.01,
+    0.008
+   ],
+   "smoothness": 0,
+   "metallic": 0,
+   "fade": true
   },
   {
    "name": "Hedge",
@@ -263,37 +354,219 @@
     0.32
    ],
    "smoothness": 0.2,
-   "metallic": 0
-  },
-  {
-   "name": "White wall",
-   "color": [
-    0.74,
-    0.73,
-    0.69
-   ],
-   "smoothness": 0.25,
-   "metallic": 0
+   "metallic": 0,
+   "shader": "weathered",
+   "stain": 0.55,
+   "dust": [
+    0,
+    3.2,
+    0.55
+   ]
   },
   {
    "name": "Roof tile",
    "color": [
-    0.36,
-    0.13,
-    0.07
+    0.85,
+    0.62,
+    0.55
    ],
    "smoothness": 0.25,
+   "metallic": 0,
+   "albedo": "RoofTile.jpg",
+   "normal": "RoofTile_N.jpg",
+   "roughness": "RoofTile_R.jpg",
+   "shader": "weathered",
+   "stain": 0.55,
+   "dust": [
+    0,
+    3.2,
+    0.55
+   ]
+  },
+  {
+   "name": "White wall",
+   "color": [
+    0.95,
+    0.93,
+    0.86
+   ],
+   "smoothness": 0.25,
+   "metallic": 0,
+   "albedo": "Plaster.jpg",
+   "normal": "Plaster_N.jpg",
+   "roughness": "Plaster_R.jpg",
+   "shader": "weathered",
+   "stain": 0.55,
+   "dust": [
+    0,
+    3.2,
+    0.55
+   ]
+  },
+  {
+   "name": "Cream wall",
+   "color": [
+    0.86,
+    0.72,
+    0.5
+   ],
+   "smoothness": 0.25,
+   "metallic": 0,
+   "albedo": "Plaster.jpg",
+   "normal": "Plaster_N.jpg",
+   "roughness": "Plaster_R.jpg",
+   "shader": "weathered",
+   "stain": 0.55,
+   "dust": [
+    0,
+    3.2,
+    0.55
+   ]
+  },
+  {
+   "name": "Green wall",
+   "color": [
+    0.52,
+    0.66,
+    0.56
+   ],
+   "smoothness": 0.25,
+   "metallic": 0,
+   "albedo": "Plaster.jpg",
+   "normal": "Plaster_N.jpg",
+   "roughness": "Plaster_R.jpg",
+   "shader": "weathered",
+   "stain": 0.55,
+   "dust": [
+    0,
+    3.2,
+    0.55
+   ]
+  },
+  {
+   "name": "Ochre wall",
+   "color": [
+    0.72,
+    0.46,
+    0.24
+   ],
+   "smoothness": 0.25,
+   "metallic": 0,
+   "albedo": "Plaster.jpg",
+   "normal": "Plaster_N.jpg",
+   "roughness": "Plaster_R.jpg",
+   "shader": "weathered",
+   "stain": 0.55,
+   "dust": [
+    0,
+    3.2,
+    0.55
+   ]
+  },
+  {
+   "name": "Shutter",
+   "color": [
+    0.2,
+    0.22,
+    0.24
+   ],
+   "smoothness": 0.4,
+   "metallic": 0.3,
+   "shader": "weathered",
+   "stain": 0.55,
+   "dust": [
+    0,
+    3.2,
+    0.55
+   ]
+  },
+  {
+   "name": "Awning",
+   "color": [
+    0.3,
+    0.07,
+    0.05
+   ],
+   "smoothness": 0.2,
+   "metallic": 0,
+   "shader": "weathered",
+   "stain": 0.55,
+   "dust": [
+    0,
+    3.2,
+    0.55
+   ]
+  },
+  {
+   "name": "Awning blue",
+   "color": [
+    0.05,
+    0.13,
+    0.24
+   ],
+   "smoothness": 0.2,
+   "metallic": 0,
+   "shader": "weathered",
+   "stain": 0.55,
+   "dust": [
+    0,
+    3.2,
+    0.55
+   ]
+  },
+  {
+   "name": "Wood pole",
+   "color": [
+    0.12,
+    0.09,
+    0.065
+   ],
+   "smoothness": 0.15,
+   "metallic": 0,
+   "shader": "weathered",
+   "stain": 0.55,
+   "dust": [
+    0,
+    3.2,
+    0.55
+   ]
+  },
+  {
+   "name": "Cable",
+   "color": [
+    0.012,
+    0.012,
+    0.013
+   ],
+   "smoothness": 0.3,
+   "metallic": 0
+  },
+  {
+   "name": "Litter",
+   "color": [
+    0.55,
+    0.52,
+    0.45
+   ],
+   "smoothness": 0.2,
    "metallic": 0
   },
   {
    "name": "Steel",
    "color": [
-    0.48,
-    0.5,
-    0.52
+    0.36,
+    0.36,
+    0.35
    ],
-   "smoothness": 0.65,
-   "metallic": 0.9
+   "smoothness": 0.45,
+   "metallic": 0.6,
+   "shader": "weathered",
+   "stain": 0.55,
+   "dust": [
+    0,
+    3.2,
+    0.55
+   ]
   },
   {
    "name": "Dark steel",
@@ -360,9 +633,9 @@
   {
    "name": "Sign white",
    "color": [
-    0.9,
-    0.9,
-    0.9
+    0.7,
+    0.68,
+    0.62
    ],
    "smoothness": 0.4,
    "metallic": 0
@@ -374,8 +647,15 @@
     0.013,
     0.016
    ],
-   "smoothness": 0.93,
-   "metallic": 0.05
+   "smoothness": 0.88,
+   "metallic": 0.05,
+   "shader": "weathered",
+   "stain": 0.1,
+   "dust": [
+    0.12,
+    0.8,
+    0.4
+   ]
   },
   {
    "name": "Paint Silver",
@@ -384,8 +664,16 @@
     0.54,
     0.56
    ],
-   "smoothness": 0.93,
-   "metallic": 0.35
+   "smoothness": 0.88,
+   "metallic": 0.35,
+   "shader": "weathered",
+   "stain": 0.25,
+   "dust": [
+    0.12,
+    0.95,
+    0.75
+   ],
+   "rust": 0
   },
   {
    "name": "Paint White",
@@ -394,8 +682,16 @@
     0.8,
     0.79
    ],
-   "smoothness": 0.93,
-   "metallic": 0.05
+   "smoothness": 0.88,
+   "metallic": 0.05,
+   "shader": "weathered",
+   "stain": 0.25,
+   "dust": [
+    0.12,
+    0.95,
+    0.75
+   ],
+   "rust": 0.5
   },
   {
    "name": "Paint Taxi",
@@ -404,8 +700,16 @@
     0.42,
     0.66
    ],
-   "smoothness": 0.93,
-   "metallic": 0.05
+   "smoothness": 0.88,
+   "metallic": 0.05,
+   "shader": "weathered",
+   "stain": 0.25,
+   "dust": [
+    0.12,
+    0.95,
+    0.75
+   ],
+   "rust": 0
   },
   {
    "name": "Paint Red",
@@ -414,8 +718,16 @@
     0.02,
     0.02
    ],
-   "smoothness": 0.93,
-   "metallic": 0.05
+   "smoothness": 0.88,
+   "metallic": 0.05,
+   "shader": "weathered",
+   "stain": 0.25,
+   "dust": [
+    0.12,
+    0.95,
+    0.75
+   ],
+   "rust": 0.5
   },
   {
    "name": "Paint Navy",
@@ -424,8 +736,16 @@
     0.05,
     0.14
    ],
-   "smoothness": 0.93,
-   "metallic": 0.35
+   "smoothness": 0.88,
+   "metallic": 0.35,
+   "shader": "weathered",
+   "stain": 0.25,
+   "dust": [
+    0.12,
+    0.95,
+    0.75
+   ],
+   "rust": 0.5
   },
   {
    "name": "Paint Grey",
@@ -434,8 +754,16 @@
     0.14,
     0.15
    ],
-   "smoothness": 0.93,
-   "metallic": 0.35
+   "smoothness": 0.88,
+   "metallic": 0.35,
+   "shader": "weathered",
+   "stain": 0.25,
+   "dust": [
+    0.12,
+    0.95,
+    0.75
+   ],
+   "rust": 0.5
   },
   {
    "name": "Paint Beige",
@@ -444,8 +772,16 @@
     0.45,
     0.34
    ],
-   "smoothness": 0.93,
-   "metallic": 0.05
+   "smoothness": 0.88,
+   "metallic": 0.05,
+   "shader": "weathered",
+   "stain": 0.25,
+   "dust": [
+    0.12,
+    0.95,
+    0.75
+   ],
+   "rust": 0.5
   },
   {
    "name": "Paint Bus",
@@ -454,18 +790,33 @@
     0.16,
     0.03
    ],
-   "smoothness": 0.93,
-   "metallic": 0.05
+   "smoothness": 0.88,
+   "metallic": 0.05,
+   "shader": "weathered",
+   "stain": 0.25,
+   "dust": [
+    0.12,
+    0.95,
+    0.75
+   ],
+   "rust": 0.5
   },
   {
    "name": "Car glass",
    "color": [
-    0.015,
-    0.02,
-    0.022
+    0.13,
+    0.145,
+    0.155
    ],
-   "smoothness": 0.97,
-   "metallic": 0.1
+   "smoothness": 0.96,
+   "metallic": 0.8,
+   "shader": "weathered",
+   "stain": 0.12,
+   "dust": [
+    0.5,
+    1.5,
+    0.06
+   ]
   },
   {
    "name": "Trim",
@@ -475,7 +826,14 @@
     0.02
    ],
    "smoothness": 0.45,
-   "metallic": 0
+   "metallic": 0,
+   "shader": "weathered",
+   "stain": 0.25,
+   "dust": [
+    0.12,
+    0.95,
+    0.75
+   ]
   },
   {
    "name": "Rubber",
@@ -485,17 +843,31 @@
     0.018
    ],
    "smoothness": 0.18,
-   "metallic": 0
+   "metallic": 0,
+   "shader": "weathered",
+   "stain": 0.3,
+   "dust": [
+    9,
+    10,
+    0.32
+   ]
   },
   {
    "name": "Alloy",
    "color": [
-    0.62,
-    0.63,
-    0.65
+    0.45,
+    0.45,
+    0.45
    ],
-   "smoothness": 0.8,
-   "metallic": 1
+   "smoothness": 0.62,
+   "metallic": 0.9,
+   "shader": "weathered",
+   "stain": 0.4,
+   "dust": [
+    9,
+    10,
+    0.25
+   ]
   },
   {
    "name": "Chrome",
@@ -541,12 +913,19 @@
   {
    "name": "Plate",
    "color": [
-    0.85,
-    0.85,
-    0.83
+    0.5,
+    0.49,
+    0.45
    ],
    "smoothness": 0.4,
-   "metallic": 0
+   "metallic": 0,
+   "shader": "weathered",
+   "stain": 0.7,
+   "dust": [
+    0.1,
+    1.0,
+    0.5
+   ]
   },
   {
    "name": "Plate black",
@@ -581,9 +960,9 @@
   {
    "name": "Skin 0",
    "color": [
-    0.4,
-    0.25,
-    0.165
+    0.34,
+    0.19,
+    0.115
    ],
    "smoothness": 0.42,
    "metallic": 0
@@ -591,9 +970,9 @@
   {
    "name": "Skin 1",
    "color": [
-    0.52,
-    0.345,
-    0.24
+    0.42,
+    0.25,
+    0.155
    ],
    "smoothness": 0.42,
    "metallic": 0
@@ -601,9 +980,9 @@
   {
    "name": "Skin 2",
    "color": [
-    0.3,
-    0.18,
-    0.115
+    0.25,
+    0.14,
+    0.085
    ],
    "smoothness": 0.42,
    "metallic": 0
@@ -631,173 +1010,230 @@
   {
    "name": "Cloth Green",
    "color": [
-    0.03,
-    0.22,
-    0.07
+    0.033,
+    0.24200000000000002,
+    0.07700000000000001
    ],
-   "smoothness": 0.18,
+   "smoothness": 0.14,
    "metallic": 0,
-   "normal": "Fabric_N.jpg"
+   "albedo": "Cloth.jpg",
+   "normal": "Cloth_N.jpg",
+   "repeat": 0.45
   },
   {
    "name": "Cloth Black",
    "color": [
-    0.022,
-    0.022,
-    0.025
+    0.0242,
+    0.0242,
+    0.027500000000000004
    ],
-   "smoothness": 0.18,
+   "smoothness": 0.14,
    "metallic": 0,
-   "normal": "Fabric_N.jpg"
+   "albedo": "Cloth.jpg",
+   "normal": "Cloth_N.jpg",
+   "repeat": 0.45
   },
   {
    "name": "Cloth Denim",
    "color": [
-    0.055,
-    0.085,
-    0.16
+    0.060500000000000005,
+    0.09350000000000001,
+    0.17600000000000002
    ],
-   "smoothness": 0.18,
+   "smoothness": 0.14,
    "metallic": 0,
-   "normal": "Fabric_N.jpg"
+   "albedo": "Cloth.jpg",
+   "normal": "Cloth_N.jpg",
+   "repeat": 0.45
   },
   {
    "name": "Cloth Khaki",
    "color": [
-    0.3,
-    0.25,
-    0.17
+    0.33,
+    0.275,
+    0.18700000000000003
    ],
-   "smoothness": 0.18,
+   "smoothness": 0.14,
    "metallic": 0,
-   "normal": "Fabric_N.jpg"
+   "albedo": "Cloth.jpg",
+   "normal": "Cloth_N.jpg",
+   "repeat": 0.45
   },
   {
    "name": "Cloth White",
    "color": [
-    0.72,
-    0.72,
-    0.7
+    0.792,
+    0.792,
+    0.77
    ],
-   "smoothness": 0.18,
+   "smoothness": 0.14,
    "metallic": 0,
-   "normal": "Fabric_N.jpg"
+   "albedo": "Cloth.jpg",
+   "normal": "Cloth_N.jpg",
+   "repeat": 0.45
   },
   {
    "name": "Cloth Maroon",
    "color": [
-    0.22,
-    0.025,
-    0.03
+    0.24200000000000002,
+    0.027500000000000004,
+    0.033
    ],
-   "smoothness": 0.18,
+   "smoothness": 0.14,
    "metallic": 0,
-   "normal": "Fabric_N.jpg"
+   "albedo": "Cloth.jpg",
+   "normal": "Cloth_N.jpg",
+   "repeat": 0.45
   },
   {
    "name": "Cloth Orange",
    "color": [
-    0.62,
-    0.17,
-    0.03
+    0.682,
+    0.18700000000000003,
+    0.033
    ],
-   "smoothness": 0.18,
+   "smoothness": 0.14,
    "metallic": 0,
-   "normal": "Fabric_N.jpg"
+   "albedo": "Cloth.jpg",
+   "normal": "Cloth_N.jpg",
+   "repeat": 0.45
   },
   {
    "name": "Cloth Blue",
    "color": [
-    0.04,
-    0.12,
-    0.34
+    0.044000000000000004,
+    0.132,
+    0.37400000000000005
    ],
-   "smoothness": 0.18,
+   "smoothness": 0.14,
    "metallic": 0,
-   "normal": "Fabric_N.jpg"
+   "albedo": "Cloth.jpg",
+   "normal": "Cloth_N.jpg",
+   "repeat": 0.45
   },
   {
    "name": "Cloth Grey",
    "color": [
-    0.17,
-    0.17,
-    0.18
+    0.18700000000000003,
+    0.18700000000000003,
+    0.198
    ],
-   "smoothness": 0.18,
+   "smoothness": 0.14,
    "metallic": 0,
-   "normal": "Fabric_N.jpg"
+   "albedo": "Cloth.jpg",
+   "normal": "Cloth_N.jpg",
+   "repeat": 0.45
   },
   {
    "name": "Cloth Batik",
    "color": [
-    0.28,
-    0.12,
-    0.04
+    0.30800000000000005,
+    0.132,
+    0.044000000000000004
    ],
-   "smoothness": 0.18,
+   "smoothness": 0.14,
    "metallic": 0,
-   "normal": "Fabric_N.jpg"
+   "albedo": "Cloth.jpg",
+   "normal": "Cloth_N.jpg",
+   "repeat": 0.45
   },
   {
    "name": "Cloth Suit",
    "color": [
-    0.022,
-    0.028,
-    0.05
+    0.0242,
+    0.030800000000000004,
+    0.05500000000000001
    ],
-   "smoothness": 0.18,
+   "smoothness": 0.14,
    "metallic": 0,
-   "normal": "Fabric_N.jpg"
+   "albedo": "Cloth.jpg",
+   "normal": "Cloth_N.jpg",
+   "repeat": 0.45
   },
   {
    "name": "Helmet Black",
    "color": [
-    0.015,
-    0.015,
-    0.017
+    0.01275,
+    0.01275,
+    0.014450000000000001
    ],
-   "smoothness": 0.88,
-   "metallic": 0
+   "smoothness": 0.8,
+   "metallic": 0,
+   "shader": "weathered",
+   "stain": 0.45,
+   "dust": [
+    0,
+    1.9,
+    0.1
+   ]
   },
   {
    "name": "Helmet White",
    "color": [
-    0.78,
-    0.78,
-    0.77
+    0.663,
+    0.663,
+    0.6545
    ],
-   "smoothness": 0.88,
-   "metallic": 0
+   "smoothness": 0.8,
+   "metallic": 0,
+   "shader": "weathered",
+   "stain": 0.45,
+   "dust": [
+    0,
+    1.9,
+    0.1
+   ]
   },
   {
    "name": "Helmet Red",
    "color": [
-    0.42,
-    0.02,
-    0.02
+    0.357,
+    0.017,
+    0.017
    ],
-   "smoothness": 0.88,
-   "metallic": 0
+   "smoothness": 0.8,
+   "metallic": 0,
+   "shader": "weathered",
+   "stain": 0.45,
+   "dust": [
+    0,
+    1.9,
+    0.1
+   ]
   },
   {
    "name": "Helmet Green",
    "color": [
-    0.02,
-    0.24,
-    0.08
+    0.017,
+    0.204,
+    0.068
    ],
-   "smoothness": 0.88,
-   "metallic": 0
+   "smoothness": 0.8,
+   "metallic": 0,
+   "shader": "weathered",
+   "stain": 0.45,
+   "dust": [
+    0,
+    1.9,
+    0.1
+   ]
   },
   {
    "name": "Helmet Blue",
    "color": [
-    0.03,
-    0.1,
-    0.35
+    0.0255,
+    0.085,
+    0.2975
    ],
-   "smoothness": 0.88,
-   "metallic": 0
+   "smoothness": 0.8,
+   "metallic": 0,
+   "shader": "weathered",
+   "stain": 0.45,
+   "dust": [
+    0,
+    1.9,
+    0.1
+   ]
   },
   {
    "name": "Visor",
@@ -943,6 +1379,25 @@
    "metallic": 0
   },
   {
+   "name": "Bridge",
+   "color": [
+    0.36,
+    0.35,
+    0.32
+   ],
+   "smoothness": 0.25,
+   "metallic": 0,
+   "albedo": "Plaster.jpg",
+   "normal": "Plaster_N.jpg",
+   "shader": "weathered",
+   "stain": 0.8,
+   "dust": [
+    0,
+    1,
+    0.3
+   ]
+  },
+  {
    "name": "Water",
    "color": [
     0.035,
@@ -961,17 +1416,6 @@
    ],
    "smoothness": 0.45,
    "metallic": 0.6
-  },
-  {
-   "name": "Bridge",
-   "color": [
-    0.27,
-    0.265,
-    0.25
-   ],
-   "smoothness": 0.25,
-   "metallic": 0,
-   "normal": "Concrete_N.jpg"
   }
  ]
 }

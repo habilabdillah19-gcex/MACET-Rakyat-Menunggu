@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.11.0 (belum dirilis)
+
+Tampilan lebih realistis, aturan main tidak berubah:
+
+- **Cahaya sore.** Matahari rendah dan hangat, bayangan panjang, kabut tipis, warna seperti film, sudut layar sedikit gelap, dan butiran halus.
+- **Jalan yang terpakai.** Aspal gelap dengan tambalan, retakan, noda, dan bekas ban. Cat jalan aus, trotoar bata dengan ubin pemandu kuning, daun dan sampah di tepi jalan.
+- **Bayangan di lekukan.** Setiap model menyimpan bagian yang tidak terkena cahaya langit, dan semua yang berdiri di jalan punya bayangan sentuh.
+- **Debu, karat, dan lipatan kain** di kendaraan, tembok, dan baju.
+- **Asap dan debu.** Knalpot motor yang menunggu berasap, rombongan menerbangkan debu. Mati di kualitas Rendah, dan debu rombongan mati di mode "Kurangi gerakan layar".
+- Pohon lebih rimbun, tiang listrik dengan kabel, ruko dengan rolling door dan tenda, gerobak kaki lima.
+- Bayangan matahari terlihat sampai 60 meter di kualitas Sedang dan 90 meter di Tinggi.
+
 ## 0.10.0 (belum dirilis)
 
 - **Lima simpang**, bisa dipilih sejak awal: Thamrin, Senayan, Simatupang, Pancoran, dan Harmoni. Masing-masing punya 20 level, skor terbaik, peta inset, dan sifat rombongan sendiri. Simpanan lama menjadi kemajuan di Thamrin.

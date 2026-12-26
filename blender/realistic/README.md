@@ -19,6 +19,8 @@ python render_preview.py level1 out.png 48
 
 Kelima simpang diatur di `junctions.py`, bangunan penandanya di `landmarks.py`. Data petanya dibuat `sources/read_map.py` dari Overture Maps. Yang disederhanakan: jalan utama dibuat lurus dan saling tegak lurus, jalur LRT di atas Gatot Subroto tidak digambar, dan stadion Senayan digambar lebih dekat dan lebih kecil (55%) supaya terlihat dari antrean.
 
+`common.py` menghitung seberapa banyak cahaya langit sampai ke tiap titik dan menyimpannya di warna titik (`Shade`). Di game, bagian itu jadi lebih gelap. `game/materials/ground.gdshader` menambah noda dan retakan di jalan, `weathered.gdshader` menambah debu dan karat di tembok dan kendaraan.
+
 Warna dan tekstur ada di `game/materials/materials.json`, dipakai bersama oleh Blender dan Godot.
 
 Skrip di `sources/` mengolah unduhan asli. Isi folder `MACET_SOURCES`: unduhan dari daftar di [CREDITS.md](../../CREDITS.md), ditambah `mh/` (base mesh, rig, dan target MakeHuman).

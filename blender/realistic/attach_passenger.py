@@ -14,6 +14,8 @@ def run(root):
         if o.type == 'MESH':
             me = o.data.copy()
             me.transform(o.matrix_world)
+            for a in list(me.color_attributes):
+                me.color_attributes.remove(a)      # shaded again inside the car
             swings = o.parent == pivot
             if swings:
                 me.transform(Matrix.Translation(-elbow))

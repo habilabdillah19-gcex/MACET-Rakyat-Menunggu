@@ -7,8 +7,8 @@ Semua aset pihak ketiga di repo ini boleh dipakai dalam game komersial. Dua sumb
 | Sneakers (`Shoe_Sneaker.glb`, `Shoe.jpg`, `Shoe_N.jpg`) | [Materials Variants Shoe](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/MaterialsVariantsShoe), © 2021 Shopify, disederhanakan dan diputar | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Sumbu jalan dan tapak gedung lima simpang (`blender/realistic/*.json`, `City_*.glb`, `ui/junctions/*`) | [Overture Maps](https://overturemaps.org) rilis 2026-12-16.0, memuat data © [kontributor OpenStreetMap](https://www.openstreetmap.org/copyright) | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) |
 | Fasad gedung `Facade_*` | [ambientCG](https://ambientcg.com): Facade 001, 005, 006, 019A, 021A, 023A, 024A, 025A | CC0 |
-| Aspal, paving, beton, rumput, kain | [Poly Haven](https://polyhaven.com): clean_asphalt, concrete_pavers_02, concrete_wall_006, grass_medium_01, denim_fabric_03 | CC0 |
-| Langit `Sky.hdr` | Poly Haven: kloofendal_48d_partly_cloudy_puresky | CC0 |
+| Aspal, paving, beton, rumput, tembok, genteng | [Poly Haven](https://polyhaven.com): asphalt_01, herringbone_pavement, concrete_wall_006, grass_medium_01, white_plaster_02, clay_roof_tiles_02 | CC0 |
+| Langit `Sky.hdr` | Poly Haven: scythian_tombs_puresky | CC0 |
 | Batang dan daun pohon | Poly Haven: jacaranda_tree | CC0 |
 | Font `Bungee-Regular` | [Bungee](https://github.com/djrrb/Bungee), © 2023 The Bungee Project Authors | [OFL 1.1](game/fonts/Bungee-OFL.txt) |
 | Font `Archivo-Regular`, `Archivo-Bold` | [Archivo](https://github.com/Omnibus-Type/Archivo), © 2020 The Archivo Project Authors, diambil dari font variabelnya | [OFL 1.1](game/fonts/Archivo-OFL.txt) |
@@ -17,6 +17,8 @@ Semua aset pihak ketiga di repo ini boleh dipakai dalam game komersial. Dua sumb
 Engine: [Godot](https://godotengine.org), © 2014-sekarang para kontributor Godot, [lisensi MIT](https://godotengine.org/license).
 
 Suara jalan dan sirene dihitung oleh `tools/audio/make_street_sound.py`, klakson oleh `tools/audio/make_horn.py`, tanpa rekaman.
+
+Noda, retakan, kain, ubin pemandu, dan asap (`Wear`, `Cloth`, `Tactile`, `Smoke`) digambar oleh `blender/realistic/sources/make_wear.py` dan `make_cloth.py`.
 
 Sandal, sepatu bot, bakiak, pantofel, hak tinggi, mobil, bus, motor, kokpit, dan perlengkapan jalan dibuat khusus untuk game ini. Desainnya fiktif, tanpa merek dan lambang.
 

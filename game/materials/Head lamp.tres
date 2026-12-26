@@ -2,6 +2,7 @@
 
 [resource]
 resource_name = "Head lamp"
+vertex_color_use_as_albedo = true
 albedo_color = Color(0.9309246, 0.9452769, 0.9546871, 1)
 metallic = 0.4
 roughness = 0.03
