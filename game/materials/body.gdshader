@@ -70,12 +70,13 @@ void fragment() {
 	CLEARCOAT = (1.0 - kind.g) * (1.0 - kind.b) * (1.0 - max(dusty, bare)) * COLOR.r;
 	CLEARCOAT_ROUGHNESS = 0.06 + 0.3 * dirt * stain;
 	if (flake > 0.0) {
-		// Every flake lies a little askew, so single ones catch the sun. Far away they melt into the paint.
+		// Every flake lies a little askew, so single ones catch the sun. Flakes smaller than a pixel would only be
+		// noise, so they melt into the paint.
 		vec3 tilt = scatter(floor(local * FLAKES_PER_METRE)) - 0.5;
-		float seen = flake * CLEARCOAT * smoothstep(9.0, 2.5, -VERTEX.z);
-		NORMAL = normalize(NORMAL + tilt * 0.35 * seen);
-		METALLIC = mix(METALLIC, 0.9, seen * 0.5);
-		ALBEDO += vec3(0.05, 0.055, 0.065) * seen * step(0.32, tilt.x);
+		float seen = flake * CLEARCOAT * smoothstep(0.9, 0.35, length(fwidth(local)) * FLAKES_PER_METRE);
+		NORMAL = normalize(NORMAL + tilt * 0.08 * seen);
+		METALLIC = mix(METALLIC, 0.6, seen * 0.3);
+		ALBEDO += vec3(0.02, 0.022, 0.026) * seen * step(0.42, tilt.x);
 	}
 	NORMAL_MAP = texture(normal_texture, UV).rgb;
 	NORMAL_MAP_DEPTH = normal_depth;
