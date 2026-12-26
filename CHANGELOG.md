@@ -10,6 +10,7 @@
 - **Cat dan lampu.** Lapisan bening dan serbuk metalik di mobil hitam. Lampu rem, lampu merah, dan strobo berpendar, dan strobo menerangi jalan.
 - **Udara.** Asap knalpot lebih bervolume, dan udara panas bergetar di atas aspal (kualitas Tinggi).
 - Air kanal Harmoni beriak.
+- Tulisan seperti "Aduh, salah orang!" punya garis tepi gelap supaya terbaca di langit terang.
 - Pinggir pelindung depan motor matik tidak lagi tembus pandang dari belakang.
 - **Efek mengikuti fisika.** Satu benturan memicu debu, serpihan, dan suara di frame yang sama. Besarnya dihitung dari impuls, gesekan, massa sepatu, bahan yang kena (cat, kaca, ban, aspal, helm, kain, dagangan), dan keringnya jalan.
 - **Mobil bereaksi.** RPM dan beban mesin dihitung dari kecepatan dan percepatan. Klakson membuat rombongan mengerem: mobil menukik, lampu rem menyala, dan ban mencicit serta berdebu kalau melewati batas cengkeram. Motor di antrean memainkan gas saat Emosi Warga naik.

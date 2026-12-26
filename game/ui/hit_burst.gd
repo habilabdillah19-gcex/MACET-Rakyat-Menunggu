@@ -117,7 +117,7 @@ func _draw_letters(centre: Vector2) -> void:
 func _draw_badge(centre: Vector2) -> void:
 	draw_set_transform(centre, 0.0, Vector2.ONE * _pop((_age - 0.22) / LETTER_POP))
 	var start := Vector2(-440.0, 16.0)
-	draw_string_outline(LETTERS, start + Vector2(0.0, 3.0), _badge, HORIZONTAL_ALIGNMENT_CENTER, 880.0, 48, 10, Color(INK, 0.5))
+	draw_string_outline(LETTERS, start + Vector2(0.0, 3.0), _badge, HORIZONTAL_ALIGNMENT_CENTER, 880.0, 48, 14, INK)
 	draw_string(LETTERS, start, _badge, HORIZONTAL_ALIGNMENT_CENTER, 880.0, 48, CREAM)
 
 
