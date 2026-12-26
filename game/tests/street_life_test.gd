@@ -273,3 +273,30 @@ func test_the_film_begins_with_the_whole_thrower_in_the_picture() -> void:
 		for x: float in [-0.25, RoundView.HAND_OFFSET + 0.08]:
 			var seen := pose.affine_inverse() * (start + Vector3(x, 1.5, 0.0))
 			check(absf(seen.x / -seen.z) < half, "%.2f m beside the middle, from side %d: %.0f %% of the way to the edge" % [x, side, 100.0 * absf(seen.x / -seen.z) / half])
+
+
+## Nothing balances on its toe.
+func test_no_shoe_stays_standing_on_its_toe() -> void:
+	await _play()
+	var view := _game.world.round_view
+	var random := RandomNumberGenerator.new()
+	random.seed = 11
+	var standing: Array[String] = []
+	var awake := 0
+	for type in ShoeType.all:
+		var model := view._shoe_model(type)
+		var shape := LooseShoes.shape(type, model)
+		for i in 40:
+			var facing := Quaternion(Vector3.RIGHT, PI / 2.0 * (1 if i % 2 else -1) + random.randf_range(-0.12, 0.12))
+			var body := ShoeTumble.new(type, Vector3(0.0, 0.5, 4.0), Vector3.ZERO, facing, Vector3(random.randf_range(-1.0, 1.0), 0.0, random.randf_range(-1.0, 1.0)), 1.5, shape)
+			for n in 60 * 6:
+				body.tick(FRAME, [])
+				if body.resting:
+					break
+			awake += int(not body.resting)
+			# A boot may lie on toe and shaft, which is not as steep.
+			if absf((body.turn * Vector3.FORWARD).y) > 0.88:
+				standing.append(type.model)
+	equal(standing.size(), 0, "of 240 stand upright: %s" % [standing.slice(0, 5)])
+	check(awake < 6, "%d never lie still" % awake)
+	_close()

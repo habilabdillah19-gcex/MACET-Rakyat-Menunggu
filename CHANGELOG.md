@@ -1,5 +1,36 @@
 # Changelog
 
+## 0.15.1 (belum dirilis)
+
+Audit rendering, efek visual, dan suara. Setiap perbaikan punya tes sendiri di `game/tests/street_life_test.gd`.
+
+**Efek dan waktu**
+
+- Asap, debu, dan serpihan ikut berhenti saat jeda. Dulu terus bergerak di belakang layar jeda.
+- Debu roda dan dagangan pedagang ikut melambat di film lemparan terakhir, dan semua efek ikut cepat kalau filmnya dipercepat dengan ketukan.
+- Rombongan jalan terus di belakang layar hasil. Dulu mobilnya membeku dengan mesin menyala dan debu di belakang ban yang diam.
+- Asap ban motor pengawal keluar dari ban belakangnya, bukan dari 75 cm di kiri dan kanannya.
+- Data jejak sepatu yang sudah hilang dibersihkan.
+
+**Suara**
+
+- Dua mesin yang sama keras tidak lagi berebut pemutar suara, yang membuat suaranya putus-putus.
+- Suara muncul seketika di gerak lambat, bersamaan dengan gambarnya. Dulu terlambat sampai setengah detik.
+- Klakson warga berhenti saat jeda.
+
+**Rendering**
+
+- Di ponsel tanpa Vulkan, asap dan debu hampir tidak terlihat dan kabut salah tempat, karena OpenGL menghitung kedalaman dengan cara lain.
+- Gambar pertama film lemparan terakhir tidak lagi buram.
+- Pelempar terlihat utuh di awal film. Dulu terpotong tepi layar.
+- Tulisan putih dan kuning di atas langit terang punya tepi gelap.
+
+**Fisika**
+
+- Sepatu tergeletak dengan bentuk aslinya. Dulu semua dihitung sebagai kotak yang sama, jadi sneakers bisa melayang 3 cm dan sepatu bot terbenam sampai 21 cm.
+- Sepatu tidak lagi berhenti berdiri di ujung kakinya. Ia rebah.
+- Setiap roda berputar sesuai ukurannya sendiri.
+
 ## 0.15.0 (belum dirilis)
 
 - **Sepatu benar-benar memantul.** Sepatu punya massa, daya pantul, dan gesekan sendiri per jenis. Ia mengenai bentuk bodi mobil yang sebenarnya, berputar, jatuh ke aspal, dan tergeletak sebentar. Mobil bergoyang di suspensinya dan catnya kena bekas sol. Goyangannya dilebihkan supaya terlihat.

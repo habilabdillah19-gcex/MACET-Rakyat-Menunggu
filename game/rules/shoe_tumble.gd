@@ -32,6 +32,8 @@ const STUFF: Array[Vector3] = [
 const DEAD_SPEED := 0.7
 const REST_SPEED := 0.16
 const REST_SECONDS := 0.25
+## It lies down when its middle is lower than this share of its longest side.
+const LOW := 0.5
 ## How many directions outline() looks in for the furthest point of a shoe: for the road, and for bodywork.
 const FINE := 150
 const COARSE := 14
@@ -171,11 +173,13 @@ func _advance(solids: Array, early: float) -> void:
 	if not arms.is_empty():
 		_push(_middle(arms), Vector3.UP, deepest, null)
 		touching = true
-	if touching and velocity.length() < REST_SPEED * 2.0 and spin.length() < 2.0:
+	# Upright on toe or heel it has to fall over first.
+	var low := place.y < LOW * _reach
+	if low and touching and velocity.length() < REST_SPEED * 2.0 and spin.length() < 2.0:
 		# Rubber on asphalt: what is left of the movement dies quickly.
 		velocity *= 0.9
 		spin *= 0.9
-	_still = _still + STEP if place.y < 0.5 and velocity.length() < REST_SPEED and spin.length() < 1.2 else 0.0
+	_still = _still + STEP if low and velocity.length() < REST_SPEED and spin.length() < 1.2 else 0.0
 	resting = _still > REST_SECONDS
 	if resting:
 		scrape = 0.0

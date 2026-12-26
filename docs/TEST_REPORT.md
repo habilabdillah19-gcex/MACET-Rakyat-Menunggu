@@ -1,14 +1,15 @@
-# Laporan uji v0.15.0, 26 Desember 2026
+# Laporan uji v0.15.1, 26 Desember 2026
 
 Semua dijalankan dengan Godot 4.8 stable di komputer Linux tanpa kartu grafis.
 
 ## Sudah diverifikasi
 
 - **Aturan sama dengan versi Unity:** 120 permainan direkam dari aturan C# versi 0.7.0, lalu diputar ulang dengan aturan GDScript. Hasil, skor, dan jumlah kena sama. Aturan yang ditambahkan sejak 0.9.0 dimatikan saat diputar ulang, bentuk mobil memakai ukuran zaman itu, dan 15 permainan hanya dibandingkan sampai payung pertama jatuh.
-- **Tes otomatis:** 182 dari 180 lulus. Isinya aturan lemparan, lima simpang, lemparan terakhir, Emosi Warga, Tanpa Henti, Tantangan Harian, Pengaturan, alur layar, simpanan, model, dan permainan lengkap di scene asli.
+- **Tes otomatis:** 198 dari 198 lulus. Isinya aturan lemparan, lima simpang, lemparan terakhir, Emosi Warga, Tanpa Henti, Tantangan Harian, Pengaturan, alur layar, simpanan, model, dan permainan lengkap di scene asli.
 - **Permainan acak:** tes memainkan 24 ronde acak dengan semua sepatu dan simpang, dan memeriksa bahwa garis tidak pernah berbohong, angka tidak keluar batas, dan setiap ronde selesai. Saat audit, permainan lengkap juga ditekan acak selama 158 ribu langkah dan 20 ribu simpanan rusak dibaca, tanpa kesalahan.
 - **Benturan sepatu:** energi sepatu tidak pernah bertambah, sepatu tidak pernah berada di dalam mobil atau di bawah jalan, memantul ke arah pelempar, dan berhenti di aspal. Hasilnya sama di 30, 60, dan 120 FPS. Dari 777 lemparan yang menurut aturan kena, paling sedikit 98% menyentuh bodi mobil yang sebenarnya.
 - **Efek dan suara:** tes memastikan benturan lebih keras terdengar lebih keras dan lebih berdebu, suara tidak pernah mendahului benturan, tiap bahan punya suaranya sendiri, mobil menukik dan ban mencicit saat mengerem, tidak ada yang dibuat baru selama bermain, dan kualitas otomatis turun lalu naik lagi. Hitungan satu langkah permainan dengan 12 sepatu warga rata-rata 0,5 milidetik di komputer ini.
+- **Audit 0.15.1:** enam belas kesalahan pada efek, suara, fisika, dan gambar dibuktikan dulu dengan tes yang gagal, lalu diperbaiki. Daftarnya ada di CHANGELOG.
 - **Garis lemparan:** tes melepas tombol tepat saat garis berganti warna dan memastikan sepatunya kena, juga saat ada payung dan motor pengawal.
 - **Sentuhan:** tes menekan tombol dengan sentuhan sungguhan dari Godot. Klakson bisa dibunyikan dengan jari kedua sambil menahan Lempar.
 - **Ukuran layar:** tombol dan panel tidak keluar layar dan tidak bertumpuk di 900x1600, 1080x2400, 1600x2560, dan 2136x3200 (Xiaomi Pad 7).
