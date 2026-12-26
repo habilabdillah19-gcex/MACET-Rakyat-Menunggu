@@ -86,40 +86,6 @@ def walker(name):
     return root
 
 
-def passenger():
-    """Anonymous fictional official: suit, sunglasses, waving. Origin at the cabin floor."""
-    root = empty('Passenger')
-    h = {'R': ((-.46, -.17, 1.67), (-1, 0, -.5), (-.05, -.05, 1), (.1, -1, .05)), 'L': ((.30, -.24, 1.09), (1, .4, -.2), (-.3, -1, -.05), (0, 0, -1))}
-    f = {'L': ((.12, 0, .085), (0, -1, 0), (.1, -1, 0)), 'R': ((-.12, 0, .085), (0, -1, 0), (-.1, -1, 0))}
-    spec = dict(lean=3, hands=h, feet=f, curl={'L': 20, 'R': 4}, nod=-4)
-    wear = dict(top='Cloth Suit', bottom='Cloth Suit', shoes='Cloth Black', skin='Skin 1', hair='Hair', suit=True)
-    # The forearm is its own part, so the game can swing it at the elbow.
-    forearm = lambda regions: any(r.endswith('.R') and r.startswith(('lowerarm', 'wrist', 'finger', 'metacarpal')) for r in regions)
-    o, hp, Rh = dress('male', spec, wear, 'Official', 8000, lambda r: not forearm(r))
-    o.parent = root
-    elbow = Vector(pose('male', spec)[4]['lowerarm01.R'])
-    arm = empty('WaveArm', elbow, root)
-    a, _, _ = dress('male', spec, wear, 'Forearm', 1600, forearm)
-    a.data.transform(Matrix.Translation(-elbow))
-    a.parent = arm
-    joint = Mesh()
-    joint.ellipsoid((0, 0, 0), (.060, .060, .060), 'Cloth Suit', 16, 10)
-    joint.object('Elbow', arm)
-    m = Mesh()
-    rot = Matrix([list(r) for r in Rh])
-    hp = Vector(hp)
-    # sunglasses keep the character anonymous
-    for s in (-1, 1):
-        c = hp + rot @ Vector((s * .032, -.112, .078))
-        rows = [[c + rot @ Vector((s * .031 * k * math.cos(a) * 1.0, .010 * (1 - k) * -1 + .012 * abs(math.cos(a)) * k * (1 if math.cos(a) > 0 else .2), .022 * k * math.sin(a))) for a in (2 * math.pi * i / 16 for i in range(16))] for k in (0.02, .6, 1)]
-        m.grid(rows, 'Visor', close=True)
-        m.grid(rows, 'Visor', close=True, flip=True)
-        m.tube([hp + rot @ Vector((s * .062, -.100, .085)), hp + rot @ Vector((s * .076, -.02, .085))], .003, 'Black plastic', 6)
-    m.tube([hp + rot @ Vector((-.008, -.118, .084)), hp + rot @ Vector((.008, -.118, .084))], .003, 'Black plastic', 6)
-    m.object('Glasses', root)
-    return root
-
-
 def thrower():
     """The player seen from outside during the last throw. Looks along +Y like the player does. The right arm
     is its own part, stretched forward, and the game swings it at the shoulder."""
@@ -299,7 +265,7 @@ def cockpit():
 if __name__ == '__main__':
     which = [a for a in sys.argv if a in RIDERS or a in ('Walker_A', 'Walker_B', 'Walker_C', 'Walker_D', 'Hawker_A', 'Hawker_B', 'Passenger', 'Cockpit', 'Thrower')][0]
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    r = rider(which) if which in RIDERS else walker(which) if which.startswith('Walker') else characters.hawker(which) if which.startswith('Hawker') else passenger() if which == 'Passenger' else thrower() if which == 'Thrower' else cockpit()
+    r = rider(which) if which in RIDERS else walker(which) if which.startswith('Walker') else characters.hawker(which) if which.startswith('Hawker') else characters.official() if which == 'Passenger' else thrower() if which == 'Thrower' else cockpit()
     if which in RIDERS or which == 'Thrower':
         contact(r, (.10, .78) if which != 'Escort' else (.22, 1.05), .26, .8, (0, 0 if which != 'Thrower' else .03))
     if which.startswith(('Walker', 'Hawker')):

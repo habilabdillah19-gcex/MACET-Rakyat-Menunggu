@@ -391,7 +391,8 @@ def painter(p, look):
         mouth = line(P[:, 2] - lips[2], .0008, .0018) * (abs(P[:, 0]) < .025) * L
         c *= 1 - .6 * mouth[:, None]
         hairs = noise(P, (.0011, .006, .0045), 11, 2)
-        B = ramp(brw + .35 * (hairs - .5), .34, .62) * (P[:, 2] > brow[2] - .012)
+        thin = look.get('brow', 0.)
+        B = ramp(brw + .35 * (hairs - .5), .34 + .36 * thin, .62 + .30 * thin) * (P[:, 2] > brow[2] - .012)
         dark = np.array((.012, .009, .008)) if old < .5 else np.array((.07, .065, .06))
         c = c * (1 - .88 * B[:, None]) + dark * .88 * B[:, None]
         # stubble around the mouth and on the jaw
@@ -558,6 +559,43 @@ def painter(p, look):
             h += .0004 * knit
             sweat = np.exp(-((np.where(arm, t, 1) - .02) / .06) ** 2) * (off < .1) + .6 * np.exp(-(x / .07) ** 2 - ((z - neck[2] + .16) / .12) ** 2) * ~fr
             shade *= 1 - .22 * np.clip(sweat, 0, 1) * n1
+        elif gid == SUIT:           # jacket with lapels over a shirt and a tie, all drawn on one cloth
+            button = neck[2] - .30
+            up = np.clip((z - button) / (neck[2] - button), 0, 1.3)
+            front_ = fr & ~arm & ~collar
+            v = np.where(front_, abs(x) - .062 * up, 1)             # below 0 the shirt shows
+            wide = .058 * np.clip(up * 1.9, 0, 1) * np.where(z > neck[2] - .055, .74, 1)
+            lapel = np.where(front_, v - wide, 1)
+            shirt = 1 - ramp(v, -.0012, .0004)
+            tie = shirt * (1 - ramp(abs(x) - (.017 + .013 * np.clip(1 - up, 0, 1)), -.0008, .0008))
+            weave = noise(P, (.0016, .0016, .0016), 46)
+            c = c * (.86 + .28 * weave)[:, None]
+            c = c * (1 - shirt[:, None]) + v3(s['shirt']) * shirt[:, None]
+            stripe = ((x + z) / .021) % 1 < .22
+            c = c * (1 - tie[:, None]) + (v3(s['tie']) * np.where(stripe, 1.9, 1.)[:, None]) * tie[:, None]
+            c[collar] = s['shirt']
+            on = (v > 0) & (z > button - .004)
+            h += .0024 * (1 - ramp(lapel, -.0014, .0004)) * on + .0016 * tie - .0030 * shirt
+            shade *= 1 - .60 * line(lapel, .0010, .0030) * on - .55 * line(v - .001, .0008, .0030) * (z > button)
+            notch = line(z - (neck[2] - .055) - .35 * (abs(x) - .06), .0011, .0016) * on * (lapel < 0) * (v > .012)
+            shade *= 1 - .6 * notch
+            h -= .0016 * notch
+            closing = np.where(front_ & (z < button), x - .012, 1)
+            shade *= 1 - .5 * line(closing, .0010, .0020)
+            h -= .0014 * line(closing, .0010, .0020)
+            for k in range(2):
+                b = front_ * (1 - ramp(np.hypot(x + .004, z - (button - .012 - .10 * k)), .0075, .0088))
+                c = c * (1 - b[:, None]) + v3((.010, .010, .012)) * b[:, None]
+                h += .0018 * b
+                rough = rough * (1 - b) + .3 * b
+            # a white handkerchief in the breast pocket
+            px, pz = x - .098, z - (neck[2] - .165)
+            on = front_ & (abs(px) < .034)
+            shade *= 1 - .5 * line(np.where(on, pz, 1), .0010, .0018)
+            m = on & (abs(px) < .025) & (pz > 0) & (pz < .014 - .22 * abs(px))
+            c[m] = s['shirt']
+            shade = np.where(shirt > .5, .5 + .5 * shade, np.where(collar, .85 + .15 * shade, shade))
+            rough = np.where(tie > .5, .50, rough)
         else:                       # jacket or vest in nylon
             yoke = z > neck[2] - .085 + .25 * abs(x) * 0
             if 'yoke' in s:
@@ -689,7 +727,7 @@ def painter(p, look):
                 q = eye(P[m])
             elif g in (DENIM, COTTON):
                 q = legs(P[m], op[m], look[g], g == DENIM)
-            elif g in (POLO, SHIRT, NYLON, VEST):
+            elif g in (POLO, SHIRT, NYLON, VEST, SUIT):
                 q = torso(P[m], op[m], look[g], g)
             elif g in look:
                 q = plain(P[m], op[m], look[g], g)

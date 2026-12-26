@@ -182,6 +182,115 @@ def hawker(name):
     return root
 
 
+def official():
+    """Anonymous fictional official in the open roof: suit, tie, sunglasses, one arm up to wave. The forearm is its own
+    part, so the game can swing it at the elbow. Only what looks out of the roof has detail."""
+    root = empty('Passenger')
+    spec = dict(lean=3, nod=-4, curl={'L': 20, 'R': 4}, hands={'R': ((-.46, -.17, 1.67), (-1, 0, -.5), (-.05, -.05, 1), (.1, -1, .05)), 'L': ((.30, -.24, 1.09), (1, .4, -.2), (-.3, -1, -.05), (0, 0, -1))},
+                feet={'L': ((.12, 0, .085), (0, -1, 0), (.1, -1, 0)), 'R': ((-.12, 0, .085), (0, -1, 0), (-.1, -1, 0))})
+    p = Person('Passenger', 'male', {**YOUNG, 'macrodetails/asian-male-old': .35, 'macrodetails/asian-male-young': .65, 'head/head-square': .3}, 1.74, spec)
+    pants = trousers(p, COTTON)
+    top(p, SUIT, 'long', collar='polo', over=[pants], hem=.10, ease=.024, loose=.045, stiff=22, bend=3)
+    # The shirt collar lies closer to the neck than the jacket.
+    c = get(p.done[-2].data)
+    mid = c.mean(0)
+    put(p.done[-2].data, (c - mid) * (.90, .90, 1) + mid + (0, 0, .004))
+    head(p)
+    hair(p, p.done[-2])
+    for s in 'LR':
+        hands(p, s, .06)
+        a, d, l = p.arm(s)
+        m = Mesh()
+        m.lathe(Vector(a + d * (l - .012)), Vector(d), [(-.030, .036), (-.004, .038), (.010, .038), (.012, .036), (.006, .031)], 'Black plastic', 20)
+        p.thing(m, 'Cuff' + s, BAG, 'lowerarm02.' + s)
+    knot(p)
+    dark = (.012, .014, .024)
+    o = complete(p, 'Passenger', dict(tone=(.24, .125, .072), old=.35, beard=0, hair=1., grey=.05, brow=1.) | {
+        BAG: dict(color=(.60, .60, .58)),
+        SUIT: dict(color=dark, shirt=(.60, .60, .58), tie=(.20, .012, .016), long=True, hem=.10), COTTON: dict(BLACK_JEANS, color=dark), SCARF: dict(color=(.20, .012, .016), worn=(.34, .03, .03))},
+        dict(TRIS, Trousers=300, Top=2600, Collar=420, Head=2600, HandL=700, HandR=900, Knot=120, CuffL=120, CuffR=120), dict(FINE, Head=2.0, Eyes=1., Trousers=.3))
+    o.parent = root
+    elbow, d = Vector(p.H['lowerarm01.R']), p.J['wrist.R'] - p.J['lowerarm01.R']
+    d /= np.linalg.norm(d)
+    along = (attr(o, 'rest') - p.J['lowerarm01.R']) @ d
+    on = attr(o, 'rest')[:, 0] < p.J['upperarm01.R'][0] - .02
+    m = Mesh()
+    glasses(m, p)
+    m.object('Glasses', root)
+    drop(p)
+    arm = empty('WaveArm', elbow, root)
+    f = link(bpy.data.objects.new('Forearm', o.data.copy()))
+    # Both parts keep a little of the elbow, so it stays closed when it bends.
+    trim(o, lambda i: not (on[i] and along[i] > .050))
+    trim(f, lambda i: on[i] and along[i] > -.050)
+    f.data.transform(Matrix.Translation(-elbow))
+    f.parent = arm
+    return root
+
+
+def trim(o, keep):
+    import bmesh
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not keep(v.index)], context='VERTS')
+    bm.to_mesh(o.data)
+    bm.free()
+
+
+def hair(p, o):
+    """Lifts the skin above the hairline: short hair, combed to one side."""
+    crown, front, back, half = skull(p)
+    r = attr(o, 'rest').astype(float)
+    t = np.clip((r[:, 1] - front) / (back - front) * 2.2 - .55, 0, 1)
+    low = crown - (.050 + .135 * t * t * (3 - 2 * t))
+    ear = (abs(r[:, 0]) > half + .001) & (r[:, 2] < crown - .075)
+    k = ramp(r[:, 2] - low, -.002, .022) * ~ear
+    high = ramp(r[:, 2], crown - .10, crown - .02)
+    thick = (.007 + .013 * high + .005 * high * ramp(-r[:, 0], -.05, .05)) * (.86 + .28 * noise(r, (.018, .05, .03), 61, 2))
+    n = np.empty(len(r) * 3, 'f')
+    o.data.vertices.foreach_get('normal', n)
+    put(o.data, get(o.data) + n.reshape(-1, 3) * (k * thick)[:, None])
+
+
+def knot(p):
+    """The knot of the tie, between the points of the collar."""
+    top_ = next(q for q in p.done if q.name.startswith('Top'))
+    r, c = attr(top_, 'rest'), get(top_.data)
+    i = int(np.argmin(abs(r[:, 0]) * 2 + abs(r[:, 2] - (p.J['neck01'][2] - .004)) + (r[:, 1] > p.J['neck01'][1]) * 9))
+    q = Vector(c[i])
+    m = Mesh()
+    rows = [[q + Vector((w * math.cos(a), -.004 + .011 * math.sin(a) - .10 * (h - .012), h)) for a in (2 * math.pi * k / 14 for k in range(14))] for h, w in ((.026, .013), (.024, .019), (.010, .017), (-.010, .012), (-.018, .010))]
+    m.grid(rows, 'Black plastic', close=True, flip=True)
+    m.face(rows[0], 'Black plastic')
+    p.thing(m, 'Knot', SCARF)
+
+
+def glasses(m, p):
+    """Dark sunglasses keep the character anonymous."""
+    j, R = p.bones['head'][1], Matrix([list(r) for r in p.R['head']])
+    place = lambda q: Vector(p.H['head']) + R @ (Vector(q) - Vector(j))
+    crown, front, back, half = skull(p)
+    e = []
+    for g in ('helper-l-eye', 'helper-r-eye'):
+        i = sorted({k for q, f in p.faces if q == g for k in f})
+        e.append((p.rest[i].min(0) + p.rest[i].max(0)) / 2)
+    z, x0 = (e[0][2] + e[1][2]) / 2 - .003, abs(e[0][0])
+    y = min(p.rest[i][1] for i in range(13380) if abs(abs(p.rest[i][0]) - x0) < .02 and abs(p.rest[i][2] - z) < .024) - .006
+    for s in (-1, 1):
+        def at(k, a, lift=0.):
+            u, w = math.cos(a), math.sin(a)
+            u, w = math.copysign(abs(u) ** .75, u), math.copysign(abs(w) ** .75, w)
+            x = x0 + .002 + .029 * k * u
+            return place((s * x, y + 5.5 * max(0, x - .030) ** 2 - lift, z + .0215 * k * w * (1 - .12 * (w < 0) * abs(u))))
+        rows = [[at(k, 2 * math.pi * i / 28, .002 * (1 - k * k)) for i in range(28)] for k in (.02, .5, .85, 1)]
+        m.grid(rows, 'Visor', close=True, flip=s < 0)
+        m.grid(rows, 'Visor', close=True, flip=s > 0)
+        rim = [at(1.02, 2 * math.pi * i / 28) for i in range(28)]
+        m.tube([*rim, rim[0], rim[1]], .0019, 'Black plastic', 6, caps=False)
+        m.tube([at(1.02, .35), place((s * (half + .004), y + .034, z + .008)), place((s * (half + .006), y + .085, z + .006))], .0022, 'Black plastic', 6)
+    m.tube([place((-.0085, y + .001, z + .006)), place((0, y - .003, z + .009)), place((.0085, y + .001, z + .006))], .0020, 'Black plastic', 6)
+
+
 def scarf(p):
     """A cotton towel around the neck, against the sweat."""
     top_ = np.concatenate([get(q.data) for q in p.done if q.name.startswith(('Top', 'Collar', 'Head'))])

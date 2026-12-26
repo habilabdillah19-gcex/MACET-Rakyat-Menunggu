@@ -11,7 +11,7 @@ from panels import Panels
 
 # y runs from the nose (-) to the tail (+). Heights and widths in metres.
 CARS = {
-    'Car_Target': dict(L=4.95, W=1.85, H=1.935, paint='Paint Black', belt=1.13, hood=1.13, nose=1.00, sill=.22, base=-1.62, top=-.80, rtop=2.10, rbase=2.36, tailz=1.17, wheel=.348, wy=(-1.575, 1.425), roofw=.62, glass_end=1.96, roof_open=(.02, 1.15), arch=None, plate='Plate'),
+    'Car_Target': dict(L=4.95, W=1.85, H=1.935, paint='Paint Black', belt=1.13, hood=1.14, nose=1.045, sill=.22, base=-1.62, top=-.80, rtop=2.10, rbase=2.36, tailz=1.17, wheel=.348, wy=(-1.575, 1.425), roofw=.705, glass_end=1.96, roof_open=(.02, 1.15), arch=None, plate='Plate'),
     'Car_Convoy': dict(L=4.885, W=1.84, H=1.445, paint='Paint Black', belt=.93, hood=.90, nose=.76, sill=.20, base=-.98, top=-.14, rtop=1.10, rbase=1.80, tailz=1.02, wheel=.335, wy=(-1.48, 1.345), roofw=.56, glass_end=1.24, arch=None, plate='Plate'),
     'Car_Suv': dict(L=4.33, W=1.79, H=1.59, paint='Paint Red', belt=1.02, hood=.99, nose=.86, sill=.27, base=-.90, top=-.16, rtop=1.22, rbase=1.94, tailz=1.05, wheel=.345, wy=(-1.295, 1.315), roofw=.56, glass_end=1.30, arch='Trim', plate='Plate'),
     'Car_Mpv': dict(L=4.395, W=1.73, H=1.665, paint='Paint Silver', belt=.99, hood=.95, nose=.82, sill=.24, base=-1.10, top=-.26, rtop=1.80, rbase=2.08, tailz=1.03, wheel=.318, wy=(-1.37, 1.38), roofw=.56, glass_end=1.68, arch=None, plate='Plate black'),
@@ -200,14 +200,16 @@ def tyre(m, at, axis, r, w):
     m.grid([[at + axis * a * w + (u * math.cos(g) + t * math.sin(g)) * r * b for g in (2 * math.pi * k / n for k in range(n + 1))] for a, b, _ in line], 'Tyre', uv=lambda i, j: (j / n * turns, line[i][2]))
 
 
-def wheel(c, name, x, y, root):
+def wheel(c, car_, name, x, y, root):
     """Tyre with rounded shoulders, ten-spoke alloy, disc."""
     r = c['wheel']
     s = 1 if x > 0 else -1
     m = Mesh()
     w = .115
+    fine = car_ in BLACK
     tyre(m, (0, 0, 0), (s, 0, 0), r, w)
-    m.lathe((0, 0, 0), (s, 0, 0), [(w * .80, r * .67), (w * .92, r * .655), (w * .80, r * .60), (-w * .7, r * .58), (-w * .7, 0)], 'Alloy', 32)
+    m.lathe((0, 0, 0), (s, 0, 0), [(w * .80, r * .67), (w * .92, r * .655), (w * .80, r * .625)], 'Alloy', 40)
+    m.lathe((0, 0, 0), (s, 0, 0), [(w * .80, r * .625), (w * .70, r * .60), (-w * .7, r * .58), (-w * .7, 0)], 'Dark steel' if fine else 'Alloy', 32)
     m.lathe((0, 0, 0), (s, 0, 0), [(w * .22, r * .50, 'Steel'), (w * .22, .06, 'Steel')], 'Steel', 24)
     # cooling slots in the disc, the caliper, and the nuts
     for k in range(12):
@@ -226,7 +228,7 @@ def wheel(c, name, x, y, root):
             t = Vector((0, -math.sin(a), math.cos(a)))
             p0, p1 = u * r * .10 + Vector((s * w * .72, 0, 0)), v * r * .625 + Vector((s * w * .84, 0, 0))
             rows = []
-            for p, hw in ((p0, .022), (p1, .015)):
+            for p, hw in ((p0, .024), (p1, .027)) if fine else ((p0, .022), (p1, .015)):
                 rows.append([p - t * hw * 1.25 - Vector((s * .040, 0, 0)), p - t * hw, p - t * hw * .55 + Vector((s * .006, 0, 0)), p + t * hw * .55 + Vector((s * .006, 0, 0)), p + t * hw, p + t * hw * 1.25 - Vector((s * .040, 0, 0))])
             m.grid(rows, 'Alloy', smooth=False, flip=s < 0)
     m.lathe((0, 0, 0), (s, 0, 0), [(w * .5, r * .17), (w * .80, r * .16), (w * .88, r * .10), (w * .88, 0)], 'Alloy', 20)
@@ -308,7 +310,8 @@ def alphard(f):
     f.stroke('rear', [(0, f.tz - .13), (.50, f.tz - .13)], .050, 'Chrome', .010)
     f.both('rear', [(0, f.sill + .04), (.80, f.sill + .04), (.82, f.sill + .20), (0, f.sill + .20)], 'Trim', .006, 10, 3)
     for s in (-1, 1):
-        f.skin.line(f.m, s, [(.98, 1.145), (1.13, 1.02), (1.30, 1.10), (1.60, 1.155), (2.02, 1.17)], .024, 'Chrome', .010)
+        # The line under the windows drops behind the sliding door and climbs again, like a bolt.
+        f.skin.line(f.m, s, [(.85, 1.140), (.97, 1.136), (1.10, 1.020), (1.21, 1.012), (1.40, 1.120), (1.56, 1.150), (2.02, 1.165)], .018, 'Chrome', .008)
         f.skin.line(f.m, s, [(1.10, .92), (2.20, .92)], .014, 'Black plastic', .003)      # rail of the sliding door
         f.skin.line(f.m, s, [(-1.20, f.sill + .10), (1.05, f.sill + .10)], .026, 'Chrome', .008)
 
@@ -458,17 +461,26 @@ def car(name, levels):
             if all(h):
                 m.tube(h, [.009, .012, .012, .009], 'Chrome' if name in BLACK else P, 8)
         # chrome belt line
-        skin.line(m, s, [(c['base'] + .40, c['belt'] + .004), (mid, c['belt'] + .009), (c['glass_end'] + .02, c['belt'] + .02)], .016, 'Chrome' if name in (*BLACK, 'Car_Taxi') else 'Trim', .006)
+        belt_ = [(c['base'] + .40, c['belt'] + .004), (mid, c['belt'] + .009), (c['glass_end'] + .02, c['belt'] + .02)]
+        skin.line(m, s, belt_ if name != 'Car_Target' else [(c['base'] + .40, c['belt'] + .004), (.86, c['belt'] + .010)], .016, 'Chrome' if name in (*BLACK, 'Car_Taxi') else 'Trim', .006)
         # mirror
         mx, my, mz = W * .97, c['base'] + .50, c['belt'] + .115
         m.tube([(s * W * .90, my + .02, mz - .09), (s * mx, my, mz - .05)], [.03, .022], 'Trim', 8)
         q = Mesh()
         rows = []
-        for t, k in ((0, .55), (.06, .92), (.16, 1.0), (.23, .90), (.26, .6)):
-            rows.append([(s * (mx - .02 + t), my + .055 * k * math.cos(a) * (1.2 if math.cos(a) < 0 else .55), mz + .072 * k * math.sin(a)) for a in (2 * math.pi * i / 14 for i in range(14))])
+        for t, k in ((0, .70), (.015, .90), (.06, 1.0), (.15, 1.0), (.205, .92), (.225, .72)):
+            # a rounded box: domed ahead, flat where the glass sits
+            ring = []
+            for i in range(20):
+                a = 2 * math.pi * i / 20
+                u, v = (math.copysign(abs(f(a)) ** .5, f(a)) for f in (math.cos, math.sin))
+                ring.append((s * (mx - .02 + t), my + k * u * (.085 if u < 0 else .035), mz + .078 * k * v - .020 * t))
+            rows.append(ring)
         m.grid(rows, P, close=True, flip=s < 0)
         m.face(rows[0] if s < 0 else rows[0][::-1], P)
         m.face(rows[-1][::-1] if s < 0 else rows[-1], P)
+        g = [(s * (mx + x), my + .0365, mz + z) for x, z in ((.0, -.060), (.185, -.062), (.190, .052), (.0, .060))]
+        m.face(g if s > 0 else g[::-1], 'Car glass')
     # bonnet shut line and wipers
     skin.line(m, 'top', [(-W * .80, c['base'] - .02), (0, c['base'] - .10), (W * .80, c['base'] - .02)], .03, 'Black plastic')
     for s, x in ((1, -.62), (1, .10)):
@@ -503,7 +515,7 @@ def car(name, levels):
     m.object('Details', root)
     for i, y in enumerate(c['wy']):
         for s in (-1, 1):
-            wheel(c, 'Wheel_' + 'FR'[i] + ('L' if s > 0 else 'R'), s * (W - .125), y, root)
+            wheel(c, name, 'Wheel_' + 'FR'[i] + ('L' if s > 0 else 'R'), s * (W - .125), y, root)
     contact(root, (W - .12, L - .18), .55, .88)
     # auto-smooth equivalent
     bpy.context.view_layer.objects.active = b

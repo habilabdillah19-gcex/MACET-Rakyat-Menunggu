@@ -4,7 +4,7 @@ from common import *
 import numpy as np
 from tailor import apply, attr, get, only
 
-SKIN, HAIR, EYE, DENIM, NYLON, POLO, VEST, SHOE, GLOVE, RUBBER, CAP, BAG, COTTON, SCARF, SHIRT = range(1, 16)
+SKIN, HAIR, EYE, DENIM, NYLON, POLO, VEST, SHOE, GLOVE, RUBBER, CAP, BAG, COTTON, SCARF, SHIRT, SUIT = range(1, 17)
 
 
 # ---- noise
@@ -270,6 +270,8 @@ def textures(maps, name, painter, depth=1.):
     full = lambda x, n: (lambda a: (a.__setitem__(mask, x), a)[1])(np.zeros(mask.shape + ((n,) if n else ())))
     H = full(height, 0)
     nrm = maps['normal'].astype(float) * 2 - 1
+    # Thin things such as collars are hit from behind now and then. Those places stay flat.
+    nrm[nrm[..., 2] < .35] = (0, 0, 1)
     # the small relief, turned into slopes by the size of a texel on the body
     for ax, k in ((1, 0), (0, 1)):
         ok = mask & np.roll(mask, 1, ax) & np.roll(mask, -1, ax) & (np.roll(gid, 1, ax) == np.roll(gid, -1, ax))

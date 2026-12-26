@@ -10,6 +10,7 @@
 - **Cat dan lampu.** Lapisan bening dan serbuk metalik di mobil hitam. Lampu rem, lampu merah, dan strobo berpendar, dan strobo menerangi jalan.
 - **Udara.** Asap knalpot lebih bervolume, dan udara panas bergetar di atas aspal (kualitas Tinggi).
 - Air kanal Harmoni beriak.
+- Pejabat dibuat ulang: jas, kerah, dasi, manset, rambut, dan kacamata yang halus. Mobilnya mengikuti bentuk Alphard asli lebih dekat: atap lebih lebar, hidung lebih tegak, spion kotak, velg lebih tebal. Pantulan strobo di jalan diredupkan.
 - Tulisan seperti "Aduh, salah orang!" punya garis tepi gelap supaya terbaca di langit terang.
 - Pinggir pelindung depan motor matik tidak lagi tembus pandang dari belakang.
 - **Efek mengikuti fisika.** Satu benturan memicu debu, serpihan, dan suara di frame yang sama. Besarnya dihitung dari impuls, gesekan, massa sepatu, bahan yang kena (cat, kaca, ban, aspal, helm, kain, dagangan), dan keringnya jalan.

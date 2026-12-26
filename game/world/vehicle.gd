@@ -18,6 +18,8 @@ const OUTRIDERS: Array[float] = [5.0, -4.6]
 const OUTRIDER_LANE := 2.3
 ## Seconds for one flash on the left and one on the right. Three flashes a second is the safe limit.
 const STROBE_SECONDS := 0.7
+## How much a strobe lights the road and its surroundings. More would look like neon under the car.
+const STROBE_SPILL := 1.1
 const STROBE_COLORS: Array[Color] = [Color(0.15, 0.4, 1.0), Color(1.0, 0.12, 0.08)]
 
 ## The parts that a shoe can knock against.
@@ -289,7 +291,7 @@ func follow(mover: ThrowRound.Mover, place: Vector3, clock: float, dt: float, re
 		var left := strobe_level(clock, 0, flashing and not reduced_motion)
 		var right := strobe_level(clock, 1, flashing and not reduced_motion)
 		_flicker.light_color = STROBE_COLORS[0] if left >= right else STROBE_COLORS[1]
-		_flicker.light_energy = 3.0 * maxf(left, right)
+		_flicker.light_energy = STROBE_SPILL * maxf(left, right)
 	for wheel: Node3D in _wheels:
 		wheel.rotation.x += absf(place.x - _last_x) / WHEEL_RADIUS
 	_last_x = place.x
