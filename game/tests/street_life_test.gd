@@ -237,3 +237,11 @@ func test_every_shoe_comes_to_lie_on_the_road() -> void:
 			check(absf(least) < 0.012, "%s: %.0f mm above the road" % [type.model, least * 1000.0])
 			view.loose.clear()
 	_close()
+
+
+## The sky is almost as bright as the letters, and there is no panel behind them.
+func test_letters_over_the_street_have_a_dark_edge() -> void:
+	await _play()
+	for label: Label in _game.hud.get_node("Top").find_children("*", "Label", true, false):
+		check(label.get_theme_constant(&"outline_size") >= 6 and label.get_theme_color(&"font_outline_color").get_luminance() < 0.15, label.name)
+	_close()
