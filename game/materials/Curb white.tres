@@ -1,7 +1,22 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://materials/ground.gdshader" id="1_vyi0t"]
+[ext_resource type="Texture2D" path="res://textures/Asphalt.jpg" id="2_my15r"]
+[ext_resource type="Texture2D" path="res://textures/Asphalt_N.jpg" id="3_c1jao"]
+[ext_resource type="Texture2D" path="res://textures/Asphalt_R.jpg" id="4_dtumy"]
+[ext_resource type="Texture2D" path="res://textures/Wear.png" id="5_vns7i"]
 
 [resource]
 resource_name = "Curb white"
-albedo_color = Color(0.88082504, 0.88082504, 0.86504203, 1)
-roughness = 0.7
-texture_filter = 5
+render_priority = 0
+shader = ExtResource("1_vyi0t")
+shader_parameter/albedo = Color(1, 1, 1, 1)
+shader_parameter/albedo_texture = ExtResource("2_my15r")
+shader_parameter/normal_texture = ExtResource("3_c1jao")
+shader_parameter/roughness_texture = ExtResource("4_dtumy")
+shader_parameter/wear_texture = ExtResource("5_vns7i")
+shader_parameter/roughness = 1.0
+shader_parameter/tile = 4.0
+shader_parameter/wear = 1.0
+shader_parameter/broken = 1.0
+shader_parameter/paint = Vector4(0.42, 0.4, 0.35, 0.42)

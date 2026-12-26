@@ -88,6 +88,11 @@ func open_level_select() -> bool:
 	return _go_from([Phase.JUNCTION_SELECT, Phase.READY, Phase.RESULT, Phase.PAUSED], Phase.LEVEL_SELECT)
 
 
+## Leaves the start or the result: to the list of levels, or to the menu where the other modes begin.
+func leave() -> bool:
+	return _go_from([Phase.READY, Phase.RESULT], Phase.LEVEL_SELECT if mode == Mode.LEVEL else Phase.MAIN_MENU)
+
+
 func open_junctions() -> bool:
 	return _go_from([Phase.MAIN_MENU, Phase.LEVEL_SELECT], Phase.JUNCTION_SELECT)
 
@@ -145,7 +150,9 @@ func choose_shoe(kind: ShoeType.Kind) -> bool:
 	if phase != Phase.READY or mode == Mode.DAILY or not progress.owns(ShoeType.of(kind)):
 		return false
 	progress.shoe = kind
+	var walking := round.hawkers
 	_reset_attempt()
+	round.hawkers = walking
 	progress_changed.emit()
 	return true
 
@@ -179,6 +186,11 @@ func press() -> bool:
 	return phase == Phase.PLAYING and round.begin_charge()
 
 
+## The phone took the finger away, for example for a system gesture: no throw.
+func drop() -> void:
+	round.cancel_charge()
+
+
 ## Finger up: throw.
 func release() -> bool:
 	return phase == Phase.PLAYING and round.release()
@@ -186,6 +198,9 @@ func release() -> bool:
 
 func tick(dt: float) -> void:
 	if phase != Phase.PLAYING:
+		if phase != Phase.PAUSED:
+			round.stroll(dt)
+			round.drive_on(dt)
 		return
 	round.tick(dt)
 	if round.finished:

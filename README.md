@@ -1,6 +1,6 @@
-# Nimpuk-Nimpuk
+# Puk-Puk-Timpuk
 
-Game arcade satire 3D untuk Android, portrait, satu pemain, offline. Pemain adalah pengendara motor yang tertahan di simpang Jakarta, sementara mobil pejabat fiktif melintas. Tahan tombol **Lempar** untuk mengisi tenaga, lepas saat garis lemparan berubah dari merah ke hijau, dan sepatu terbang ke mobil itu. Lemparan terakhir ditonton dari luar dengan gerak lambat. Tombol **Klakson** membuat rombongan mengerem sebentar.
+Game arcade satire 3D untuk Android, portrait, satu pemain, offline. Pemain adalah pengendara motor yang tertahan di simpang Jakarta, sementara mobil pejabat fiktif melintas. Tahan tombol **Lempar** untuk mengisi tenaga, lepas saat garis lemparan berganti warna, dan sepatu terbang ke mobil itu. Lemparan terakhir ditonton dari luar dengan gerak lambat. Tombol **Klakson** membuat rombongan mengerem sebentar.
 
 Ada lima simpang yang bisa dipilih sejak awal, masing-masing 20 level:
 
@@ -20,7 +20,7 @@ Nama lama game ini MACET: Rakyat Menunggu, dan masih dipakai sebagai nama repo. 
 
 *Tangkapan layar dari game di Godot, dijalankan di komputer.*
 
-Jalan dan tapak gedung diambil dari data peta, lalu disederhanakan: jalan diluruskan dan bangunan penanda digambar ulang. Pejabat, mobil, dan peristiwanya fiktif, tanpa wajah, merek, atau lambang asli. Kena lemparan hanya membuat penumpang menunduk, tidak ada cedera.
+Jalan dan tapak gedung diambil dari data peta, lalu disederhanakan: jalan diluruskan dan bangunan penanda digambar ulang. Pejabat dan peristiwanya fiktif. Kendaraannya mengikuti bentuk dan ukuran kendaraan nyata, tanpa nama merek atau lambang. Kena lemparan hanya membuat penumpang menunduk, tidak ada cedera.
 
 **Status:** 5 simpang dengan 20 level bisa dimainkan dan APK debug bisa dibuat. Kecepatan di ponsel dan tablet belum diukur. Rinciannya di [laporan uji](docs/TEST_REPORT.md).
 

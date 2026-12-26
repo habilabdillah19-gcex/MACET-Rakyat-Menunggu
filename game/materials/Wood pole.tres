@@ -1,0 +1,18 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://materials/weathered.gdshader" id="1_rr78b"]
+[ext_resource type="Texture2D" path="res://textures/Wear.png" id="2_1tk53"]
+
+[resource]
+resource_name = "Wood pole"
+render_priority = 0
+shader = ExtResource("1_rr78b")
+shader_parameter/albedo = Color(0.38109186, 0.33183005, 0.2827793, 1)
+shader_parameter/wear_texture = ExtResource("2_1tk53")
+shader_parameter/roughness = 0.85
+shader_parameter/metallic = 0.0
+shader_parameter/normal_depth = 0.0
+shader_parameter/stain_size = null
+shader_parameter/stain = 0.55
+shader_parameter/dust = Vector3(0, 3.2, 0.55)
+shader_parameter/rust = 0.0

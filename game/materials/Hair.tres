@@ -2,6 +2,7 @@
 
 [resource]
 resource_name = "Hair"
+vertex_color_use_as_albedo = true
 albedo_color = Color(0.11207495, 0.09985284, 0.09320181, 1)
 roughness = 0.55
 texture_filter = 5

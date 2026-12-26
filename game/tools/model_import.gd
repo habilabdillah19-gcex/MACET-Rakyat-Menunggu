@@ -3,7 +3,7 @@ extends EditorScenePostImport
 ## Runs on every imported .glb: gives each surface the game material with the same name.
 
 ## Flat on the ground or far away: their shadows are never seen.
-const NO_SHADOW: Array[String] = ["Skyline", "Paint", "Ground"]
+const NO_SHADOW: Array[String] = ["Skyline", "Paint", "Ground", "Contact", "Litter"]
 
 
 func _post_import(scene: Node) -> Object:

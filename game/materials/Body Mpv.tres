@@ -1,0 +1,25 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://materials/body.gdshader" id="1_d1j3w"]
+[ext_resource type="Texture2D" path="res://textures/Body_Mpv.jpg" id="2_a4m7x"]
+[ext_resource type="Texture2D" path="res://textures/Body_Mpv_N.jpg" id="3_er4j2"]
+[ext_resource type="Texture2D" path="res://textures/Body_Mpv_R.jpg" id="4_whajt"]
+[ext_resource type="Texture2D" path="res://textures/Wear.png" id="5_53b5d"]
+
+[resource]
+resource_name = "Body Mpv"
+render_priority = 0
+shader = ExtResource("1_d1j3w")
+shader_parameter/albedo = Color(0.7483791, 0.7611122, 0.7735731, 1)
+shader_parameter/albedo_texture = ExtResource("2_a4m7x")
+shader_parameter/normal_texture = ExtResource("3_er4j2")
+shader_parameter/roughness_texture = ExtResource("4_whajt")
+shader_parameter/wear_texture = ExtResource("5_53b5d")
+shader_parameter/roughness = 1.0
+shader_parameter/metallic = 0.35
+shader_parameter/normal_depth = 1.0
+shader_parameter/stain_size = null
+shader_parameter/stain = 0.22
+shader_parameter/dust = Vector3(0.12, 0.85, 0.34)
+shader_parameter/rust = 0.0
+shader_parameter/flake = 0.0

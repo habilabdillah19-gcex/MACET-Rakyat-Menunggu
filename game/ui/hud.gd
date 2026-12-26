@@ -28,6 +28,7 @@ var _answer_left := 0.0
 @onready var horn_button: HoldButton = %Horn
 @onready var pause_button: Button = %Pause
 @onready var burst: HitBurst = %HitBurst
+@onready var start_grid: StartGrid = %StartGrid
 @onready var _anger_width: float = %AngerFill.size.x
 @onready var _power_height: float = %PowerFill.size.y
 
@@ -35,7 +36,9 @@ var _answer_left := 0.0
 func setup(session: GameSession) -> void:
 	_session = session
 	throw_button.pressed.connect(session.press)
+	throw_button.pressed.connect(start_grid.dismiss)
 	throw_button.released.connect(session.release)
+	throw_button.dropped.connect(session.drop)
 	horn_button.pressed.connect(session.horn)
 	pause_button.pressed.connect(session.pause)
 	session.throw_resolved.connect(_show_result)
@@ -55,7 +58,7 @@ func clear_view(clear: bool) -> void:
 	$Shade.visible = not clear
 	$Bottom.visible = not clear
 	for part: Control in $Top.get_children():
-		if part != burst and part != %Toast:
+		if part not in [burst, start_grid, %Toast]:
 			part.visible = not clear
 
 
@@ -64,6 +67,7 @@ func reset_attempt() -> void:
 	_toast_left = 0.0
 	_answer_left = 0.0
 	burst.stop()
+	start_grid.play(_session.level.grid_row(), _session.level.row_label)
 
 
 ## dt is 0 while paused, which freezes every animation.
@@ -74,7 +78,6 @@ func tick(dt: float, reduced_motion: bool) -> void:
 	%Score.write(str(round.score))
 	_show_goal(round, level)
 	%Shoes.write("%s %d" % [round.shoe.name, round.shoes_left])
-	%Row.write(level.row_label)
 	_answer_left = maxf(0.0, _answer_left - dt)
 	%Answer.visible = _answer_left > 0.0
 	var wave := 0.0 if reduced_motion else sin(_clock * 7.0)
@@ -85,6 +88,7 @@ func tick(dt: float, reduced_motion: bool) -> void:
 	%HornRing.visible = round.crowd_ready()
 	%HornRing.scale = Vector2.ONE * (1.15 + 0.06 * wave)
 	burst.tick(dt, reduced_motion)
+	start_grid.tick(dt, reduced_motion)
 	_toast_left = maxf(0.0, _toast_left - dt)
 	%Toast.visible = _toast_left > 0.0
 	var fresh := clampf((_toast_left - TOAST_SECONDS + 0.15) / 0.15, 0.0, 1.0)
@@ -119,7 +123,7 @@ func _show_anger(round: ThrowRound, wave: float) -> void:
 	fill.size.x = maxf(fill.size.y, _anger_width * round.anger)
 	fill.self_modulate = MARIGOLD.lerp(CHILI, round.anger)
 	var full := round.anger >= 1.0
-	%AngerText.write("Bunyikan klakson!" if round.crowd_ready() else "Warga siap menyerbu" if full else CALM_NOTE)
+	%AngerText.write("Bunyikan klakson!" if round.crowd_ready() else "Warga siap menyerbu" if full else "Kenai dulu, warga ikut" if round.waits_for_a_hit() else CALM_NOTE)
 	%AngerText.add_theme_color_override(&"font_color", MARIGOLD if full else CREAM)
 	%Anger.scale = Vector2.ONE * (1.0 + 0.04 * wave if full else 1.0)
 
@@ -152,6 +156,7 @@ func _show_result(result: ThrowRound.Result) -> void:
 		ThrowRound.Outcome.TOO_FAR: _toast("Terlalu kuat", "Lepas lebih cepat")
 		ThrowRound.Outcome.TOO_EARLY: _toast("Terlalu cepat", "Tunggu mobil lebih dekat")
 		ThrowRound.Outcome.TOO_LATE: _toast("Terlambat", "Lempar lebih awal")
+		ThrowRound.Outcome.HAWKER: _toast("Aduh, salah orang!", "Ganti rugi dagangan %d" % result.points if result.points < 0 else "Tunggu asongan lewat")
 
 
 func _cheer(title: String, result: ThrowRound.Result) -> void:

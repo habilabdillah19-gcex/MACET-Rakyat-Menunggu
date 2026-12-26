@@ -1,0 +1,24 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://materials/weathered.gdshader" id="1_fn875"]
+[ext_resource type="Texture2D" path="res://textures/Plaster.jpg" id="2_ly5du"]
+[ext_resource type="Texture2D" path="res://textures/Plaster_N.jpg" id="3_6iws2"]
+[ext_resource type="Texture2D" path="res://textures/Plaster_R.jpg" id="4_ts52j"]
+[ext_resource type="Texture2D" path="res://textures/Wear.png" id="5_agfj5"]
+
+[resource]
+resource_name = "Ochre wall"
+render_priority = 0
+shader = ExtResource("1_fn875")
+shader_parameter/albedo = Color(0.86504203, 0.7083697, 0.5271128, 1)
+shader_parameter/albedo_texture = ExtResource("2_ly5du")
+shader_parameter/normal_texture = ExtResource("3_6iws2")
+shader_parameter/roughness_texture = ExtResource("4_ts52j")
+shader_parameter/wear_texture = ExtResource("5_agfj5")
+shader_parameter/roughness = 1.0
+shader_parameter/metallic = 0.0
+shader_parameter/normal_depth = 1.0
+shader_parameter/stain_size = null
+shader_parameter/stain = 0.55
+shader_parameter/dust = Vector3(0, 3.2, 0.55)
+shader_parameter/rust = 0.0

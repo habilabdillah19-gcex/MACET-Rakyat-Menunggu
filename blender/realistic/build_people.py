@@ -1,9 +1,11 @@
 """Scooters with riders, pedestrians, the passenger, and the first-person cockpit."""
-import sys, os
+import random, sys, os
 sys.path.insert(0, os.path.dirname(__file__))
 from common import *
 from human import dress, helmet, pose
+import characters
 import numpy as np
+from scooters import between, scooter, tourer, KINDS
 
 
 def superloft(m, st, mat, n=20, flip=False, e=2.6, caps=True):
@@ -22,88 +24,34 @@ def superloft(m, st, mat, n=20, flip=False, e=2.6, caps=True):
         m.face(rows[-1][::-1], mat if not callable(mat) else 'Black plastic', smooth=False)
 
 
-def scooter(m, paint, plate='Plate'):
-    B = 'Black plastic'
-    for y, r in ((-.66, .245), (.60, .245)):
-        m.lathe((0, y, r), (1, 0, 0), [(-.045, r * .72), (-.05, r * .84), (-.032, r * .97), (0, r), (.032, r * .97), (.05, r * .84), (.045, r * .72)], 'Rubber', 28)
-        m.lathe((0, y, r), (1, 0, 0), [(-.045, r * .73), (-.035, r * .68), (.035, r * .68), (.045, r * .73)], 'Alloy', 28)
-        for k in range(5):
-            a = 2 * math.pi * k / 5
-            u = Vector((0, math.cos(a), math.sin(a)))
-            m.tube([Vector((0, y, r)) + u * .02, Vector((0, y, r)) + u * r * .70], [.022, .012], 'Alloy', 6, False)
-        m.lathe((0, y, r), (1, 0, 0), [(-.06, .035), (.06, .035), (.06, 0)], 'Steel', 12)
-        m.lathe((.035, y, r), (1, 0, 0), [(0, r * .42), (.004, r * .42), (.004, r * .2)], 'Steel', 20, False)
-    # fork, fender
-    for s in (-1, 1):
-        m.tube([(s * .075, -.66, .245), (s * .070, -.545, .62)], .021, 'Steel', 10)
-    rows = []
-    for i in range(12):
-        a = math.radians(5 + 165 * i / 11)
-        c = Vector((0, -.66, .245)) + Vector((0, math.cos(a), math.sin(a))) * .285
-        n = Vector((0, math.cos(a), math.sin(a)))
-        w = .062 * (1 - .5 * abs(i / 11 - .5) ** 2 * 2)
-        rows.append([c + Vector((x * w, 0, 0)) + n * h for x, h in ((-1, -.05), (-.9, -.01), (-.5, .012), (0, .018), (.5, .012), (.9, -.01), (1, -.05))])
-    m.grid(rows, paint)
-    m.grid(rows, B, flip=True)
-    # leg shield, nose with headlamp
-    superloft(m, [(-.72, .74, .03, .05, .05), (-.70, .74, .10, .10, .11), (-.64, .76, .155, .17, .19), (-.56, .74, .185, .22, .24), (-.50, .72, .19, .22, .30), (-.47, .70, .17, .20, .28)], paint, 24)
-    for s in (-1, 1):
-        q = [(s * .035, -.735, .735), (s * .125, -.690, .775), (s * .130, -.668, .845), (s * .045, -.705, .800)]
-        m.face(q if s > 0 else q[::-1], 'Head lamp')
-        q = [(s * .035, -.739, .722), (s * .128, -.694, .760), (s * .129, -.692, .772), (s * .035, -.738, .734)]
-        m.face(q if s > 0 else q[::-1], 'Lamp glass')
-        rows = [[(s * (.165 + .035 * t), -.52 + .10 * t * (1 - u), .80 - .52 * u) for t in (0, .5, 1)] for u in (0, .33, .66, 1)]
-        m.grid(rows, paint, flip=s > 0)
-        m.grid(rows, B, flip=s < 0)
-    # floor and centre body
-    superloft(m, [(-.50, .36, .17, .05, .06), (-.30, .32, .175, .04, .07), (.02, .32, .17, .04, .07), (.14, .36, .15, .06, .10)], B, 20)
-    # rear body and seat
-    superloft(m, [(.02, .52, .13, .16, .18), (.12, .54, .155, .17, .20), (.36, .58, .165, .15, .16), (.62, .66, .15, .11, .11), (.86, .74, .105, .075, .07), (.96, .78, .05, .04, .035)], paint, 24)
-    superloft(m, [(-.02, .70, .07, .05, .03), (.04, .73, .115, .055, .05), (.20, .745, .145, .050, .06), (.38, .755, .150, .055, .06), (.52, .79, .145, .062, .06), (.74, .82, .115, .05, .05), (.84, .82, .07, .03, .03)], 'Seat', 24)
-    m.tube([(-.10, .66, .80), (-.13, .82, .86), (0, .95, .885), (.13, .82, .86), (.10, .66, .80)], .013, B, 8)
-    m.box((0, .955, .775), (.13, .03, .05), 'Tail lamp')
-    m.box((0, .90, .52), (.24, .012, .15), plate)
-    m.tube([(0, .80, .68), (0, .90, .60), (0, .91, .45)], [.05, .035, .06], B, 8)
-    superloft(m, [(.10, .28, .09, .08, .08), (.35, .26, .11, .09, .09), (.60, .26, .06, .06, .06)], 'Dark steel', 16)
-    m.tube([(-.13, .15, .20), (-.155, .40, .22), (-.165, .52, .27), (-.17, .86, .36)], [.02, .03, .052, .048], 'Dark steel', 12)
-    m.box((-.205, .68, .325), (.012, .26, .06), 'Steel', Matrix.Rotation(.28, 3, 'X'))
-    # handlebar cover, grips, mirrors
-    superloft(m, [(-.60, .985, .05, .03, .04), (-.55, 1.0, .13, .045, .06), (-.48, 1.01, .15, .045, .06), (-.43, 1.0, .11, .03, .05)], paint, 20)
-    m.tube([(0, -.50, .85), (0, -.50, 1.0)], .05, B, 10)
-    for s in (-1, 1):
-        m.tube([(s * .12, -.49, 1.005), (s * .22, -.47, 1.015), (s * .345, -.44, 1.01)], [.016, .017, .018], B, 10)
-        m.tube([(s * .15, -.53, 1.0), (s * .30, -.50, 1.0)], .006, 'Steel', 6)
-        m.tube([(s * .16, -.49, 1.03), (s * .20, -.47, 1.13), (s * .27, -.45, 1.20)], .007, B, 6)
-        m.ellipsoid((s * .30, -.45, 1.225), (.062, .012, .038), B, 16, 8)
-
-
 RIDERS = dict(
-    Rider_A=dict(paint='Paint Red', wear=dict(top='Cloth Green', bottom='Cloth Denim', shoes='Cloth Black', skin='Skin 0', gloves='Cloth Black'), helm='Helmet Green', hands=('grip', 'grip'), yaw=0, lean=6, sex='male'),
-    Rider_B=dict(paint='Paint Black', wear=dict(top='Cloth Maroon', bottom='Cloth Khaki', shoes='Cloth Black', skin='Skin 1', gloves=None), helm='Helmet White', hands=('grip', 'grip'), yaw=-22, lean=2, sex='female'),
-    Escort=dict(paint='Paint White', wear=dict(top='Cloth Black', bottom='Cloth Black', shoes='Cloth Black', skin='Skin 1', gloves='Cloth Black'), helm='Helmet Black', hands=('grip', 'grip'), yaw=0, lean=4, sex='male', ride=True),
-    Rider_C=dict(paint='Paint White', wear=dict(top='Cloth Blue', bottom='Cloth Grey', shoes='Cloth White', skin='Skin 2', gloves=None, sleeve='short'), helm='Helmet Black', hands=('grip', 'thigh'), yaw=14, lean=3, sex='male'),
+    Rider_A=dict(bike='vario', paint='Paint Red', hands=('grip', 'grip'), yaw=0, lean=6),
+    Rider_B=dict(bike='scoopy', paint='Paint Beige', hands=('grip', 'grip'), yaw=-22, lean=2),
+    Rider_C=dict(bike='nmax', paint='Paint Grey', hands=('grip', 'thigh'), yaw=14, lean=3),
+    Escort=dict(bike='tourer', paint='Paint Escort', hands=('grip', 'grip'), yaw=0, lean=4, ride=True),
 )
 
 
 def rider(name):
     c = RIDERS[name]
     root = empty(name)
-    m = Mesh()
-    scooter(m, c['paint'])
+    if name == 'Escort':
+        tourer(root)
+    else:
+        scooter(root, c['bike'], c['paint'])
     grip = lambda s: ((s * .285, -.375, 1.045), (s * .8, .5, -.6), (s * .05, -1, -.10), (0, .1, -1))
     thigh = lambda s: ((s * .20, -.06, .86), (s * 1, .5, 0), (-s * .25, -1, -.25), (0, 0, -1))
     hands = {'L': grip(1) if c['hands'][0] == 'grip' else thigh(1), 'R': grip(-1) if c['hands'][1] == 'grip' else thigh(-1)}
-    hipz = .84 if c['sex'] == 'male' else .83
-    from human import base
-    root_h = base(c['sex'])[2]['upperleg01.L'][1]
+    who = characters.RIDERS[name]
+    hipz = .84 if who['sex'] == 'male' else .83
+    root_h = characters.looks(who['sex'], who['mix'], who['tall'])[2]['upperleg01.L'][1]
     spec = dict(root=(0, .20 - root_h[1], hipz - root_h[2]), hip=-12 + 12, lean=c['lean'], yaw=c['yaw'], nod=4, hands=hands, curl={'L': 48, 'R': 48 if c['hands'][1] == 'grip' else 14},
                 feet={'L': ((.30, -.10, .085), (.5, -1, .4), (.25, -1, 0)), 'R': ((-.14, -.30, .435), (-.5, -1, .6), (-.1, -1, 0))})
+    wide = .32 if name == 'Escort' else .185 if KINDS[c['bike']]['maxi'] else .14        # a tunnel between the feet, or a flat floor
+    spec['feet']['R'] = ((-wide, -.30, .435), (-.5, -1, .6), (-.1, -1, 0))
     if c.get('ride'):       # moving, so both feet are on the footboard
-        spec['feet']['L'] = ((.14, -.30, .435), (.5, -1, .6), (.1, -1, 0))
-    o, hp, Rh = dress(c['sex'], spec, c['wear'], 'Person', 4200)
-    o.parent = root
-    helmet(m, hp, Rh, c['helm'], visor=name != 'Rider_B')
-    m.object('Scooter', root)
+        spec['feet'] = {k: ((s * wide, -.22, .405), (s * .5, -1, .6), (s * .1, -1, 0)) for k, s in (('L', 1), ('R', -1))}
+    characters.rider(name, root, spec)
     return root
 
 
@@ -138,48 +86,14 @@ def walker(name):
     return root
 
 
-def passenger():
-    """Anonymous fictional official: suit, sunglasses, waving. Origin at the cabin floor."""
-    root = empty('Passenger')
-    h = {'R': ((-.46, -.17, 1.67), (-1, 0, -.5), (-.05, -.05, 1), (.1, -1, .05)), 'L': ((.30, -.24, 1.09), (1, .4, -.2), (-.3, -1, -.05), (0, 0, -1))}
-    f = {'L': ((.12, 0, .085), (0, -1, 0), (.1, -1, 0)), 'R': ((-.12, 0, .085), (0, -1, 0), (-.1, -1, 0))}
-    spec = dict(lean=3, hands=h, feet=f, curl={'L': 20, 'R': 4}, nod=-4)
-    wear = dict(top='Cloth Suit', bottom='Cloth Suit', shoes='Cloth Black', skin='Skin 1', hair='Hair', suit=True)
-    # The forearm is its own part, so the game can swing it at the elbow.
-    forearm = lambda regions: any(r.endswith('.R') and r.startswith(('lowerarm', 'wrist', 'finger', 'metacarpal')) for r in regions)
-    o, hp, Rh = dress('male', spec, wear, 'Official', 8000, lambda r: not forearm(r))
-    o.parent = root
-    elbow = Vector(pose('male', spec)[4]['lowerarm01.R'])
-    arm = empty('WaveArm', elbow, root)
-    a, _, _ = dress('male', spec, wear, 'Forearm', 1600, forearm)
-    a.data.transform(Matrix.Translation(-elbow))
-    a.parent = arm
-    joint = Mesh()
-    joint.ellipsoid((0, 0, 0), (.060, .060, .060), 'Cloth Suit', 16, 10)
-    joint.object('Elbow', arm)
-    m = Mesh()
-    rot = Matrix([list(r) for r in Rh])
-    hp = Vector(hp)
-    # sunglasses keep the character anonymous
-    for s in (-1, 1):
-        c = hp + rot @ Vector((s * .032, -.112, .078))
-        rows = [[c + rot @ Vector((s * .031 * k * math.cos(a) * 1.0, .010 * (1 - k) * -1 + .012 * abs(math.cos(a)) * k * (1 if math.cos(a) > 0 else .2), .022 * k * math.sin(a))) for a in (2 * math.pi * i / 16 for i in range(16))] for k in (0.02, .6, 1)]
-        m.grid(rows, 'Visor', close=True)
-        m.grid(rows, 'Visor', close=True, flip=True)
-        m.tube([hp + rot @ Vector((s * .062, -.100, .085)), hp + rot @ Vector((s * .076, -.02, .085))], .003, 'Black plastic', 6)
-    m.tube([hp + rot @ Vector((-.008, -.118, .084)), hp + rot @ Vector((.008, -.118, .084))], .003, 'Black plastic', 6)
-    m.object('Glasses', root)
-    return root
-
-
 def thrower():
     """The player seen from outside during the last throw. Looks along +Y like the player does. The right arm
     is its own part, stretched forward, and the game swings it at the shoulder."""
     root = empty('Thrower')
-    turned = empty('Turned', (0, 0, 0), root)
+    turned = empty('Player', (0, 0, 0), root)
     turned.rotation_euler.z = math.pi
     m = Mesh()
-    scooter(m, 'Paint Red')
+    scooter(turned, 'pcx', 'Paint Red')
     from human import base
     root_h = base('male')[2]['upperleg01.L'][1]
     grip = ((.285, -.375, 1.045), (.8, .5, -.6), (.05, -1, -.10), (0, .1, -1))
@@ -199,7 +113,7 @@ def thrower():
     joint.ellipsoid((.02, .01, -.01), (.085, .085, .085), 'Cloth Denim', 20, 12)
     joint.object('Shoulder', arm)
     helmet(m, hp, Rh, 'Helmet White', visor=True)
-    m.object('Scooter', turned)
+    m.object('Helmet', turned)
     return root
 
 
@@ -208,39 +122,84 @@ def cockpit():
     root = empty('Cockpit')
     B = 'Black plastic'
     m = Mesh()
-    # dash: rounded cowl with instrument screen, facing the rider (+Y side)
-    superloft(m, [(-.16, -.03, .05, .02, .05), (-.12, -.01, .135, .035, .09), (-.05, .0, .185, .045, .10), (.02, -.005, .185, .040, .10), (.075, -.03, .15, .03, .08), (.10, -.05, .10, .02, .05)], 'Paint Red', 36)
+    # Honda PCX 160: a wide meter ahead of a bare chrome handlebar, and a low windscreen in front of both.
+    # nose behind the meter, then the cowl that holds it
+    superloft(m, [(-.34, -.10, .10, .02, .10), (-.27, -.045, .19, .035, .12), (-.19, -.015, .225, .035, .12), (-.12, -.02, .215, .03, .10)], 'Paint Red', 36)
+    superloft(m, [(-.155, .015, .10, .020, .06), (-.13, .012, .175, .028, .07), (-.085, -.008, .185, .024, .07), (-.045, -.035, .165, .016, .06), (-.02, -.055, .12, .01, .05)], B, 36, e=3)
     # panel axes: right of the rider, up and away, toward the rider
-    T = Matrix(((-1, 0, 0), (0, -.72, .694), (0, .694, .72)))
+    T = Matrix(((-1, 0, 0), (0, -.80, .60), (0, .60, .80)))
+    O = Vector((0, -.078, .028))
+    P = lambda x, y, z=.0125: T @ Vector((x, y, z)) + O
+    # The rim is wide at the top and folds down at the sides, towards the turn signals.
+    def outline(k, z):
+        half = [(0, .050), (.075, .049), (.128, .041), (.158, .020), (.150, -.004), (.118, -.032), (.070, -.047), (0, -.050)]
+        half = between(half, 4)
+        return [P(x * k, y * k, z) for x, y in half] + [P(-x * k, y * k, z) for x, y in half[-2:0:-1]]
     q = Mesh()
-    for i, (w, h, z, mat) in enumerate(((.235, .108, 0, B), (.215, .090, .006, 'Visor'))):
-        rows = []
-        for k in (1, .96):
-            rows.append([T @ Vector((w / 2 * k * math.copysign(abs(math.cos(a)) ** .45, math.cos(a)), h / 2 * k * math.copysign(abs(math.sin(a)) ** .45, math.sin(a)), z + (.010 if k < 1 else 0))) + Vector((0, .035, .042)) for a in (2 * math.pi * j / 40 for j in range(40))])
-        m.grid(rows, mat, close=True)
-        m.face(rows[-1], mat)
-    P = lambda x, y: T @ Vector((x, y, .0175)) + Vector((0, .035, .042))
-    # gauge arc, fuel bars
-    for i in range(24):
-        a0, a1 = [math.radians(205 - 230 * (i + d) / 24) for d in (.1, .8)]
-        mat = 'Lamp glass' if i > 1 else 'Accent'
-        m.face([P(.034 * math.cos(a0), .032 * math.sin(a0) - .002), P(.040 * math.cos(a0), .038 * math.sin(a0) - .002), P(.040 * math.cos(a1), .038 * math.sin(a1) - .002), P(.034 * math.cos(a1), .032 * math.sin(a1) - .002)][::-1], mat)
-    for i in range(6):
-        x = .060 + i * .0065
-        m.face([P(x, -.02), P(x + .0045, -.02), P(x + .0045, -.008 + i * .003), P(x, -.008 + i * .003)], 'Accent' if i < 4 else 'Trim')
-    for i, mat in enumerate(('Signal red', 'Accent', 'Paint yellow glow')):
-        c = P(-.085 + i * .016, -.022)
-        m.lathe(c, T @ Vector((0, 0, 1)), [(0, .0045), (.0006, 0)], mat, 12, False)
+    rows = [outline(1.03, -.030), outline(1.03, .004), outline(1.0, .012), outline(.95, .013), outline(.92, .007)]
+    q.grid(rows, B, close=True)
+    q.face(rows[-1], 'Display')
+    rim = [outline(.945, .0135), outline(.925, .0135)]
+    q.grid(rim, 'Dark steel', close=True)
+    def bar(x0, y0, x1, y1, mat='Display light'):
+        q.face([P(x0, y0, .0085), P(x1, y0, .0085), P(x1, y1, .0085), P(x0, y1, .0085)], mat, smooth=False)
+    def digit(c, x, y, h, t):
+        """Seven segments, like the real display."""
+        w = h * .52
+        on = {'0': 'abcdef', '1': 'bc', '2': 'abged', '3': 'abgcd', '4': 'fgbc', '5': 'afgcd', '6': 'afgedc', '7': 'abc', '8': 'abcdefg', '9': 'abcdfg'}[c]
+        for seg, (a, b_, c_, d) in dict(a=(t, h - t, w - t, h), b=(w - t, h / 2 + t / 2, w, h - t), c=(w - t, t, w, h / 2 - t / 2), d=(t, 0, w - t, t), e=(0, t, t, h / 2 - t / 2), f=(0, h / 2 + t / 2, t, h - t), g=(t, h / 2 - t / 2, w - t, h / 2 + t / 2)).items():
+            if seg in on:
+                bar(x + a, y + b_, x + c_, y + d)
+    digit('0', -.013, -.014, .044, .0052)          # speed: the queue stands still
+    for i, c in enumerate('1705'):                 # clock
+        digit(c, .050 + i * .0115 + (.004 if i > 1 else 0), .012, .015, .0020)
+    for y in (.016, .022):
+        bar(.0731, y, .0749, y + .0018)
+    for i, c in enumerate('08152'):                # kilometres
+        digit(c, -.098 + i * .0095, .012, .012, .0016)
+    for i in range(7):                             # fuel
+        bar(.050 + i * .0082, -.010, .0565 + i * .0082, -.002, 'Display light' if i < 5 else 'Dark steel')
+        bar(-.100 + i * .0082, -.010, -.0935 + i * .0082, -.002, 'Display light' if i < 2 else 'Dark steel')
+    # the long bar under everything
+    for i in range(22):
+        x = -.0850 + i * .0078
+        bar(x, -.029, x + .0060, -.022, 'Display light' if i < 6 else 'Dark steel')
+    for s in (-1, 1):                              # turn signals, off
+        a = [P(s * .139, .014, .0085), P(s * .126, .022, .0085), P(s * .126, .006, .0085)]
+        q.face(a if s < 0 else a[::-1], 'Signal off', smooth=False)
+    q.lathe(P(-.112, -.018, .0085), T @ Vector((0, 0, 1)), [(0, .0036), (.0006, 0)], 'Accent', 12, False)
+    # windscreen: clear, low enough to look over
+    rows = []
+    for i in range(7):
+        t = i / 6
+        rows.append([Vector(((.165 - .035 * t ** 2) * u, -.235 - .085 * t + .055 * abs(u) ** 2.2, -.005 + .150 * t * (1 - .10 * abs(u) ** 3))) for u in (k / 6 - 1 for k in range(13))])
+    q.grid(rows, 'Windscreen')
+    q.tube([r[0] for r in rows] + rows[-1][1:-1] + [r[-1] for r in reversed(rows)], .0022, B, 6, False)
+    # the handlebar and its square clamp
+    m.tube([(-.215, .018, -.006), (-.15, .002, .000), (-.095, .0, -.012), (-.050, .0, -.034), (.050, .0, -.034), (.095, .0, -.012), (.15, .002, .000), (.215, .018, -.006)], .0112, 'Chrome', 16)
+    superloft(m, [(-.034, -.040, .030, .010, .035), (-.026, -.030, .043, .014, .045), (.026, -.030, .043, .014, .045), (.034, -.040, .030, .010, .035)], 'Dark steel', 28, e=6)
+    for x in (-.027, .027):
+        for y in (-.014, .014):
+            m.lathe((x, y, -.0165), (0, 0, 1), [(0, .0052), (.004, .0052), (.004, .0028), (.002, .0028), (.002, 0)], 'Steel', 12, False)
+    # inner shield, and the tunnel with the fuel lid that runs back between the knees
+    superloft(m, [(-.16, -.16, .235, .05, .20), (-.08, -.16, .225, .055, .22), (-.03, -.20, .200, .05, .20)], 'Paint Red', 32, e=3)
+    superloft(m, [(-.09, -.125, .13, .04, .20), (-.02, -.13, .175, .04, .22), (.04, -.165, .17, .035, .20), (.10, -.235, .145, .04, .16), (.20, -.315, .13, .045, .12), (.40, -.345, .13, .045, .10), (.62, -.335, .14, .05, .10)], B, 32, e=3)
+    superloft(m, [(.17, -.272, .045, .006, .02), (.19, -.268, .062, .010, .02), (.30, -.292, .064, .012, .02), (.33, -.300, .045, .008, .02)], 'Dark steel', 24, e=4)
     # bars, switches, brake levers, mirrors
     for s in (-1, 1):
-        m.tube([(s * .15, 0, -.012), (s * .22, .02, -.006), (s * .40, .075, -.012)], [.017, .016, .015], B, 14)
+        m.tube([(s * .19, .011, -.004), (s * .24, .026, -.006), (s * .40, .075, -.012)], [.0135, .015, .015], B, 14)
         m.tube([(s * .245, .028, -.007), (s * .40, .075, -.012)], [.0205, .0205], 'Rubber', 18)
         for k in range(9):
             t = k / 8
             m.lathe((s * (.255 + .13 * t), .031 + .040 * t, -.0072 - .004 * t), (s, .3, 0), [(-.003, .0205), (-.002, .0222), (.002, .0222), (.003, .0205)], 'Rubber', 16)
-        m.box((s * .205, .012, .0), (.055, .042, .052), B)
-        m.box((s * .200, .036, .012), (.020, .010, .010), 'Signal off' if s > 0 else 'Tail lamp')
-        m.box((s * .212, .036, -.008), (.014, .010, .012), 'Sign white')
+        # switch box, and the brake fluid box ahead of it
+        superloft_x = [(s * .186, .010, .018), (s * .192, .010, .024), (s * .226, .021, .025), (s * .234, .023, .021)]
+        rows = [[(x, y + r * math.copysign(abs(math.cos(a)) ** .6, math.cos(a)), -.003 + r * math.copysign(abs(math.sin(a)) ** .6, math.sin(a))) for a in (2 * math.pi * k / 20 for k in range(20))] for x, y, r in superloft_x]
+        m.grid(rows, B, close=True, flip=s < 0)
+        m.face(rows[0] if s < 0 else rows[0][::-1], B)
+        m.box((s * .195, -.030, .016), (.048, .030, .024), 'Dark steel', Matrix.Rotation(s * .25, 3, 'Z'))
+        for dx, dz, w, h, mat in ((.0, .010, .020, .008, 'Trim'), (-.006, -.002, .012, .008, 'Signal off' if s > 0 else 'Tail lamp'), (.010, -.013, .014, .010, 'Dark steel')):
+            m.box((s * (.210 + dx), .0405, dz), (w, .008, h), mat, Matrix.Rotation(s * .30, 3, 'Z'))
         m.tube([(s * .20, -.02, -.004), (s * .27, -.045, -.004), (s * .40, .015, -.012)], [.010, .007, .006], 'Alloy', 10)
         m.tube([(s * .19, -.01, .02), (s * .215, -.03, .10), (s * .255, -.02, .165)], [.0075, .006, .006], B, 10)
         c = Vector((s * .285, -.015, .205))
@@ -252,10 +211,13 @@ def cockpit():
     m.tube([(.03, -.12, -.05), (.10, -.18, -.12)], .007, B, 8)
     bars = m.object('Bars', root)
     fix_normals(bars)
-    bars.location = (0, .86, -.44)
-    bars.rotation_euler.z = 0
+    # Flat parts and glass keep the side they were drawn with.
+    meter = q.object('Meter', root)
+    for o in (bars, meter):
+        o.location = (0, .86, -.44)
     # the player looks along +Y, the parts above were modelled for a rider at +Y looking to -Y
-    bars.rotation_euler.z = math.pi
+    for o in (bars, meter):
+        o.rotation_euler.z = math.pi
     bpy.context.view_layer.update()
     # left hand on the left grip (player's left is -X). The body faces -Y, so work there and turn it round.
     from human import base
@@ -290,6 +252,8 @@ def cockpit():
                 continue
             me = x.data.copy()
             me.transform(x.matrix_world)
+            for a in list(me.color_attributes):
+                me.color_attributes.remove(a)
             for i in range(len(me.materials)):
                 me.materials[i] = material(me.materials[i].name.replace('imported ', '').split('.')[0])
             link(bpy.data.objects.new('Held' + model + 'Mesh', me)).parent = held
@@ -299,7 +263,12 @@ def cockpit():
 
 
 if __name__ == '__main__':
-    which = [a for a in sys.argv if a in RIDERS or a in ('Walker_A', 'Walker_B', 'Walker_C', 'Walker_D', 'Passenger', 'Cockpit', 'Thrower')][0]
+    which = [a for a in sys.argv if a in RIDERS or a in ('Walker_A', 'Walker_B', 'Walker_C', 'Walker_D', 'Hawker_A', 'Hawker_B', 'Passenger', 'Cockpit', 'Thrower')][0]
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    r = rider(which) if which in RIDERS else walker(which) if which.startswith('Walker') else passenger() if which == 'Passenger' else thrower() if which == 'Thrower' else cockpit()
-    export(which, [r])
+    r = rider(which) if which in RIDERS else walker(which) if which.startswith('Walker') else characters.hawker(which) if which.startswith('Hawker') else characters.official() if which == 'Passenger' else thrower() if which == 'Thrower' else cockpit()
+    if which in RIDERS or which == 'Thrower':
+        contact(r, (.10, .78) if which != 'Escort' else (.22, 1.05), .26, .8, (0, 0 if which != 'Thrower' else .03))
+    if which.startswith(('Walker', 'Hawker')):
+        contact(r, (.13, .10), .22, .75)
+    # the six shoes in the hand lie inside each other
+    export(which, [r], lambda o: not o.name.startswith('Held'), which not in ('Cockpit', 'Passenger'), morph=which.startswith('Hawker'))

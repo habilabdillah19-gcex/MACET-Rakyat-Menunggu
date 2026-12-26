@@ -6,7 +6,7 @@ def run(root):
     before = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=str(MODELS / 'Passenger.glb'))
     new = set(bpy.data.objects) - before
-    p = empty('Passenger_', (0, .58, .74), root)
+    p = empty('Passenger_', (0, .58, .955), root)
     pivot = next(o for o in new if o.name.split('.')[0] == 'WaveArm')
     elbow = pivot.matrix_world.translation.copy()
     arm = empty('WaveArm_', elbow, p)
@@ -14,6 +14,8 @@ def run(root):
         if o.type == 'MESH':
             me = o.data.copy()
             me.transform(o.matrix_world)
+            for a in list(me.color_attributes):
+                me.color_attributes.remove(a)      # shaded again inside the car
             swings = o.parent == pivot
             if swings:
                 me.transform(Matrix.Translation(-elbow))
@@ -25,7 +27,7 @@ def run(root):
     for o in new:
         bpy.data.objects.remove(o)
     p.name, arm.name = 'Passenger', 'WaveArm'
-    u = empty('Umbrella', (.34, .62, 1.75), root)
+    u = empty('Umbrella', (.34, .62, 1.96), root)
     m = Mesh()
     m.tube([(0, 0, 0), (0, 0, 1.12)], .011, 'Chrome', 8)
     rows = []

@@ -1,5 +1,112 @@
 # Changelog
 
+## 0.15.1 (belum dirilis)
+
+Audit rendering, efek visual, dan suara. Setiap perbaikan punya tes sendiri di `game/tests/street_life_test.gd`.
+
+**Efek dan waktu**
+
+- Asap, debu, dan serpihan ikut berhenti saat jeda. Dulu terus bergerak di belakang layar jeda.
+- Debu roda dan dagangan pedagang ikut melambat di film lemparan terakhir, dan semua efek ikut cepat kalau filmnya dipercepat dengan ketukan.
+- Rombongan jalan terus di belakang layar hasil. Dulu mobilnya membeku dengan mesin menyala dan debu di belakang ban yang diam.
+- Asap ban motor pengawal keluar dari ban belakangnya, bukan dari 75 cm di kiri dan kanannya.
+- Data jejak sepatu yang sudah hilang dibersihkan.
+
+**Suara**
+
+- Dua mesin yang sama keras tidak lagi berebut pemutar suara, yang membuat suaranya putus-putus.
+- Suara muncul seketika di gerak lambat, bersamaan dengan gambarnya. Dulu terlambat sampai setengah detik.
+- Klakson warga berhenti saat jeda.
+
+**Rendering**
+
+- Di ponsel tanpa Vulkan, asap dan debu hampir tidak terlihat dan kabut salah tempat, karena OpenGL menghitung kedalaman dengan cara lain.
+- Di ponsel tanpa Vulkan, awan di kaki langit lebih gelap daripada gedung berkabut di depannya.
+- Gambar pertama film lemparan terakhir tidak lagi buram.
+- Pelempar terlihat utuh di awal film. Dulu terpotong tepi layar.
+- Tulisan putih dan kuning di atas langit terang punya tepi gelap.
+
+**Fisika**
+
+- Sepatu tergeletak dengan bentuk aslinya. Dulu semua dihitung sebagai kotak yang sama, jadi sneakers bisa melayang 3 cm dan sepatu bot terbenam sampai 21 cm.
+- Sepatu tidak lagi berhenti berdiri di ujung kakinya. Ia rebah.
+- Setiap roda berputar sesuai ukurannya sendiri.
+
+**Lainnya**
+
+- Tombol kembali di menu Android memindahkan game ke latar belakang, seperti tombol home. Menutup Godot sepenuhnya kadang macet.
+
+## 0.15.0 (belum dirilis)
+
+- **Sepatu benar-benar memantul.** Sepatu punya massa, daya pantul, dan gesekan sendiri per jenis. Ia mengenai bentuk bodi mobil yang sebenarnya, berputar, jatuh ke aspal, dan tergeletak sebentar. Mobil bergoyang di suspensinya dan catnya kena bekas sol. Goyangannya dilebihkan supaya terlihat.
+- **Kap mesin tidak lagi setinggi atap.** Dulu sepatu yang lewat hampir satu meter di atas kap mesin dihitung kena. Uji benturan yang menemukannya.
+- **Lemparan terakhir seperti film.** Tiga sudut kamera: rendah di belakang pelempar, ikut di samping sepatu, lalu dekat mobil. Waktu paling lambat saat benturan. Ada latar buram dan motion blur. Ketuk layar untuk mempercepat.
+- **Sore yang lebih nyata.** Matahari 15 derajat, bayangan panjang yang menempel ke ban, berkas cahaya, kabut tipis dekat tanah, tone mapping ACES, dan color grading.
+- **Tanaman dan jalan.** Daun per ranting dengan cahaya tembus, rumput, daun gugur, dan kerikil digambar sebagai instance.
+- **Cat dan lampu.** Lapisan bening dan serbuk metalik di mobil hitam. Lampu rem, lampu merah, dan strobo berpendar, dan strobo menerangi jalan.
+- **Udara.** Asap knalpot lebih bervolume, dan udara panas bergetar di atas aspal (kualitas Tinggi).
+- Air kanal Harmoni beriak.
+- Pejabat dibuat ulang: jas, kerah, dasi, manset, rambut, dan kacamata yang halus. Mobilnya mengikuti bentuk Alphard asli lebih dekat: atap lebih lebar, hidung lebih tegak, spion kotak, velg lebih tebal. Pantulan strobo di jalan diredupkan.
+- Tulisan seperti "Aduh, salah orang!" punya garis tepi gelap supaya terbaca di langit terang.
+- Pinggir pelindung depan motor matik tidak lagi tembus pandang dari belakang.
+- **Efek mengikuti fisika.** Satu benturan memicu debu, serpihan, dan suara di frame yang sama. Besarnya dihitung dari impuls, gesekan, massa sepatu, bahan yang kena (cat, kaca, ban, aspal, helm, kain, dagangan), dan keringnya jalan.
+- **Mobil bereaksi.** RPM dan beban mesin dihitung dari kecepatan dan percepatan. Klakson membuat rombongan mengerem: mobil menukik, lampu rem menyala, dan ban mencicit serta berdebu kalau melewati batas cengkeram. Motor di antrean memainkan gas saat Emosi Warga naik.
+- **Angin.** Satu cuaca sore yang kering dan berangin membawa asap dan debu, menggoyang daun, dan menggetarkan udara panas. Tidak ada hujan.
+- **Suara tidak berulang.** Tiap bahan punya tiga rekaman hitungan yang tidak pernah diputar dua kali berturut-turut, dengan nada dan volume sedikit berbeda.
+- **Lebih ringan di HP.** Awan debu dan pemutar suara dibuat sekali lalu dipakai ulang, efek jauh dikurangi, efek di luar layar tidak dibuat, dan suara terpenting didahulukan. **Kualitas otomatis** menurunkan resolusi 3D dan efek bertahap kalau HP tidak kuat.
+- Pengaturan baru: **Kualitas otomatis** dan **Kekuatan efek** 0 sampai 100%.
+
+## 0.14.1 (belum dirilis)
+
+Audit gameplay. Semua perbaikan punya tes sendiri di `game/tests/audit_test.gd`.
+
+- **Klakson saja tidak bisa lagi memenangkan level.** Dulu menekan klakson terus tanpa melempar memenangkan semua level, dan Tanpa Henti tidak pernah selesai. Sekarang Emosi Warga berhenti di 90% sampai kamu mengenai mobil pejabat sendiri, lalu warga ikut.
+- **Garis lemparan jujur saat warga menyerbu.** Dulu garis bisa menyala padahal sepatunya akan meleset, karena rombongan melaju lagi begitu serbuan selesai.
+- Kamera luar dengan gerak lambat tidak lagi muncul di akhir level kalau tidak ada lemparan.
+- Emosi Warga yang tampak penuh sekarang selalu benar-benar penuh.
+- Lemparan ke atap saat pejabat merunduk dihitung kena biasa, bukan TEPAT.
+- Sentuhan yang diambil alih ponsel, misalnya gerakan sistem, membatalkan tahanan dan tidak lagi membuang sepatu.
+- Memilih sepatu tidak lagi membuat pedagang melompat ke tempat lain.
+- Pedagang di Tanpa Henti berjalan berbeda setiap kali main.
+- Tombol kembali dari Tanpa Henti dan Tantangan Harian menuju menu, bukan daftar level.
+- Nama barisan cocok dengan posisi start: level 6 di barisan depan, level 15 di barisan belakang.
+- Petunjuk di layar siap paling banyak dua baris, jadi tidak lagi menempel pada pilihan sepatu.
+
+## 0.14.0 (belum dirilis)
+
+- **Pedagang asongan bisa kena lemparan.** Mereka berkeliaran acak di sela antrean dan kadang lewat di depanmu. Kalau sepatumu mengenai pedagang: skor berkurang 50 (tidak pernah di bawah 0), kombo putus, dan dagangannya berhamburan. Tidak ada yang terluka. Pedagangnya lalu menepi sekitar 13 detik. Garis lemparan tidak menyala selama ada pedagang di jalurnya. Lempar lebih tinggi atau tunggu.
+- Level 1 sampai 4 aman, mulai level 5 satu pedagang menyeberang di depanmu, mulai level 12 dua. Di Tanpa Henti satu.
+- **Orang lebih nyata.** Pedagang, pengendara antrean, dan pengawal dibuat ulang: baju dijatuhkan dengan simulasi kain, kulit, jahitan, kerah, resleting, dan helm dengan kaca bening. Pedagang memakai topi, handuk, tas selempang, papan "CANG CI MEN" dan "QUA MIZON", dan sandal jepit.
+- **Kendaraan lebih nyata.** Bodi punya celah pintu, lekuk, kaca dengan karet, isi lampu, gril, alur ban, cakram rem, dan debu tipis. Cat dan kaca memantulkan jalan di sekitarnya.
+- Tulisan kecil di bawah menu tidak lagi terpotong di tepi layar.
+
+## 0.13.0 (belum dirilis)
+
+- Nama game menjadi **Puk-Puk-Timpuk**. ID aplikasi tetap `com.habilabdillah.nimpuk`, jadi pembaruan terpasang di atas versi lama dan kemajuan tetap ada.
+- Garis lemparan memakai bentuk **Pita**. Titik, Panah, dan pilihannya di Pengaturan dihapus.
+- **Grid start.** Tulisan "Posisi anda" tidak lagi menempel di layar. Di awal level muncul besar selama dua detik: nomor posisi dan antrean motor dari atas, seperti grid MotoGP. Langsung hilang kalau kamu mulai melempar.
+- **Kendaraan mengikuti yang ada di jalan**, dengan ukuran aslinya dan tanpa merek atau lambang. Stang dan dashboard: Honda PCX 160. Antrean: Vario 160, Scoopy, dan NMAX. Lalu lintas: Avanza, HR-V, dan taksi Vios. Rombongan: pejabat di Alphard hitam dengan sunroof, pengawal di BMW K 1600 B, dan sedan Camry.
+- Aturan memakai ukuran baru itu: mobil pejabat lebih tinggi, motor pengawal lebih panjang dan lebar.
+- **Dua pedagang asongan** berjalan di sela antrean, satu membawa kacang, kuaci, dan permen, satu membawa air dan minuman isotonik. Mereka tidak menghalangi lemparan, dan berdiri diam di mode "Kurangi gerakan layar".
+
+## 0.12.0 (belum dirilis)
+
+- **15 efek suara**: tarikan tangan yang makin tinggi, tanda saat waktunya lepas, desir sepatu, benturan di mobil, helm, payung, dan aspal, sorak dan "huu" warga, rombongan yang melintas, gerak lambat, menang, kalah, dan tombol. Tiap sepatu punya nada sendiri. Klakson tetap paling keras. Sakelar **Efek suara** ada di Pengaturan.
+- **Tombol klakson hanya ikon.**
+- **Garis lemparan baru.** Garis dimulai dari sepatu di tangan, membentuk lengkung terbuka, dan menipis ke mobil. Ada tiga bentuk di Pengaturan: Pita (krem ke emas), Titik (putih ke toska), Panah (oranye ke hijau limau). Warna berganti dan tanda di ujung mengunci hanya saat lepas sekarang pasti kena, sama seperti sebelumnya. Sepatu terbang persis mengikuti garis itu.
+
+## 0.11.0 (belum dirilis)
+
+Tampilan lebih realistis, aturan main tidak berubah:
+
+- **Cahaya sore.** Matahari rendah dan hangat, bayangan panjang, kabut tipis, warna seperti film, sudut layar sedikit gelap, dan butiran halus.
+- **Jalan yang terpakai.** Aspal gelap dengan tambalan, retakan, noda, dan bekas ban. Cat jalan aus, trotoar bata dengan ubin pemandu kuning, daun dan sampah di tepi jalan.
+- **Bayangan di lekukan.** Setiap model menyimpan bagian yang tidak terkena cahaya langit, dan semua yang berdiri di jalan punya bayangan sentuh.
+- **Debu, karat, dan lipatan kain** di kendaraan, tembok, dan baju.
+- **Asap dan debu.** Knalpot motor yang menunggu berasap, rombongan menerbangkan debu. Mati di kualitas Rendah, dan debu rombongan mati di mode "Kurangi gerakan layar".
+- Pohon lebih rimbun, tiang listrik dengan kabel, ruko dengan rolling door dan tenda, gerobak kaki lima.
+- Bayangan matahari terlihat sampai 60 meter di kualitas Sedang dan 90 meter di Tinggi.
+
 ## 0.10.0 (belum dirilis)
 
 - **Lima simpang**, bisa dipilih sejak awal: Thamrin, Senayan, Simatupang, Pancoran, dan Harmoni. Masing-masing punya 20 level, skor terbaik, peta inset, dan sifat rombongan sendiri. Simpanan lama menjadi kemajuan di Thamrin.

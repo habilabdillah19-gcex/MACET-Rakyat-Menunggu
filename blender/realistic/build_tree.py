@@ -25,11 +25,12 @@ c = P.mean(0)
 c[2] -= 1.5
 chosen = []
 for p in P[rng.permutation(len(P))]:
-    if all(np.linalg.norm(p - q) > 1.75 for q in chosen):
+    if all(np.linalg.norm(p - q) > 1.12 for q in chosen):
         chosen.append(p)
-    if len(chosen) >= 230:
+    if len(chosen) >= 420:
         break
-v, f, uv, nor = [], [], [], []
+v, f, uv, nor, col = [], [], [], [], []
+rim = np.percentile(np.linalg.norm(P - c, axis=1), 97)
 for p in chosen:
     out = (p - c) / np.linalg.norm(p - c)
     n = out + rng.normal(0, .45, 3)
@@ -37,7 +38,7 @@ for p in chosen:
     a = np.cross(n, rng.normal(0, 1, 3))
     a /= np.linalg.norm(a)
     b = np.cross(n, a)
-    s = rng.uniform(1.35, 1.95)
+    s = rng.uniform(.8, 1.25)
     k = len(v)
     v += [p + (-a - b) * s, p + (a - b) * s, p + (a + b) * s, p + (-a + b) * s]
     v += v[-4:]
@@ -45,13 +46,22 @@ for p in chosen:
     uv += [(0, 0), (1, 0), (1, 1), (0, 1), (0, 1), (1, 1), (1, 0), (0, 0)]
     up = out * .75 + np.array((0, 0, .5))
     nor += [up / np.linalg.norm(up)] * 8
+    # dark inside and below, and every twig has its own green
+    deep = min(1, np.linalg.norm(p - c) / rim)
+    light = (.16 + .84 * deep ** 2.2) * (.72 + .28 * min(1, max(0, .5 + out[2])))
+    old, tone = rng.random() ** 2, rng.uniform(.72, 1.12)
+    leaf = light * tone * np.array((1 + .22 * old, 1 + .04 * old, 1 - .25 * old))
+    for corner in (0, 1, 2, 3, 0, 1, 2, 3):
+        col += [*(np.clip(leaf * (.86 if corner < 2 else 1.08), 0, 1)), 1]
 me = bpy.data.meshes.new('Leaves')
 me.from_pydata([tuple(x) for x in v], [], f)
 me.materials.append(material('Leaves'))
+me.color_attributes.new('Shade', 'FLOAT_COLOR', 'POINT').data.foreach_set('color', col)
 l = me.uv_layers.new(name='UVMap')
 l.data.foreach_set('uv', [q for t in uv for q in t])
 me.polygons.foreach_set('use_smooth', [True] * len(f))
 me.normals_split_custom_set([tuple(n) for n in nor])
 o = link(bpy.data.objects.new('Leaves', me))
 o.parent = root
+contact(root, (.45, .45), 1.6, .7)
 export('Tree', [root])

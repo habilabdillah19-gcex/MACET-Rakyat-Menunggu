@@ -1,0 +1,18 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://materials/weathered.gdshader" id="1_4q1im"]
+[ext_resource type="Texture2D" path="res://textures/Wear.png" id="2_pxb0b"]
+
+[resource]
+resource_name = "Awning"
+render_priority = 0
+shader = ExtResource("1_4q1im")
+shader_parameter/albedo = Color(0.58383155, 0.29337206, 0.24780053, 1)
+shader_parameter/wear_texture = ExtResource("2_pxb0b")
+shader_parameter/roughness = 0.8
+shader_parameter/metallic = 0.0
+shader_parameter/normal_depth = 0.0
+shader_parameter/stain_size = null
+shader_parameter/stain = 0.55
+shader_parameter/dust = Vector3(0, 3.2, 0.55)
+shader_parameter/rust = 0.0

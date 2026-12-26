@@ -2,6 +2,7 @@
 
 [resource]
 resource_name = "Interior"
+vertex_color_use_as_albedo = true
 albedo_color = Color(0.2716998, 0.26006746, 0.24780053, 1)
 roughness = 0.7
 texture_filter = 5

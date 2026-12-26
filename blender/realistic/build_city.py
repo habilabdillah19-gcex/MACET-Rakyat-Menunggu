@@ -74,6 +74,30 @@ for x0, y0, x1, y1 in WATER:
         ground.face([(*a, .5), (*b, .5), (*b, 0), (*a, 0)], 'Concrete', [(0, 0), (l / 4, 0), (l / 4, .12), (0, .12)])
 
 
+contact_ = Mesh()        # dirt and shade where things meet the ground
+litter = Mesh()
+dice = random.Random(J['seed'] + 1)    # its own dice, so the trees and people stay where they were
+
+
+def skirt(a, b, side, width, alpha, z):
+    """Dark strip along the line a-b that fades out over width metres."""
+    side = Vector(side) * width
+    a, b = Vector(a), Vector(b)
+    q = [(*a, z), (*b, z), (*(b + side), z), (*(a + side), z)]
+    d = (q[1][0] - q[0][0]) * (q[2][1] - q[0][1]) - (q[1][1] - q[0][1]) * (q[2][0] - q[0][0])
+    t = [(1, 1, 1, alpha), (1, 1, 1, alpha), (1, 1, 1, 0), (1, 1, 1, 0)]
+    contact_.face(q if d > 0 else q[::-1], 'Contact', tint=t if d > 0 else t[::-1])
+
+
+def drop_litter(x, y, z):
+    """Dry leaves, scraps of paper and plastic."""
+    size = dice.uniform(.03, .09)
+    c = dice.choice(((.42, .24, .09), (.30, .17, .07), (.50, .33, .12), (1, 1, .95), (.9, .9, .85), (.75, .12, .08), (.12, .3, .65)))
+    a, tip = dice.uniform(0, 6.3), dice.uniform(0, .02)
+    p = [(x + size * k * math.cos(a + t), y + size * k * math.sin(a + t), z + .012 + (tip if i % 2 else 0)) for i, (t, k) in enumerate(((0, 1), (1.4, .6), (3.14, 1), (4.5, .55)))]
+    litter.face(p, 'Litter', tint=[(*c, 1)] * 4)
+
+
 def arc(cx, cy, r, a0, a1, n=8):
     return [(cx + r * math.cos(math.radians(a0 + (a1 - a0) * i / n)), cy + r * math.sin(math.radians(a0 + (a1 - a0) * i / n))) for i in range(n + 1)]
 
@@ -90,6 +114,11 @@ def curb(m, line, z=.17):
         n = max(1, round(l / (1.0 if near else 8.0)))
         t = (b - a) / l
         w = Vector((t.y, -t.x)) * .22
+        if near:
+            skirt(a, b, (-t.y, t.x), .75, .62, .016)
+            for _ in range(int(l * dice.uniform(.4, 1.5))):
+                at = a + t * dice.uniform(0, l) - w / .22 * abs(dice.gauss(0, .35))
+                drop_litter(*at, 0)
         for i in range(n):
             p, q = a + t * l * i / n, a + t * l * (i + 1) / n
             mat = 'Curb black' if int(d) % 2 else 'Curb white'
@@ -100,11 +129,25 @@ def curb(m, line, z=.17):
             d += 1
 
 
+def guide(line, inset, width):
+    """Yellow guiding tiles for blind people, along the kerb."""
+    P = [Vector(p) for p in line]
+    P = [p for i, p in enumerate(P) if i == 0 or (p - P[i - 1]).length > 1e-3]
+    out = []
+    for i, p in enumerate(P):
+        t = (P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]).normalized()
+        n = Vector((t.y, -t.x))
+        out.append((p + n * inset, p + n * (inset + width)))
+    for (a, b), (c, d) in zip(out, out[1:]):
+        ground.face([(*a, .171), (*c, .171), (*d, .171), (*b, .171)][::-1], 'Tactile')
+
+
 def block(line, back, strip):
     """line: kerb polyline. back: polygon points closing the block."""
     curb(ground, line)
     flat(ground, line + back, .165, 'Pavers', 2.4)
     flat(ground, strip, .18, 'Grass', 3.0)
+    guide(line, 1.55, .42)
 
 
 R = 7.0
@@ -198,6 +241,8 @@ def ring(cx, cy, r, w):
         paint.face([(cx + (r) * math.cos(a), cy + r * math.sin(a), P + .004), (cx + (r + w) * math.cos(a), cy + (r + w) * math.sin(a), P + .004),
                     (cx + (r + w) * math.cos(b), cy + (r + w) * math.sin(b), P + .004), (cx + r * math.cos(b), cy + r * math.sin(b), P + .004)], 'Road paint')
 
+for _ in range(160):
+    drop_litter(dice.uniform(-26, 26), dice.uniform(-HALF - 4, f1 + 4), 0)
 # manholes and patches break up the asphalt
 for x, y in ((-3, 1.2), (6.5, -5.5), (2.2, 27), (-14, 5), (24, -3)):
     ground.lathe((x, y, 0), (0, 0, 1), [(.0, .42), (.012, .40), (.012, .0)], 'Dark steel', 20, False)
@@ -242,6 +287,27 @@ def cap(poly, z, mat):
     flat(bld, poly, z, mat, 4)
 
 
+def shopfront(a, t, n, l):
+    """Roller shutters, a sloping awning and a name board without a name."""
+    at = lambda u, out, z: (a[0] + t[0] * u + n[0] * out, a[1] + t[1] * u + n[1] * out, z)
+    bays = max(2, int(l // 3.6))
+    for i in range(bays):
+        u0, u1 = l * i / bays + .2, l * (i + 1) / bays - .2
+        inside_ = dice.random() < .45
+        bld.face([at(u0, .05, .15), at(u1, .05, .15), at(u1, .05, 2.6), at(u0, .05, 2.6)], 'Interior' if inside_ else 'Shutter')
+        if not inside_:
+            for k in range(1, 12):
+                z = .15 + k * .2
+                bld.face([at(u0, .06, z), at(u1, .06, z), at(u1, .08, z + .03), at(u0, .08, z + .03)], 'Steel')
+        if dice.random() < .8:
+            mat = dice.choice(('Awning', 'Awning blue', 'Roof', 'Awning'))
+            bld.face([at(u0, 1.5, 2.45), at(u1, 1.5, 2.45), at(u1, .05, 3.0), at(u0, .05, 3.0)], mat)
+            bld.face([at(u0, 1.5, 2.45), at(u1, 1.5, 2.45), at(u1, .05, 3.0), at(u0, .05, 3.0)][::-1], mat)
+            bld.face([at(u0, 1.5, 2.25), at(u1, 1.5, 2.25), at(u1, 1.5, 2.45), at(u0, 1.5, 2.45)], mat)
+        board = dice.choice(('Paint Bus', 'Sign green', 'Paint Beige', 'Paint Taxi', 'Paint Red'))
+        bld.face([at(u0, .12, 3.1), at(u1, .12, 3.1), at(u1, .12, 3.85), at(u0, .12, 3.85)], board)
+
+
 footprints = []
 for b in DATA['buildings']:
     poly = [tr(p) for p in b['pts']]
@@ -265,14 +331,19 @@ for b in DATA['buildings']:
         h = max(h * J['estimate'], 3.6)
     footprints.append((poly, cx, cy, h))
     count += 1
+    if dist < 200:
+        for a, c in zip(poly, poly[1:] + poly[:1]):
+            l = math.dist(a, c)
+            if l > .3:
+                skirt(a, c, ((c[1] - a[1]) / l, -(c[0] - a[0]) / l), 1.6, .7, .19)
     if h < 9:
-        walls(poly, .1, h, 'White wall')
+        walls(poly, .1, h, dice.choice(('White wall', 'White wall', 'Cream wall', 'Green wall', 'Ochre wall')))
         k = scaled(poly, 1.06)
         ridge = scaled(poly, .25)
         if len(poly) <= 6:
             for i in range(len(poly)):
                 j = (i + 1) % len(poly)
-                bld.face([(*k[i], h - .1), (*k[j], h - .1), (*ridge[j], h + 1.9), (*ridge[i], h + 1.9)], 'Roof tile')
+                bld.face([(*k[i], h - .1), (*k[j], h - .1), (*ridge[j], h + 1.9), (*ridge[i], h + 1.9)], 'Roof tile', [(0, 0), (math.dist(k[i], k[j]) / 2.4, 0), (math.dist(k[i], k[j]) / 2.4 * .7, 1.6), (math.dist(k[i], k[j]) / 2.4 * .3, 1.6)])
             cap(ridge, h + 1.9, 'Roof tile')
         else:
             cap(poly, h, 'Roof')
@@ -283,10 +354,13 @@ for b in DATA['buildings']:
                 continue
             t = ((c[0] - a[0]) / l, (c[1] - a[1]) / l)
             n = (t[1], -t[0])
+            shop = l > 7 and h > 5 and n[1] < .3      # shops open towards the player's side
+            if shop:
+                shopfront(a, t, n, l)
             for s in range(int(l // 3)):
                 q = (s + .5) * l / (l // 3)
                 for zz in (1.0, 4.0):
-                    if zz + 1.6 > h:
+                    if zz + 1.6 > h or shop and zz < 2:
                         continue
                     pt = lambda o, z: (a[0] + t[0] * (q + o) + n[0] * .04, a[1] + t[1] * (q + o) + n[1] * .04, z)
                     bld.face([pt(-.7, zz), pt(.7, zz), pt(.7, zz + 1.4), pt(-.7, zz + 1.4)], 'Car glass')
@@ -449,6 +523,73 @@ def open_view(x, y):
     return KEY == 'senayan' and -1 < (x - right(f1)) and x < 6 + y * .33 or KEY == 'pancoran' and abs(x) < 26 and y < 130 or KEY == 'harmoni' and right(f1) - 2 < x < 46 and y < 120 and int(x + y) % 5
 
 
+# ---------------------------------------------------------------- power line, food carts
+wires = Mesh()
+
+
+def pole(x, y, along):
+    """Concrete pole with crossarm and insulators. Returns where the wires hang."""
+    along = Vector(along).normalized()
+    out = Vector((-along.y, along.x))
+    fur.tube([(x, y, .1), (x, y, 9.4)], [.17, .11], 'Concrete', 10)
+    fur.tube([(x - out.x * 1.0, y - out.y * 1.0, 8.9), (x + out.x * 1.0, y + out.y * 1.0, 8.9)], .055, 'Dark steel', 6)
+    hang = []
+    for k in (-.9, -.35, .35, .9):
+        fur.lathe((x + out.x * k, y + out.y * k, 8.95), (0, 0, 1), [(0, .05), (.05, .07), (.10, .035), (.16, .055), (.18, 0)], 'Paint White', 8)
+        hang.append(Vector((x + out.x * k, y + out.y * k, 9.12)))
+    # telephone cables lower down, with the coils that nobody cleans up
+    hang += [Vector((x + out.x * .2, y + out.y * .2, z)) for z in (6.7, 6.5, 6.35)]
+    ring_ = [(x + out.x * .2 + .34 * math.cos(a) * along.x, y + out.y * .2 + .34 * math.cos(a) * along.y, 6.35 + .3 * math.sin(a)) for a in (2 * math.pi * i / 12 for i in range(13))]
+    for k in range(2):
+        wires.tube([(p[0] + out.x * .03 * k, p[1] + out.y * .03 * k, p[2] - .05 * k) for p in ring_], .016, 'Cable', 3, False)
+    if dice.random() < .4:
+        fur.lathe((x + out.x * .5, y + out.y * .5, 7.3), (0, 0, 1), [(0, 0), (0, .28), (.9, .28), (.98, .12), (.98, 0)], 'Steel', 12)
+    skirt((x - .3, y - .3), (x + .3, y - .3), (0, 1), .6, .5, .19)
+    return hang
+
+
+def string(posts, along):
+    ends = [pole(x, y, along) for x, y in posts]
+    for a, b in zip(ends, ends[1:]):
+        for i, (p, q) in enumerate(zip(a, b)):
+            sag = dice.uniform(.35, .6) if i < 4 else dice.uniform(.5, 1.0)
+            wires.tube([p.lerp(q, k / 6) - Vector((0, 0, sag * 4 * (k / 6) * (1 - k / 6))) for k in range(7)], .013 if i < 4 else .02, 'Cable', 3, False)
+
+
+gap = [x for x in range(-118, 119, 26) if not (edge(f1) - 5 < x < right(f1) + 5)]
+string([(x, f1 + 2.9) for x in gap], (1, 0))
+string([(right(y) + 1.9, y) for y in range(round(f1 + 9), 220, 27)], (SL, 1))
+
+
+def cart(x, y, deg, roof):
+    """Food cart: glass case on a painted cupboard with two wheels, under a parasol."""
+    turn = Matrix.Rotation(math.radians(deg), 3, 'Z')
+    P = lambda a, b, z: Vector((x, y, .165 + z)) + turn @ Vector((a, b, 0))
+    fur.box(P(0, 0, .72), (1.5, .72, .62), 'Paint Beige' if roof == 'Awning' else 'Paint Taxi', turn)
+    fur.box(P(0, 0, 1.05), (1.6, .82, .05), 'Steel', turn)
+    fur.box(P(-.3, 0, 1.32), (.8, .6, .5), 'Car glass', turn)
+    for k in (-.72, .72):
+        for b in (-.36, .36):
+            fur.tube([P(k, b, 1.05), P(k, b, 2.0)], .022, 'Wood pole', 6)
+    fur.box(P(0, 0, 2.03), (1.8, 1.1, .05), roof, turn)
+    for k in (-.38, .38):
+        fur.lathe(P(.3, k, .3), turn @ Vector((0, 1, 0)), [(-.03, 0), (-.03, .3), (.03, .3), (.03, 0)], 'Rubber', 16)
+    fur.tube([P(-1.5, .2, .1), P(-1.5, .2, 2.3)], .025, 'Steel', 6)
+    c = P(-1.5, .2, 2.05)
+    fur.lathe(c, (0, 0, 1), [(-.02, 1.15), (.26, .62), (.42, 0)], roof, 10)
+    fur.lathe(c, (0, 0, 1), [(.42, 0), (.24, .62), (-.02, 1.15)], roof, 10)
+    for k in range(3):      # plastic stools
+        s = P(-1.9 + .55 * k, -.7, 0)
+        fur.lathe(s, (0, 0, 1), [(0, .17), (.42, .13), (.43, 0)], 'Paint Red', 10)
+    for b in (-.75, .75):
+        skirt((x - 1, y + b * .4), (x + 1, y + b * .4), (0, 1 if b > 0 else -1), .6, .65, .185)
+
+
+cart(edge(f1) - 10.5, f1 + 4.0, 4, 'Awning')
+cart(right(f1) + 12.5, f1 + 4.1, -5, 'Awning blue')
+if not CANAL:
+    cart(edge(f1) - 24, f1 + 4.2, 0, 'Awning blue')
+
 # trees, hedges
 for x in range(-170, 175, 10):
     if x < mx0 - 7 or x > mx1 + 7:
@@ -516,12 +657,15 @@ for i in range(46):
 for i in range(9):
     spawn('Walker_' + crowd.choice('CD'), xl - 2.6 - i * .85, n0 - .9 - crowd.uniform(0, .9), .165, 180 + crowd.uniform(-25, 25))
 fur.object('Furniture', root)
+wires.object('Cables', root)
+litter.object('Litter', root)
 
 from landmarks import LANDMARKS
 
 LANDMARKS[KEY](globals())
 
+contact_.object('Contact', root)
 empty('LaneMarker', (0, 0, 0), root)
 empty('QueueMarker', (0, -12, 0), root)
 print('buildings', count, 'spawns', spawn_n)
-export('City_' + KEY, [root])
+export('City_' + KEY, [root], lambda o: o.name.startswith('Furniture'))

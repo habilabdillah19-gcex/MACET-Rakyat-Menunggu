@@ -49,8 +49,14 @@ func setup(session: GameSession) -> void:
 	%OpenCredits.pressed.connect(_open_page.bind("Kredit dan Lisensi", Pages.credits))
 	_bind_switch(%StreetSoundSwitch, &"street_sound")
 	_bind_switch(%HornSwitch, &"horn_sound")
+	_bind_switch(%EffectsSwitch, &"effects_sound")
 	_bind_switch(%StrobeSwitch, &"strobe")
 	_bind_switch(%MotionSwitch, &"reduced_motion")
+	_bind_switch(%AutoSwitch, &"auto_quality")
+	%EffectStrength.value = _session.progress.effect_strength / 100.0
+	%EffectStrength.changed.connect(func(value: float) -> void:
+		_session.progress.effect_strength = roundi(value * 100.0)
+		settings_changed.emit())
 	for i in Quality.NAMES.size():
 		var button: Button = get_node("%%Quality%d" % i)
 		button.text = "%s\n%d FPS" % [Quality.NAMES[i], Quality.FPS[i]]

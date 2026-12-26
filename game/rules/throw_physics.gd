@@ -21,6 +21,12 @@ static func position(power: float, t: float) -> Vector2:
 	return Vector2(v * COS * t, HAND_HEIGHT + v * SIN * t - 0.5 * GRAVITY * t * t)
 
 
+## Speed over the ground (x) and upwards (y) after t seconds.
+static func velocity(power: float, t: float) -> Vector2:
+	var v := speed(power)
+	return Vector2(v * COS, v * SIN - GRAVITY * t)
+
+
 ## Seconds until the shoe has covered this distance.
 static func time_to(distance: float, power: float) -> float:
 	return distance / (speed(power) * COS)

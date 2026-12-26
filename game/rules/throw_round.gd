@@ -13,13 +13,15 @@ signal crowd_scored
 ## Target: the official's car. Convoy: a black escort car in the same row.
 ## Escort: a motorbike on the player's side.
 enum MoverKind { TARGET, CONVOY, ESCORT }
-enum Outcome { HIT, BULLSEYE, BLOCKED, GUARDED, ESCORT_CAR, TOO_SHORT, TOO_FAR, TOO_EARLY, TOO_LATE }
+enum Outcome { HIT, BULLSEYE, BLOCKED, GUARDED, ESCORT_CAR, TOO_SHORT, TOO_FAR, TOO_EARLY, TOO_LATE, HAWKER }
 
 const RELOAD_SECONDS := 0.45
 const HIT_SCORE := 100
 const BULLSEYE_SCORE := 250
 const COMBO_BONUS := 50
 const SPARE_SHOE_BONUS := 50
+## For the goods of a hawker who was hit.
+const HAWKER_COST := 50
 const STEP := 1.0 / 120.0
 ## The horn can sound as often as the player likes. It startles the convoy into braking, and
 ## then the drivers are used to the noise for a while, so honking non-stop is no way to win.
@@ -29,12 +31,15 @@ const HORN_SPEED := 0.45
 const BRAKE_PER_SECOND := 2.2
 const DUCK_SECONDS := 1.4
 ## Time to see the last throw land before the result comes.
-const OUTRO_SECONDS := 0.8
+const OUTRO_SECONDS := 1.7
 
 ## Emosi Warga: at full anger the horn makes everybody in the queue throw.
 const ANGER_PER_HIT := 0.3
 const ANGER_PER_ESCAPE := 0.2
 const ANGER_PER_HONK := 0.04
+## People only join in once the player has shown them how: until the next hit the anger stops here,
+## or the horn alone would win every level.
+const ANGER_WITHOUT_HIT := 0.9
 ## Honking faster than this adds no more anger.
 const HONK_SECONDS := 1.0
 ## Tanpa Henti: throws at the start, how much faster each hit makes the convoy, and the limit.
@@ -54,16 +59,19 @@ const CROWD_FLIGHT := 0.9
 
 ## The passenger standing in the open roof, relative to the target's centre.
 const ROOF_HALF_LENGTH := 0.55
-const ROOF_TOP := 2.45
-const CAR_HEIGHT := 1.72
-const CAR_HALF_LENGTH := 2.42
-const CAR_HALF_WIDTH := 0.96
-const ESCORT_CAR_HEIGHT := 1.48
+## From the roof to just above his head.
+const ROOF_RISE := 0.73
+const CAR_HEIGHT := 1.94
+const CAR_HALF_LENGTH := 2.47
+const CAR_HALF_WIDTH := 0.93
+const ESCORT_CAR_HEIGHT := 1.45
+## Bodywork lower than the roof: from this many metres ahead of the middle to the front, and how high it is there.
+const BONNETS: Dictionary[MoverKind, Vector2] = {MoverKind.TARGET: Vector2(1.5, 1.2), MoverKind.CONVOY: Vector2(0.9, 1.0)}
 const CAR_SPACING := 7.2
 ## Rider and motorbike. Only a low throw is caught, a normal arc goes over the helmet.
 const RIDER_HEIGHT := 1.65
-const RIDER_HALF_LENGTH := 0.95
-const RIDER_HALF_WIDTH := 0.3
+const RIDER_HALF_LENGTH := 1.24
+const RIDER_HALF_WIDTH := 0.45
 const RIDER_GAP := 1.75
 const WEAVE_REACH := 3.0
 const WEAVE_RATE := 0.7
@@ -87,6 +95,8 @@ class Mover:
 	var umbrella_open := false
 	## A shoe knocked the umbrella out of the aide's hand.
 	var umbrella_lost := false
+	## Metres per second to the right at this moment.
+	var speed := 0.0
 	## Escort only: where in its weave it started.
 	var phase := 0.0
 
@@ -109,6 +119,8 @@ class Result:
 	var combo := 0
 	var y := 0.0
 	var z := 0.0
+	## How fast the shoe was going: away from the player (x) and upwards (y).
+	var velocity := Vector2.ZERO
 
 	func success() -> bool:
 		return outcome == Outcome.HIT or outcome == Outcome.BULLSEYE
@@ -124,6 +136,11 @@ class AimPoint:
 
 
 var movers: Array[Mover] = []
+## Roof of the official's car.
+var car_height := CAR_HEIGHT
+var bonnets := BONNETS
+## The two who sell snacks and drinks to the queue.
+var hawkers: Array[HawkerWalk] = []
 var shoe: ShoeType
 var shoes_left: int
 ## Seconds the horn still slows the convoy.
@@ -166,6 +183,8 @@ var _honk_wait := 0.0
 var _crowd_left := 0
 var _crowd_wait := 0.0
 var _crowd_counted := false
+## The player hit the official's car since the last shower.
+var _joined := false
 var _over := false
 var _outro := 0.0
 ## Separate from _random, so a shower never changes the traffic of the level.
@@ -180,7 +199,31 @@ func _init(level: LevelDefinition, chosen: ShoeType = ShoeType.all[0], draw := C
 	if level.endless:
 		_random.randomize()
 	_crowd_random.seed = level.id
+	wander(_random.randi() if level.endless else level.id * 31 + level.traffic)
 	_draw = draw if draw.is_valid() else _random.randf
+
+
+## Puts the hawkers in the queue. The same number brings the same walk, whatever the traffic does.
+func wander(number: int) -> void:
+	hawkers = [HawkerWalk.new(-1.0, _level.hawkers > 0, _level.distance, number), HawkerWalk.new(1.0, _level.hawkers > 1, _level.distance, number + 7919)]
+
+
+## Moves only the hawkers, for the time before the round starts.
+func stroll(dt: float) -> void:
+	for i in 2:
+		hawkers[i].tick(dt, not hawkers[1 - i].in_front)
+
+
+## After the round the convoy goes its way. Nothing counts any more.
+func drive_on(dt: float) -> void:
+	if not finished:
+		return
+	for i in range(movers.size() - 1, -1, -1):
+		var m := movers[i]
+		m.speed = m.direction * convoy_speed()
+		m.x += m.speed * dt
+		if m.x * m.direction > edge() + m.half_length:
+			movers.remove_at(i)
 
 
 func can_charge() -> bool:
@@ -245,6 +288,11 @@ func crowd_ready() -> bool:
 	return travelled > -_level.distance * 0.22 and travelled < 1.0
 
 
+## People are furious, but wait for the player to hit first.
+func waits_for_a_hit() -> bool:
+	return not _joined and anger >= ANGER_WITHOUT_HIT and anger < 1.0
+
+
 ## True while the crowd is throwing or its shoes are in the air.
 func crowd_active() -> bool:
 	return _crowd_left > 0 or not crowd_shoes.is_empty()
@@ -256,6 +304,7 @@ func horn() -> bool:
 		return false
 	if crowd_ready():
 		anger = 0.0
+		_joined = false
 		crowds_started += 1
 		_crowd_left = CROWD_SHOES
 		_crowd_wait = 0.0
@@ -289,8 +338,8 @@ func aim(throw_power: float) -> AimPoint:
 		end.y = p.y
 		end.z = p.x
 		var dz := absf(p.x - _level.distance)
-		end.through_roof = _through_roof(0.0, dz, p.y)
-		end.on_target = end.through_roof or (dz < CAR_HALF_WIDTH + shoe.radius and p.y < CAR_HEIGHT + shoe.radius)
+		end.through_roof = _through_roof(0.0, dz, p.y - car_height)
+		end.on_target = end.through_roof or (dz < CAR_HALF_WIDTH + shoe.radius and p.y < car_height + shoe.radius)
 		if end.on_target or p.y <= 0.05:
 			break
 	return end
@@ -305,17 +354,31 @@ func will_hit() -> bool:
 	var clock := _clock
 	var pace := _pace
 	var honk := horn_time
+	var crowd := _crowd_steps()
+	# The first shoe of the crowd is a hit, and in Tanpa Henti every hit makes the convoy faster.
+	var counts := _first_crowd_hit()
 	var time := 0.0
 	var places := PackedFloat32Array()
 	for m in movers:
 		places.append(m.x)
+	# Whoever is still in the aisle does not get into the line while a shoe flies.
+	var near: Array[HawkerWalk] = []
+	for hawker in hawkers:
+		if hawker.in_front:
+			near.append(hawker.copy())
 	while true:
 		clock += STEP
 		time += STEP
 		honk = maxf(0.0, honk - STEP)
-		pace = _next_pace(pace, honk)
-		var step := pace * _speed_at(clock) * STEP
+		pace = _next_pace(pace, honk, crowd > 0)
+		crowd -= 1
+		counts -= 1
+		var step := pace * _speed_at(clock, hits + (1 if counts < 0 else 0)) * STEP
 		var p := ThrowPhysics.position(throw_power, time)
+		for hawker in near:
+			hawker.tick(STEP, true)
+			if hawker.touched_by(p.y, p.x - _level.distance + hawker.place.y, shoe.radius):
+				return false
 		for i in movers.size():
 			var m := movers[i]
 			places[i] += m.direction * step
@@ -323,7 +386,7 @@ func will_hit() -> bool:
 				places[i] += m.weave(clock) - m.weave(clock - STEP)
 			if p.x < _level.distance - NEAR_LANE:
 				continue
-			if _umbrella_catches(m, places[i], _umbrella_up(m, clock), p.y, p.x):
+			if _umbrella_catches(m, places[i], _umbrella_up(m, clock, hits + (1 if counts < 0 else 0)), p.y, p.x):
 				return false
 			var outcome := _touched(m, places[i], p.y, p.x)
 			if outcome >= 0:
@@ -347,12 +410,16 @@ func _advance() -> void:
 	_honk_wait = maxf(0.0, _honk_wait - STEP)
 	_move_traffic()
 	_move_crowd()
+	stroll(STEP)
 	if flying:
 		_move_shoe()
 	if _over:
 		_outro -= STEP
 		finished = _outro <= 0.0
-	if finished or _over or flying or crowd_active():
+	if finished or _over or flying:
+		return
+	if crowd_active():
+		last_throw = false
 		return
 	if _level.endless:
 		if shoes_left == 0:
@@ -361,22 +428,26 @@ func _advance() -> void:
 	# With people this angry the horn is still a chance when the shoes are gone.
 	if hits >= _level.required_hits or (shoes_left == 0 and anger < 1.0) or (passes_started >= _level.passes and movers.is_empty()):
 		_end()
+	else:
+		last_throw = false
 
 
 func _move_traffic() -> void:
 	horn_time = maxf(0.0, horn_time - STEP)
 	horn_calm = maxf(0.0, horn_calm - STEP)
-	_pace = _next_pace(_pace, horn_time)
-	var speed := _pace * _speed_at(_clock)
+	_pace = _next_pace(_pace, horn_time, crowd_active())
+	var speed := _pace * _speed_at(_clock, hits)
 	for i in range(movers.size() - 1, -1, -1):
 		var m := movers[i]
+		var before := m.x
 		if m.kind == MoverKind.ESCORT:
 			m.x += m.weave(_clock) - m.weave(_clock - STEP)
 		m.x += m.direction * speed * STEP
+		m.speed = (m.x - before) / STEP
 		if m.ducking > 0.0:
 			m.ducking -= STEP
 		if m.kind == MoverKind.TARGET:
-			m.umbrella_open = _umbrella_up(m, _clock)
+			m.umbrella_open = _umbrella_up(m, _clock, hits)
 		if m.x * m.direction <= edge() + m.half_length:
 			continue
 		movers.remove_at(i)
@@ -393,22 +464,22 @@ func _move_traffic() -> void:
 		_start_pass()
 
 
-func _next_pace(pace: float, honk: float) -> float:
-	return move_toward(pace, CROWD_SPEED if crowd_active() else HORN_SPEED if honk > 0.0 else 1.0, BRAKE_PER_SECOND * STEP)
+func _next_pace(pace: float, honk: float, crowd: bool) -> float:
+	return move_toward(pace, CROWD_SPEED if crowd else HORN_SPEED if honk > 0.0 else 1.0, BRAKE_PER_SECOND * STEP)
 
 
-func _speed_at(clock: float) -> float:
-	return convoy_speed() * (1.0 + _level.speed_change * sin(clock * 1.9))
+func _speed_at(clock: float, hit_count: int) -> float:
+	return convoy_speed(hit_count) * (1.0 + _level.speed_change * sin(clock * 1.9))
 
 
-func _umbrella_up(m: Mover, clock: float) -> bool:
-	var share := 0.2 if _level.endless and hits >= ENDLESS_UMBRELLA_FROM else _level.umbrella_share
+func _umbrella_up(m: Mover, clock: float, hit_count: int) -> bool:
+	var share := 0.2 if _level.endless and hit_count >= ENDLESS_UMBRELLA_FROM else _level.umbrella_share
 	return m.kind == MoverKind.TARGET and share > 0.0 and not m.umbrella_lost and fmod(clock * 0.55, 1.0) < share
 
 
-## Average speed of the convoy in metres per second.
-func convoy_speed() -> float:
-	return _level.speed * (minf(1.0 + ENDLESS_FASTER * hits, ENDLESS_FASTEST) if _level.endless else 1.0)
+## Average speed of the convoy in metres per second after this many hits.
+func convoy_speed(hit_count := hits) -> float:
+	return _level.speed * (minf(1.0 + ENDLESS_FASTER * hit_count, ENDLESS_FASTEST) if _level.endless else 1.0)
 
 
 func _start_pass() -> void:
@@ -425,7 +496,7 @@ func _start_pass() -> void:
 		if i != target_slot:
 			_add(MoverKind.CONVOY, direction, x, _level.distance, CAR_HALF_LENGTH, CAR_HALF_WIDTH, ESCORT_CAR_HEIGHT)
 			continue
-		var target := _add(MoverKind.TARGET, direction, x, _level.distance, CAR_HALF_LENGTH, CAR_HALF_WIDTH, CAR_HEIGHT)
+		var target := _add(MoverKind.TARGET, direction, x, _level.distance, CAR_HALF_LENGTH, CAR_HALF_WIDTH, car_height)
 		var first_phase := 0.0
 		for e in escorts:
 			var m := _add(MoverKind.ESCORT, direction, target.x, target.z - RIDER_GAP, RIDER_HALF_LENGTH, RIDER_HALF_WIDTH, RIDER_HEIGHT)
@@ -456,6 +527,11 @@ func _move_shoe() -> void:
 	var p := ThrowPhysics.position(_shoe_power, _flight)
 	shoe_y = p.y
 	shoe_z = p.x
+	for hawker in hawkers:
+		if hawker.touched_by(shoe_y, shoe_z - _level.distance + hawker.place.y, shoe.radius):
+			hawker.be_hit()
+			_resolve(Outcome.HAWKER, null)
+			return
 	for m in movers:
 		if _umbrella_catches(m, m.x, m.umbrella_open, shoe_y, shoe_z):
 			m.umbrella_open = false
@@ -472,22 +548,56 @@ func _move_shoe() -> void:
 
 
 func _umbrella_catches(m: Mover, x: float, open: bool, y: float, z: float) -> bool:
-	return open and not shoe.pierces_umbrella and absf(x) < 1.05 and absf(z - (m.z - 0.75)) < 0.35 and y > 1.45 and y < 2.9
+	return open and not shoe.pierces_umbrella and absf(x) < 1.05 and absf(z - (m.z - 0.75)) < 0.35 and y > m.height - 0.27 and y < m.height + 1.18
 
 
 ## What a shoe at this height and distance does to a vehicle at x, or -1 when it does not touch it.
 func _touched(m: Mover, x: float, y: float, z: float) -> int:
 	var dz := absf(z - m.z)
 	var dx := absf(x)
-	if m.kind == MoverKind.TARGET and _through_roof(dx, dz, y):
-		return Outcome.BULLSEYE
-	if dx < m.half_length + shoe.radius and dz < m.half_width + shoe.radius and y < m.height + shoe.radius:
+	if m.kind == MoverKind.TARGET and _through_roof(dx, dz, y - m.height):
+		# While he ducks the shoe drops into the car without touching him.
+		return Outcome.HIT if m.ducking > 0.0 else Outcome.BULLSEYE
+	if dx < m.half_length + shoe.radius and dz < m.half_width + shoe.radius and y < _height_of(m, x) + shoe.radius:
 		return [Outcome.HIT, Outcome.ESCORT_CAR, Outcome.GUARDED][m.kind]
 	return -1
 
 
-static func _through_roof(dx: float, dz: float, y: float) -> bool:
-	return dx < ROOF_HALF_LENGTH and dz < 0.6 and y > CAR_HEIGHT and y < ROOF_TOP
+## Height of the bodywork of a vehicle whose middle is at x, where the shoe passes.
+func _height_of(m: Mover, x: float) -> float:
+	return minf(m.height, height_at(m.kind, -x * m.direction)) if bonnets.has(m.kind) else m.height
+
+
+## Height of a vehicle this many metres ahead of its middle.
+static func height_at(kind: MoverKind, ahead: float) -> float:
+	if BONNETS.has(kind) and ahead > BONNETS[kind].x:
+		return BONNETS[kind].y
+	return [CAR_HEIGHT, ESCORT_CAR_HEIGHT, RIDER_HEIGHT][kind]
+
+
+## Where a shoe touches the bodywork: height, and metres behind the middle of the lane. The rules forgive a few
+## centimetres, but the picture must not show a hit in thin air.
+static func contact(kind: MoverKind, ahead: float, y: float, behind: float) -> Vector2:
+	return Vector2(clampf(y, 0.35, height_at(kind, ahead) - 0.05), minf(behind, 0.4))
+
+
+## Seconds that have passed since the last step, for a picture that moves on in every frame.
+func since_step() -> float:
+	return _accumulator
+
+
+## Seconds that the shoe is in the air.
+func flight_time() -> float:
+	return _flight + _accumulator
+
+
+## Height and distance of the flying shoe at this very moment.
+func shoe_now() -> Vector2:
+	return ThrowPhysics.position(_shoe_power, _flight + _accumulator)
+
+
+static func _through_roof(dx: float, dz: float, above: float) -> bool:
+	return dx < ROOF_HALF_LENGTH and dz < 0.6 and above > 0.0 and above < ROOF_RISE
 
 
 ## Tells the player what to change after a miss.
@@ -495,7 +605,7 @@ func _diagnose(landing: float) -> Outcome:
 	if landing < _level.distance - 1.0:
 		return Outcome.TOO_SHORT
 	# The shoe lands a little behind the car when it flies over the lane at body height.
-	var ideal := ThrowPhysics.power_for(_level.distance, CAR_HEIGHT + 0.2)
+	var ideal := ThrowPhysics.power_for(_level.distance, car_height + 0.2)
 	if ideal >= 0.0 and _shoe_power > ideal + 0.03:
 		return Outcome.TOO_FAR
 	for m in movers:
@@ -510,6 +620,7 @@ func _resolve(outcome: Outcome, mover: Mover) -> void:
 	var result := Result.new()
 	result.outcome = outcome
 	if result.success():
+		_joined = true
 		_count_hit(mover)
 		combo += 1
 		best_combo = maxi(best_combo, combo)
@@ -517,10 +628,13 @@ func _resolve(outcome: Outcome, mover: Mover) -> void:
 		result.points = base + shoe.hit_bonus + (combo - 1) * COMBO_BONUS
 	else:
 		combo = 0
+		if outcome == Outcome.HAWKER:
+			result.points = -mini(score, HAWKER_COST)
 	score += result.points
 	result.combo = combo
 	result.y = shoe_y
 	result.z = shoe_z
+	result.velocity = ThrowPhysics.velocity(_shoe_power, _flight)
 	resolved.emit(result)
 	if hits >= _level.required_hits and not crowd_active() and not _level.endless:
 		_end()
@@ -536,7 +650,12 @@ func _count_hit(mover: Mover) -> void:
 
 
 func _add_anger(amount: float) -> void:
-	anger = minf(1.0, anger + amount)
+	if anger >= 1.0:
+		return
+	anger = minf(anger + amount, 1.0 if _joined else ANGER_WITHOUT_HIT)
+	# Ten times 0.1 is a hair less than 1, and then the full bar would not work.
+	if anger > 0.9999:
+		anger = 1.0
 
 
 func _target() -> Mover:
@@ -544,6 +663,24 @@ func _target() -> Mover:
 		if m.kind == MoverKind.TARGET:
 			return m
 	return null
+
+
+## Steps until the last shoe of the crowd has landed.
+func _crowd_steps() -> int:
+	if _crowd_left > 0:
+		return _steps(_crowd_wait) + (_crowd_left - 1) * _steps(CROWD_INTERVAL) + _steps(CROWD_FLIGHT)
+	return 0 if crowd_shoes.is_empty() else _steps(CROWD_FLIGHT - crowd_shoes[-1].age)
+
+
+## Steps until the crowd scores its one hit, or more than any flight takes when that is not to come.
+func _first_crowd_hit() -> int:
+	if _crowd_counted or not crowd_active():
+		return 1 << 20
+	return _steps(_crowd_wait) + _steps(CROWD_FLIGHT) if crowd_shoes.is_empty() else _steps(CROWD_FLIGHT - crowd_shoes[0].age)
+
+
+static func _steps(seconds: float) -> int:
+	return maxi(1, ceili(seconds / STEP - 0.001))
 
 
 func _move_crowd() -> void:

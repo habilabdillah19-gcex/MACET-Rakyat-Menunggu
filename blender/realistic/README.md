@@ -5,7 +5,7 @@ Semua GLB di `game/models` dibuat oleh skrip di folder ini (Blender 5.0, atau `p
 ```sh
 python build_city.py thamrin         # City_thamrin.glb; juga senayan, simatupang, pancoran, harmoni
 python build_tree.py <folder>        # Tree.glb, perlu trunk.npz dan leafpts.npy
-python build_people.py Passenger     # juga Rider_A/B/C, Escort, Walker_A/B/C/D, Cockpit, Thrower
+python build_people.py Passenger     # juga Rider_A/B/C, Escort, Walker_A/B/C/D, Hawker_A/B, Cockpit, Thrower
 python build_vehicles.py Car_Target  # juga Car_Suv, Car_Mpv, Car_Taxi, Car_Convoy, Bus
 python build_shoes.py               # semua sepatu kecuali sneakers
 python render_icons.py              # gambar sepatu untuk layar pilihan
@@ -13,11 +13,21 @@ python render_minimap.py thamrin     # peta inset, cukup Pillow
 python render_preview.py level1 out.png 48
 ```
 
+Skrip bantuannya:
+
+- `characters.py` berisi pedagang dan pengendara. Bajunya dijahit di `wardrobe.py` dan dijatuhkan dengan simulasi kain di `tailor.py`, lalu `paint.py` memanggang kulit dan kain ke `People_*.jpg`.
+- `panels.py` menggambar celah, lekuk, kaca, dan sekrup bodi ke `Body_*.jpg` (warna, relief, dan kilap/kaca/plastik).
+- `build_props.py` dan `build_details.py` membuat label dagangan, isi lampu, gril, dan ban. Keduanya cukup Pillow dan NumPy.
+
 `build_people.py Passenger` harus dijalankan sebelum `build_vehicles.py Car_Target`, dan `sources/export_shoe.py` dan `build_shoes.py` sebelum `build_people.py Cockpit`.
 
 `City_*.glb` berisi penanda `Spawn_<Model>_<nomor>`. `game/tools/build_street.gd` dan `render_preview.py` menaruh pohon, kendaraan, dan orang di sana.
 
+`sources/make_sky.py` membuat langit dari foto HDR, dan `sources/make_twigs.py` memotret ranting, rumput, dan daun gugur untuk ditebar. `game/tools/build_grade.gd` menulis tabel color grading `Grade.png`.
+
 Kelima simpang diatur di `junctions.py`, bangunan penandanya di `landmarks.py`. Data petanya dibuat `sources/read_map.py` dari Overture Maps. Yang disederhanakan: jalan utama dibuat lurus dan saling tegak lurus, jalur LRT di atas Gatot Subroto tidak digambar, dan stadion Senayan digambar lebih dekat dan lebih kecil (55%) supaya terlihat dari antrean.
+
+`common.py` menghitung seberapa banyak cahaya langit sampai ke tiap titik dan menyimpannya di warna titik (`Shade`). Di game, bagian itu jadi lebih gelap. `game/materials/ground.gdshader` menambah noda dan retakan di jalan, `weathered.gdshader` menambah debu dan karat di tembok dan kendaraan, `body.gdshader` menggambar cat, kaca, dan plastik bodi.
 
 Warna dan tekstur ada di `game/materials/materials.json`, dipakai bersama oleh Blender dan Godot.
 
@@ -26,7 +36,8 @@ Skrip di `sources/` mengolah unduhan asli. Isi folder `MACET_SOURCES`: unduhan d
 Setelah mengubah model atau `materials.json`, jalankan dari folder repo:
 
 ```sh
+godot --headless --path game --import                                  # tekstur baru dulu, supaya bahan bisa memuatnya
 godot --headless --path game --script res://tools/build_materials.gd   # materials.json berubah
 godot --headless --path game --import
-godot --headless --path game --script res://tools/build_street.gd      # City_*.glb berubah
+godot --path game --script res://tools/build_street.gd                 # City_*.glb berubah; tanpa --headless
 ```

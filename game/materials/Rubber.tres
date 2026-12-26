@@ -1,7 +1,18 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://materials/weathered.gdshader" id="1_1vlqf"]
+[ext_resource type="Texture2D" path="res://textures/Wear.png" id="2_v5hqb"]
 
 [resource]
 resource_name = "Rubber"
-albedo_color = Color(0.1428257, 0.1428257, 0.1428257, 1)
-roughness = 0.82
-texture_filter = 5
+render_priority = 0
+shader = ExtResource("1_1vlqf")
+shader_parameter/albedo = Color(0.1428257, 0.1428257, 0.1428257, 1)
+shader_parameter/wear_texture = ExtResource("2_v5hqb")
+shader_parameter/roughness = 0.8200000000000001
+shader_parameter/metallic = 0.0
+shader_parameter/normal_depth = 0.0
+shader_parameter/stain_size = null
+shader_parameter/stain = 0.3
+shader_parameter/dust = Vector3(9, 10, 0.32)
+shader_parameter/rust = 0.0

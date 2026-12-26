@@ -12,11 +12,11 @@ Yang disimpan hanya level, skor, dan pengaturan. Semuanya tetap di perangkat ini
 
 
 static func about() -> String:
-	return """Nimpuk-Nimpuk versi %s
+	return """Puk-Puk-Timpuk versi %s
 
 Game satir tentang warga yang menunggu macet demi iring-iringan pejabat.
 
-Semua tokoh, kendaraan, dan peristiwa di game ini fiktif. Kalau ada yang mirip, itu kebetulan. Jangan melempar apa pun ke orang atau kendaraan sungguhan.""" % ProjectSettings.get_setting("application/config/version")
+Semua tokoh dan peristiwa di game ini fiktif. Game ini tidak terkait dengan produsen kendaraan mana pun. Kalau ada yang mirip, itu kebetulan. Jangan melempar apa pun ke orang atau kendaraan sungguhan.""" % ProjectSettings.get_setting("application/config/version")
 
 
 static func credits() -> String:

@@ -1,7 +1,8 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://materials/water.gdshader" id="1_htf5n"]
 
 [resource]
 resource_name = "Water"
-albedo_color = Color(0.20598418, 0.2716998, 0.2347951, 1)
-roughness = 0.05
-texture_filter = 5
+render_priority = 0
+shader = ExtResource("1_htf5n")

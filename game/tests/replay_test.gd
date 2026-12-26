@@ -1,6 +1,13 @@
 extends TestSuite
 ## Replays 120 games that were recorded with the Unity version: same input, same results.
-## The rules that came later (the angry crowd, umbrellas that fall) are kept out of it.
+## The rules that came later (the angry crowd, umbrellas that fall, hawkers) are kept out of it, and the
+## vehicles get the sizes of that time: an SUV, sedans and scooters.
+
+const OLD_SIZES := {
+	ThrowRound.MoverKind.TARGET: Vector3(2.42, 0.96, 1.72),
+	ThrowRound.MoverKind.CONVOY: Vector3(2.42, 0.96, 1.48),
+	ThrowRound.MoverKind.ESCORT: Vector3(0.95, 0.3, 1.65),
+}
 
 
 ## Games that are compared only until the shoe that knocks an umbrella down.
@@ -24,7 +31,10 @@ func _replay(game: Dictionary, level: LevelDefinition) -> void:
 	var draw := func() -> float:
 		next[0] += 1
 		return draws[next[0] - 1]
+	level.hawkers = 0
 	var round := ThrowRound.new(level, ShoeType.of(int(game.shoe)), draw)
+	round.bonnets = {} as Dictionary[ThrowRound.MoverKind, Vector2]  # the whole car was one box
+	round.car_height = OLD_SIZES[ThrowRound.MoverKind.TARGET].z
 	# The goals of that time. Later levels ask for more hits now.
 	level.required_hits = 2 if level.id <= 6 else 3 if level.id <= 14 else 4
 	var frame := [0]
@@ -51,6 +61,11 @@ func _replay(game: Dictionary, level: LevelDefinition) -> void:
 				0: round.release()
 				1: round.begin_charge()
 				2: round.horn()
+		for m in round.movers:
+			var size: Vector3 = OLD_SIZES[m.kind]
+			m.half_length = size.x
+			m.half_width = size.y
+			m.height = size.z
 		round.tick(1.0 / 60.0)
 		if movers.has(frame[0]) and not round.movers.is_empty():
 			var m: Array = movers[frame[0]]

@@ -70,11 +70,11 @@ jobs:
       - name: Export the APK
         run: |
           mkdir -p game/build
-          godot --headless --path game --export-debug Android build/Nimpuk-Nimpuk-debug.apk
-          "$ANDROID_HOME/build-tools/36.1.0/apksigner" verify game/build/Nimpuk-Nimpuk-debug.apk
+          godot --headless --path game --export-debug Android build/Puk-Puk-Timpuk-debug.apk
+          "$ANDROID_HOME/build-tools/36.1.0/apksigner" verify game/build/Puk-Puk-Timpuk-debug.apk
 
       - uses: actions/upload-artifact@v7
         with:
-          name: Nimpuk-Nimpuk-debug-apk
-          path: game/build/Nimpuk-Nimpuk-debug.apk
+          name: Puk-Puk-Timpuk-debug-apk
+          path: game/build/Puk-Puk-Timpuk-debug.apk
           if-no-files-found: error

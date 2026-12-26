@@ -2,6 +2,7 @@
 
 [resource]
 resource_name = "Signal off"
+vertex_color_use_as_albedo = true
 albedo_color = Color(0.18974829, 0.24780053, 0.18974829, 1)
 roughness = 0.4
 texture_filter = 5

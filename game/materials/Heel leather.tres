@@ -2,6 +2,7 @@
 
 [resource]
 resource_name = "Heel leather"
+vertex_color_use_as_albedo = true
 albedo_color = Color(0.80946815, 0.09985284, 0.18974829, 1)
 roughness = 0.12
 texture_filter = 5

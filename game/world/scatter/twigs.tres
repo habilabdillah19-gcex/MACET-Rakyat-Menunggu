@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://materials/cards.gdshader" id="1_cards"]
+[ext_resource type="Texture2D" path="res://textures/Twigs.png" id="2_sheet"]
+
+[resource]
+shader = ExtResource("1_cards")
+shader_parameter/albedo_texture = ExtResource("2_sheet")
+shader_parameter/sway = 0.05
+shader_parameter/through = Color(0.34, 0.42, 0.1, 1)

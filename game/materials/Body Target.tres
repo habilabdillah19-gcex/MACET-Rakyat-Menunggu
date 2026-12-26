@@ -1,0 +1,25 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://materials/body.gdshader" id="1_qsdhx"]
+[ext_resource type="Texture2D" path="res://textures/Body_Target.jpg" id="2_p1gap"]
+[ext_resource type="Texture2D" path="res://textures/Body_Target_N.jpg" id="3_b2d3o"]
+[ext_resource type="Texture2D" path="res://textures/Body_Target_R.jpg" id="4_6gh0h"]
+[ext_resource type="Texture2D" path="res://textures/Wear.png" id="5_wplou"]
+
+[resource]
+resource_name = "Body Target"
+render_priority = 0
+shader = ExtResource("1_qsdhx")
+shader_parameter/albedo = Color(0.11207495, 0.11774104, 0.13335153, 1)
+shader_parameter/albedo_texture = ExtResource("2_p1gap")
+shader_parameter/normal_texture = ExtResource("3_b2d3o")
+shader_parameter/roughness_texture = ExtResource("4_6gh0h")
+shader_parameter/wear_texture = ExtResource("5_wplou")
+shader_parameter/roughness = 1.0
+shader_parameter/metallic = 0.05
+shader_parameter/normal_depth = 1.0
+shader_parameter/stain_size = null
+shader_parameter/stain = 0.06
+shader_parameter/dust = Vector3(0.1, 0.6, 0.07)
+shader_parameter/rust = 0.0
+shader_parameter/flake = 0.7

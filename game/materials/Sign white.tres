@@ -2,6 +2,7 @@
 
 [resource]
 resource_name = "Sign white"
-albedo_color = Color(0.9546871, 0.9546871, 0.9546871, 1)
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.85430586, 0.8433892, 0.80946815, 1)
 roughness = 0.6
 texture_filter = 5
