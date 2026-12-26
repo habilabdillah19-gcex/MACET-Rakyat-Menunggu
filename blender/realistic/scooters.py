@@ -58,7 +58,7 @@ def apron(m, levels, paint):
     m.grid(rows, paint)
     m.grid(inner, B, flip=True)
     for k in (0, -1):
-        m.grid([[r[k] for r in rows], [r[k] for r in inner]], paint, flip=k == 0)
+        m.grid([[r[k] for r in rows], [r[k] for r in inner]], paint, flip=k != 0)
     m.grid([rows[-1], inner[-1]], B)
     m.grid([rows[0], inner[0]], B, flip=True)
 

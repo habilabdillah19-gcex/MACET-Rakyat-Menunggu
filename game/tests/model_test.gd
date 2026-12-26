@@ -163,3 +163,25 @@ func test_the_convoy_has_the_size_of_the_real_vehicles_and_of_the_rules() -> voi
 	near(length, 2.49, 0.1, "length of a K 1600 B")
 	near(length, ThrowRound.RIDER_HALF_LENGTH * 2.0, 0.1, "the rules know that length")
 	bike.free()
+
+
+func test_scooter_bodies_are_closed_so_no_side_can_be_seen_through() -> void:
+	# A face that is wound the wrong way is invisible from outside: the road shows through the body like through glass.
+	for model in ["Rider_A", "Rider_B", "Rider_C", "Thrower"]:
+		var root: Node = load("res://models/%s.glb" % model).instantiate()
+		var bodies := root.find_children("Body*", "MeshInstance3D", true, false)
+		check(not bodies.is_empty(), "%s has a body" % model)
+		for body: MeshInstance3D in bodies:
+			var edges := {}
+			var wrong := 0
+			var points := body.mesh.get_faces()
+			for i in points.size():
+				var a := points[i].snappedf(0.0005)
+				var b := points[i - 2 if i % 3 == 2 else i + 1].snappedf(0.0005)
+				if a == b:
+					continue
+				if edges.has([a, b]):
+					wrong += 1
+				edges[[a, b]] = true
+			check(wrong < 8, "%s: %d edges run the same way twice" % [model, wrong])
+		root.free()
