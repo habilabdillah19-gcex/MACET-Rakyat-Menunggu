@@ -159,3 +159,11 @@ func test_the_drawn_shoe_moves_every_frame_in_slow_motion() -> void:
 		shoe.tick(DT * 0.1, [])
 		check(shoe.drawn_place().distance_to(last) > 0.004, "stands still at frame %d" % i)
 		last = shoe.drawn_place()
+
+
+func test_the_film_keeps_facing_the_lane_when_the_shoe_flies_past_the_camera() -> void:
+	var film := ThrowFilm.new(1.0)
+	film.tick(1.0 / 60.0, 1.0, true, Vector3(0.0, 1.3, 1.0), Vector3(0.0, 0.0, 12.0))
+	for i in 180:
+		film.tick(1.0 / 60.0, 1.0, false, Vector3(0.5, 0.1, minf(1.0 + i * 0.05, 7.0)), Vector3(0.0, 0.0, 12.0))
+		check(film.place.z - film.look.z > 1.5, "it turns round at frame %d" % i)

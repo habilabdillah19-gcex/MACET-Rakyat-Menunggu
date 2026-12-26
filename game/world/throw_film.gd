@@ -18,6 +18,7 @@ const RAMP_SECONDS := 1.7
 const CHASE_REACH := 1.45
 const KNOCK_REACH := 4.3
 const SHORT := 2.0
+const TURN_LIMIT := 1.8
 ## How sharply near and far are told apart: where the blur starts, metres until it is full, and how much.
 const FOCUS: Array[Vector3] = [Vector3(9.0, 14.0, 0.05), Vector3(2.6, 6.0, 0.11), Vector3(8.0, 10.0, 0.08)]
 ## How much of its own movement the camera shows as blur.
@@ -84,6 +85,8 @@ func tick(dt: float, share: float, flying: bool, shoe: Vector3, start: Vector3) 
 				_seen = Vector3(0.0, 1.35, 1.0)
 			# Aims at the spot where it will strike, then goes along with whatever the shoe does.
 			var aim := shoe if _landed >= 0.0 else Vector3(0.0, 1.35, 1.0)
+			# It lets a shoe go that flies past, or it would turn round to the queue.
+			aim.z = minf(aim.z, _back - TURN_LIMIT)
 			_seen = _seen.lerp(aim.lerp(Vector3(0.0, 1.0, 0.6), lerpf(0.25, 0.05, smoothstep(0.3, 1.6, _landed))), 1.0 - exp(-4.0 * dt))
 			place = Vector3(2.5 * _side, 0.62, _back)
 			look = _seen
