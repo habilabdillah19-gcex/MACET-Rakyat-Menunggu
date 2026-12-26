@@ -1,0 +1,24 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://materials/body.gdshader" id="1_40li0"]
+[ext_resource type="Texture2D" path="res://textures/Body_Rider_C.jpg" id="2_l63t2"]
+[ext_resource type="Texture2D" path="res://textures/Body_Rider_C_N.jpg" id="3_hsmwo"]
+[ext_resource type="Texture2D" path="res://textures/Body_Rider_C_R.jpg" id="4_yc0ic"]
+[ext_resource type="Texture2D" path="res://textures/Wear.png" id="5_iwbbm"]
+
+[resource]
+resource_name = "Body Rider_C"
+render_priority = 0
+shader = ExtResource("1_40li0")
+shader_parameter/albedo = Color(0.39588127, 0.4100209, 0.42358288, 1)
+shader_parameter/albedo_texture = ExtResource("2_l63t2")
+shader_parameter/normal_texture = ExtResource("3_hsmwo")
+shader_parameter/roughness_texture = ExtResource("4_yc0ic")
+shader_parameter/wear_texture = ExtResource("5_iwbbm")
+shader_parameter/roughness = 1.0
+shader_parameter/metallic = 0.35
+shader_parameter/normal_depth = 1.0
+shader_parameter/stain_size = null
+shader_parameter/stain = 0.2
+shader_parameter/dust = Vector3(0.15, 0.7, 0.2)
+shader_parameter/rust = 0.0

@@ -321,6 +321,13 @@ func test_strobe_is_slow_enough_to_be_safe_and_can_be_switched_off() -> void:
 		equal(Vehicle.strobe_level(0.1, side, false), Vehicle.strobe_level(0.4, side, false), "steady when off")
 
 
+func test_the_note_in_the_menu_is_not_cut_off() -> void:
+	await _open()
+	var note: Label = _game.screens.get_node("Menu/Middle/Note")
+	check(note.get_rect().end.x <= 900.0, "ends at %.0f of 900" % note.get_rect().end.x)
+	_close()
+
+
 func test_menu_shows_what_is_waiting() -> void:
 	await _open(1)
 	check((_screen("MenuDaily") as Button).disabled and (_screen("MenuEndless") as Button).disabled, "closed for a beginner")
@@ -529,7 +536,7 @@ func test_every_outcome_has_its_own_sound() -> void:
 		ThrowRound.Outcome.GUARDED: [&"helmet", &"boo"], ThrowRound.Outcome.ESCORT_CAR: [&"hit", &"boo"],
 		ThrowRound.Outcome.BLOCKED: [&"umbrella", &"boo"], ThrowRound.Outcome.TOO_SHORT: [&"road", &"boo"],
 		ThrowRound.Outcome.TOO_FAR: [&"road", &"boo"], ThrowRound.Outcome.TOO_EARLY: [&"road", &"boo"],
-		ThrowRound.Outcome.TOO_LATE: [&"road", &"boo"]}
+		ThrowRound.Outcome.TOO_LATE: [&"road", &"boo"], ThrowRound.Outcome.HAWKER: [&"goods", &"boo"]}
 	equal(expected.size(), ThrowRound.Outcome.size())
 	for outcome: ThrowRound.Outcome in expected:
 		_game.effects.silence()

@@ -155,6 +155,7 @@ func _show_result(result: ThrowRound.Result) -> void:
 		ThrowRound.Outcome.TOO_FAR: _toast("Terlalu kuat", "Lepas lebih cepat")
 		ThrowRound.Outcome.TOO_EARLY: _toast("Terlalu cepat", "Tunggu mobil lebih dekat")
 		ThrowRound.Outcome.TOO_LATE: _toast("Terlambat", "Lempar lebih awal")
+		ThrowRound.Outcome.HAWKER: _toast("Aduh, salah orang!", "Ganti rugi dagangan %d" % result.points if result.points < 0 else "Tunggu asongan lewat")
 
 
 func _cheer(title: String, result: ThrowRound.Result) -> void:

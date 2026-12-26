@@ -14,6 +14,7 @@ var _height: float
 var uses_horn := false
 ## Keeps honking to make the crowd angry.
 var hammers_horn := false
+var _over_hawker := false
 var _error := 0.0
 var _seen: Dictionary[int, float] = {}
 
@@ -63,7 +64,7 @@ func _exposed_end(round: ThrowRound, target: ThrowRound.Mover, lead: float, dt: 
 
 
 func _power() -> float:
-	return ThrowPhysics.power_for(_level.distance, _height)
+	return ThrowPhysics.power_for(_level.distance, maxf(_height, 1.5) if _over_hawker else _height)
 
 
 func _full(round: ThrowRound) -> float:
@@ -82,6 +83,8 @@ func _aim(round: ThrowRound, dt: float) -> void:
 	if target == null or target.x * target.direction > 0.0:
 		_until = 0.0
 		return
+	# Everybody sees a hawker who walks through the picture, and throws over them.
+	_over_hawker = round.hawkers.any(func(h: HawkerWalk) -> bool: return absf(h.place.x) < 1.2)
 	var power := _power()
 	if _until == 0.0:
 		_error = _power_error * _random.randfn()

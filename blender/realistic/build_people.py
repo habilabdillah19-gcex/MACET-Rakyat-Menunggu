@@ -3,6 +3,7 @@ import random, sys, os
 sys.path.insert(0, os.path.dirname(__file__))
 from common import *
 from human import dress, helmet, pose
+import characters
 import numpy as np
 from scooters import between, scooter, tourer, KINDS
 
@@ -24,17 +25,16 @@ def superloft(m, st, mat, n=20, flip=False, e=2.6, caps=True):
 
 
 RIDERS = dict(
-    Rider_A=dict(bike='vario', paint='Paint Red', wear=dict(top='Cloth Green', bottom='Cloth Denim', shoes='Cloth Black', skin='Skin 0', gloves='Cloth Black'), helm='Helmet Green', hands=('grip', 'grip'), yaw=0, lean=6, sex='male'),
-    Rider_B=dict(bike='scoopy', paint='Paint Beige', wear=dict(top='Cloth Maroon', bottom='Cloth Khaki', shoes='Cloth Black', skin='Skin 1', gloves=None), helm='Helmet White', hands=('grip', 'grip'), yaw=-22, lean=2, sex='female'),
-    Escort=dict(bike='tourer', paint='Paint Escort', wear=dict(top='Cloth Black', bottom='Cloth Black', shoes='Cloth Black', skin='Skin 1', gloves='Cloth Black'), helm='Helmet White', hands=('grip', 'grip'), yaw=0, lean=4, sex='male', ride=True),
-    Rider_C=dict(bike='nmax', paint='Paint Grey', wear=dict(top='Cloth Blue', bottom='Cloth Grey', shoes='Cloth White', skin='Skin 2', gloves=None, sleeve='short'), helm='Helmet Black', hands=('grip', 'thigh'), yaw=14, lean=3, sex='male'),
+    Rider_A=dict(bike='vario', paint='Paint Red', hands=('grip', 'grip'), yaw=0, lean=6),
+    Rider_B=dict(bike='scoopy', paint='Paint Beige', hands=('grip', 'grip'), yaw=-22, lean=2),
+    Rider_C=dict(bike='nmax', paint='Paint Grey', hands=('grip', 'thigh'), yaw=14, lean=3),
+    Escort=dict(bike='tourer', paint='Paint Escort', hands=('grip', 'grip'), yaw=0, lean=4, ride=True),
 )
 
 
 def rider(name):
     c = RIDERS[name]
     root = empty(name)
-    m = Mesh()
     if name == 'Escort':
         tourer(root)
     else:
@@ -42,19 +42,16 @@ def rider(name):
     grip = lambda s: ((s * .285, -.375, 1.045), (s * .8, .5, -.6), (s * .05, -1, -.10), (0, .1, -1))
     thigh = lambda s: ((s * .20, -.06, .86), (s * 1, .5, 0), (-s * .25, -1, -.25), (0, 0, -1))
     hands = {'L': grip(1) if c['hands'][0] == 'grip' else thigh(1), 'R': grip(-1) if c['hands'][1] == 'grip' else thigh(-1)}
-    hipz = .84 if c['sex'] == 'male' else .83
-    from human import base
-    root_h = base(c['sex'])[2]['upperleg01.L'][1]
+    who = characters.RIDERS[name]
+    hipz = .84 if who['sex'] == 'male' else .83
+    root_h = characters.looks(who['sex'], who['mix'], who['tall'])[2]['upperleg01.L'][1]
     spec = dict(root=(0, .20 - root_h[1], hipz - root_h[2]), hip=-12 + 12, lean=c['lean'], yaw=c['yaw'], nod=4, hands=hands, curl={'L': 48, 'R': 48 if c['hands'][1] == 'grip' else 14},
                 feet={'L': ((.30, -.10, .085), (.5, -1, .4), (.25, -1, 0)), 'R': ((-.14, -.30, .435), (-.5, -1, .6), (-.1, -1, 0))})
     wide = .32 if name == 'Escort' else .185 if KINDS[c['bike']]['maxi'] else .14        # a tunnel between the feet, or a flat floor
     spec['feet']['R'] = ((-wide, -.30, .435), (-.5, -1, .6), (-.1, -1, 0))
     if c.get('ride'):       # moving, so both feet are on the footboard
         spec['feet'] = {k: ((s * wide, -.22, .405), (s * .5, -1, .6), (s * .1, -1, 0)) for k, s in (('L', 1), ('R', -1))}
-    o, hp, Rh = dress(c['sex'], spec, c['wear'], 'Person', 4200)
-    o.parent = root
-    helmet(m, hp, Rh, c['helm'], visor=name != 'Rider_B')
-    m.object('Helmet', root)
+    characters.rider(name, root, spec)
     return root
 
 
@@ -86,89 +83,6 @@ def walker(name):
         if name == 'Walker_B':
             m.ellipsoid((-.24, .05, 1.02), (.05, .13, .13), 'Cloth Khaki', 14, 8)
         m.object('Phone', root)
-    return root
-
-
-def hawker(name):
-    """Asongan: A sells peanuts, melon seeds and sweets, B water and sports drinks, from a tray on a strap.
-    The body holds four moments of a step as morph targets, so the game can let them walk."""
-    from mathutils.kdtree import KDTree
-    from build_vehicles import text3
-    root = empty(name)
-    a = name == 'Hawker_A'
-    wear = dict(top='Cloth Khaki', bottom='Cloth Denim', shoes='Cloth Black', skin='Skin 1', hair='Hair', sleeve='short') if a else dict(top='Cloth Batik', bottom='Cloth Black', shoes='Cloth Black', skin='Skin 0', hair='Hair', sleeve='short')
-    hands = {'L': ((.285, -.27, 1.00), (1, .7, -.4), (-.35, -1, .15), (-.7, 0, -.6)), 'R': ((-.27, -.31, 1.40), (-1, .3, -.7), (.10, -.25, 1), (.9, -.5, 0))}
-    flat, front = (0, -1, 0), (.1, -1, 0)
-    down = lambda t: (0, -1, -t)
-    side = {'L': 1, 'R': -1}
-
-    def steps(l, r, z):
-        return dict(root=(0, 0, z), lean=3, hands=hands, curl={'L': 30, 'R': 52}, feet={k: ((side[k] * .095, y, h), flat, (side[k] * .08, -1, t)) for k, (y, h, t) in (('L', l), ('R', r))})
-    rest = steps((.02, .085, 0), (-.03, .085, 0), -.015)
-    walk = [steps((-.27, .105, .30), (.27, .150, -.62), -.055), steps((.02, .085, 0), (.10, .215, -.45), -.012),
-            steps((.27, .150, -.62), (-.27, .105, .30), -.055), steps((.10, .215, -.45), (.02, .085, 0), -.012)]
-    points = []
-    for spec in (rest, *walk):
-        o, _, _ = dress('male', spec, wear, 'Person', 10 ** 9)
-        points.append([p.co.copy() for p in o.data.vertices])
-        bpy.data.objects.remove(o)
-    o, hp, Rh = dress('male', rest, wear, 'Person', 4600)
-    o.parent = root
-    # Each vertex that is left moves like the ones it was made from.
-    tree = KDTree(len(points[0]))
-    for i, p in enumerate(points[0]):
-        tree.insert(p, i)
-    tree.balance()
-    near = []
-    for p in o.data.vertices:
-        found = tree.find_n(p.co, 4)
-        w = [1 / (d + 1e-4) for _, _, d in found]
-        near.append([(i, k / sum(w)) for (_, i, _), k in zip(found, w)])
-    o.shape_key_add(name='Basis', from_mix=False)
-    for k in range(4):
-        key = o.shape_key_add(name='Step_%d' % k, from_mix=False)
-        key.value = 0
-        for p, parts in zip(o.data.vertices, near):
-            key.data[p.index].co = p.co + sum(((points[k + 1][i] - points[0][i]) * w for i, w in parts), Vector())
-    m = Mesh()
-    # cap
-    c, rot = Vector(hp) + Vector((0, -.002, .066)), Matrix([list(r) for r in Rh])
-    cloth = 'Cloth Maroon' if a else 'Cloth Blue'
-    m.ellipsoid(c, (.103, .125, .118), cloth, 22, 12, rot, zmin=.12)
-    rows = [[c + rot @ Vector((.092 * math.sin(t) * k, -.10 - (.095 * math.cos(t) + .015) * r, .022 - .028 * r - .02 * math.sin(t) ** 2)) for t in (-1.45 + 2.9 * i / 12 for i in range(13))] for r, k in ((0, 1.08), (1, 1.0))]
-    m.grid(rows, cloth)
-    m.grid(rows, cloth, flip=True)
-    # tray with a strap round the neck
-    Y, Z, W, D = -.36, 1.02, .50, .32
-    m.box((0, Y, Z - .045), (W, D, .012), 'Awning' if a else 'Awning blue')
-    for x, y, sx, sy in ((0, Y - D / 2, W, .012), (0, Y + D / 2, W, .012), (-W / 2, Y, .012, D), (W / 2, Y, .012, D)):
-        m.box((x, y, Z), (sx, sy, .10), 'Awning' if a else 'Awning blue')
-    for s in (-1, 1):
-        m.tube([(s * W / 2, Y + .06, Z + .05), (s * .19, -.21, 1.24), (s * .125, -.09, 1.42), (s * .09, .06, 1.475), (0, .10, 1.465)], .009, 'Cloth Black', 6)
-
-    def bottle(x, y, z, sport, k=1.0):
-        body, cap, label = ('Paint Taxi', 'Cloth Orange', 'Sign white') if sport else ('Lamp glass', 'Paint Taxi', 'Paint Taxi')
-        r = .031 * k
-        m.lathe((x, y, z), (0, 0, 1), [(0, r * .9, body), (.012, r, body), (.075, r, label), (.076, r * 1.02, label), (.125, r * 1.02, body), (.126, r, body), (.150, r, body), (.178, r * .45, body), (.186, r * .45, cap), (.187, r * .55, cap), (.206, r * .55, cap), (.207, 0, cap)], body, 12)
-    rnd = random.Random(3)
-    if a:
-        colors = ('Paint Red', 'Accent', 'Sign green', 'Sign white', 'Paint Taxi', 'Cloth Orange')
-        for i in range(6):                     # peanuts, seeds and sweets in rows of little bags
-            for j in range(3):
-                m.box((-.20 + i * .08, Y - .09 + j * .09, Z + .025 + .012 * j), (.066, .030, .115), colors[(i + 2 * j) % 6], Matrix.Rotation(-.25 + rnd.uniform(-.08, .08), 3, 'X') @ Matrix.Rotation(rnd.uniform(-.12, .12), 3, 'Z'))
-                m.box((-.20 + i * .08, Y - .108 + j * .09, Z + .030 + .012 * j), (.040, .004, .040), 'Sign white' if (i + 2 * j) % 6 != 3 else 'Paint Red', Matrix.Rotation(-.25, 3, 'X'))
-        for i in range(5):                     # strips of sachets over the edge
-            for j in range(4):
-                m.box((-.19 + i * .095, Y - D / 2 - .012, Z - .045 - j * .052), (.052, .006, .046), colors[(i * 5 + 1) % 6], Matrix.Rotation(rnd.uniform(-.1, .1), 3, 'X'))
-        m.box((-.215, -.375, 1.545), (.075, .030, .125), 'Accent', Matrix.Rotation(.1, 3, 'Y'))
-        m.box((-.215, -.393, 1.550), (.046, .004, .045), 'Paint Red', Matrix.Rotation(.1, 3, 'Y'))
-    else:
-        for i in range(6):
-            for j in range(3):
-                bottle(-.20 + i * .08, Y - .10 + j * .095, Z - .035, (i + j) % 3 == 0)
-        bottle(-.215, -.385, 1.40, True, 1.05)
-    m.object('Goods', root)
-    text3('CANGCIMEN' if a else 'QUA MIZON', (0, Y - D / 2 - .010, Z + .012), .062, 'Sign white', (math.pi / 2, 0, 0), root)
     return root
 
 
@@ -210,7 +124,7 @@ def thrower():
     """The player seen from outside during the last throw. Looks along +Y like the player does. The right arm
     is its own part, stretched forward, and the game swings it at the shoulder."""
     root = empty('Thrower')
-    turned = empty('Turned', (0, 0, 0), root)
+    turned = empty('Player', (0, 0, 0), root)
     turned.rotation_euler.z = math.pi
     m = Mesh()
     scooter(turned, 'pcx', 'Paint Red')
@@ -385,7 +299,7 @@ def cockpit():
 if __name__ == '__main__':
     which = [a for a in sys.argv if a in RIDERS or a in ('Walker_A', 'Walker_B', 'Walker_C', 'Walker_D', 'Hawker_A', 'Hawker_B', 'Passenger', 'Cockpit', 'Thrower')][0]
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    r = rider(which) if which in RIDERS else walker(which) if which.startswith('Walker') else hawker(which) if which.startswith('Hawker') else passenger() if which == 'Passenger' else thrower() if which == 'Thrower' else cockpit()
+    r = rider(which) if which in RIDERS else walker(which) if which.startswith('Walker') else characters.hawker(which) if which.startswith('Hawker') else passenger() if which == 'Passenger' else thrower() if which == 'Thrower' else cockpit()
     if which in RIDERS or which == 'Thrower':
         contact(r, (.10, .78) if which != 'Escort' else (.22, 1.05), .26, .8, (0, 0 if which != 'Thrower' else .03))
     if which.startswith(('Walker', 'Hawker')):

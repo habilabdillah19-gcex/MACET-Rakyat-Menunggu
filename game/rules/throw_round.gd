@@ -13,13 +13,15 @@ signal crowd_scored
 ## Target: the official's car. Convoy: a black escort car in the same row.
 ## Escort: a motorbike on the player's side.
 enum MoverKind { TARGET, CONVOY, ESCORT }
-enum Outcome { HIT, BULLSEYE, BLOCKED, GUARDED, ESCORT_CAR, TOO_SHORT, TOO_FAR, TOO_EARLY, TOO_LATE }
+enum Outcome { HIT, BULLSEYE, BLOCKED, GUARDED, ESCORT_CAR, TOO_SHORT, TOO_FAR, TOO_EARLY, TOO_LATE, HAWKER }
 
 const RELOAD_SECONDS := 0.45
 const HIT_SCORE := 100
 const BULLSEYE_SCORE := 250
 const COMBO_BONUS := 50
 const SPARE_SHOE_BONUS := 50
+## For the goods of a hawker who was hit.
+const HAWKER_COST := 50
 const STEP := 1.0 / 120.0
 ## The horn can sound as often as the player likes. It startles the convoy into braking, and
 ## then the drivers are used to the noise for a while, so honking non-stop is no way to win.
@@ -127,6 +129,8 @@ class AimPoint:
 var movers: Array[Mover] = []
 ## Roof of the official's car.
 var car_height := CAR_HEIGHT
+## The two who sell snacks and drinks to the queue.
+var hawkers: Array[HawkerWalk] = []
 var shoe: ShoeType
 var shoes_left: int
 ## Seconds the horn still slows the convoy.
@@ -183,7 +187,19 @@ func _init(level: LevelDefinition, chosen: ShoeType = ShoeType.all[0], draw := C
 	if level.endless:
 		_random.randomize()
 	_crowd_random.seed = level.id
+	wander(level.id * 31 + level.traffic)
 	_draw = draw if draw.is_valid() else _random.randf
+
+
+## Puts the hawkers in the queue. The same number brings the same walk, whatever the traffic does.
+func wander(number: int) -> void:
+	hawkers = [HawkerWalk.new(-1.0, _level.hawkers > 0, _level.distance, number), HawkerWalk.new(1.0, _level.hawkers > 1, _level.distance, number + 7919)]
+
+
+## Moves only the hawkers, for the time before the round starts.
+func stroll(dt: float) -> void:
+	for i in 2:
+		hawkers[i].tick(dt, not hawkers[1 - i].in_front)
 
 
 func can_charge() -> bool:
@@ -312,6 +328,11 @@ func will_hit() -> bool:
 	var places := PackedFloat32Array()
 	for m in movers:
 		places.append(m.x)
+	# Whoever is still in the aisle does not get into the line while a shoe flies.
+	var near: Array[HawkerWalk] = []
+	for hawker in hawkers:
+		if hawker.in_front:
+			near.append(hawker.copy())
 	while true:
 		clock += STEP
 		time += STEP
@@ -319,6 +340,10 @@ func will_hit() -> bool:
 		pace = _next_pace(pace, honk)
 		var step := pace * _speed_at(clock) * STEP
 		var p := ThrowPhysics.position(throw_power, time)
+		for hawker in near:
+			hawker.tick(STEP, true)
+			if hawker.touched_by(p.y, p.x - _level.distance + hawker.place.y, shoe.radius):
+				return false
 		for i in movers.size():
 			var m := movers[i]
 			places[i] += m.direction * step
@@ -350,6 +375,7 @@ func _advance() -> void:
 	_honk_wait = maxf(0.0, _honk_wait - STEP)
 	_move_traffic()
 	_move_crowd()
+	stroll(STEP)
 	if flying:
 		_move_shoe()
 	if _over:
@@ -459,6 +485,11 @@ func _move_shoe() -> void:
 	var p := ThrowPhysics.position(_shoe_power, _flight)
 	shoe_y = p.y
 	shoe_z = p.x
+	for hawker in hawkers:
+		if hawker.touched_by(shoe_y, shoe_z - _level.distance + hawker.place.y, shoe.radius):
+			hawker.be_hit()
+			_resolve(Outcome.HAWKER, null)
+			return
 	for m in movers:
 		if _umbrella_catches(m, m.x, m.umbrella_open, shoe_y, shoe_z):
 			m.umbrella_open = false
@@ -520,6 +551,8 @@ func _resolve(outcome: Outcome, mover: Mover) -> void:
 		result.points = base + shoe.hit_bonus + (combo - 1) * COMBO_BONUS
 	else:
 		combo = 0
+		if outcome == Outcome.HAWKER:
+			result.points = -mini(score, HAWKER_COST)
 	score += result.points
 	result.combo = combo
 	result.y = shoe_y

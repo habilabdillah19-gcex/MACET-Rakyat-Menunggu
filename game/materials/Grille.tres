@@ -1,0 +1,14 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://textures/Grille.jpg" id="1_xlp3e"]
+[ext_resource type="Texture2D" path="res://textures/Grille_N.jpg" id="2_majgy"]
+
+[resource]
+resource_name = "Grille"
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("1_xlp3e")
+roughness = 0.45
+normal_enabled = true
+normal_texture = ExtResource("2_majgy")
+uv1_scale = Vector3(5, 5, 5)
+texture_filter = 5

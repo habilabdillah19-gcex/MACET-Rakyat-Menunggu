@@ -2,7 +2,7 @@ class_name LevelCatalog
 extends RefCounted
 ## Checked, read-only access to the levels.
 
-const SCHEMA := 4
+const SCHEMA := 5
 const FILE := "res://data/levels.json"
 
 var _levels: Array[LevelDefinition] = []

@@ -30,7 +30,7 @@ def material(name):
     b.inputs['Metallic'].default_value = s.get('metallic', 0)
     if s.get('clear'):
         b.inputs['Alpha'].default_value = s['clear']
-    if s.get('emission'):
+    if s.get('emission') and not s.get('albedo'):
         b.inputs['Emission Color'].default_value = (*c[:3], 1)
         b.inputs['Emission Strength'].default_value = s['emission']
     if s.get('albedo'):
@@ -59,12 +59,27 @@ def material(name):
             t.links.new(clear.outputs[0], m2.inputs[1])
             t.links.new(m1.outputs[0], m2.inputs[2])
             t.links.new(m2.outputs[0], t.nodes['Material Output'].inputs['Surface'])
-        if s.get('roughness'):
+        if s.get('shader') == 'body':
+            mask = t.nodes.new('ShaderNodeTexImage')
+            mask.image = bpy.data.images.load(str(TEXTURES / s['roughness']), check_existing=True)
+            mask.image.colorspace_settings.name = 'Non-Color'
+            split, last = t.nodes.new('ShaderNodeSeparateColor'), mix.outputs[2]
+            t.links.new(mask.outputs['Color'], split.inputs[0])
+            for k, dark in ((2, .016), (1, .010)):
+                over = t.nodes.new('ShaderNodeMix')
+                over.data_type = 'RGBA'
+                over.inputs[7].default_value = (dark, dark, dark, 1)
+                t.links.new(split.outputs[k], over.inputs[0])
+                t.links.new(last, over.inputs[6])
+                last = over.outputs[2]
+            t.links.new(last, b.inputs['Base Color'])
+            t.links.new(split.outputs[0], b.inputs['Roughness'])
+        elif s.get('roughness'):
             rough = t.nodes.new('ShaderNodeTexImage')
             rough.image = bpy.data.images.load(str(TEXTURES / s['roughness']), check_existing=True)
             rough.image.colorspace_settings.name = 'Non-Color'
             t.links.new(rough.outputs['Color'], b.inputs['Roughness'])
-    if s.get('normal'):
+    if s.get('normal') and not s.get('solid'):
         im = t.nodes.new('ShaderNodeTexImage')
         im.image = bpy.data.images.load(str(TEXTURES / s['normal']), check_existing=True)
         im.image.colorspace_settings.name = 'Non-Color'

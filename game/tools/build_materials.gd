@@ -38,10 +38,17 @@ func _make(spec: Dictionary) -> Material:
 	if spec.has("normal"):
 		m.normal_enabled = true
 		m.normal_texture = load(TEXTURES + spec.normal)
+	if spec.has("solid"):
+		# Laid on from three sides, for parts without texture coordinates: metres that the picture covers.
+		m.uv1_triplanar = true
+		m.uv1_scale = Vector3.ONE / spec.solid
 	if spec.has("emission"):
 		m.emission_enabled = true
 		m.emission = m.albedo_color
 		m.emission_energy_multiplier = spec.emission
+		if spec.has("albedo"):
+			m.emission_texture = m.albedo_texture
+			m.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
 	if spec.get("cutout", false):
 		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 		m.alpha_scissor_threshold = 0.45

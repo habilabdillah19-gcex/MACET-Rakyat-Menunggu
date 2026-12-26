@@ -4,11 +4,11 @@ extends Node
 ## convoy driving by, and the buttons. Files come from tools/audio/make_effects.py.
 
 const VOLUMES: Dictionary[StringName, float] = {
-	&"stretch": 0.3, &"ready": 0.5, &"throw": 0.8, &"slow": 0.75, &"hit": 1.0, &"bonk": 0.9, &"helmet": 0.85, &"umbrella": 0.9,
+	&"stretch": 0.3, &"ready": 0.5, &"throw": 0.8, &"slow": 0.75, &"hit": 1.0, &"bonk": 0.9, &"helmet": 0.85, &"umbrella": 0.9, &"goods": 0.6,
 	&"road": 0.8, &"cheer": 0.75, &"boo": 0.55, &"pass": 0.6, &"win": 0.8, &"lose": 0.45, &"tap": 0.4}
 const LANDING: Dictionary[ThrowRound.Outcome, StringName] = {
 	ThrowRound.Outcome.HIT: &"hit", ThrowRound.Outcome.BULLSEYE: &"bonk", ThrowRound.Outcome.GUARDED: &"helmet",
-	ThrowRound.Outcome.ESCORT_CAR: &"hit", ThrowRound.Outcome.BLOCKED: &"umbrella"}
+	ThrowRound.Outcome.ESCORT_CAR: &"hit", ThrowRound.Outcome.BLOCKED: &"umbrella", ThrowRound.Outcome.HAWKER: &"goods"}
 ## A sandal slaps higher than a boot. In the order of ShoeType.all.
 const SHOE_PITCH: Array[float] = [1.0, 1.22, 0.8, 1.1, 0.94, 1.15]
 const CROWD_PITCH := [0.85, 1.05, 0.95, 1.18]

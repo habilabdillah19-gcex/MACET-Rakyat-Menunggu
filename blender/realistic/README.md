@@ -13,13 +13,19 @@ python render_minimap.py thamrin     # peta inset, cukup Pillow
 python render_preview.py level1 out.png 48
 ```
 
+Skrip bantuannya:
+
+- `characters.py` berisi pedagang dan pengendara. Bajunya dijahit di `wardrobe.py` dan dijatuhkan dengan simulasi kain di `tailor.py`, lalu `paint.py` memanggang kulit dan kain ke `People_*.jpg`.
+- `panels.py` menggambar celah, lekuk, kaca, dan sekrup bodi ke `Body_*.jpg` (warna, relief, dan kilap/kaca/plastik).
+- `build_props.py` dan `build_details.py` membuat label dagangan, isi lampu, gril, dan ban. Keduanya cukup Pillow dan NumPy.
+
 `build_people.py Passenger` harus dijalankan sebelum `build_vehicles.py Car_Target`, dan `sources/export_shoe.py` dan `build_shoes.py` sebelum `build_people.py Cockpit`.
 
 `City_*.glb` berisi penanda `Spawn_<Model>_<nomor>`. `game/tools/build_street.gd` dan `render_preview.py` menaruh pohon, kendaraan, dan orang di sana.
 
 Kelima simpang diatur di `junctions.py`, bangunan penandanya di `landmarks.py`. Data petanya dibuat `sources/read_map.py` dari Overture Maps. Yang disederhanakan: jalan utama dibuat lurus dan saling tegak lurus, jalur LRT di atas Gatot Subroto tidak digambar, dan stadion Senayan digambar lebih dekat dan lebih kecil (55%) supaya terlihat dari antrean.
 
-`common.py` menghitung seberapa banyak cahaya langit sampai ke tiap titik dan menyimpannya di warna titik (`Shade`). Di game, bagian itu jadi lebih gelap. `game/materials/ground.gdshader` menambah noda dan retakan di jalan, `weathered.gdshader` menambah debu dan karat di tembok dan kendaraan.
+`common.py` menghitung seberapa banyak cahaya langit sampai ke tiap titik dan menyimpannya di warna titik (`Shade`). Di game, bagian itu jadi lebih gelap. `game/materials/ground.gdshader` menambah noda dan retakan di jalan, `weathered.gdshader` menambah debu dan karat di tembok dan kendaraan, `body.gdshader` menggambar cat, kaca, dan plastik bodi.
 
 Warna dan tekstur ada di `game/materials/materials.json`, dipakai bersama oleh Blender dan Godot.
 
@@ -28,6 +34,7 @@ Skrip di `sources/` mengolah unduhan asli. Isi folder `MACET_SOURCES`: unduhan d
 Setelah mengubah model atau `materials.json`, jalankan dari folder repo:
 
 ```sh
+godot --headless --path game --import                                  # tekstur baru dulu, supaya bahan bisa memuatnya
 godot --headless --path game --script res://tools/build_materials.gd   # materials.json berubah
 godot --headless --path game --import
 godot --headless --path game --script res://tools/build_street.gd      # City_*.glb berubah

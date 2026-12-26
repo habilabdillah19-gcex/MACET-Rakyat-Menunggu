@@ -1,0 +1,22 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://materials/weathered.gdshader" id="1_v10i8"]
+[ext_resource type="Texture2D" path="res://textures/Tyre.jpg" id="2_82luh"]
+[ext_resource type="Texture2D" path="res://textures/Tyre_N.jpg" id="3_cct4l"]
+[ext_resource type="Texture2D" path="res://textures/Wear.png" id="4_th4rv"]
+
+[resource]
+resource_name = "Tyre"
+render_priority = 0
+shader = ExtResource("1_v10i8")
+shader_parameter/albedo = Color(1, 1, 1, 1)
+shader_parameter/albedo_texture = ExtResource("2_82luh")
+shader_parameter/normal_texture = ExtResource("3_cct4l")
+shader_parameter/wear_texture = ExtResource("4_th4rv")
+shader_parameter/roughness = 0.84
+shader_parameter/metallic = 0.0
+shader_parameter/normal_depth = 1.0
+shader_parameter/stain_size = null
+shader_parameter/stain = 0.25
+shader_parameter/dust = Vector3(9, 10, 0.12)
+shader_parameter/rust = 0.0

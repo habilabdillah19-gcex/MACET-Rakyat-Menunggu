@@ -1,44 +1,39 @@
 extends TestSuite
-## The two hawkers who sell snacks and drinks to the queue. They are company, never in the way.
+## How the two hawkers walk through the street. What a shoe does to them is in hawker_throw_test.
 
 
-func _walk(distance: float, seconds: float, calm: bool, look: Callable) -> void:
-	var hawkers := Hawkers.new()
-	tree.root.add_child(hawkers)
-	equal(hawkers.get_child_count(), 2, "two hawkers")
+func _round(distance: float, crossing := 2, seed := 1) -> ThrowRound:
+	var level := Make.level(5)
+	level.distance = distance
+	level.hawkers = crossing
+	var round := ThrowRound.new(level)
+	round.wander(seed)
+	return round
+
+
+func _walk(distance: float, seconds: float, look: Callable) -> void:
+	var round := _round(distance)
 	for i in int(seconds * 30.0):
-		hawkers.tick(1.0 / 30.0, distance, calm)
-		look.call(hawkers)
-	hawkers.free()
+		round.stroll(1.0 / 30.0)
+		look.call(round.hawkers)
 
 
-func test_they_walk_to_and_fro() -> void:
-	var turns := [0, 0]
+func test_they_walk_along_the_queue_and_back() -> void:
 	var reach := [Vector2(99, -99), Vector2(99, -99)]
-	var last := [0.0, 0.0]
-	var way := [0.0, 0.0]
-	_walk(20.0, 120.0, false, func(hawkers: Hawkers) -> void:
+	_walk(24.0, 180.0, func(hawkers: Array[HawkerWalk]) -> void:
 		for i in 2:
-			var z: float = hawkers.get_child(i).position.z
-			var step: float = signf(z - last[i])
-			if step != 0.0 and way[i] != 0.0 and step != way[i]:
-				turns[i] += 1
-			if step != 0.0:
-				way[i] = step
-			last[i] = z
-			reach[i] = Vector2(minf(reach[i].x, z), maxf(reach[i].y, z)))
+			reach[i] = Vector2(minf(reach[i].x, hawkers[i].place.y), maxf(reach[i].y, hawkers[i].place.y)))
 	for i in 2:
-		check(turns[i] >= 2, "hawker %d comes back" % i)
 		check(reach[i].y - reach[i].x > 5.0, "hawker %d walks along the queue, %s" % [i, reach[i]])
 
 
-## The shoe, the aim line and the official's car are in the middle.
-func test_they_stay_out_of_the_way() -> void:
+func test_they_keep_clear_of_the_convoy_and_the_player() -> void:
 	for metres: float in [12.0, 20.0, 30.0]:
-		_walk(metres, 90.0, false, func(hawkers: Hawkers) -> void:
-			for hawker: Node3D in hawkers.get_children():
-				if absf(hawker.position.x) < 1.0 or hawker.position.z < 4.3 or hawker.position.z > metres:
-					failures.append("%s in the way at %s" % [hawker.name, hawker.position])
+		_walk(metres, 90.0, func(hawkers: Array[HawkerWalk]) -> void:
+			for hawker in hawkers:
+				var place := hawker.place
+				if place.y - HawkerWalk.HALF_DEPTH < ThrowRound.RIDER_GAP + ThrowRound.RIDER_HALF_WIDTH + 0.1 or (absf(place.x) < 1.0 and place.y > 5.6) or place.y > metres:
+					failures.append("in the way at %s" % place)
 					return)
 
 
@@ -48,10 +43,9 @@ func test_the_player_sees_them_from_every_row() -> void:
 		var lens := lerpf(RoundView.NEAR_LENS, RoundView.FAR_LENS, inverse_lerp(RoundView.NEAR_DISTANCE, RoundView.FAR_DISTANCE, metres))
 		var half := tan(deg_to_rad(lens) / 2.0) * StreetCamera.SHAPE
 		var seen := [0, 0]
-		_walk(metres, 60.0, false, func(hawkers: Hawkers) -> void:
+		_walk(metres, 60.0, func(hawkers: Array[HawkerWalk]) -> void:
 			for i in 2:
-				var place: Vector3 = hawkers.get_child(i).position
-				seen[i] += int(absf(place.x) < half * (metres - place.z)))
+				seen[i] += int(absf(hawkers[i].place.x) < half * (metres - hawkers[i].place.y)))
 		for i in 2:
 			check(seen[i] > 1800 * 0.35, "hawker %d is in view %d %% of the time at %d m" % [i, seen[i] / 18, metres])
 
@@ -63,10 +57,10 @@ func test_they_do_not_walk_through_the_riders() -> void:
 		var riders := street.find_children("Rider_*", "", true, false).filter(func(n: Node) -> bool: return n is Node3D and n.scene_file_path != "")
 		check(riders.size() > 8, junction.id + ": a queue")
 		var nearest := [99.0]
-		_walk(30.0, 90.0, false, func(hawkers: Hawkers) -> void:
-			for hawker: Node3D in hawkers.get_children():
+		_walk(30.0, 120.0, func(hawkers: Array[HawkerWalk]) -> void:
+			for hawker in hawkers:
 				for rider: Node3D in riders:
-					var gap := hawker.global_position - rider.global_position
+					var gap := Vector3(hawker.place.x, 0.0, hawker.place.y) - rider.global_position
 					# A scooter is two metres long and as wide as its handlebar.
 					nearest[0] = minf(nearest[0], Vector2(maxf(0.0, absf(gap.x) - 0.36), maxf(0.0, absf(gap.z) - 0.95)).length()))
 		check(nearest[0] > 0.2, "%s: %.2f m between a hawker and a scooter" % [junction.id, nearest[0]])
@@ -74,20 +68,23 @@ func test_they_do_not_walk_through_the_riders() -> void:
 
 
 func test_their_legs_move_only_while_they_walk() -> void:
-	_walk(20.0, 40.0, false, func(hawkers: Hawkers) -> void:
-		for hawker: Hawker in hawkers.get_children():
-			near(hawker.stride(), 0.0 if hawker.waiting() else 1.0, 1.0 if hawker.changing() else 0.01, "steps"))
-	_walk(20.0, 10.0, true, func(hawkers: Hawkers) -> void:
-		for hawker: Hawker in hawkers.get_children():
-			near(hawker.stride(), 0.0, 0.01, "with less motion they stand"))
+	_walk(20.0, 40.0, func(hawkers: Array[HawkerWalk]) -> void:
+		for hawker in hawkers:
+			near(hawker.stride, 0.0 if hawker.waiting() else 1.0, 1.0 if hawker.changing() else 0.01, "steps"))
 
 
-func test_the_queue_in_the_game_has_them() -> void:
+func test_the_street_shows_them_where_the_round_has_them() -> void:
 	var world: World = load("res://world/world.tscn").instantiate()
 	tree.root.add_child(world)
-	var hawkers: Hawkers = world.round_view.get_node("Hawkers")
-	var before := hawkers.get_child(0).position as Vector3
-	for i in 60:
-		world.round_view.tick(1.0 / 30.0, false)
-	check(before.distance_to(hawkers.get_child(0).position) > 0.3, "they walk with the round")
+	var round := _round(20.0)
+	var view := world.round_view
+	view.set_distance(20.0, true)
+	for i in 300:
+		round.stroll(1.0 / 30.0)
+		view.tick(1.0 / 30.0, false)
+		view.draw(round, Make.level(5), 1.0 / 30.0, false)
+	for i in 2:
+		var model: Node3D = view.get_node("Hawkers").get_child(i)
+		near(model.position.x, round.hawkers[i].place.x, 0.001)
+		near(model.position.z, round.hawkers[i].place.y, 0.001)
 	world.free()

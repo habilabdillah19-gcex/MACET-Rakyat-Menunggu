@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.14.0 (belum dirilis)
+
+- **Pedagang asongan bisa kena lemparan.** Mereka berkeliaran acak di sela antrean dan kadang lewat di depanmu. Kalau sepatumu mengenai pedagang: skor berkurang 50 (tidak pernah di bawah 0), kombo putus, dan dagangannya berhamburan. Tidak ada yang terluka. Pedagangnya lalu menepi sekitar 13 detik. Garis lemparan tidak menyala selama ada pedagang di jalurnya. Lempar lebih tinggi atau tunggu.
+- Level 1 sampai 4 aman, mulai level 5 satu pedagang menyeberang di depanmu, mulai level 12 dua. Di Tanpa Henti satu.
+- **Orang lebih nyata.** Pedagang, pengendara antrean, dan pengawal dibuat ulang: baju dijatuhkan dengan simulasi kain, kulit, jahitan, kerah, resleting, dan helm dengan kaca bening. Pedagang memakai topi, handuk, tas selempang, papan "CANG CI MEN" dan "QUA MIZON", dan sandal jepit.
+- **Kendaraan lebih nyata.** Bodi punya celah pintu, lekuk, kaca dengan karet, isi lampu, gril, alur ban, cakram rem, dan debu tipis. Cat dan kaca memantulkan jalan di sekitarnya.
+- Tulisan kecil di bawah menu tidak lagi terpotong di tepi layar.
+
 ## 0.13.0 (belum dirilis)
 
 - Nama game menjadi **Puk-Puk-Timpuk**. ID aplikasi tetap `com.habilabdillah.nimpuk`, jadi pembaruan terpasang di atas versi lama dan kemajuan tetap ada.

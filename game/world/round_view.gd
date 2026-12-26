@@ -127,7 +127,6 @@ func tick(dt: float, reduced_motion: bool) -> void:
 		_shake = move_toward(_shake, 0.0, dt * 2.5)
 		_ride(dt)
 	_place()
-	_hawkers.tick(dt, distance, reduced_motion)
 	camera.position += Vector3(sin(_clock * 71.0), sin(_clock * 53.0), 0.0) * 0.05 * _shake
 	_cockpit.visible = not outside
 	thrower.visible = outside
@@ -145,6 +144,7 @@ func draw(round: ThrowRound, level: LevelDefinition, dt: float, reduced_motion: 
 	_draw_vehicles(round, level, dt, reduced_motion)
 	_draw_hand(round)
 	_draw_crowd(round, dt)
+	_hawkers.follow(round.hawkers, reduced_motion)
 	for i in _flying.size():
 		_flying[i].visible = round.flying and i == round.shoe.kind
 	if round.flying:

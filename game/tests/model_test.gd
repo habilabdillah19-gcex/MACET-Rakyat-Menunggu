@@ -2,6 +2,43 @@ extends TestSuite
 ## The imported models have the parts the scripts look for, and every surface has a game material.
 
 
+func test_cars_have_creases_in_their_paint() -> void:
+	for model: String in ["Car_Target", "Car_Convoy", "Car_Mpv", "Car_Suv", "Car_Taxi"]:
+		check(_has_relief(model, "Body "), "%s has gaps and creases drawn on its body" % model)
+	for model: String in ["Escort", "Rider_A", "Rider_B", "Rider_C"]:
+		check(_has_relief(model, "Body "), "%s has gaps and creases drawn on its fairing" % model)
+
+
+func test_people_nearby_have_woven_clothes_and_skin() -> void:
+	for model: String in ["Hawker_A", "Hawker_B", "Rider_A", "Rider_B", "Rider_C", "Escort"]:
+		check(_has_relief(model, "People "), "%s has cloth and skin with relief" % model)
+
+
+func test_pictures_on_the_models_stay_calm_from_afar() -> void:
+	for file: String in DirAccess.get_files_at("res://textures"):
+		if file.get_extension() == "jpg":
+			var picture: Texture2D = load("res://textures/" + file)
+			check(picture.get_image().has_mipmaps(), "%s has smaller copies for the distance" % file)
+			check(picture.get_image().is_compressed(), "%s is compressed for the graphics memory" % file)
+
+
+## Whether a material of that family is on the model, with a colour, a relief and a gloss picture.
+func _has_relief(model: String, family: String) -> bool:
+	var root: Node = (load("res://models/%s.glb" % model) as PackedScene).instantiate()
+	var found := false
+	for part: MeshInstance3D in root.find_children("*", "MeshInstance3D"):
+		for i in part.mesh.get_surface_count():
+			var skin: Material = part.mesh.surface_get_material(i)
+			if not skin.resource_path.get_file().replace("_", " ").begins_with(family):
+				continue
+			found = true
+			for kind: String in ["albedo_texture", "normal_texture", "roughness_texture"]:
+				if (skin.get_shader_parameter(kind) if skin is ShaderMaterial else skin.get(kind)) == null:
+					found = false
+	root.free()
+	return found
+
+
 func _open(model: String) -> Node3D:
 	var node: Node3D = load("res://models/%s.glb" % model).instantiate()
 	tree.root.add_child(node)

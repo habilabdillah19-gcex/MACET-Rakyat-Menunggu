@@ -5,7 +5,7 @@ config_version=5
 [application]
 
 config/name="Puk-Puk-Timpuk"
-config/version="0.13.0"
+config/version="0.14.0"
 run/main_scene="res://game.tscn"
 config/features=PackedStringArray("4.8", "Mobile")
 config/quit_on_go_back=false
@@ -47,4 +47,8 @@ textures/default_filters/anisotropic_filtering_level=3
 textures/default_filters/texture_mipmap_bias=-0.3
 lights_and_shadows/directional_shadow/size=2048
 lights_and_shadows/directional_shadow/size.mobile=2048
+; one mirror of the street for paint and glass, sharp enough for window panes
+reflections/reflection_atlas/reflection_size=512
+reflections/reflection_atlas/reflection_size.mobile=512
+reflections/reflection_atlas/reflection_count=2
 environment/defaults/default_clear_color=Color(0.165, 0.063, 0.125, 1)

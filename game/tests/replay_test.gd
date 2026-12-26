@@ -1,6 +1,6 @@
 extends TestSuite
 ## Replays 120 games that were recorded with the Unity version: same input, same results.
-## The rules that came later (the angry crowd, umbrellas that fall) are kept out of it, and the
+## The rules that came later (the angry crowd, umbrellas that fall, hawkers) are kept out of it, and the
 ## vehicles get the sizes of that time: an SUV, sedans and scooters.
 
 const OLD_SIZES := {
@@ -31,6 +31,7 @@ func _replay(game: Dictionary, level: LevelDefinition) -> void:
 	var draw := func() -> float:
 		next[0] += 1
 		return draws[next[0] - 1]
+	level.hawkers = 0
 	var round := ThrowRound.new(level, ShoeType.of(int(game.shoe)), draw)
 	round.car_height = OLD_SIZES[ThrowRound.MoverKind.TARGET].z
 	# The goals of that time. Later levels ask for more hits now.

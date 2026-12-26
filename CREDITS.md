@@ -12,7 +12,7 @@ Semua aset pihak ketiga di repo ini boleh dipakai dalam game komersial. Dua sumb
 | Batang dan daun pohon | Poly Haven: jacaranda_tree | CC0 |
 | Font `Bungee-Regular` | [Bungee](https://github.com/djrrb/Bungee), © 2023 The Bungee Project Authors | [OFL 1.1](game/fonts/Bungee-OFL.txt) |
 | Font `Archivo-Regular`, `Archivo-Bold` | [Archivo](https://github.com/Omnibus-Type/Archivo), © 2020 The Archivo Project Authors, diambil dari font variabelnya | [OFL 1.1](game/fonts/Archivo-OFL.txt) |
-| Bentuk dasar tubuh manusia | [MakeHuman](https://github.com/makehumancommunity/makehuman) base mesh | CC0 |
+| Bentuk dasar tubuh manusia, bentuk wajah dan badan, dan mata | [MakeHuman](https://github.com/makehumancommunity/makehuman) base mesh dan target | CC0 |
 
 Engine: [Godot](https://godotengine.org), © 2014-sekarang para kontributor Godot, [lisensi MIT](https://godotengine.org/license).
 

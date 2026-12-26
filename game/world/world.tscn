@@ -86,6 +86,16 @@ shadow_enabled = true
 directional_shadow_mode = 1
 directional_shadow_max_distance = 50.0
 
+[node name="Mirror" type="ReflectionProbe" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 8)
+intensity = 1.0
+max_distance = 160.0
+size = Vector3(90, 24, 70)
+box_projection = true
+reflection_mask = 1
+cull_mask = 2
+ambient_mode = 0
+
 [node name="RoundView" type="Node3D" parent="." unique_id=1805332644]
 script = ExtResource("4_ov2xu")
 

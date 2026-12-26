@@ -169,6 +169,12 @@ def landing():
     puff = slap(t, 380, .2) * np.clip(t / .008, 0, 1)
     ribs = sum(np.append(np.zeros(int(a * RATE)), ring(t, ((2600 + 500 * i, .16, .03),)))[:len(t)] for i, a in enumerate((.05, .08, .12)))
     save('umbrella', room(unit(puff) + ribs, .3), 1.4)
+    # A tray of little plastic bags: a soft thud, crackling foil, and three things that fall.
+    t = clock(.75)
+    foil = noise(t) * np.repeat(np.random.default_rng(8).random(len(t) // 180 + 1) ** 5, 180)[:len(t)]
+    crackle = sweep(t, foil, np.full(len(t), 4300.), np.full(len(t), 2600.)) * np.clip(t / .01, 0, 1) * np.exp(-t * 6)
+    drops = sum(np.append(np.zeros(int(a * RATE)), slap(t, c, .03))[:len(t)] * v for a, c, v in ((.24, 900, .5), (.33, 1300, .4), (.47, 1050, .3)))
+    save('goods', room(unit(slap(t, 300, .09)) + .8 * unit(crackle) + drops, .3), 1.5)
     t = clock(.42)
     sole = slap(t, 850, .045) + .8 * unit(slap(t, 210, .08))
     second = np.append(np.zeros(int(.15 * RATE)), slap(t, 1000, .035))[:len(t)] * .42

@@ -1,11 +1,11 @@
-# Laporan uji v0.13.0, 26 Desember 2026
+# Laporan uji v0.14.0, 26 Desember 2026
 
 Semua dijalankan dengan Godot 4.8 stable di komputer Linux tanpa kartu grafis.
 
 ## Sudah diverifikasi
 
 - **Aturan sama dengan versi Unity:** 120 permainan direkam dari aturan C# versi 0.7.0, lalu diputar ulang dengan aturan GDScript. Hasil, skor, dan jumlah kena sama. Aturan yang ditambahkan sejak 0.9.0 dimatikan saat diputar ulang, dan 15 permainan hanya dibandingkan sampai payung pertama jatuh.
-- **Tes otomatis:** 126 dari 126 lulus. Isinya aturan lemparan, lima simpang, lemparan terakhir, Emosi Warga, Tanpa Henti, Tantangan Harian, Pengaturan, alur layar, simpanan, model, dan permainan lengkap di scene asli.
+- **Tes otomatis:** 141 dari 141 lulus. Isinya aturan lemparan, lima simpang, lemparan terakhir, Emosi Warga, Tanpa Henti, Tantangan Harian, Pengaturan, alur layar, simpanan, model, dan permainan lengkap di scene asli.
 - **Garis lemparan:** tes melepas tombol tepat saat garis berganti warna dan memastikan sepatunya kena, juga saat ada payung dan motor pengawal.
 - **Sentuhan:** tes menekan tombol dengan sentuhan sungguhan dari Godot. Klakson bisa dibunyikan dengan jari kedua sambil menahan Lempar.
 - **Ukuran layar:** tombol dan panel tidak keluar layar dan tidak bertumpuk di 900x1600, 1080x2400, 1600x2560, dan 2136x3200 (Xiaomi Pad 7).
@@ -18,25 +18,25 @@ Semua dijalankan dengan Godot 4.8 stable di komputer Linux tanpa kartu grafis.
 | Level | Pemula menang | Mahir menang |
 |---|---|---|
 | 1 | 100% | 100% |
-| 5 | 100% | 100% |
+| 5 | 95% | 100% |
 | 8 | 100% | 100% |
 | 11 | 85% | 100% |
-| 14 | 52% | 100% |
-| 16 | 47% | 100% |
-| 18 | 62% | 100% |
-| 20 | 42% | 95% |
+| 14 | 65% | 97% |
+| 16 | 60% | 100% |
+| 18 | 60% | 100% |
+| 20 | 55% | 97% |
 
 Simpang lain diuji di level 5, 14, dan 20. Tiap angka dari 40 permainan simulasi, ditulis pemula / mahir:
 
 | Simpang | Level 5 | Level 14 | Level 20 |
 |---|---|---|---|
-| Senayan | 100% / 100% | 45% / 72% | 50% / 92% |
-| Simatupang | 100% / 100% | 67% / 97% | 42% / 70% |
-| Pancoran | 100% / 100% | 52% / 97% | 57% / 95% |
-| Harmoni | 100% / 100% | 70% / 97% | 40% / 95% |
+| Senayan | 100% / 100% | 45% / 72% | 42% / 97% |
+| Simatupang | 100% / 100% | 67% / 97% | 42% / 77% |
+| Pancoran | 97% / 100% | 52% / 95% | 47% / 95% |
+| Harmoni | 97% / 100% | 70% / 97% | 45% / 97% |
 
 - **Ukuran kendaraan:** tes mencocokkan panjang, lebar, dan tinggi Alphard dan Camry, serta panjang dan jarak roda K 1600 B, dengan ukuran asli dan dengan aturan permainan.
-- **Asongan:** tes memastikan keduanya mondar-mandir, terlihat dari semua barisan, tidak masuk ke jalur lemparan, dan tidak menembus motor.
+- **Asongan:** tes memastikan keduanya berkeliaran acak, terlihat dari semua barisan, tidak masuk ke jalur rombongan, dan tidak menembus motor. Sepatu yang mengenai pedagang mengurangi skor dan memutus kombo, lemparan tinggi lewat di atasnya, dan garis tidak menyala selama ia menghalangi.
 
 ## Belum diverifikasi
 

@@ -2,6 +2,9 @@ class_name World
 extends Node3D
 ## The street, with either the round or the story in it. The two are never visible together.
 
+## The render layer of the street. The mirror for paint and glass shows only this one, and only the other things use it.
+const STREET_LAYER := 2
+
 var _place := ""
 ## The street that is still being loaded.
 var _next := ""
@@ -10,6 +13,7 @@ var _street: Node3D
 @onready var round_view: RoundView = $RoundView
 @onready var story: StoryStage = $Story
 @onready var _sun: DirectionalLight3D = $Sun
+@onready var _mirror: ReflectionProbe = $Mirror
 
 
 func _ready() -> void:
@@ -45,7 +49,11 @@ func finish_loading() -> void:
 	if _street != null:
 		_street.free()
 	_street = scene.instantiate()
+	for part: GeometryInstance3D in _street.find_children("*", "GeometryInstance3D", true, false):
+		part.layers = STREET_LAYER
 	add_child(_street)
+	# The mirror is taken again only when it moves.
+	_mirror.position.x = 0.01 if _mirror.position.x == 0.0 else 0.0
 	_place = _next
 	_next = ""
 

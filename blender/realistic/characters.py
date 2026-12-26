@@ -1,0 +1,313 @@
+"""The people who are seen from close by: hawkers, riders, the escort and the thrower."""
+from wardrobe import *
+from build_props import uv, swatch
+
+YOUNG = {'macrodetails/asian-male-young': 1, 'macrodetails/universal-male-young-averagemuscle-averageweight': 1}
+OLD = {'macrodetails/asian-male-old': .8, 'macrodetails/asian-male-young': .2, 'macrodetails/universal-male-old-averagemuscle-averageweight': .7,
+       'macrodetails/universal-male-young-averagemuscle-averageweight': .3, 'head/head-age-incr': .5}
+WOMAN = {'macrodetails/asian-female-young': 1, 'macrodetails/universal-female-young-averagemuscle-averageweight': 1}
+SIDE = {'L': 1, 'R': -1}
+
+JEANS = dict(color=(.028, .040, .075), worn=(.13, .165, .24), thread=(.42, .20, .05))
+BLACK_JEANS = dict(color=(.013, .013, .015), worn=(.075, .078, .085), thread=(.05, .05, .055))
+KHAKI = dict(color=(.17, .12, .07), worn=(.3, .24, .16), thread=(.10, .07, .04))
+FINE = dict(Head=1.7, Eyes=1.7, HandL=1.1, HandR=1.1, Cap=1.2)
+TRIS = dict(Trousers=1500, Top=1500, Collar=240, Vest=1100, Head=1700, Eyes=100, HandL=760, HandR=760, FootL=420, FootR=420, SandalL=240, SandalR=240,
+            ShoeL=330, ShoeR=330, Cap=800, Strap=190, Bag=150, Scarf=420)
+
+
+# ---- goods
+
+def turn(x=0., y=0., z=0.):
+    return Matrix.Rotation(z, 3, 'Z') @ Matrix.Rotation(y, 3, 'Y') @ Matrix.Rotation(x, 3, 'X')
+
+
+def pack(m, cell, c, size, R=None):
+    """A filled plastic bag, flat at the seals. Its front looks to -Y."""
+    R = R or Matrix.Identity(3)
+    w, d, h = size
+    for s in (-1, 1):
+        rows = [[Vector(c) + R @ Vector((w / 2 * x * (1 - .06 * (1 - z * z)), s * d / 2 * (1 - x ** 4) * (1 - z ** 4) ** .8, h / 2 * z)) for x in np.linspace(-1, 1, 5)] for z in np.linspace(-1, 1, 6)]
+        m.grid(rows, 'Props', flip=s > 0, uv=lambda i, j, s=s: uv(cell, j / 4 if s < 0 else 1 - j / 4, i / 5))
+
+
+def block(m, c, size, color, R=None, front=None, over=None):
+    """A box in one colour, with a picture on the front (-Y) and on top when given."""
+    n = len(m.uv)
+    m.box(c, size, 'Props', R)
+    plain = swatch(color) if isinstance(color, str) else color
+    for f in range(6):
+        cell = front if f == 3 else over if f == 4 else None
+        for k, q in enumerate(((0, 0), (1, 0), (1, 1), (0, 1))):
+            m.uv[n + f * 4 + k] = uv(cell, *q) if cell else plain
+
+
+def bottle(m, c, sport=False, k=1., R=None):
+    """Its place is the bottom. Water is seen through the plastic."""
+    R = R or Matrix.Identity(3)
+    axis = R @ Vector((0, 0, 1))
+    r = .032 * k
+    P = lambda z: Vector(c) + axis * z
+    body = [(0, r * .55), (.003, r * .92), (.012, r), (.032, r), (.036, r * .93), (.040, r), (.064, r)]
+    neck = [(.142, r), (.150, r * .98), (.168, r * .80), (.184, r * .44), (.198, r * .42)]
+    fill = 'Props' if sport else 'Bottle'
+    n = len(m.uv)
+    m.lathe(c, axis, body, fill, 12)
+    m.lathe(c, axis, neck, fill, 12)
+    if sport:
+        m.uv[n:] = [swatch('sky')] * (len(m.uv) - n)
+    rows = [[P(z) + (R @ Vector((math.sin(a), -math.cos(a), 0))) * r * 1.015 for a in (2 * math.pi * i / 12 for i in range(13))] for z in (.064, .142)]
+    m.grid(rows, 'Props', uv=lambda i, j: uv('mizon' if sport else 'qua', j / 12, i))
+    n = len(m.uv)
+    m.lathe(P(.194), axis, [(0, r * .50), (.017, r * .50), (.018, r * .44), (.018, 0)], 'Props', 10)
+    m.uv[n:] = [swatch('orange' if sport else 'blue')] * (len(m.uv) - n)
+
+
+def straps(m, y, z, half, color='black'):
+    """From the sides of the tray up around the neck."""
+    n = len(m.uv)
+    side = [(half, y + .05, z), (.165, -.215, 1.20), (.118, -.125, 1.345), (.092, -.045, 1.412), (.075, .035, 1.432), (.045, .078, 1.434), (0, .092, 1.434)]
+    path = np.array([(-a, b, c) for a, b, c in side] + side[-2::-1])
+    t = np.arange(len(path))
+    path = np.stack([np.interp(np.linspace(0, len(path) - 1, 37), t, path[:, k]) for k in range(3)], 1)
+    for _ in range(3):
+        path[1:-1] = (path[:-2] + 2 * path[1:-1] + path[2:]) / 4
+    m.tube([Vector(q) for q in path], .008, 'Props', 6)
+    m.uv[n:] = [swatch(color)] * (len(m.uv) - n)
+
+
+def snacks(root):
+    """A cardboard box of peanuts, seeds and sweets."""
+    rnd = __import__('random').Random(3)
+    m = Mesh()
+    Y, Z, W, D, H = -.375, .985, .50, .33, .13
+    carton = uv('carton', .5, .5)
+    block(m, (0, Y, Z - H / 2), (W, D, .006), carton)
+    for x, y, sx, sy in ((0, Y - D / 2, W, .006), (0, Y + D / 2, W, .006), (-W / 2, Y, .006, D), (W / 2, Y, .006, D)):
+        n = len(m.uv)
+        m.box((x, y, Z), (sx, sy, H), 'Props')
+        for f in range(6):
+            for k, q in enumerate(((0, .3), (1, .3), (1, .6), (0, .6))):
+                m.uv[n + f * 4 + k] = uv('carton', *q)
+    straps(m, Y, Z + .055, W / 2)
+    kinds = ('kacang', 'kuaci', 'permen', 'keripik', 'tisu2', 'kopi')
+    for j in range(4):
+        for i in range(6):
+            cell = kinds[(i // 2 + j * 2) % 6]
+            pack(m, cell, (-.205 + i * .082 + rnd.uniform(-.004, .004), Y - .115 + j * .074, Z + .030 + .012 * j), (.076, .030, .125), turn(rnd.uniform(-.34, -.18), rnd.uniform(-.10, .10), rnd.uniform(-.1, .1)))
+    for i in range(5):           # strips of sachets over the edge, and the sign
+        if i in (1, 2, 3):
+            continue
+        for j in range(4):
+            pack(m, 'kopi' if i else 'permen', (-.215 + i * .107, Y - D / 2 - .012, Z - .005 - j * .058), (.050, .008, .056), turn(rnd.uniform(-.1, .1), 0, 0))
+    block(m, (0, Y - D / 2 - .010, Z - .075), (.23, .005, .23), carton, turn(.03, .03), front='sign')
+    pack(m, 'kacang', (-.213, -.395, 1.545), (.085, .034, .135), turn(-.1, .12, .15))
+    return m.object('Goods', root)
+
+
+def drinks(root):
+    """A plastic crate of bottles and tissues, as in the photo that Habil sent."""
+    rnd = __import__('random').Random(5)
+    m = Mesh()
+    Y, Z, W, D, H = -.375, .985, .48, .33, .17
+    b, t = Z - H / 2, Z + H / 2
+    block(m, (0, Y, b), (W, D, .008), 'purple')
+    for z, h in ((b + .012, .026), (Z, .012), (t - .010, .022)):
+        for s in (-1, 1):
+            block(m, (0, Y + s * D / 2, z), (W + .012, .010, h), 'purple')
+            block(m, (s * W / 2, Y, z), (.010, D, h), 'purple')
+    for i in range(13):
+        for s in (-1, 1):
+            block(m, (-W / 2 + W * i / 12, Y + s * D / 2, Z), (.009, .007, H), 'purple')
+    for i in range(1, 9):
+        for s in (-1, 1):
+            block(m, (s * W / 2, Y - D / 2 + D * i / 9, Z), (.007, .009, H), 'purple')
+    straps(m, Y, t - .01, W / 2)
+    for i in range(6):
+        for j in range(2):
+            bottle(m, (-.195 + i * .070, Y + .045 + j * .075, b + .006), sport=(i + j) % 3 == 0, R=turn(rnd.uniform(-.05, .05), rnd.uniform(-.05, .05), rnd.uniform(-.6, .6)))
+    for i in range(4):
+        pack(m, ('tisu', 'tisu2', 'basah', 'tisu')[i], (-.165 + i * .108, Y - .105, Z + .040), (.104, .050, .130), turn(-.22, rnd.uniform(-.06, .06), rnd.uniform(-.08, .08)))
+        pack(m, ('keripik', 'kuaci', 'kacang', 'permen')[i], (-.170 + i * .108, Y - .035, Z + .070), (.096, .036, .130), turn(-.16, rnd.uniform(-.08, .08), 0))
+    block(m, (.03, Y - D / 2 - .012, Z - .020), (.20, .005, .15), uv('carton', .5, .5), turn(.02, -.03), front='sign2')
+    bottle(m, (-.213, -.385, 1.420), sport=True, k=1.05, R=turn(.12, .05, .3))
+    return m.object('Goods', root)
+
+
+# ---- people
+
+def hawker(name):
+    root = empty(name)
+    a = name == 'Hawker_A'
+    hands_ = {'L': ((.275, -.27, .955), (1, .7, -.4), (-.30, -1, .10), (-.7, 0, -.6)), 'R': ((-.27, -.31, 1.40), (-1, .3, -.7), (.10, -.25, 1), (.9, -.5, 0))}
+    flat = (0, -1, 0)
+
+    def steps(l, r, z):
+        return dict(root=(0, 0, z), lean=3, nod=3, hands=hands_, curl={'L': 34, 'R': 52}, feet={k: ((SIDE[k] * .095, y, h), flat, (SIDE[k] * .08, -1, t)) for k, (y, h, t) in (('L', l), ('R', r))})
+    rest = steps((.02, .085, 0), (-.03, .085, 0), -.015)
+    walk = [steps((-.27, .105, .30), (.27, .150, -.62), -.055), steps((.02, .085, 0), (.10, .215, -.45), -.012),
+            steps((.27, .150, -.62), (-.27, .105, .30), -.055), steps((.10, .215, -.45), (.02, .085, 0), -.012)]
+    p = Person(name, 'male', OLD if a else {**YOUNG, 'macrodetails/asian-male-old': .35, 'macrodetails/asian-male-young': .65, 'nose/nose-scale-horiz-incr': .5, 'chin/chin-width-incr' if False else 'head/head-round': .5}, 1.64 if a else 1.68, rest)
+    pants = trousers(p, DENIM if a else COTTON, ease=.019, loose=.09)
+    if a:
+        shirt = top(p, POLO, 'short', collar='polo', over=[pants], hem=.06)
+        vest = top(p, VEST, sleeveless=True, over=[pants, shirt], slit=.05, ease=.034, loose=.03, hem=.03, name='Vest', stiff=25, bend=3)
+        worn = [shirt, vest]
+    else:
+        shirt = top(p, NYLON, 'long', collar='stand', over=[pants], hem=.05, ease=.026, loose=.09, stiff=16, bend=1.2)
+        worn = [shirt]
+    head(p)
+    for s in 'LR':
+        hands(p, s, .62 if a else .04)
+        feet(p, s)
+        sandals(p, s)
+    cap(p)
+    end, _ = band(p, worn, (.10, 0, 1.40), (-.20, 0, .86), .036)
+    bag(p, end + Vector((-.030, -.02, -.05)), (.21, .070, .16), turn=-1.35, tilt=.1)
+    if not a:
+        scarf(p)
+    hip, neck = p.J['upperleg01.L'][2], p.J['neck01'][2]
+    look = dict(tone=(.215, .105, .058), old=.95, beard=.55, grey=.55) if a else dict(tone=(.19, .090, .048), old=.35, beard=.75)
+    look.update({DENIM: JEANS, COTTON: BLACK_JEANS, RUBBER: dict(color=(.02, .10, .30), bed=(.42, .41, .37)) if a else dict(color=(.30, .02, .02), bed=(.38, .36, .32)),
+                 POLO: dict(color=(.40, .36, .29), stripes=((.1, .3, (.045, .06, .15)), (.5, .62, (.28, .045, .035))), collar=(.045, .06, .15), hem=.06),
+                 VEST: dict(color=(.25, .022, .018), gap=.05, hem=.03, yoke=(.018, .025, .07), pockets=((hip + .12, .05, .065), (neck - .17, .042, .045))),
+                 NYLON: dict(color=(.060, .062, .030), long=True, hem=.05, pockets=((hip + .13, .062, .070), (neck - .16, .046, .050))),
+                 CAP: dict(color=(.028, .032, .060), front=(.24, .22, .19)) if a else dict(color=(.045, .048, .050)),
+                 BAG: dict(color=(.020, .020, .022)), SCARF: dict(color=(.32, .29, .24), worn=(.10, .02, .02))})
+    o = complete(p, name, look, TRIS, FINE)
+    o.parent = root
+    moving(p, o, walk, ['Step_%d' % i for i in range(4)])
+    drop(p)
+    (snacks if a else drinks)(root)
+    return root
+
+
+def scarf(p):
+    """A cotton towel around the neck, against the sweat."""
+    top_ = np.concatenate([get(q.data) for q in p.done if q.name.startswith(('Top', 'Collar', 'Head'))])
+    z0 = p.H['neck01'][2]
+    c = Vector((0, p.H['neck01'][1] + .006, 0))
+    m = Mesh()
+    rows = []
+    n = 40
+    for i in range(n + 1):
+        a = -2.55 + 5.10 * i / n + math.pi           # open in front
+        d = Vector((math.sin(a), -math.cos(a), 0))
+        near = top_[(abs(top_[:, 2] - z0 - .02) < .05)]
+        rel = near - np.array(c)
+        k = rel[:, 0] * d.x + rel[:, 1] * d.y
+        side = abs(rel[:, 0] * d.y - rel[:, 1] * d.x)
+        r = min(.115, float(k[side < .02].max()) if (side < .02).any() else .08) + .012
+        front = .5 - .5 * math.cos(a)
+        z = z0 + .030 - .050 * (1 - front) + .004 * math.sin(i * 1.7)
+        w = .020 + .005 * math.sin(i * .9)
+        rows.append([c + d * (r + w * .75 * math.cos(b)) + Vector((0, 0, z + w * 1.5 * math.sin(b))) * 1 for b in (2 * math.pi * k / 10 for k in range(10))])
+    # the two ends hang down on the chest
+    for s, r0, back in ((1, rows[-1], False), (-1, rows[0], True)):
+        mid = sum(r0, Vector()) / 10
+        tail = []
+        for j in range(1, 9):
+            t = j / 8
+            y = mid.y - .035 * math.sin(math.pi * min(1, t * .8)) - .025 * t
+            q = Vector((mid.x + (.012 if mid.x > 0 else -.012) * t, y, mid.z - .24 * t))
+            f = 1 - .72 * min(1, t * 2)
+            tail.append([q + Vector((.036 * math.cos(b), .018 * f * math.sin(b) - .004 * math.cos(3 * b + j), 0)) for b in (2 * math.pi * k / 10 + (0 if mid.x > 0 else math.pi) for k in range(10))])
+        rows = rows + tail if not back else tail[::-1] + rows
+    m.grid(rows, 'Black plastic', close=True)
+    m.face(rows[0][::-1], 'Black plastic')
+    m.face(rows[-1], 'Black plastic')
+    p.thing(m, 'Scarf', SCARF)
+
+
+def helmet(m, p, color, visor='Visor Clear', stripe=None):
+    """Open helmet as most riders wear: shell, rubber edge, liner, hinged visor, strap under the chin."""
+    crown, front, back, half = skull(p)
+    brow = (p.rest[:13380] * p.brows[:13380, None]).sum(0)[2] / p.brows[:13380].sum()
+    lips = (p.rest * p.lips[:, None]).sum(0)[2] / p.lips.sum()
+    j = p.bones['head'][1]
+    R = Matrix([list(r) for r in p.R['head']])
+    place = lambda q: Vector(p.H['head']) + R @ (Vector(q) - Vector(j))
+    c = Vector((0, (front + back) / 2 + .004, brow - .004))
+    rx, ry, rz = half + .034, (back - front) / 2 + .030, crown - c.z + .030
+    smooth = lambda t: max(0, min(1, t)) ** 2 * (3 - 2 * max(0, min(1, t)))
+    n, k = 56, 18
+
+    def shell(a, th, g=1.):
+        s, z = math.sin(th), math.cos(th)
+        flare = .012 * smooth((th - 1.7) / .7) * (1 + .6 * math.cos(a) * -1)
+        low = 1.10 if z < 0 else 1
+        return c + Vector(((rx * g + flare) * s * math.sin(a), -(ry * g + flare) * s * math.cos(a), rz * g * z * low))
+
+    def edge(a):
+        a = abs((a + math.pi) % (2 * math.pi) - math.pi)
+        return 1.30 + .98 * smooth((a - .98) / .36) - .16 * smooth((a - 1.9) / 1.0)
+    rows = [[place(shell(2 * math.pi * i / n, edge(2 * math.pi * i / n) * r / k)) for i in range(n)] for r in range(k + 1)]
+    m.grid(rows, (lambda r, i: stripe if min(i, n - 1 - i) < 2 or 26 <= i <= 29 else color) if stripe else color, close=True, flip=True)
+    m.grid([[place(shell(2 * math.pi * i / n, edge(2 * math.pi * i / n) * r / k, .90)) for i in range(n)] for r in range(6, k + 1, 3)], 'Black plastic', close=True)
+    m.grid([rows[-1], [place(shell(2 * math.pi * i / n, edge(2 * math.pi * i / n), .90)) for i in range(n)]], 'Black plastic', close=True, flip=True)
+    rim = [place(shell(2 * math.pi * i / n, edge(2 * math.pi * i / n) + .01, 1.005)) for i in range(n)]
+    m.tube([*rim, rim[0], rim[1]], .0042, 'Black plastic', 6, caps=False)
+    # vents on the brow and at the back
+    for x in (-.032, .032):
+        q = shell(x / rx, .72, 1.012)
+        m.box(place(q), (.026, .030, .010), 'Black plastic', R @ Matrix.Rotation(.80, 3, 'X'))
+    if visor:
+        vr = []
+        for r in range(9):
+            t = r / 8
+            row = []
+            for i in range(25):
+                a = -1.42 + 2.84 * i / 24
+                th = 1.16 + (1.02 - .30 * smooth((abs(a) - .8) / .62)) * t
+                row.append(place(shell(a, th, 1.05 + .035 * math.cos(a) * t)))
+            vr.append(row)
+        m.grid(vr, visor, flip=True)
+        m.tube(vr[-1], .0022, 'Black plastic', 5)
+        m.tube(vr[0], .0035, 'Black plastic', 5)
+        for s in (-1, 1):
+            q = shell(s * 1.45, 1.42, 1.055)
+            axis = R @ Vector((s, 0, 0))
+            m.lathe(place(q), axis, [(-.010, .024), (.002, .024), (.006, .019), (.007, 0)], 'Black plastic', 14)
+            m.lathe(place(q) + axis * .007, axis, [(0, .007), (.002, .006), (.002, 0)], 'Chrome', 10)
+    # strap
+    chin = Vector((0, front + .055, lips - .062))
+    for s in (-1, 1):
+        a = shell(s * 1.62, 2.05, .93)
+        m.tube([place(a), place(a.lerp(chin, .55) + Vector((s * .014, 0, -.004))), place(chin)], .0055, 'Black plastic', 6)
+
+
+RIDERS = dict(
+    Rider_A=dict(sex='male', mix=YOUNG, tall=1.70, tone=(.23, .115, .064), beard=.45, wear=NYLON, sleeve='long', legs=DENIM, gloves=True, helm='Helmet Green', stripe='Helmet White', trouser=JEANS,
+                 cloth=dict(color=(.012, .115, .040), yoke=(.012, .012, .014), cuff=(.012, .012, .014), flash=(.55, .56, .56), long=True, hem=.02), shoe=dict(color=(.022, .022, .025), sole=(.42, .41, .38))),
+    Rider_B=dict(sex='female', mix=WOMAN, tall=1.60, tone=(.32, .175, .105), beard=0, wear=SHIRT, sleeve='long', legs=COTTON, gloves=False, helm='Helmet White', stripe=None, trouser=KHAKI,
+                 cloth=dict(color=(.16, .020, .034), print=(.42, .27, .12), long=True, hem=.10), shoe=dict(color=(.42, .39, .35), sole=(.45, .43, .39))),
+    Rider_C=dict(sex='male', mix={**YOUNG, 'head/head-square': .6, 'nose/nose-scale-horiz-incr': .4}, tall=1.72, tone=(.26, .135, .076), beard=.7, wear=POLO, sleeve='short', legs=COTTON, gloves=False, helm='Helmet Black', stripe=None, trouser=BLACK_JEANS,
+                 cloth=dict(color=(.028, .070, .19), stripes=((.05, .16, (.50, .48, .43)),), pitch=.16, collar=(.014, .022, .055), hem=.05), shoe=dict(color=(.48, .46, .42), sole=(.50, .49, .45))),
+    Escort=dict(sex='male', mix=YOUNG, tall=1.74, tone=(.25, .128, .072), beard=.2, wear=NYLON, sleeve='long', legs=COTTON, gloves=True, helm='Helmet White', stripe='Helmet Blue', trouser=dict(BLACK_JEANS, color=(.012, .013, .018)),
+                cloth=dict(color=(.014, .016, .024), yoke=(.030, .032, .038), cuff=(.03, .03, .035), flash=(.52, .54, .55), long=True, hem=.02), shoe=dict(color=(.012, .012, .013), sole=(.020, .020, .020)), boots=True),
+)
+
+
+def rider(name, root, spec):
+    """Dresses the rider of a motorbike in this pose."""
+    c = RIDERS[name]
+    p = Person(name, c['sex'], c['mix'], c['tall'], spec)
+    dressed(p, c)
+    look = {'tone': c['tone'], 'beard': c['beard'], c['wear']: c['cloth'], c['legs']: c['trouser'], SHOE: c['shoe'], GLOVE: dict(color=(.015, .015, .017))}
+    o = complete(p, name, look, TRIS, dict(FINE, Head=1.35))
+    o.parent = root
+    drop(p)
+    m = Mesh()
+    helmet(m, p, c['helm'], 'Visor' if name == 'Escort' else 'Visor Clear', c['stripe'])
+    m.object('Helmet', root)
+    return p, o
+
+
+def dressed(p, c):
+    pants = trousers(p, c['legs'], loose=.08)
+    top(p, c['wear'], c['sleeve'], collar={NYLON: 'stand', SHIRT: 'polo', POLO: 'polo'}[c['wear']], over=[pants], hem=c['cloth']['hem'],
+        ease=.028 if c['wear'] == NYLON else .020, loose=.08, stiff=16 if c['wear'] == NYLON else 11, bend=1.2 if c['wear'] == NYLON else .35)
+    head(p)
+    for s in 'LR':
+        hands(p, s, .62 if c['sleeve'] == 'short' else .05, GLOVE if c['gloves'] else SKIN, .0035 if c['gloves'] else 0)
+        shoes(p, s, c.get('boots', False))

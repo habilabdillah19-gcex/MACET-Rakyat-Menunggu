@@ -186,6 +186,8 @@ func release() -> bool:
 
 func tick(dt: float) -> void:
 	if phase != Phase.PLAYING:
+		if phase != Phase.PAUSED:
+			round.stroll(dt)
 		return
 	round.tick(dt)
 	if round.finished:

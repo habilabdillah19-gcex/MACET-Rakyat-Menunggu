@@ -17,6 +17,22 @@ func test_the_sun_is_low_and_warm() -> void:
 	world.free()
 
 
+func test_paint_and_glass_mirror_the_street() -> void:
+	var world := _world()
+	var mirror: ReflectionProbe = world.get_node("Mirror")
+	check(mirror.update_mode == ReflectionProbe.UPDATE_ONCE, "taken once, not in every frame")
+	var before := mirror.position
+	world.show_street(Junction.all[0], true)
+	check(mirror.position != before, "taken again when the street changes")
+	before = mirror.position
+	world.show_street(Junction.all[1], true)
+	check(mirror.position != before, "and once more for the next street")
+	for part: VisualInstance3D in world.find_children("*", "GeometryInstance3D", true, false):
+		var in_street := not world.round_view.is_ancestor_of(part) and not world.story.is_ancestor_of(part)
+		check((part.layers & mirror.cull_mask != 0) == in_street, "%s: only the street is in the mirror" % part.name)
+	world.free()
+
+
 func test_waiting_bikes_smoke_unless_the_quality_is_low() -> void:
 	var world := _world()
 	var smoke: Array[Node] = world.get_node("RoundView").find_children("Exhaust*", "CPUParticles3D")

@@ -2,7 +2,7 @@
 and the BMW K 1600 B of the escort. The shapes are our own, made after what each one is known for. No badges or names.
 The front faces -Y. All grips are in the same place, so one riding pose fits every scooter."""
 from common import *
-from build_vehicles import Skin
+from build_vehicles import Skin, tyre
 
 B = 'Black plastic'
 # axles: y of the front and the rear one. tyres: radius and half width, front and rear.
@@ -64,7 +64,7 @@ def apron(m, levels, paint):
 
 
 def wheel(m, y, r, w, disc=True):
-    m.lathe((0, y, r), (1, 0, 0), [(-w * .85, r * .70), (-w, r * .82), (-w * .72, r * .955), (-w * .3, r * .995), (w * .3, r * .995), (w * .72, r * .955), (w, r * .82), (w * .85, r * .70)], 'Rubber', 30)
+    tyre(m, (0, y, r), (1, 0, 0), r, w)
     m.lathe((0, y, r), (1, 0, 0), [(-w * .85, r * .71), (-w * .6, r * .655), (w * .6, r * .655), (w * .85, r * .71)], 'Alloy', 30)
     for k in range(5):
         for d in (-.16, .16):
@@ -169,6 +169,7 @@ def scooter(root, kind, paint=None, plate='Plate'):
     if c['screen']:
         screen(m, c, kind)
     o = m.object('Scooter', root)
+    relief(body, root.name.split('.')[0], P, kind)
     fix = [body, o]
     for q in fix:
         bpy.context.view_layer.objects.active = q
@@ -176,6 +177,69 @@ def scooter(root, kind, paint=None, plate='Plate'):
         bpy.ops.object.shade_smooth_by_angle(angle=math.radians(42))
         q.select_set(False)
     return m
+
+
+def relief(body, name, paint, kind):
+    """Gaps between the covers, creases, screws and dirt of the fairing, see panels.py."""
+    from panels import Panels
+    big = kind == 'tourer'
+    p = Panels(2.44 if big else 2.2, 1.0 if big else .56, 1.12, 1024)
+    if big:
+        # fairing: side cover, vents, the edge under the tank
+        p.groove('side', [(-.98, .74), (-.80, .70), (-.62, .74), (-.50, .90), (-.46, 1.0)], .004, .004, smooth=True)
+        p.groove('side', [(-.62, .74), (-.44, .66), (-.36, .60)], .004, .004)
+        p.crease('side', [(-1.02, .84), (-.80, .905), (-.56, .945), (-.38, .925)], .008, .018, .05)
+        p.crease('side', [(-.92, .76), (-.70, .80), (-.42, .83)], .007, .016, .05)
+        for k in range(3):
+            p.trim('side', [(-.60 + k * .045, .665 + k * .008), (-.575 + k * .045, .665 + k * .008), (-.545 + k * .045, .725 + k * .008), (-.570 + k * .045, .725 + k * .008)], .006, -.006)
+        p.crease('side', [(-.36, .90), (-.10, .915), (.08, .86)], .007, .018, .05)
+        # panniers: lid, hinges, lock
+        p.groove('side', [(.37, .665), (.50, .665), (.90, .690), (1.18, .672)], .005, .005)
+        p.groove('side', [(.46, .44), (.44, .56), (.47, .665)], .003, .003, smooth=True)
+        p.crease('side', [(.42, .53), (.70, .555), (1.16, .615)], .008, .020, .06)
+        for y in (.58, .98):
+            p.plate('side', (y, .672 + (y - .5) * .05), (.05, .018), .003, .006, .5)
+        p.screw('side', (.79, .655), .008)
+        for q in ((-.86, .72), (-.66, .92), (-.50, .72), (-.40, .72), (.50, .50), (1.08, .56)):
+            p.screw('side', q, .0055)
+        # tank: cap and a line along the middle
+        p.groove('top', [(-.40, .10), (-.12, .13), (.06, .09)], .003, .003, smooth=True)
+        p.ring('top', (-.16, 0), .040, .004, .004)
+        p.groove('front', [(.0, .925), (.12, .925), (.26, .955)], .003, .004)
+        p.groove('front', [(.0, .755), (.10, .735), (.24, .77)], .003, .004)
+        p.groove('rear', [(.21, .72), (.44, .72)], .004, .005)
+        p.groove('rear', [(0, .67), (.15, .69)], .003, .004)
+    else:
+        c = KINDS[kind]
+        tail = c['tail']
+        a = c['apron']
+        # shield: where the cover of the bars, the nose and the lower part meet
+        lo, mid, hi = a[1][0], a[len(a) // 2][0], a[-3][0]
+        w = a[len(a) // 2][4]
+        p.groove('front', [(0, lo + .10), (w * .55, lo + .125), (w, lo + .19)], .0035, .004, smooth=True)
+        p.groove('front', [(0, hi), (w * .5, hi - .005), (w * .85, hi - .05)], .0035, .004, smooth=True)
+        p.crease('front', [(w * .30, lo + .02), (w * .52, mid - .05), (w * .86, mid + .05)], .007, .016, .045)
+        p.crease('front', [(w * .40, hi - .02), (w * .62, mid + .10), (w * .92, mid + .07)], .006, .014, .04)
+        for x, z in ((w * .72, lo + .06), (w * .42, hi + .03)):
+            p.screw('front', (x, z), .005)
+        # seen from the side: shield edge, middle cover, side cover
+        ye = a[len(a) // 2][3]
+        p.groove('side', [(ye - .035, lo), (ye - .045, mid), (ye - .035, hi)], .003, .003, smooth=True)
+        y0 = .13 if c['maxi'] else .10
+        z = lambda y: next(p_[1] for p_ in between(tail, 6) if p_[0] >= y)
+        p.groove('side', [(y0, z(y0) - .16), (y0 + .035, z(y0) + .02), (y0 + .05, z(y0) + .13)], .0035, .004, smooth=True)
+        p.groove('side', [(.30, z(.30) - .12), (.52, z(.52) - .075), (.80, z(.80) - .055)], .0035, .004, smooth=True)
+        p.groove('side', [(.78, z(.78) - .06), (.80, z(.80) + .02), (.83, z(.83) + .06)], .003, .003, smooth=True)
+        p.crease('side', [(y0 + .04, z(y0) + .055), (.45, z(.45) + .062), (.92, z(.90) + .045)], .007, .016, .04)
+        p.crease('side', [(y0 + .06, z(y0) - .06), (.42, z(.42) - .03), (.76, z(.76) - .02)], .008, .018, .05)
+        if c['maxi']:
+            p.groove('side', [(-.46, .555), (-.20, .535), (.12, .575)], .0035, .004, smooth=True)
+            p.crease('side', [(-.44, .44), (-.15, .42), (.12, .45)], .007, .016, .045)
+        for y in (y0 + .09, .60, .74):
+            p.screw('side', (y, z(y) - .085), .005)
+        p.groove('rear', [(0, tail[-2][1] - .045), (.10, tail[-2][1] - .035)], .003, .004)
+    paint_ = SPECS[paint]
+    p.wrap(body, (paint,), p.finish(name, paint_['color'], .88, paint_['metallic'], .20, (.15, .70, .20)))
 
 
 def loft_side(m, x, y0, y1, r, mat):
@@ -390,6 +454,7 @@ def tourer(root):
         rows.append([Vector(((.27 - .06 * t * t) * u, -.80 + .20 * t + .13 * abs(u) ** 2.2, 1.03 + .24 * t * (1 - .12 * abs(u) ** 3))) for u in (k / 5 - 1 for k in range(11))])
     m.grid(rows, 'Windscreen')
     m.tube([r[0] for r in rows] + rows[-1][1:-1] + [r[-1] for r in reversed(rows)], .004, 'Black plastic', 6)
+    relief(body, root.name.split('.')[0], P, 'tourer')
     o = m.object('Bike', root)
     for q in (body, o):
         bpy.context.view_layer.objects.active = q

@@ -1,0 +1,24 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://materials/body.gdshader" id="1_ypspp"]
+[ext_resource type="Texture2D" path="res://textures/Body_Taxi.jpg" id="2_0a2o5"]
+[ext_resource type="Texture2D" path="res://textures/Body_Taxi_N.jpg" id="3_3bsqa"]
+[ext_resource type="Texture2D" path="res://textures/Body_Taxi_R.jpg" id="4_3kwrc"]
+[ext_resource type="Texture2D" path="res://textures/Wear.png" id="5_l36t0"]
+
+[resource]
+resource_name = "Body Taxi"
+render_priority = 0
+shader = ExtResource("1_ypspp")
+shader_parameter/albedo = Color(0.3491902, 0.6799757, 0.83228356, 1)
+shader_parameter/albedo_texture = ExtResource("2_0a2o5")
+shader_parameter/normal_texture = ExtResource("3_3bsqa")
+shader_parameter/roughness_texture = ExtResource("4_3kwrc")
+shader_parameter/wear_texture = ExtResource("5_l36t0")
+shader_parameter/roughness = 1.0
+shader_parameter/metallic = 0.05
+shader_parameter/normal_depth = 1.0
+shader_parameter/stain_size = null
+shader_parameter/stain = 0.22
+shader_parameter/dust = Vector3(0.12, 0.85, 0.34)
+shader_parameter/rust = 0.0

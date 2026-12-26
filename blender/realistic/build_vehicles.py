@@ -7,6 +7,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from common import *
 import bmesh
 from mathutils.bvhtree import BVHTree
+from panels import Panels
 
 # y runs from the nose (-) to the tail (+). Heights and widths in metres.
 CARS = {
@@ -187,15 +188,36 @@ class Skin:
             self.patch(m, axis, [a - s, b - s, b + s, a + s], mat, off, max(2, int((b - a).length / .08)), 1)
 
 
+def tyre(m, at, axis, r, w):
+    """at: the middle of the wheel. r: radius, w: half width. The tread pattern goes round in even steps."""
+    half = [(.84, .675, 1), (1.0, .75, .94), (1.05, .86, .86), (.98, .94, .78), (.82, .984, .725), (.42, 1.0, .61), (0, 1.0, .5)]
+    line = [(-a, b, 1 - v) for a, b, v in half] + [(a, b, v) for a, b, v in half[-2::-1]]
+    at, axis = Vector(at), Vector(axis).normalized()
+    u = axis.orthogonal().normalized()
+    t = axis.cross(u)
+    n = 32
+    turns = round(2 * math.pi * r / .085)
+    m.grid([[at + axis * a * w + (u * math.cos(g) + t * math.sin(g)) * r * b for g in (2 * math.pi * k / n for k in range(n + 1))] for a, b, _ in line], 'Tyre', uv=lambda i, j: (j / n * turns, line[i][2]))
+
+
 def wheel(c, name, x, y, root):
     """Tyre with rounded shoulders, ten-spoke alloy, disc."""
     r = c['wheel']
     s = 1 if x > 0 else -1
     m = Mesh()
     w = .115
-    m.lathe((0, 0, 0), (s, 0, 0), [(-w, r * .66), (-w * 1.05, r * .86), (-w * .82, r * .975), (-w * .5, r), (w * .5, r), (w * .82, r * .975), (w * 1.05, r * .86), (w * .96, r * .70), (w * .80, r * .665)], 'Rubber', 32)
+    tyre(m, (0, 0, 0), (s, 0, 0), r, w)
     m.lathe((0, 0, 0), (s, 0, 0), [(w * .80, r * .67), (w * .92, r * .655), (w * .80, r * .60), (-w * .7, r * .58), (-w * .7, 0)], 'Alloy', 32)
     m.lathe((0, 0, 0), (s, 0, 0), [(w * .22, r * .50, 'Steel'), (w * .22, .06, 'Steel')], 'Steel', 24)
+    # cooling slots in the disc, the caliper, and the nuts
+    for k in range(12):
+        a = 2 * math.pi * k / 12
+        m.box((s * w * .225, r * .40 * math.cos(a), r * .40 * math.sin(a)), (.004, .010, .045), 'Black plastic', Matrix.Rotation(a, 3, 'X') @ Matrix.Rotation(.5, 3, 'X'))
+        if k in (0, 1):
+            m.box((s * w * .26, r * .42 * math.cos(a - .25), r * .42 * math.sin(a - .25)), (.060, .055, .085), 'Dark steel', Matrix.Rotation(a - .25, 3, 'X'))
+    for k in range(5):
+        a = 2 * math.pi * (k + .5) / 5
+        m.lathe((s * w * .72, r * .115 * math.cos(a), r * .115 * math.sin(a)), (s, 0, 0), [(0, .012), (.016, .011), (.017, 0)], 'Dark steel', 6, False)
     for k in range(5):
         for d in (-.13, .13):
             a = 2 * math.pi * k / 5 + d
@@ -205,7 +227,7 @@ def wheel(c, name, x, y, root):
             p0, p1 = u * r * .10 + Vector((s * w * .72, 0, 0)), v * r * .625 + Vector((s * w * .84, 0, 0))
             rows = []
             for p, hw in ((p0, .022), (p1, .015)):
-                rows.append([p - t * hw - Vector((s * .03, 0, 0)), p - t * hw, p + t * hw, p + t * hw - Vector((s * .03, 0, 0))])
+                rows.append([p - t * hw * 1.25 - Vector((s * .040, 0, 0)), p - t * hw, p - t * hw * .55 + Vector((s * .006, 0, 0)), p + t * hw * .55 + Vector((s * .006, 0, 0)), p + t * hw, p + t * hw * 1.25 - Vector((s * .040, 0, 0))])
             m.grid(rows, 'Alloy', smooth=False, flip=s < 0)
     m.lathe((0, 0, 0), (s, 0, 0), [(w * .5, r * .17), (w * .80, r * .16), (w * .88, r * .10), (w * .88, 0)], 'Alloy', 20)
     return m.object(name, root, loc=(x, y, r))
@@ -253,14 +275,16 @@ class Face:
 def alphard(f):
     """A wall of upright chrome teeth from the bonnet to the bumper, slim lamps in two steps, a bolt in the window line."""
     z0, z1, zm = f.sill + .16, f.nz - .035, f.nz - .30
-    f.both('front', [(0, z0), (.66, z0), (.50, zm), (0, zm)], 'Black plastic', .005, 12, 4)
-    f.both('front', [(0, zm), (.50, zm), (.54, z1), (0, z1)], 'Black plastic', .005, 12, 4)
+    f.both('front', [(0, z0), (.66, z0), (.50, zm), (0, zm)], 'Grille', .005, 12, 4)
+    f.both('front', [(0, zm), (.50, zm), (.54, z1), (0, z1)], 'Grille', .005, 12, 4)
     for s in (-1, 1):
         for k in range(6):
             t = (k + .5) / 6
-            pts = [f.skin.hit('front', s * f.W * x * t, z, .014) for x, z in ((.53, z1 - .02), (.505, lerp(z1, zm, .5)), (.50, zm), (.565, lerp(zm, z0, .5)), (.64, z0 + .02))]
+            pts = [f.skin.hit('front', s * f.W * x * t, z, .020) for x, z in ((.53, z1 - .02), (.505, lerp(z1, zm, .5)), (.50, zm), (.565, lerp(zm, z0, .5)), (.64, z0 + .02))]
             if all(pts):
-                f.m.tube(pts, [.013, .012, .012, .014, .017], 'Chrome', 6)
+                # one clean sweep, whatever the body does behind it
+                a, b, e = pts[0], pts[2] * 2 - (pts[0] + pts[4]) / 2, pts[4]
+                f.m.tube([a * (1 - u) ** 2 + b * 2 * u * (1 - u) + e * u * u for u in (i / 8 for i in range(9))], [.012 + .006 * i / 8 for i in range(9)], 'Chrome', 8)
     for z in (lerp(z0, z1, .28), lerp(z0, z1, .52), lerp(z0, z1, .76)):
         f.both('front', [(0, z - .008), (.52, z - .008), (.52, z + .008), (0, z + .008)], 'Black plastic', .030, 10, 1)
     f.frame([(0, z0), (.66, z0), (.50, zm), (.54, z1), (0, z1)], 'Chrome', .014)
@@ -292,7 +316,7 @@ def alphard(f):
 def camry(f):
     """Slim upper opening between pointed lamps, and a very wide lower grille with level bars."""
     z0, z1 = f.sill + .05, f.nz - .15
-    f.both('front', [(0, z0), (.74, z0), (.52, z1), (0, z1)], 'Black plastic', .005, 12, 5)
+    f.both('front', [(0, z0), (.74, z0), (.52, z1), (0, z1)], 'Grille', .005, 12, 5)
     f.slats(.72, .54, z0, z1, 6, 'Dark steel', .010)
     f.frame([(0, z0), (.74, z0), (.52, z1), (0, z1)], 'Chrome', .008)
     f.both('front', [(0, f.nz - .085), (.44, f.nz - .075), (.46, f.nz - .035), (0, f.nz - .055)], 'Black plastic', .006, 10, 2)
@@ -313,7 +337,7 @@ def camry(f):
 def hrv(f):
     """Clean nose with bars in the colour of the car, and one light across the whole tail."""
     z0, z1 = f.sill + .24, f.nz - .06
-    f.both('front', [(0, z0), (.56, z0), (.60, z1), (0, z1)], 'Black plastic', .004, 10, 4)
+    f.both('front', [(0, z0), (.56, z0), (.60, z1), (0, z1)], 'Grille', .004, 10, 4)
     f.slats(.56, .60, z0, z1, 6, 'Paint Red', .012, .010)
     f.both('front', [(.58, f.nz - .115), (.91, f.nz - .085), (.90, f.nz + .000), (.58, f.nz - .050)], 'Black plastic', .005, 10)
     f.both('front', [(.62, f.nz - .100), (.87, f.nz - .075), (.87, f.nz - .035), (.62, f.nz - .070)], 'Head lamp', .011, 10)
@@ -330,7 +354,7 @@ def hrv(f):
 def avanza(f):
     """Tall dark grille between sharp lamps, tied by a chrome line, and level tail lamps."""
     z0, z1 = f.sill + .13, f.nz - .10
-    f.both('front', [(0, z0), (.60, z0), (.50, z1), (0, z1)], 'Black plastic', .005, 10, 5)
+    f.both('front', [(0, z0), (.60, z0), (.50, z1), (0, z1)], 'Grille', .005, 10, 5)
     f.slats(.60, .50, z0, z1, 6, 'Trim', .009)
     f.frame([(0, z0), (.60, z0), (.50, z1), (0, z1)], 'Dark steel', .010)
     f.stroke('front', [(0, f.nz - .070), (.50, f.nz - .058), (.66, f.nz - .10)], .020, 'Chrome', .012)
@@ -351,7 +375,7 @@ def avanza(f):
 def vios(f):
     """Thin upper line in a V, large open lower mouth, lamps that sweep far back."""
     z0, z1 = f.sill + .06, f.nz - .15
-    f.both('front', [(0, z0), (.56, z0), (.66, z1), (0, z1)], 'Black plastic', .005, 10, 5)
+    f.both('front', [(0, z0), (.56, z0), (.66, z1), (0, z1)], 'Grille', .005, 10, 5)
     f.slats(.56, .66, z0, z1, 5, 'Trim', .010)
     f.both('front', [(0, f.nz - .115), (.46, f.nz - .070), (.48, f.nz - .035), (0, f.nz - .075)], 'Black plastic', .006, 10, 2)
     f.stroke('front', [(.0, f.nz - .092), (.46, f.nz - .050)], .014, 'Chrome', .012)
@@ -428,15 +452,8 @@ def car(name, levels):
         top = c['belt'] - .015
         mid = (c['top'] + c['rtop']) / 2
         y0, y1 = c['base'] + .12, c['wy'][1] - r - .10
-        G = .007
-        skin.line(m, s, [(y0, c['sill'] + .13), (y0 + .01, top)], G, 'Black plastic')
-        skin.line(m, s, [(mid, c['sill'] + .13), (mid, top)], G, 'Black plastic')
-        skin.line(m, s, [(y1, c['sill'] + .13), (y1 + .03, c['sill'] + .30), (y1 + .24, top - .22), (y1 + .27, top)], G, 'Black plastic')
-        skin.line(m, s, [(y0, c['sill'] + .13), (y1, c['sill'] + .13)], G, 'Black plastic')
-        skin.line(m, s, [(-L + .55, nz + .0), (c['base'] + .0, c['belt'] - .055)], G, 'Black plastic')
         for yy in (mid - .16, y1 + .10):
             hz = top - .10
-            skin.patch(m, s, [(yy - .11, hz - .025), (yy + .11, hz - .025), (yy + .10, hz + .028), (yy - .10, hz + .028)], 'Black plastic', .003, 4, 2)
             h = [skin.hit(s, yy + d, hz + .006, e) for d, e in ((-.10, .008), (-.07, .034), (.07, .034), (.10, .008))]
             if all(h):
                 m.tube(h, [.009, .012, .012, .009], 'Chrome' if name in BLACK else P, 8)
@@ -459,10 +476,10 @@ def car(name, levels):
         e = skin.hit('top', x + .52, c['base'] + .13, .018)
         if a and e:
             m.tube([a, (a + e) / 2 + Vector((0, 0, .02)), e], .008, 'Black plastic', 6)
-    skin.line(m, 'rear', [(-W * .82, c['sill'] + .38), (W * .82, c['sill'] + .38)], .008, 'Black plastic')
     # plates
     for ax, y, z in (('front', -1, c['sill'] + .24), ('rear', 1, c['sill'] + .49)):
-        h = skin.hit(ax, 0, z, .02)
+        h = skin.hit(ax, 0, z, .055 if name == 'Car_Target' and ax == 'front' else .02)
+        m.box(h - Vector((0, y * .006, 0)), (.47, .012, .18), 'Black plastic')
         m.box(h, (.44, .012, .15), c['plate'])
         text_plate(name, h + Vector((0, y * .008, 0)), ax, 'Plate' if c['plate'] == 'Plate black' else 'Plate black', root)
     # exhaust, under body
@@ -493,6 +510,130 @@ def car(name, levels):
     b.select_set(True)
     bpy.ops.object.shade_smooth_by_angle(angle=math.radians(38))
     return root
+
+
+def relief(root, name):
+    """Creases, gaps, seams and dirt of the body, see panels.py."""
+    c = CARS[name]
+    L, W, H, r, sill, belt, nz, tz = c['L'] / 2, c['W'] / 2, c['H'], c['wheel'], c['sill'], c['belt'], c['nose'], c['tailz']
+    p = Panels(c['L'], c['W'], H, 2048 if name == 'Car_Target' else 1024)
+    R = r + .062
+    top_, mid = belt - .015, (c['top'] + c['rtop']) / 2
+    body_ = next(o for o in root.children_recursive if o.name.split('.')[0] == 'Body')
+    y0, y1 = c['base'] + .12, c['wy'][1] - r - .10
+    low = sill + .13
+    # side: doors, wings, sills
+    p.groove('side', [(y0 + .05, low), (y0 - .015, low + .22), (y0 + .01, top_ + .02)], smooth=True)
+    p.groove('side', [(mid, low), (mid, H - .06)])
+    p.groove('side', [(y1, low), (y1 + .03, sill + .30), (y1 + .20, top_ - .30), (y1 + .27, top_ - .10), (y1 + .27, top_ + .02)], smooth=True)
+    p.groove('side', [(y0 + .05, low), (y1, low)])
+    p.groove('side', [(-L + .30, nz - .13), (c['wy'][0] - R * .80, nz - .15)])
+    p.groove('side', [(c['wy'][1] + R * .85, sill + .36), (L - .05, sill + .40)])
+    for y in c['wy']:
+        p.ring('side', (y, r + .015), R + .012, .016, .006)
+        p.ring('side', (y, r + .015), R + .060, .030, .004)
+        p.screw('side', (y + R + .03, sill + .05), .008)
+    p.crease('side', [(-L + .45, nz + .01), (c['base'], belt - .085), (mid, belt - .075), (L - .25, tz - .05)], .007, .030, .075)
+    if name == 'Car_Target':
+        p.crease('side', [(-1.05, .90), (-.30, .79), (.55, .74), (1.15, .82), (1.75, .97), (2.28, 1.03)], .016, .055, .16)
+        p.crease('side', [(-1.10, .43), (.0, .405), (1.0, .46)], .010, .035, .09)
+        p.groove('side', [(mid + .06, top_ - .155), (L - .32, top_ - .155)], .012, .008, .05)      # rail of the sliding door
+        p.groove('side', [(1.62, .60), (1.62, .24)], .004)
+    else:
+        rise = .10 if name in ('Car_Suv', 'Car_Convoy') else .06
+        p.crease('side', [(y0 - .10, sill + .42), (mid, sill + .42 + rise * .4), (y1 + .10, sill + .42 + rise), (L - .30, sill + .52 + rise)], .010, .040, .13)
+        p.crease('side', [(y0, sill + .22), (mid, sill + .205), (y1 - .02, sill + .25)], .008, .030, .07)
+    for yy in (mid - .16, y1 + .10):
+        p.plate('side', (yy, top_ - .10), (.21, .060), -.014, .028, .55, .012)
+        p.plate('side', (yy + .125, top_ - .095), (.018, .018), -.002, .009, .5)
+    f = (c['wy'][1] + .12, belt - .17)
+    if name != 'Car_Target':
+        box = [(f[0] + a * .075, f[1] + b * .070) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1), (-1, -1))]
+        p.groove('side', box, .0045)
+    # windows, between the pillars that the shape of the car gives
+    front = lambda z, d: lerp(c['base'], c['top'], (z - belt) / (H - belt)) + d
+    back = lambda z, d: lerp(c['rbase'], c['rtop'], (z - belt) / (H - belt)) - d
+    zb, zt = belt + .022, H - (.115 if H > 1.55 else .095)
+    a, e = .16 if H < 1.55 else .20, .13 if H > 1.55 else .26
+    quarter = back(zb, e) - (.42 if H > 1.55 else .24)
+    panes = [[(front(zb, a), zb), (mid - .035, zb), (mid - .035, zt), (front(zt, a * .75), zt), (front(lerp(zb, zt, .5), a * .82), lerp(zb, zt, .5))],
+             [(mid + .035, zb), (quarter, zb + .004), (quarter, zt), (mid + .035, zt)],
+             [(quarter + .040, zb + .006), (back(zb, e) - .02, zb + .012), (back(zt, e * .9), zt - .012), (quarter + .040, zt)]]
+    if name == 'Car_Target':
+        panes[2][1] = (back(zb, e) - .10, zb + .10)
+    p.trim('side', [(front(zb, a) + .02, zb - .006), (back(zb, e) - .05, zb - .002), (back(zt, e) - .02, zt + .012), (front(zt, a * .75), zt + .012)], .03)
+    for q in panes:
+        p.window('side', q, .026)
+        # panes are never quite flat, so what they mirror bends
+        y_, z_ = sum(a[0] for a in q) / len(q), sum(a[1] for a in q) / len(q)
+        p.swell('side', (y_, z_), (.55, .30), .016)
+    p.groove('side', [(front(belt + .30, a * .8) - .0, belt + .30), (front(belt + .30, a * .8) + .26, belt + .02)], .012, .002, .1) if H > 1.55 else None
+    foot = belt + (.075 if H > 1.55 else .060)
+    # the glass ends where the body turns to the side
+    skin = Skin(body_)
+
+    def edge(axis, z, most):
+        x = .30
+        while x < most:
+            h = skin.bvh.ray_cast(Vector((x + .02, -5 if axis == 'front' else 5, z)), Vector((0, 1 if axis == 'front' else -1, 0)))
+            if h[0] is None or abs(h[1].x) > .60:
+                break
+            x += .01
+        return x - .03
+
+    def pane(axis, low, high, most, over):
+        zs = [low + .05, lerp(low, high, .4), lerp(low, high, .75), high - .04]
+        side = [(edge(axis, z, most), z) for z in zs]
+        p.window(axis, [(-.6, low), (side[0][0] - .02, low), *side, (side[-1][0] - .05, high), (-.6, high + over)], .05, .014, .05)
+    pane('front', foot, H - .050, W * .83, .008)
+    tail = tz + (.10 if H > 1.55 else .045)
+    pane('rear', tail, H - .10, W * .78, .008)
+    if H > 1.55:       # wiper and the high brake light
+        p.groove('rear', [(0, tail + .02), (W * .50, tail + .05)], .014, -.006, .05)
+        p.plate('rear', (0, H - .075), (.30, .018), .003, .008, .35)
+    p.trim('side', [(-L - .1, 0), (L + .1, 0), (L + .1, sill + .085), (-L - .1, sill + .085)], .02, -.004)
+    # above: bonnet, roof, boot. x is the distance from the middle.
+    b = c['base']
+    p.groove('top', [(b - .02, W * .80), (-L + .75, W * .76), (-L + .42, W * .66), (-L + .20, W * .50), (-L + .13, 0)], smooth=True)
+    p.crease('top', [(b - .05, W * .56), (-L + .70, W * .48), (-L + .25, W * .36)], .009, .05, .09)
+    p.swell('top', (b - .30, 0), (.40, W * .30), .010)
+    for x in (.22, .46):
+        p.plate('top', (b - .10, W * x), (.018, .030), .004, .008, .25)
+    p.groove('top', [(c['top'] + .08, c['roofw'] - .05), (c['rtop'] - .06, c['roofw'] - .05)], .012, .006, .10)
+    if name in ('Car_Mpv', 'Car_Suv'):
+        for x in (.10, .24, .38):
+            p.plate('top', ((c['top'] + c['rtop']) / 2 + .1, x), (c['rtop'] - c['top'] - .7, .05), .006, .02, 1, .012)
+    if L - c['rbase'] > .30:
+        p.groove('top', [(c['rbase'] + .02, W * .72), (L - .10, W * .74), (L - .035, W * .70)], smooth=True)
+        p.crease('top', [(c['rbase'], W * .5), (L - .1, W * .45)], .005, .05, .07)
+    # front: edge of the bonnet, bumper, sensors
+    p.groove('front', [(0, nz + .012), (W * .50, nz + .018), (W * .66, nz + .045), (W * .80, nz + .10)], smooth=True)
+    p.crease('front', [(0, nz + .055), (W * .50, nz + .060), (W * .85, nz + .10)], .006, .02, .05)
+    p.crease('front', [(W * .60, sill + .02), (W * .74, sill + .22), (W * .93, sill + .36)], .010, .04, .08)
+    p.groove('front', [(W * .92, nz - .17), (W, nz - .16)])
+    for x in (.33, .60):
+        p.plate('front', (W * x, sill + .205), (.026, .026), .001, .013, .8)
+        p.groove('front', [(W * x + .013 * math.cos(a), sill + .205 + .013 * math.sin(a)) for a in (math.pi * k / 6 for k in range(13))], .0025, .002, .4)
+    # rear: tailgate or boot, bumper, sensors, reflectors
+    if H > 1.55:
+        p.groove('rear', [(0, sill + .33), (W * .78, sill + .33), (W * .86, sill + .42), (W * .87, tz - .05), (W * .80, tz + .25), (c['roofw'] + .02, H - .06)], smooth=False)
+    else:
+        p.groove('rear', [(0, sill + .40), (W * .42, sill + .40), (W * .47, tz - .22), (W * .60, tz - .02)], smooth=False)
+        p.crease('rear', [(0, tz - .035), (W * .80, tz - .045)], .010, .015, .06)
+    p.crease('rear', [(0, sill + .285), (W * .90, sill + .30)], .012, .02, .07)
+    p.plate('rear', (0, sill + .49), (.60, .20), -.012, .03, .92, .02)
+    for x in (.30, .66):
+        p.groove('rear', [(W * x + .013 * math.cos(a), sill + .245 + .013 * math.sin(a)) for a in (math.pi * k / 6 for k in range(13))], .0025, .002, .4)
+    for s in (0, W * .55, W * .8):
+        p.screw('rear', (s + .02, sill + .06))
+    paint = SPECS[c['paint']]
+    key = p.finish(name[4:], paint['color'], .88, paint['metallic'], .12 if name in BLACK else .22, (.12, .75, .10) if name in BLACK else (.12, .85, .34))
+
+    def view(at, normal):
+        if abs(normal.x) > .78 or at.z < belt + .035 or at.z > H - .035:
+            return None
+        return 'front' if at.y < c['top'] + .12 and normal.y < -.12 else 'rear' if at.y > c['rtop'] - .12 and normal.y > .12 else None
+    p.wrap(body_, (c['paint'], 'Car glass', 'Paint Black'), key, view)
 
 
 def text3(body_, loc, size, mat, rot, root):
@@ -636,4 +777,6 @@ if __name__ == '__main__':
     if name == 'Car_Target' and (MODELS / 'Passenger.glb').exists():
         import attach_passenger
         attach_passenger.run(root)
+    if name != 'Bus':
+        relief(root, name)
     export(name, [root])

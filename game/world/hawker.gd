@@ -1,105 +1,74 @@
 class_name Hawker
 extends Node3D
-## Someone who sells from a tray and walks along a route between the scooters, stopping to offer
-## something. The model holds four moments of a step, which are mixed while they walk.
+## Someone who sells to the queue, drawn where HawkerWalk has them. The model holds four moments of
+## a step, which are mixed while they walk.
 
-const SPEED := 0.85
 const STEPS := 4
 ## Metres for a left and a right step.
 const STRIDE := 1.08
-const TURN_RATE := 5.0
-const WAIT_SECONDS := 2.6
-## Seconds from walking to standing still.
-const SETTLE := 0.25
-## Shows the goods to one side and the other while waiting.
-const SHOW := deg_to_rad(16.0)
+## The start they get when a shoe lands on their goods.
+const HOP := 0.16
+const HOP_SECONDS := 0.5
+const LEAN := deg_to_rad(-13.0)
+const GOODS := [Color(0.75, 0.08, 0.05), Color(0.9, 0.6, 0.05), Color(0.1, 0.4, 0.75), Color(0.85, 0.85, 0.8), Color(0.1, 0.5, 0.2)]
 
-## x and z in the street, from the front of the queue to the back. They walk it to and fro.
-var route: PackedVector2Array
-
-var _next: int
-var _way := -1
-var _wait := 0.0
-var _walked := 0.0
-var _stride := 0.0
-var _clock := 0.0
 var _body: MeshInstance3D
+var _model: Node3D
+var _spill := CPUParticles3D.new()
+var _hits := 0.0
 
 
-func _init(model: PackedScene, stops: PackedVector2Array, start: int) -> void:
-	add_child(model.instantiate())
+func _init(model: PackedScene) -> void:
+	_model = model.instantiate()
+	add_child(_model)
 	_body = find_child("Person", true, false)
-	route = stops
-	_next = start - 1
-	position = Vector3(route[start].x, 0.0, route[start].y)
-	rotation.y = _heading()
+	_make_spill()
 
 
-func waiting() -> bool:
-	return _wait > 0.0
-
-
-## Between standing and walking.
-func changing() -> bool:
-	return _stride > 0.0 and _stride < 1.0
-
-
-## 0 when the legs stand still, 1 when they walk.
-func stride() -> float:
-	return _stride
-
-
-## last: how far from the lane they may go now, in metres.
-func tick(dt: float, last: float, calm: bool) -> void:
-	_clock += dt
-	if calm:
-		_stride = 0.0
-		_pose()
-		return
-	var goal := route[_next]
-	goal.y = minf(goal.y, last)
-	var way := goal - Vector2(position.x, position.z)
-	if _wait > 0.0:
-		_wait -= dt
-		rotation.y = lerp_angle(rotation.y, _facing() + SHOW * sin(_clock * 1.6), 1.0 - exp(-TURN_RATE * dt))
-	else:
-		var step := minf(SPEED * dt, way.length())
-		var move := way.normalized() * step
-		position += Vector3(move.x, 0.0, move.y)
-		_walked += step
-		rotation.y = lerp_angle(rotation.y, _heading(), 1.0 - exp(-TURN_RATE * dt))
-		if way.length() <= SPEED * dt:
-			_arrive(route[_next].y > last)
-	_stride = move_toward(_stride, 0.0 if waiting() else 1.0, dt / SETTLE)
-	_pose()
-
-
-## cut_short: the back of the queue is out of the player's sight, so they turn round at once.
-func _arrive(cut_short: bool) -> void:
-	if cut_short:
-		_way = -1
-	elif _next == 0 or _next == route.size() - 1:
-		_way = -1 if _next > 0 else 1
-	_next += _way
-	if not cut_short:
-		_wait = WAIT_SECONDS
-
-
-## The models look along +Z.
-func _heading() -> float:
-	var way := route[_next] - Vector2(position.x, position.z)
-	return atan2(way.x, way.y)
-
-
-## To the riders, who are on the inside of the route, and a little to the back of the queue.
-func _facing() -> float:
-	return atan2(-signf(position.x), 0.9)
-
-
-func _pose() -> void:
-	var moment := _walked / STRIDE * STEPS
+func follow(walk: HawkerWalk, calm: bool) -> void:
+	position = Vector3(walk.place.x, 0.0, walk.place.y)
+	rotation.y = walk.heading
+	var moment := walk.walked / STRIDE * STEPS
 	var part := fposmod(moment, 1.0)
 	var now := posmod(floori(moment), STEPS)
 	for i in STEPS:
 		var share := 1.0 - part if i == now else part if i == (now + 1) % STEPS else 0.0
-		_body.set_blend_shape_value(i, share * _stride)
+		_body.set_blend_shape_value(i, share * walk.stride)
+	if walk.since_hit < _hits:
+		_spill.restart()
+	_hits = walk.since_hit
+	var start := 0.0 if calm else maxf(0.0, 1.0 - walk.since_hit / HOP_SECONDS)
+	_model.position.y = HOP * sin(PI * (1.0 - start)) if start > 0.0 else 0.0
+	_model.rotation.x = LEAN * sin(PI * minf(1.0, walk.since_hit / HawkerWalk.AMAZED_SECONDS)) if not calm else 0.0
+
+
+## Little bags that fly off the tray.
+func _make_spill() -> void:
+	var bag := BoxMesh.new()
+	bag.size = Vector3(0.07, 0.10, 0.025)
+	var paper := StandardMaterial3D.new()
+	paper.vertex_color_use_as_albedo = true
+	paper.roughness = 0.35
+	bag.material = paper
+	var colors := Gradient.new()
+	colors.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT
+	colors.offsets = range(GOODS.size()).map(func(i: int) -> float: return i / float(GOODS.size()))
+	colors.colors = GOODS
+	_spill.mesh = bag
+	_spill.color_initial_ramp = colors
+	_spill.emitting = false
+	_spill.one_shot = true
+	_spill.explosiveness = 0.95
+	_spill.amount = 16
+	_spill.lifetime = 1.1
+	_spill.local_coords = false
+	_spill.position = Vector3(0.0, 1.1, 0.4)
+	_spill.direction = Vector3.UP
+	_spill.spread = 38.0
+	_spill.initial_velocity_min = 2.0
+	_spill.initial_velocity_max = 3.8
+	_spill.gravity = Vector3(0.0, -9.8, 0.0)
+	_spill.angular_velocity_min = -500.0
+	_spill.angular_velocity_max = 500.0
+	_spill.particle_flag_rotate_y = true
+	add_child(_spill)
