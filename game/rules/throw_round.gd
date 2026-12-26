@@ -574,6 +574,11 @@ func since_step() -> float:
 	return _accumulator
 
 
+## Seconds that the shoe is in the air.
+func flight_time() -> float:
+	return _flight + _accumulator
+
+
 ## Height and distance of the flying shoe at this very moment.
 func shoe_now() -> Vector2:
 	return ThrowPhysics.position(_shoe_power, _flight + _accumulator)

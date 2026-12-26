@@ -40,7 +40,11 @@ class Springs:
 	## Turns per second, and how much of the swing each second takes away.
 	const RATE := TAU * 1.7
 	const FADING := 0.28
+	## Radians for every metre per second squared.
+	const DIVE := 0.0024
 
+	## How much of the movement is shown, 0 to 1.
+	var strength := 1.0
 	## Radians about the length and the width of the car.
 	var roll := 0.0
 	var pitch := 0.0
@@ -53,6 +57,10 @@ class Springs:
 		_roll_speed += twist.z
 		_pitch_speed += twist.x * 0.4
 
+	## The wheels pull or brake, in metres per second squared. The body squats or dives.
+	func lean(acceleration: float, dt: float) -> void:
+		_pitch_speed -= acceleration * DIVE * RATE * RATE * dt
+
 	func tick(dt: float) -> void:
 		while dt > 0.0:
 			var step := minf(dt, 1.0 / 120.0)
@@ -63,7 +71,21 @@ class Springs:
 			pitch += _pitch_speed * step
 
 
+## Rubber holds about this much of the weight.
+const GRIP := 0.7 * 9.81
+const FULL_SKID := 6.0
+const LAMP_SURFACES: Array[String] = ["Tail lamp", "Tail glow"]
+## How much brighter the lamps are on the brake.
+const BRAKE_LIGHT := 2.6
+
 var springs := Springs.new()
+var number: int
+var motor: Motor
+## Metres per second to the right, and forwards per second squared.
+var speed := 0.0
+var acceleration := 0.0
+## How far the tyres are beyond their grip, 0 to 1.
+var skid := 0.0
 var kind: ThrowRound.MoverKind
 ## +1 drives to the right, -1 to the left.
 var direction: int
@@ -74,6 +96,9 @@ var _model: Node3D
 var _wheels: Array[Node]
 var _last_x: float
 var _prints: Array[Decal] = []
+var _dust_speed: float
+var _lamps: Array[StandardMaterial3D] = []
+var _lamp_power: Array[float] = []
 var _official: WavingOfficial
 var _passenger: Node3D
 var _seat_height: float
@@ -93,6 +118,11 @@ func _init(mover: ThrowRound.Mover, guarded: bool) -> void:
 	add_child(_dust)
 	rotation.y = PI / 2.0 * mover.direction
 	kind = mover.kind
+	number = mover.id
+	motor = Motor.bike() if kind == ThrowRound.MoverKind.ESCORT else Motor.car()
+	speed = mover.speed
+	_dust_speed = _dust.initial_velocity_max
+	_find_lamps()
 	direction = mover.direction
 	_last_x = mover.x
 	if HARD_PARTS.has(kind):
@@ -143,6 +173,59 @@ static func shape(kind: ThrowRound.MoverKind) -> TriangleMesh:
 		made.create_from_faces(faces)
 		_shapes[kind] = made
 	return _shapes[kind]
+
+
+## What it is made of at a spot in its own axes.
+func stuff_at(spot: Vector3) -> Knock.Stuff:
+	for wheel: Node3D in _wheels:
+		var hub := wheel.position + Vector3.ZERO
+		if wheel.get_parent() == _model and absf(spot.x) > 0.6 and Vector2(spot.y - hub.y, spot.z - hub.z).length() < WHEEL_RADIUS + 0.02:
+			return Knock.Stuff.RUBBER
+	# The windows go all round, between the belt line and the roof.
+	var window := Vector2(1.16, 1.78) if kind == ThrowRound.MoverKind.TARGET else Vector2(0.98, 1.36)
+	return Knock.Stuff.GLASS if spot.y > window.x and spot.y < window.y else Knock.Stuff.PAINT
+
+
+## Where the back tyres touch the road.
+func tyres() -> Array[Vector3]:
+	return [position + basis * Vector3(0.75, 0.05, -1.7), position + basis * Vector3(-0.75, 0.05, -1.7)]
+
+
+## Dust behind the wheels: with the speed, the dryness of the road and how near it is.
+func raise_dust(share: float, wind: Vector3) -> void:
+	var rush := clampf(absf(speed) / 9.0, 0.0, 1.5)
+	_dust.emitting = share * rush > 0.06
+	_dust.initial_velocity_max = _dust_speed * (0.4 + 1.2 * rush)
+	_dust.color.a = clampf(share * rush, 0.0, 1.0)
+	_dust.gravity = basis.inverse() * wind + Vector3(0.0, 0.2, 0.0)
+
+
+## Speed and acceleration, and what they do to engine, springs, tyres and lamps.
+func _feel(now: float, dt: float) -> void:
+	if dt <= 0.0:
+		return
+	var forwards := (now - speed) * direction / dt
+	speed = now
+	acceleration = lerpf(acceleration, clampf(forwards, -25.0, 25.0), 1.0 - exp(-14.0 * dt))
+	motor.tick(dt, absf(speed), acceleration)
+	springs.lean(acceleration, dt)
+	skid = clampf((-acceleration - GRIP) / FULL_SKID, 0.0, 1.0) if absf(speed) > 0.8 else 0.0
+	var brake := smoothstep(0.8, 3.0, -acceleration)
+	for i in _lamps.size():
+		_lamps[i].emission_energy_multiplier = _lamp_power[i] * lerpf(1.0, BRAKE_LIGHT, brake)
+
+
+## Every vehicle brakes on its own, so it needs its own lamps.
+func _find_lamps() -> void:
+	for part: MeshInstance3D in _model.find_children("*", "MeshInstance3D", true, false):
+		for i in part.mesh.get_surface_count():
+			var material := part.mesh.surface_get_material(i) as StandardMaterial3D
+			if material == null or material.resource_path.get_file().get_basename() not in LAMP_SURFACES:
+				continue
+			var own: StandardMaterial3D = material.duplicate()
+			part.set_surface_override_material(i, own)
+			_lamps.append(own)
+			_lamp_power.append(own.emission_energy_multiplier)
 
 
 ## The dusty print of a sole on the paint, at a spot and facing a direction in the vehicle's own axes.
@@ -197,8 +280,9 @@ func follow(mover: ThrowRound.Mover, place: Vector3, clock: float, dt: float, re
 	if solid != null:
 		solid.pose = Transform3D(basis, place)
 		solid.velocity = Vector3(mover.speed, 0.0, 0.0)
+	_feel(mover.speed, dt)
 	springs.tick(dt)
-	_model.rotation = Vector3(springs.pitch, 0.0, springs.roll)
+	_model.rotation = Vector3(springs.pitch, 0.0, springs.roll) * springs.strength
 	for i in _strobes.size():
 		_strobes[i].scale = Vector3.ONE * 0.75 * strobe_level(clock, i % 2, flashing and not reduced_motion)
 	if _flicker != null:
@@ -208,7 +292,6 @@ func follow(mover: ThrowRound.Mover, place: Vector3, clock: float, dt: float, re
 		_flicker.light_energy = 3.0 * maxf(left, right)
 	for wheel: Node3D in _wheels:
 		wheel.rotation.x += absf(place.x - _last_x) / WHEEL_RADIUS
-	_dust.emitting = not reduced_motion and place.x != _last_x
 	_last_x = place.x
 	if mover.kind != ThrowRound.MoverKind.TARGET:
 		return

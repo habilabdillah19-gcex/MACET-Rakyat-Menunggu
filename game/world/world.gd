@@ -5,11 +5,16 @@ extends Node3D
 ## The render layer of the street. The mirror for paint and glass shows only this one, and only the other things use it.
 const STREET_LAYER := 2
 
+const LEAVES: Array[ShaderMaterial] = [preload("res://world/scatter/twigs.tres"), preload("res://world/scatter/blades.tres")]
+## Share of the screen by which the hottest air bends the picture.
+const HOT_AIR := 0.0045
+
 var _place := ""
 ## The street that is still being loaded.
 var _next := ""
 var _street: Node3D
 var _hot := false
+var _quality := 1
 
 @onready var round_view: RoundView = $RoundView
 @onready var story: StoryStage = $Story
@@ -46,6 +51,7 @@ func show_street(junction: Junction, now: bool) -> void:
 func tick() -> void:
 	# The film has its own blur over the same picture.
 	_heat.visible = _hot and not round_view.outside
+	_blow()
 	if _next != "" and ResourceLoader.load_threaded_get_status(_next) != ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 		finish_loading()
 
@@ -57,6 +63,7 @@ func finish_loading() -> void:
 	if _street != null:
 		_street.free()
 	_street = scene.instantiate()
+	round_view.reactor.weather = Weather.new(hash(_next) % 5)
 	for part: GeometryInstance3D in _street.find_children("*", "GeometryInstance3D", true, false):
 		part.layers = STREET_LAYER
 	add_child(_street)
@@ -64,6 +71,14 @@ func finish_loading() -> void:
 	_mirror.position.x = 0.01 if _mirror.position.x == 0.0 else 0.0
 	_place = _next
 	_next = ""
+
+
+## Leaves and hot air follow the same weather as smoke and dust.
+func _blow() -> void:
+	var weather := round_view.reactor.weather
+	for leaves in LEAVES:
+		leaves.set_shader_parameter(&"breeze", weather.wind.length() / 0.55)
+	(_heat.mesh.surface_get_material(0) as ShaderMaterial).set_shader_parameter(&"strength", HOT_AIR * weather.heat)
 
 
 ## The id of the junction that is shown.
@@ -84,9 +99,18 @@ func show_story(on: bool) -> void:
 
 func apply_quality(quality: int) -> void:
 	Quality.apply(quality, get_viewport(), _sun)
-	_rays.visible = quality > 0
-	_hot = quality > 1  # copies the whole picture once more
-	round_view.lens_effects = quality > 0 and RenderingServer.get_current_rendering_method() != "gl_compatibility"
+	round_view.reactor.set_quality(quality)
 	for smoke: CPUParticles3D in find_children("Exhaust*", "CPUParticles3D"):
-		smoke.emitting = quality > 0
 		smoke.visible = quality > 0
+		smoke.emitting = quality > 0
+	_quality = quality
+	thin_out(1.0, 1.0, 0)
+
+
+## Drops detail while the phone cannot keep up: pixels, clouds, then whatever covers the whole screen.
+func thin_out(pixels: float, effects: float, step: int) -> void:
+	Quality.set_pixels(_quality, get_viewport(), pixels)
+	round_view.reactor.detail.allowed = effects
+	_hot = _quality > 1 and step == 0  # copies the whole picture once more
+	_rays.visible = _quality > 0 and step < 3
+	round_view.lens_effects = _quality > 0 and step < 2 and RenderingServer.get_current_rendering_method() != "gl_compatibility"

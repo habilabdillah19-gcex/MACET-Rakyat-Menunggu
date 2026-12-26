@@ -1,17 +1,13 @@
 class_name Effects
 extends Node
-## The short sounds: the pull and the throw, what the shoe lands on, the crowd's verdict, the
-## convoy driving by, and the buttons. Files come from tools/audio/make_effects.py.
+## The short sounds: the pull and the throw, the crowd's verdict, the convoy driving by, and the
+## buttons. What the shoe strikes and what the engines do is played by the Reactor. Files come from tools/audio/make_effects.py.
 
 const VOLUMES: Dictionary[StringName, float] = {
-	&"stretch": 0.3, &"ready": 0.5, &"throw": 0.8, &"slow": 0.75, &"hit": 1.0, &"bonk": 0.9, &"helmet": 0.85, &"umbrella": 0.9, &"goods": 0.6,
-	&"road": 0.8, &"cheer": 0.75, &"boo": 0.55, &"pass": 0.6, &"win": 0.8, &"lose": 0.45, &"tap": 0.4}
-const LANDING: Dictionary[ThrowRound.Outcome, StringName] = {
-	ThrowRound.Outcome.HIT: &"hit", ThrowRound.Outcome.BULLSEYE: &"bonk", ThrowRound.Outcome.GUARDED: &"helmet",
-	ThrowRound.Outcome.ESCORT_CAR: &"hit", ThrowRound.Outcome.BLOCKED: &"umbrella", ThrowRound.Outcome.HAWKER: &"goods"}
+	&"stretch": 0.3, &"ready": 0.5, &"throw": 0.8, &"slow": 0.75, 
+	&"cheer": 0.75, &"boo": 0.55, &"pass": 0.6, &"win": 0.8, &"lose": 0.45, &"tap": 0.4}
 ## A sandal slaps higher than a boot. In the order of ShoeType.all.
 const SHOE_PITCH: Array[float] = [1.0, 1.22, 0.8, 1.1, 0.94, 1.15]
-const CROWD_PITCH := [0.85, 1.05, 0.95, 1.18]
 const STRETCH_LOW := 0.75
 const STRETCH_HIGH := 1.7
 ## The convoy is this close when its sound starts, and this far away before it can start again.
@@ -30,7 +26,6 @@ var _charging := false
 var _flying := false
 var _let_go := false
 var _close := false
-var _crowd_hits := 0
 
 
 func _ready() -> void:
@@ -91,22 +86,8 @@ func tick(session: GameSession, let_go: bool, nearness: float) -> void:
 	_close = nearness > (GONE if _close else CLOSE)
 
 
-func land(result: ThrowRound.Result, session: GameSession) -> void:
-	play(LANDING.get(result.outcome, &"road"), _shoe_pitch(session))
+func land(result: ThrowRound.Result) -> void:
 	play(&"cheer" if result.success() else &"boo", randf_range(0.95, 1.06))
-
-
-## The shoe bounces on: softer and higher the slower it knocks. The first knock has its own sound.
-func knock(speed: float, _place: Vector3, on_car: bool) -> void:
-	if on_car or speed < 1.5:
-		return
-	play(&"road", clampf(1.7 - speed * 0.08, 1.0, 1.6))
-
-
-## One of the crowd's many shoes.
-func land_crowd() -> void:
-	_crowd_hits += 1
-	play(&"hit", CROWD_PITCH[_crowd_hits % CROWD_PITCH.size()])
 
 
 func _shoe_pitch(session: GameSession) -> float:

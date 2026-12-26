@@ -28,6 +28,10 @@ var best_streak := 0
 var daily_wins := 0
 ## 0 = low, 1 = medium, 2 = high.
 var quality := 1
+## Gives up detail while the phone cannot keep up.
+var auto_quality := true
+## Percent: how much dust, smoke and rocking there is, and how loud knocks are.
+var effect_strength := 100
 var reduced_motion := false
 var street_sound := true
 var horn_sound := true
@@ -67,6 +71,8 @@ func _init(data: Variant, level_count: int) -> void:
 	var settings: Variant = data.get("settings")
 	if settings is Dictionary:
 		quality = clampi(_number(settings, "quality", 1), 0, 2)
+		auto_quality = settings.get("autoQuality") != false
+		effect_strength = clampi(_number(settings, "effectStrength", 100), 0, 100)
 		shoe = clampi(_number(settings, "shoe", 0), 0, ShoeType.all.size() - 1)
 		junction = clampi(_number(settings, "junction", 0), 0, Junction.all.size() - 1)
 		reduced_motion = settings.get("reducedMotion") == true
@@ -115,7 +121,7 @@ func to_save() -> Dictionary:
 		"daily": {"last": daily_last, "streak": daily_streak, "bestStreak": best_streak, "wins": daily_wins},
 		"settings": {"quality": quality, "reducedMotion": reduced_motion, "shoe": shoe,
 			"streetSound": street_sound, "hornSound": horn_sound, "effectsSound": effects_sound,
-			"strobe": strobe, "junction": junction},
+			"strobe": strobe, "junction": junction, "autoQuality": auto_quality, "effectStrength": effect_strength},
 	})
 	return save
 

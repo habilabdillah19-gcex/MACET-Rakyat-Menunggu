@@ -2,8 +2,8 @@ class_name LooseShoes
 extends Node3D
 ## Shoes after they hit something: they spring off, tumble over the road and lie there for a while.
 
-## A hard knock against a car or the road.
-signal knocked(speed: float, place: Vector3, on_car: bool)
+## It struck something, with everything there is to know about it.
+signal knocked(knock: Knock)
 
 const MOST := 14
 const LIES_SECONDS := 4.0
@@ -13,6 +13,7 @@ const SHRINK_SECONDS := 0.3
 const PRINT_SPEED := 5.0
 const PRINT := preload("res://textures/Print.png")
 ## The picture meets the real bodywork a few centimetres from where the rules saw the hit; it slides over this fast.
+const SOFT_BOUNCE := 0.35
 const EASE := 16.0
 
 
@@ -45,16 +46,25 @@ func clear() -> void:
 	_shoes.clear()
 
 
-## Lets go of a shoe that was drawn at `drawn` and touches something at `place`. A soft thing without a model of its own
-## is given by the direction it faces.
-func add(type: ShoeType, model: Node3D, drawn: Vector3, place: Vector3, velocity: Vector3, spin: Vector3, soft := Vector3.ZERO) -> void:
+func bodies() -> Array[ShoeTumble]:
+	var all: Array[ShoeTumble] = []
+	for shoe in _shoes:
+		all.append(shoe.body)
+	return all
+
+
+## Lets go of a shoe that was drawn at `drawn` and touches something at `place`. Something without a model
+## of its own, such as an umbrella, is given by the direction it faces and what it is made of.
+func add(type: ShoeType, model: Node3D, drawn: Vector3, place: Vector3, velocity: Vector3, spin: Vector3, soft := Vector3.ZERO, stuff := Knock.Stuff.CLOTH) -> void:
 	var shoe := Shoe.new()
 	shoe.model = model
 	shoe.size = model.scale.x
 	shoe.aside = drawn - place
 	shoe.body = ShoeTumble.new(type, place, velocity, model.quaternion, spin, shoe.size)
 	if soft != Vector3.ZERO:
-		shoe.body.bump(soft, 0.35)
+		var push := shoe.body.mass * -velocity.dot(soft) * (1.0 + SOFT_BOUNCE)
+		shoe.body.bump(soft, SOFT_BOUNCE)
+		knocked.emit(Knock.new(stuff, place, soft, push, 0.0, shoe.body.mass))
 	shoe.body.struck.connect(_strike.bind(shoe))
 	model.position = drawn
 	_shoes.append(shoe)
@@ -91,13 +101,14 @@ func tick(dt: float, vehicles: Array[Vehicle]) -> void:
 
 
 func _strike(speed: float, place: Vector3, normal: Vector3, solid: ShoeTumble.Solid, shoe: Shoe) -> void:
-	knocked.emit(speed, place, solid != null)
-	if solid == null:
+	var vehicle := solid.owner as Vehicle if solid != null else null
+	var stuff := Knock.Stuff.ROAD if vehicle == null else vehicle.stuff_at(vehicle.basis.inverse() * (place - vehicle.position))
+	knocked.emit(Knock.new(stuff, place, normal, shoe.body.impulse, shoe.body.slip, shoe.body.mass))
+	if vehicle == null:
 		return
-	var vehicle := solid.owner as Vehicle
 	var back := vehicle.basis.inverse()
 	var spot := back * (place - vehicle.position)
-	vehicle.springs.knock(spot, back * (-normal * speed * shoe.body.mass * 1.4))
-	if speed > PRINT_SPEED and not shoe.printed:
+	vehicle.springs.knock(spot, back * (-normal * shoe.body.impulse))
+	if speed > PRINT_SPEED and stuff == Knock.Stuff.PAINT and not shoe.printed:
 		shoe.printed = true
 		vehicle.leave_print(PRINT, spot, back * normal, shoe.size)

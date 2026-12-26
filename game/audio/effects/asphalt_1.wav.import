@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://6ey4f0ksh4q3"
-path="res://.godot/imported/road.wav-237aef6f8522392a29e19002865a39d8.sample"
+uid="uid://bdervh8jsm8ra"
+path="res://.godot/imported/asphalt_1.wav-65ce999ae7f7cfd6f44ab618842972c6.sample"
 
 [deps]
 
-source_file="res://audio/effects/road.wav"
-dest_files=["res://.godot/imported/road.wav-237aef6f8522392a29e19002865a39d8.sample"]
+source_file="res://audio/effects/asphalt_1.wav"
+dest_files=["res://.godot/imported/asphalt_1.wav-65ce999ae7f7cfd6f44ab618842972c6.sample"]
 
 [params]
 

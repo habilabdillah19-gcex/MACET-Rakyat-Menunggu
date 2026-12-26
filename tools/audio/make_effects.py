@@ -213,9 +213,86 @@ def verdict():
     save('tap', ring(t, ((880, 1, .05), (1760, .35, .03))) + .35 * unit(slap(t, 2400, .012)))
 
 
+def spread(modes, by=.05):
+    """The same thing struck at another spot: every partial moves a little."""
+    return tuple((f * rng.uniform(1 - by, 1 + by), g * rng.uniform(.7, 1.3), gone * rng.uniform(.8, 1.2)) for f, g, gone in modes)
+
+
+def knocks():
+    """What a shoe strikes, three of each. The game picks one, and sets loudness and pitch from the impulse and the mass."""
+    for i in range(1, 4):
+        t = clock(.42)
+        door = ring(t, spread(((92, 1.5, .2), (183, 1.2, .27), (305, .8, .3), (520, .5, .26), (850, .35, .2), (1310, .22, .15), (2150, .12, .08))))
+        dent = unit(slap(t, rng.uniform(950, 1250), .045))
+        rattle = np.zeros(len(t))
+        for n, at in enumerate(np.cumsum(rng.uniform(.018, .04, 5)) + .03):
+            k = int(at * RATE)
+            rattle[k:] += slap(t[:len(t) - k], 1500, .03) * .72 ** n
+        save(f'paint_{i}', room(door + 1.3 * dent + .35 * unit(rattle), .35), 2.0)
+        t = clock(.34)
+        # Laminated glass is stiff and well damped: a hard click, a short high ring, the frame below it.
+        pane = ring(t, spread(((210, .9, .12), (640, .8, .12), (1480, .7, .1), (2650, .5, .07), (4100, .25, .045))))
+        save(f'glass_{i}', room(pane + .9 * unit(slap(t, rng.uniform(2600, 3300), .012)), .3), 1.6)
+        t = clock(.3)
+        save(f'rubber_{i}', room(ring(t, spread(((74, 1.4, .14), (128, .9, .11), (236, .3, .07)))) + .5 * unit(slap(t, rng.uniform(320, 460), .05)), .25), 1.5)
+        t = clock(.3)
+        sole = unit(slap(t, rng.uniform(760, 980), .04)) + .8 * unit(slap(t, rng.uniform(190, 240), .075))
+        grit = shaped(noise(t) * (rng.random(len(t)) > .985), peak(3600, 2200)) * np.exp(-t * 22)
+        save(f'asphalt_{i}', room(sole + .5 * unit(grit), .3), 1.7)
+
+
+def save_loop(name, x, drive=1.0):
+    """No fades: the end meets the start."""
+    x = unit(np.tanh(unit(x - x.mean()) * drive)) * .8
+    with wave.open(str(OUT / (name + '.wav')), 'wb') as f:
+        f.setnchannels(1)
+        f.setsampwidth(2)
+        f.setframerate(RATE)
+        f.writeframes((x * 32767).astype('<i2').tobytes())
+    print(f'{name:9} {len(x) / RATE:.2f} s  loops')
+
+
+def round_noise(n, gain):
+    """Noise without a seam."""
+    f = np.fft.rfftfreq(n, 1 / RATE)
+    return np.fft.irfft(gain(f) * np.exp(1j * rng.uniform(0, 2 * np.pi, len(f))), n)
+
+
+def engine(beats, cylinders, body, hiss):
+    """One second at a steady speed: beats firings per second, uneven from cylinder to cylinder."""
+    n = RATE
+    t = np.arange(n) / RATE
+    strokes = np.zeros(n)
+    strength = 1 + rng.uniform(-.16, .16, cylinders)
+    for k in range(beats):
+        strokes[int(k * n / beats)] += strength[k % cylinders]
+    f = np.fft.rfftfreq(n, 1 / RATE)
+    gain = sum(g * peak(c, w)(f) for c, w, g in body)
+    tune = np.fft.irfft(np.fft.rfft(strokes) * gain, n)
+    air = round_noise(n, lambda f: peak(1500, 1100)(f) * (f > 200)) * (1 + .8 * np.sin(2 * np.pi * beats * t))
+    return unit(tune) + hiss * unit(air)
+
+
+def running():
+    """Loops that the game bends with revolutions, slip and speed. The firing rates belong to Reactor.LOOP_RPM."""
+    save_loop('engine', engine(50, 4, ((62, 40, 1.4), (130, 60, 1), (290, 120, .5), (700, 300, .16)), .10), 1.6)       # four cylinders, 1500 rpm
+    save_loop('engine_bike', engine(75, 6, ((95, 50, 1), (210, 80, 1), (520, 200, .5), (1300, 500, .2)), .10), 1.6)    # six cylinders, 1500 rpm
+    save_loop('engine_scooter', engine(25, 1, ((80, 35, 1.2), (190, 70, 1), (430, 160, .6), (1100, 500, .22)), .14), 1.8)  # one cylinder, 3000 rpm
+    n = RATE
+    t = np.arange(n) / RATE
+    # Tyres that let go: a howl with a rough edge.
+    howl = sum(g * np.sin(2 * np.pi * h * t + 1.6 * np.sin(2 * np.pi * 7 * t) + p) for h, g, p in ((840, 1, 0), (1130, .6, 1), (1685, .35, 2)))
+    save_loop('skid', howl * (1 + .5 * unit(round_noise(n, lambda f: (f > 0) * (f < 60) * 1.))) + 1.1 * unit(round_noise(n, peak(1500, 900))), 1.4)
+    crumbs = unit(round_noise(n, lambda f: (f > 0) * (f < 90) * 1.)) ** 2
+    save_loop('scrape', unit(round_noise(n, lambda f: peak(2300, 1300)(f) * (f > 300))) * (.35 + crumbs), 1.4)
+    save_loop('air', unit(round_noise(n, lambda f: peak(620, 420)(f) * (f > 120))) * (1 + .5 * np.sin(2 * np.pi * 4 * t)), 1.1)
+
+
 if __name__ == '__main__':
     OUT.mkdir(parents=True, exist_ok=True)
     throwing()
     landing()
     people()
     verdict()
+    knocks()
+    running()

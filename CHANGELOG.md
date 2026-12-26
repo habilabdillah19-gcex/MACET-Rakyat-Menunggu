@@ -10,6 +10,12 @@
 - **Cat dan lampu.** Lapisan bening dan serbuk metalik di mobil hitam. Lampu rem, lampu merah, dan strobo berpendar, dan strobo menerangi jalan.
 - **Udara.** Asap knalpot lebih bervolume, dan udara panas bergetar di atas aspal (kualitas Tinggi).
 - Air kanal Harmoni beriak.
+- **Efek mengikuti fisika.** Satu benturan memicu debu, serpihan, dan suara di frame yang sama. Besarnya dihitung dari impuls, gesekan, massa sepatu, bahan yang kena (cat, kaca, ban, aspal, helm, kain, dagangan), dan keringnya jalan.
+- **Mobil bereaksi.** RPM dan beban mesin dihitung dari kecepatan dan percepatan. Klakson membuat rombongan mengerem: mobil menukik, lampu rem menyala, dan ban mencicit serta berdebu kalau melewati batas cengkeram. Motor di antrean memainkan gas saat Emosi Warga naik.
+- **Angin.** Satu cuaca sore yang kering dan berangin membawa asap dan debu, menggoyang daun, dan menggetarkan udara panas. Tidak ada hujan.
+- **Suara tidak berulang.** Tiap bahan punya tiga rekaman hitungan yang tidak pernah diputar dua kali berturut-turut, dengan nada dan volume sedikit berbeda.
+- **Lebih ringan di HP.** Awan debu dan pemutar suara dibuat sekali lalu dipakai ulang, efek jauh dikurangi, efek di luar layar tidak dibuat, dan suara terpenting didahulukan. **Kualitas otomatis** menurunkan resolusi 3D dan efek bertahap kalau HP tidak kuat.
+- Pengaturan baru: **Kualitas otomatis** dan **Kekuatan efek** 0 sampai 100%.
 
 ## 0.14.1 (belum dirilis)
 

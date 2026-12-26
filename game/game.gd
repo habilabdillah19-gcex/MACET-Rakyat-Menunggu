@@ -9,6 +9,8 @@ const HURRY_SPEED := 2.0
 static var save_file := SaveStore.FILE
 
 var session: GameSession
+## Watches the speed of the phone.
+var governor := FrameGovernor.new()
 
 var _store: SaveStore
 var _hurry := false
@@ -31,6 +33,7 @@ func _ready() -> void:
 	screens.setup(session)
 	screens.settings_changed.connect(_apply_settings)
 	world.story.finished.connect(session.finish_story)
+	governor.changed.connect(func() -> void: world.thin_out(governor.pixels(), governor.effects(), governor.step))
 	_apply_settings()
 	_show_place(true)
 	world.round_view.set_distance(session.level.distance, true)
@@ -39,13 +42,10 @@ func _ready() -> void:
 	session.horn_sounded.connect(_honk)
 	session.crowd_started.connect(_honk_together)
 	session.crowd_started.connect(effects.play.bind(&"cheer", 0.92))
-	session.crowd_scored.connect(world.round_view.show_crowd_hit)
-	session.crowd_scored.connect(effects.land_crowd)
 	session.target_escaped.connect(effects.play.bind(&"boo"))
 	session.throw_resolved.connect(func(result: ThrowRound.Result) -> void:
 		world.round_view.show_result(result, session.progress.reduced_motion)
-		effects.land(result, session))
-	world.round_view.loose.knocked.connect(effects.knock)
+		effects.land(result))
 	for button: BaseButton in find_children("*", "BaseButton", true, false):
 		button.pressed.connect(effects.play.bind(&"tap"))
 	_on_phase(session.phase)
@@ -55,6 +55,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	step(minf(delta, 0.1))
 	if session.phase == GameSession.Phase.PLAYING:
+		governor.tick(delta)
 		_frames.append(delta)
 
 
@@ -143,6 +144,7 @@ func _on_phase(phase: GameSession.Phase) -> void:
 		effects.play(&"win" if session.result.passed or session.result.new_best else &"lose")
 	if phase == GameSession.Phase.PAUSED or phase == GameSession.Phase.RESULT:
 		_report_speed()
+	_give_voice(phase)
 	screens.show_phase(phase)
 
 
@@ -169,7 +171,19 @@ func _apply_settings() -> void:
 	world.round_view.strobe = session.progress.strobe
 	_sound.enabled = session.progress.street_sound
 	effects.enabled = session.progress.effects_sound
+	world.round_view.reactor.detail.intensity = session.progress.effect_strength / 100.0
+	governor.target = 1.0 / Quality.FPS[session.progress.quality]
+	governor.reset()
+	# A film that is recorded picture by picture is never late.
+	governor.enabled = session.progress.auto_quality and not OS.has_feature("movie")
+	_give_voice(session.phase)
 	_save()
+
+
+## Engines and knocks belong to the street, not to the menus.
+func _give_voice(phase: GameSession.Phase) -> void:
+	world.round_view.reactor.voices.enabled = session.progress.effects_sound \
+			and phase in [GameSession.Phase.READY, GameSession.Phase.PLAYING, GameSession.Phase.RESULT] and not session.in_story()
 
 
 func _save() -> void:

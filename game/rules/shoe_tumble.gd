@@ -39,6 +39,11 @@ var turn: Quaternion
 ## Turning speed in the axes of the street, radians per second.
 var spin: Vector3
 var resting := false
+## Metres per second at which it slides over the road just now.
+var scrape := 0.0
+## Of the last knock: newton seconds, and metres per second along the surface.
+var impulse := 0.0
+var slip := 0.0
 var mass: float
 
 var _bounce: float
@@ -112,6 +117,7 @@ func drawn_turn() -> Quaternion:
 
 ## One step, this many seconds before the end of the frame.
 func _advance(solids: Array, early: float) -> void:
+	scrape = 0.0
 	velocity += GRAVITY * STEP
 	var before := place
 	place += velocity * STEP
@@ -137,6 +143,8 @@ func _advance(solids: Array, early: float) -> void:
 		spin *= 0.9
 	_still = _still + STEP if place.y < 0.5 and velocity.length() < REST_SPEED and spin.length() < 1.2 else 0.0
 	resting = _still > REST_SECONDS
+	if resting:
+		scrape = 0.0
 
 
 func _meet(solid: Solid, before: Vector3, early: float) -> bool:
@@ -190,16 +198,20 @@ func _push(arm: Vector3, normal: Vector3, depth: float, solid: Solid) -> void:
 	var closing := -speed.dot(normal)
 	if closing <= 0.0:
 		return
-	if closing > DEAD_SPEED:
-		struck.emit(closing, place + arm, normal, solid)
 	var back := _bounce if closing > DEAD_SPEED else 0.0
 	var push := (1.0 + back) * closing / _lightness(arm, normal)
 	_strike(arm, normal * push)
 	var slide := velocity + spin.cross(arm) - other
 	slide -= normal * slide.dot(normal)
+	if solid == null:
+		scrape = slide.length()
 	if slide.length() > 0.0001:
 		var along := slide.normalized()
 		_strike(arm, -along * minf(_grip * push, slide.length() / _lightness(arm, along)))
+	if closing > DEAD_SPEED:
+		impulse = push
+		slip = slide.length()
+		struck.emit(closing, place + arm, normal, solid)
 
 
 ## How easily a push at this spot in this direction changes the speed there, one per kilogram.

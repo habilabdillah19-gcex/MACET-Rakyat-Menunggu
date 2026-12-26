@@ -527,23 +527,98 @@ func test_aim_line_runs_from_the_shoe_in_the_hand_to_the_landing_place() -> void
 	_close()
 
 
-func test_every_outcome_has_its_own_sound() -> void:
+## The sound of a knock and its cloud come in the same frame, and tell what was hit.
+func test_every_outcome_has_its_own_knock() -> void:
 	await _open(2)
 	_game.session.start_level(2)
 	_game.session.begin()
+	var view := _game.world.round_view
+	var knocks: Array[Knock] = []
+	view.reactor.reacted.connect(func(it: Knock) -> void: knocks.append(it))
+	_until(func() -> bool: return view.vehicle_count() > 0 and absf(view.vehicles()[0].position.x) < 1.0, "the car in front")
 	var expected := {
-		ThrowRound.Outcome.HIT: [&"hit", &"cheer"], ThrowRound.Outcome.BULLSEYE: [&"bonk", &"cheer"],
-		ThrowRound.Outcome.GUARDED: [&"helmet", &"boo"], ThrowRound.Outcome.ESCORT_CAR: [&"hit", &"boo"],
-		ThrowRound.Outcome.BLOCKED: [&"umbrella", &"boo"], ThrowRound.Outcome.TOO_SHORT: [&"road", &"boo"],
-		ThrowRound.Outcome.TOO_FAR: [&"road", &"boo"], ThrowRound.Outcome.TOO_EARLY: [&"road", &"boo"],
-		ThrowRound.Outcome.TOO_LATE: [&"road", &"boo"], ThrowRound.Outcome.HAWKER: [&"goods", &"boo"]}
+		ThrowRound.Outcome.HIT: [Knock.Stuff.PAINT, &"cheer"], ThrowRound.Outcome.BULLSEYE: [Knock.Stuff.HEAD, &"cheer"],
+		ThrowRound.Outcome.GUARDED: [Knock.Stuff.HELMET, &"boo"], ThrowRound.Outcome.ESCORT_CAR: [-1, &"boo"],
+		ThrowRound.Outcome.BLOCKED: [Knock.Stuff.CLOTH, &"boo"], ThrowRound.Outcome.TOO_SHORT: [Knock.Stuff.ROAD, &"boo"],
+		ThrowRound.Outcome.TOO_FAR: [Knock.Stuff.ROAD, &"boo"], ThrowRound.Outcome.TOO_EARLY: [Knock.Stuff.ROAD, &"boo"],
+		ThrowRound.Outcome.TOO_LATE: [Knock.Stuff.ROAD, &"boo"], ThrowRound.Outcome.HAWKER: [Knock.Stuff.GOODS, &"boo"]}
 	equal(expected.size(), ThrowRound.Outcome.size())
 	for outcome: ThrowRound.Outcome in expected:
+		view.loose.clear()
+		view.reactor.voices.silence()
 		_game.effects.silence()
+		knocks.clear()
 		var result := ThrowRound.Result.new()
 		result.outcome = outcome
+		result.z = _game.session.level.distance + (-1.0 if outcome == ThrowRound.Outcome.HIT else -3.0)
+		result.y = 1.0 if outcome == ThrowRound.Outcome.HIT else 0.1 if expected[outcome][0] == Knock.Stuff.ROAD else 1.6
+		result.velocity = Vector2(14.0, -5.0)
 		_game.session.throw_resolved.emit(result)
-		equal(_game.effects.heard(), expected[outcome], ThrowRound.Outcome.find_key(outcome))
+		var frames := 0
+		while knocks.is_empty() and frames < 60 and expected[outcome][0] != -1:
+			equal(view.reactor.voices.heard().size(), 0, "no sound before the knock")
+			_game.step(FRAME / 4.0)
+			frames += 1
+		var name: String = ThrowRound.Outcome.find_key(outcome)
+		equal(_game.effects.heard(), [expected[outcome][1]], name)
+		if expected[outcome][0] == -1:
+			continue
+		equal(knocks[0].stuff, expected[outcome][0], name)
+		equal(view.reactor.voices.heard()[0], Reactor.SOUNDS[knocks[0].stuff], name)
+	_close()
+
+
+## The horn makes the convoy brake: the nose dives, the lamps light up, the tyres let go.
+func test_the_horn_makes_the_cars_brake_hard() -> void:
+	await _open(2)
+	_game.session.start_level(2)
+	_game.session.begin()
+	var view := _game.world.round_view
+	_until(func() -> bool: return view.vehicle_count() > 0 and view.convoy_nearness > 0.7, "the convoy")
+	var car := view.vehicles()[0]
+	var lamp := car._lamps[0].emission_energy_multiplier
+	near(car.skid, 0.0, 0.001, "rolls along")
+	_game.session.horn()
+	var dive := 0.0
+	var skid := 0.0
+	var bright := 0.0
+	var keys: Array[StringName] = []
+	for i in 30:
+		_game.step(FRAME)
+		dive = maxf(dive, car.springs.pitch)
+		skid = maxf(skid, car.skid)
+		bright = maxf(bright, car._lamps[0].emission_energy_multiplier)
+		keys.append_array(view.reactor.voices.holding())
+	check(dive > deg_to_rad(0.5) and dive < deg_to_rad(4.0), "dives %.2f degrees" % rad_to_deg(dive))
+	check(skid > 0.05, "tyres slip %.2f" % skid)
+	check(bright > lamp * 1.5, "brake lights")
+	check(StringName("skid%d" % car.number) in keys, "and squeal")
+	_close()
+
+
+func test_effects_can_be_turned_down_and_nothing_is_made_during_play() -> void:
+	await _open(2)
+	_game.session.progress.quality = 2
+	_game.session.progress.effect_strength = 0
+	_game._apply_settings()
+	_game.session.start_level(2)
+	_game.session.begin()
+	var reactor := _game.world.round_view.reactor
+	var parts := reactor.find_children("*", "", true, false).size()
+	_throw_at_target()
+	for i in 60:
+		_game.step(FRAME)
+		equal(reactor.bursts.busy(), 0, "no clouds at zero")
+	_game.session.progress.effect_strength = 100
+	_game._apply_settings()
+	_until(_game.session.round.can_charge, "the next shoe")
+	_throw_at_target()
+	var most := 0
+	for i in 60:
+		_game.step(FRAME)
+		most = maxi(most, reactor.bursts.busy())
+	check(most > 0, "clouds in full")
+	equal(reactor.find_children("*", "", true, false).size(), parts, "all clouds and players were there before")
 	_close()
 
 
@@ -604,6 +679,7 @@ func test_effects_can_be_switched_off() -> void:
 	_throw_at_target()
 	_until(func() -> bool: return not _game.session.round.flying, "the shoe lands")
 	equal(_game.effects.heard(), [] as Array[StringName])
+	equal(_game.world.round_view.reactor.voices.heard(), [] as Array[StringName])
 	_close()
 
 
@@ -613,6 +689,13 @@ func test_no_effect_is_louder_than_the_horn() -> void:
 	for name in Effects.VOLUMES:
 		var own := _loudest_moment(_game.effects.player(name))
 		check(own > 0.004 and own < horn * 0.75, "%s %.3f, horn %.3f" % [name, own, horn])
+	var player := AudioStreamPlayer.new()
+	for name: StringName in _game.world.round_view.reactor.voices._streams:
+		player.stream = _game.world.round_view.reactor.voices.stream(name)
+		player.volume_linear = Reactor.KNOCK_VOLUME if name not in Voices.LOOPS else 0.45
+		var own := _loudest_moment(player)
+		check(own > 0.004 and own < horn * 0.75, "%s %.3f, horn %.3f" % [name, own, horn])
+	player.free()
 	_close()
 
 
@@ -718,7 +801,7 @@ func test_a_shoe_that_hits_the_car_bounces_and_lies_on_the_road() -> void:
 	_game.session.begin()
 	var view := _game.world.round_view
 	var car := [false]
-	view.loose.knocked.connect(func(_speed: float, _place: Vector3, on_car: bool) -> void: car[0] = car[0] or on_car)
+	view.loose.knocked.connect(func(it: Knock) -> void: car[0] = car[0] or it.stuff in [Knock.Stuff.PAINT, Knock.Stuff.GLASS, Knock.Stuff.RUBBER])
 	_throw_at_target()
 	_until(func() -> bool: return not _game.session.round.flying, "the landing")
 	equal(view.loose.count(), 1, "the thrown shoe is still there")

@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://b5qkd20f2t28b"
-path="res://.godot/imported/hit.wav-75ce4ff3c3797b6c54036304275777fe.sample"
+uid="uid://e1hhux4vlu8i"
+path="res://.godot/imported/glass_2.wav-39a9314c36a9902a4691c57f5760711e.sample"
 
 [deps]
 
-source_file="res://audio/effects/hit.wav"
-dest_files=["res://.godot/imported/hit.wav-75ce4ff3c3797b6c54036304275777fe.sample"]
+source_file="res://audio/effects/glass_2.wav"
+dest_files=["res://.godot/imported/glass_2.wav-39a9314c36a9902a4691c57f5760711e.sample"]
 
 [params]
 

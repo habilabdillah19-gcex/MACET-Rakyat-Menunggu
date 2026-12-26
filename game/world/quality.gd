@@ -19,5 +19,10 @@ static func apply(quality: int, viewport: Viewport, sun: DirectionalLight3D) -> 
 	sun.directional_shadow_max_distance = maxf(SHADOW_METRES[quality], 1.0)
 	RenderingServer.directional_shadow_atlas_set_size(SHADOW_PIXELS[quality], true)
 	viewport.msaa_3d = MSAA[quality]
+	set_pixels(quality, viewport, 1.0)
+
+
+## The 3D picture gets this share of the pixels that the quality allows.
+static func set_pixels(quality: int, viewport: Viewport, share: float) -> void:
 	var across := DisplayServer.window_get_size().x
-	viewport.scaling_3d_scale = clampf(STREET_PIXELS[quality] / float(maxi(across, 1)), 0.25, 1.0)
+	viewport.scaling_3d_scale = clampf(STREET_PIXELS[quality] / float(maxi(across, 1)), 0.25, 1.0) * share

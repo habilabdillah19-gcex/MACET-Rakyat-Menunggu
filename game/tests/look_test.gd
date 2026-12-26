@@ -58,15 +58,18 @@ func test_cars_throw_up_dust_only_while_they_drive() -> void:
 	tree.root.add_child(car)
 	var dust: CPUParticles3D = car.find_child("Dust", true, false)
 	check(dust != null, "has dust")
-	if dust != null:
-		mover.x += 0.2
-		car.follow(mover, Vector3.ZERO, 0.0, 1.0 / 60.0, false, false)
-		check(dust.emitting, "dust while driving")
-		car.follow(mover, Vector3.ZERO, 0.0, 1.0 / 60.0, false, false)
-		check(not dust.emitting, "none while standing")
-		mover.x += 0.2
-		car.follow(mover, Vector3.ZERO, 0.0, 1.0 / 60.0, true, false)
-		check(not dust.emitting, "none with less motion")
+	car.speed = 8.0
+	car.raise_dust(1.0, Vector3.ZERO)
+	check(dust.emitting, "dust while driving")
+	var fast := dust.initial_velocity_max
+	car.speed = 3.0
+	car.raise_dust(1.0, Vector3.ZERO)
+	check(dust.initial_velocity_max < fast, "less when slower")
+	car.raise_dust(0.0, Vector3.ZERO)
+	check(not dust.emitting, "none when far away or on a wet road")
+	car.speed = 0.0
+	car.raise_dust(1.0, Vector3.ZERO)
+	check(not dust.emitting, "none while standing")
 	car.free()
 
 

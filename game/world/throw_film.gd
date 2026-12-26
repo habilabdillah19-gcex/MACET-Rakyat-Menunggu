@@ -80,7 +80,7 @@ func tick(dt: float, share: float, flying: bool, shoe: Vector3, start: Vector3) 
 				_seen = Vector3(0.0, 1.35, 1.0)
 			# Aims at the spot where it will strike, then goes along with whatever the shoe does.
 			var aim := shoe if _landed >= 0.0 else Vector3(0.0, 1.35, 1.0)
-			_seen = _seen.lerp(aim.lerp(Vector3(0.0, 1.0, 0.6), 0.25), 1.0 - exp(-4.0 * dt))
+			_seen = _seen.lerp(aim.lerp(Vector3(0.0, 1.0, 0.6), lerpf(0.25, 0.05, smoothstep(0.3, 1.6, _landed))), 1.0 - exp(-4.0 * dt))
 			_back = lerpf(_back, maxf(KNOCK_REACH, shoe.z + 2.8 if _landed >= 0.0 else 0.0), 1.0 - exp(-3.0 * dt))
 			place = Vector3(2.5 * _side, 0.62, _back)
 			look = _seen
