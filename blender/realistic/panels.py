@@ -220,18 +220,19 @@ class Panels:
 
 
 def enter(entry):
-    """Adds or replaces one material in the table."""
+    """Adds one material to the table. Values that the table already has for it stay, because they are tuned by eye."""
     import fcntl
-    path = ROOT / 'game/materials/materials.json'
-    SPECS[entry['name']] = entry
-    with open(path, 'r+') as f:
+    with open(ROOT / 'game/materials/materials.json', 'r+') as f:
         fcntl.flock(f, fcntl.LOCK_EX)
-        s = f.read()
-        lines = [l for l in s.split('\n') if not l.startswith('  {"name": %s,' % json.dumps(entry['name']))]
-        s = '\n'.join(lines).rstrip()
-        i = s.rindex(']')
-        s = s[:i].rstrip().rstrip(',') + ',\n  ' + json.dumps(entry) + '\n ' + s[i:] + '\n'
-        json.loads(s)
+        table = json.load(f)
+        old = next((m for m in table['materials'] if m['name'] == entry['name']), None)
+        if old is None:
+            table['materials'].append(entry)
+        else:
+            entry = {**entry, **old}
+            old.update(entry)
+        SPECS[entry['name']] = entry
         f.seek(0)
         f.truncate()
-        f.write(s)
+        json.dump(table, f, indent=1)
+        f.write('\n')

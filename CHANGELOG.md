@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.16.0 (belum dirilis)
+
+**Permainan**
+
+- Jatah lemparan empat kali lipat di semua level. Targetnya tetap, jadi level jauh lebih mudah.
+- Mode Tanpa Henti dan Tantangan Harian dihapus. Sepatu yang sudah terbuka tetap terbuka.
+- Tulisan "Kena …" dan "Rekor …" tidak ada lagi di layar main.
+- **Hit stop:** gambar berhenti 3 sampai 5 frame saat sepatu menghantam mobil pejabat, lebih lama kalau lebih keras.
+
+**Suara dan cahaya**
+
+- Sirine pengawal mengikuti urutan pengawalan di Indonesia: "tot tot", "wuk wuk", lalu lolongan panjang. Dihitung, bukan rekaman.
+- Strobo biru berkedip tiga kali di kiri lalu tiga kali di kanan.
+
+**Tampilan**
+
+- Kepala dan wajah pejabat, dua pedagang, tiga pengendara, dan pengawal memakai GNM Head dari Google, lengkap dengan mata, gigi, dan ekspresi.
+- Sandal, sepatu bot, bakiak, pantofel, dan hak tinggi dibentuk ulang dengan tekstur, relief, kilap, dan bekas pakai seperti Sneakers.
+- Orang di tempat teduh lebih terang, supaya wajahnya terbaca.
+- Payung pejabat terlihat utuh. Dulu sisi luarnya tidak tergambar. Tangannya tidak lagi menembus kain.
+
 ## 0.15.1 (belum dirilis)
 
 Audit rendering, efek visual, dan suara. Setiap perbaikan punya tes sendiri di `game/tests/street_life_test.gd`.

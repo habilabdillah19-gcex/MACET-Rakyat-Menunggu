@@ -26,6 +26,8 @@ Model sepatu: © 2021 Shopify (CC BY 4.0), diubah
 
 Bahan permukaan dan langit: Poly Haven dan ambientCG (CC0)
 
+Bentuk kepala dan wajah: GNM Head, © Google LLC (Apache License 2.0), diubah. Bukan wajah orang nyata
+
 Huruf: Bungee dan Archivo (SIL Open Font License 1.1)
 
 Dibuat dengan Godot Engine

@@ -36,6 +36,7 @@ def run(root):
         a = i / 6
         r = .78 * math.sin(a * 1.25) / math.sin(1.25)
         rows.append([(r * math.cos(t) * (1 - .05 * a * abs(math.sin(4 * t))), r * math.sin(t) * (1 - .05 * a * abs(math.sin(4 * t))), 1.10 - .30 * a * a) for t in (2 * math.pi * k / n for k in range(n))])
-    m.grid(rows, lambda i, j: 'Umbrella' if (j // 4) % 2 else 'Cloth Maroon', close=True)
-    m.grid(rows, 'Umbrella', close=True, flip=True)
+    # Cloth with two sides. The inside lies 4 mm lower: two faces on the same corners would be merged into one.
+    m.grid(rows, lambda i, j: 'Umbrella' if (j // 4) % 2 else 'Cloth Maroon', close=True, flip=True)
+    m.grid([[(x, y, z - .004) for x, y, z in row] for row in rows], 'Umbrella', close=True)
     m.object('UmbrellaMesh', u)

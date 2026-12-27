@@ -179,7 +179,7 @@ func test_time_stands_still_for_a_moment_at_a_hard_hit() -> void:
 
 
 func test_soft_knocks_and_the_road_do_not_stop_the_time() -> void:
-	for knock: Knock in [_knock(Knock.Stuff.PAINT, 1.0), _knock(Knock.Stuff.ROAD, 9.0)]:
+	for knock: Knock in [_knock(Knock.Stuff.PAINT, 0.3), _knock(Knock.Stuff.ROAD, 9.0)]:
 		var stop := HitStop.new()
 		stop.strike(knock, 1.0)
 		near(_still_seconds(stop), 0.0, 0.0001)

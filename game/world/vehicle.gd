@@ -318,9 +318,9 @@ func follow(mover: ThrowRound.Mover, place: Vector3, clock: float, dt: float, re
 	_last_x = place.x
 	if mover.kind != ThrowRound.MoverKind.TARGET:
 		return
-	_official.pose(clock + mover.id, reduced_motion)
 	var height := _seat_height - (DUCK_DEPTH if mover.ducking > 0.0 else 0.0)
 	_passenger.position.y = lerpf(_passenger.position.y, height, 1.0 - exp(-14.0 * dt))
 	_open = move_toward(_open, 1.0 if mover.umbrella_open else UMBRELLA_CLOSED, dt * 6.0)
+	_official.pose(clock + mover.id, reduced_motion, inverse_lerp(UMBRELLA_CLOSED, 1.0, _open))
 	# Leans towards the player, where the rules let it stop the shoe.
 	_umbrella.global_basis = (Basis(Vector3.RIGHT, UMBRELLA_LEAN) * global_basis).scaled_local(Vector3.ONE * _open)

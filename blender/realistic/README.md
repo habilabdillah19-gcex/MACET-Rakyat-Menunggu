@@ -16,6 +16,7 @@ python render_preview.py level1 out.png 48
 Skrip bantuannya:
 
 - `characters.py` berisi pedagang dan pengendara. Bajunya dijahit di `wardrobe.py` dan dijatuhkan dengan simulasi kain di `tailor.py`, lalu `paint.py` memanggang kulit dan kain ke `People_*.jpg`.
+- `shoe_bake.py` memanggang warna, relief, dan kilap sepatu ke `Shoe_*.jpg`.
 - `panels.py` menggambar celah, lekuk, kaca, dan sekrup bodi ke `Body_*.jpg` (warna, relief, dan kilap/kaca/plastik).
 - `build_props.py` dan `build_details.py` membuat label dagangan, isi lampu, gril, dan ban. Keduanya cukup Pillow dan NumPy.
 
@@ -31,7 +32,9 @@ Kelima simpang diatur di `junctions.py`, bangunan penandanya di `landmarks.py`. 
 
 Warna dan tekstur ada di `game/materials/materials.json`, dipakai bersama oleh Blender dan Godot.
 
-Skrip di `sources/` mengolah unduhan asli. Isi folder `MACET_SOURCES`: unduhan dari daftar di [CREDITS.md](../../CREDITS.md), ditambah `mh/` (base mesh, rig, dan target MakeHuman).
+Skrip di `sources/` mengolah unduhan asli. Isi folder `MACET_SOURCES`: unduhan dari daftar di [CREDITS.md](../../CREDITS.md), ditambah `mh/` (base mesh, rig, dan target MakeHuman) dan `gnm/`.
+
+Isi `gnm/`: `gnm_head.npz`, `identity_decoder_model.npz`, dan `expression_decoder_model.npz` dari GNM Head 3.0. Ketiganya ada di riwayat repo Google: `git show ca7ed5b^:gnm/shape/data/versions/v3_0/gnm_head.npz`. `gnm_head.py` membuat wajah dari angka acak dan ekspresi, `FACES` di `characters.py` mengatur wajah tiap orang.
 
 Setelah mengubah model atau `materials.json`, jalankan dari folder repo:
 

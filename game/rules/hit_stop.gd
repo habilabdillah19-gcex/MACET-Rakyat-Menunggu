@@ -5,8 +5,8 @@ extends RefCounted
 const FRAME := 1.0 / 60.0
 ## Frames for the softest and the hardest hit that counts.
 const FRAMES := Vector2(3.0, 5.0)
-## Knock.strength of the softest and of the hardest throw that counts: a sandal, a rubber boot.
-const HARD := 0.12
+## Knock.strength of the softest and of the hardest throw that counts: a sandal that grazes the car, a rubber boot.
+const HARD := 0.05
 const HARDEST := 0.5
 ## Not quite 0, so nothing has to divide by it.
 const STILL := 0.02

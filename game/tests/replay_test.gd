@@ -9,17 +9,17 @@ const OLD_SIZES := {
 	ThrowRound.MoverKind.ESCORT: Vector3(0.95, 0.3, 1.65),
 }
 
+const THROWS_SINCE := 4
 
 ## Games that are compared only until the shoe that knocks an umbrella down.
 var _shorter := 0
 
 
 func test_same_input_gives_the_unity_results() -> void:
-	var catalog := LevelCatalog.load_file()
 	var games: Array = JSON.parse_string(FileAccess.get_file_as_string("res://tests/unity_replays.json"))
 	equal(games.size(), 120)
 	for game: Dictionary in games:
-		_replay(game, catalog.get_level(int(game.level)))
+		_replay(game, LevelCatalog.load_file().get_level(int(game.level)))
 	print("      %d of 120 stop early at an umbrella" % _shorter)
 	check(_shorter < 30, "too few games are compared to the end")
 
@@ -32,7 +32,12 @@ func _replay(game: Dictionary, level: LevelDefinition) -> void:
 		next[0] += 1
 		return draws[next[0] - 1]
 	level.hawkers = 0
-	var round := ThrowRound.new(level, ShoeType.of(int(game.shoe)), draw)
+	# A quarter of the throws and passes that levels and shoes give since 0.16.
+	level.shoes /= THROWS_SINCE
+	level.passes /= THROWS_SINCE
+	var shoe := ShoeType.of(int(game.shoe))
+	var round := ThrowRound.new(level, shoe, draw)
+	round.shoes_left = level.shoes + shoe.extra_throws / THROWS_SINCE
 	round.bonnets = {} as Dictionary[ThrowRound.MoverKind, Vector2]  # the whole car was one box
 	round.car_height = OLD_SIZES[ThrowRound.MoverKind.TARGET].z
 	# The goals of that time. Later levels ask for more hits now.
