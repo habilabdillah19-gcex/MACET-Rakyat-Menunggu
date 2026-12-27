@@ -122,7 +122,7 @@ func test_the_horn_alone_does_not_win() -> void:
 	var levels := LevelCatalog.load_file()
 	for id: int in [1, 8, 20]:
 		var round := ThrowRound.new(levels.get_level(id))
-		while not round.finished:
+		for i in roundi(300.0 / DT):
 			round.horn()
 			round.tick(DT)
 		equal(round.hits, 0, "level %d without a throw" % id)

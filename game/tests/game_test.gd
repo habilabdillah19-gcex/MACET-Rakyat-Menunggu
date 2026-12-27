@@ -782,7 +782,8 @@ func test_last_throw_is_shown_from_outside_in_slow_motion() -> void:
 	check(_game.hud.visible)
 	var view := _game.world.round_view
 	_throw_at_target()
-	check(not view.outside, "not the first of two")
+	check(not view.outside, "not while there are shoes")
+	_game.session.round.shoes_left = 1
 	_until(_game.session.round.can_charge, "the next shoe")
 	_throw_at_target()
 	check(_game.session.round.last_throw)

@@ -64,7 +64,7 @@ func _exposed_end(round: ThrowRound, target: ThrowRound.Mover, lead: float, dt: 
 
 
 func _power() -> float:
-	return ThrowPhysics.power_for(_level.distance, maxf(_height, 1.5) if _over_hawker else _height)
+	return ThrowPhysics.power_for(_level.distance, maxf(_height, 1.8) if _over_hawker else _height)
 
 
 func _full(round: ThrowRound) -> float:

@@ -194,7 +194,7 @@ func _show_ready() -> void:
 	%ReadyRow.write(level.row_label)
 	%ReadyExtra.write(_session.junction().place)
 	%ShoeTitle.write("Pilih sepatu · " + _next_shoe())
-	%ReadyGoal.write("Kenai mobil rombongan %d kali. Jatah %d lemparan." % [level.required_hits, _session.round.shoes_left]
+	%ReadyGoal.write("Kenai mobil rombongan %d kali untuk menang. Jatah %d lemparan, main sampai habis." % [level.required_hits, _session.round.shoes_left]
 		+ ("\n" + level.new_threat if level.new_threat else ""))
 	for card: ShoeCard in %ShoeGrid.get_children():
 		card.mark(card.shoe == _session.shoe(), not _session.progress.owns(card.shoe))
@@ -206,7 +206,7 @@ func _choose_shoe(kind: ShoeType.Kind) -> void:
 
 
 func _show_paused() -> void:
-	%PausedTitle.write("Cerita dijeda" if _session.in_story() else "Jeda")
+	%PausedTitle.write("Cerita dijeda" if _session.in_story() else "Sudah menang" if _session.round.goal_reached() else "Jeda")
 	%PausedRetry.disabled = _session.in_story()
 
 

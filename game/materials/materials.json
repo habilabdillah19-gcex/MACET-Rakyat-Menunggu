@@ -1450,7 +1450,8 @@
    ],
    "smoothness": 0.5,
    "metallic": 0,
-   "albedo": "Props.jpg"
+   "albedo": "Props.jpg",
+   "fill": 0.3
   },
   {
    "name": "Bottle",

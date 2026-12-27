@@ -27,12 +27,13 @@ var convoy := 0
 var escorts := 0
 ## How many of the two hawkers walk through the line of the throw.
 var hawkers := 0
+## 0: hawkers are seldom in the way. 1: they are most of the time, with goods on a high pole.
+var hawker_nerve := 0.0
 ## Share of the time a guard's umbrella covers the roof, 0 to 0.8.
 var umbrella_share := 0.0
 ## Seconds for the power meter to go from empty to full.
 var charge_seconds := 1.5
 var shoes := 5
-var passes := 5
 var required_hits := 2
 
 
@@ -50,10 +51,10 @@ static func from_json(data: Dictionary) -> LevelDefinition:
 	l.convoy = int(data.convoy)
 	l.escorts = int(data.escorts)
 	l.hawkers = int(data.hawkers)
+	l.hawker_nerve = data.hawkerNerve
 	l.umbrella_share = data.umbrellaShare
 	l.charge_seconds = data.chargeSeconds
 	l.shoes = int(data.shoes)
-	l.passes = int(data.passes)
 	l.required_hits = int(data.requiredHits)
 	return l
 
@@ -75,7 +76,7 @@ func copy() -> LevelDefinition:
 func problem() -> String:
 	if required_hits < 1 or required_hits > shoes:
 		return "has an impossible objective"
-	if passes < 1 or speed <= 0.0 or charge_seconds <= 0.0:
+	if speed <= 0.0 or charge_seconds <= 0.0:
 		return "never moves"
 	if hawkers < 0 or hawkers > 2:
 		return "has an unknown number of hawkers"

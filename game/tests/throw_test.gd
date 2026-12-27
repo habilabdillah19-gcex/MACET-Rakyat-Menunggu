@@ -132,7 +132,6 @@ func test_horn_never_runs_out_but_the_convoy_gets_used_to_it() -> void:
 func _throw_past_outrider(height: float, covered: bool) -> Outcome:
 	var l := Make.level()
 	l.escorts = 1
-	l.passes = 40
 	var power := ThrowPhysics.power_for(l.distance, height)
 	var lead := _lead(l, power)
 	var round := ThrowRound.new(l)

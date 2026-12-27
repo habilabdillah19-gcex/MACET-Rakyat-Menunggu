@@ -142,6 +142,27 @@ def drinks(root):
     return m.object('Goods', root)
 
 
+def pole(root):
+    """A stick on the back with goods that hang from a crossbar, high above the head. The game slides it up level by level."""
+    rnd = __import__('random').Random(7)
+    m = Mesh()
+    Y, TOP = .19, 2.58
+    n = len(m.uv)
+    m.tube([(0, Y, .98), (0, Y, TOP)], .011, 'Props', 8)
+    m.tube([(-.25, Y, TOP - .03), (.25, Y, TOP - .03)], .007, 'Props', 6)
+    m.tube([(-.21, Y, TOP - .27), (.21, Y, TOP - .27)], .006, 'Props', 6)
+    m.uv[n:] = [swatch('orange')] * (len(m.uv) - n)
+    kinds = ('kacang', 'keripik', 'permen', 'kuaci', 'kopi')
+    for row, (z, half) in enumerate(((TOP - .03, .21), (TOP - .27, .17))):
+        for i in range(5):
+            x = -half + i * half / 2
+            for k, side in enumerate((-1, 1)):       # seen from the front and from the back
+                for j in range(2):
+                    R = turn(rnd.uniform(-.10, .10), rnd.uniform(-.08, .08), rnd.uniform(-.12, .12) + (math.pi if side > 0 else 0))
+                    pack(m, kinds[(i + row * 2 + j) % 5], (x, Y + side * .024, z - .062 - j * .098), (.078, .024, .096), R)
+    return m.object('Pole', root)
+
+
 # ---- people
 
 def hawker(name):
@@ -188,6 +209,7 @@ def hawker(name):
     moving(p, o, walk, ['Step_%d' % i for i in range(4)])
     drop(p)
     (snacks if a else drinks)(root)
+    pole(root)
     return root
 
 

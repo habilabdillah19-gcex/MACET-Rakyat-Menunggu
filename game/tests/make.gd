@@ -10,7 +10,6 @@ static func level(id := 1) -> LevelDefinition:
 	l.speed = 5.0
 	l.charge_seconds = 1.5
 	l.shoes = 4
-	l.passes = 5
 	l.required_hits = 2
 	l.plays_story = id == 1
 	return l
@@ -38,4 +37,6 @@ static func finish(s: GameSession, win: bool) -> void:
 			return
 		if win:
 			player.act(s.round, 1.0 / 60.0)
+		elif s.press():
+			s.release()  # too weak to get anywhere
 		s.tick(1.0 / 60.0)

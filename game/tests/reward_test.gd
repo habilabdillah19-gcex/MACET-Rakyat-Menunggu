@@ -64,6 +64,4 @@ func test_a_level_gives_four_times_the_throws() -> void:
 	var levels := LevelCatalog.load_file()
 	for id: int in before:
 		equal(levels.get_level(id).shoes, before[id] * 4)
-	for level: LevelDefinition in range(1, 21).map(levels.get_level):
-		check(level.passes >= level.required_hits * 4, "level %d has cars enough" % level.id)
 	equal(ThrowRound.new(levels.get_level(1), ShoeType.of(ShoeType.Kind.SANDAL)).shoes_left, 36)

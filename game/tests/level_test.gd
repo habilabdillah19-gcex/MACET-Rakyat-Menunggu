@@ -14,6 +14,14 @@ func test_twenty_levels_move_from_front_to_back_while_the_convoy_grows() -> void
 		check(now.distance > before.distance and now.convoy >= before.convoy and now.escorts >= before.escorts, "level %d" % id)
 
 
+func test_every_level_makes_the_throw_harder() -> void:
+	var catalog := LevelCatalog.load_file()
+	for id in range(2, 21):
+		var now := catalog.get_level(id)
+		var before := catalog.get_level(id - 1)
+		check(now.charge_seconds < before.charge_seconds and now.speed > before.speed and now.hawker_nerve >= before.hawker_nerve, "level %d" % id)
+
+
 ## Throws per hit in the last call of _win_rates, one number for every case.
 var _effort: Array[float] = []
 
@@ -30,7 +38,7 @@ func _win_rates(cases: Array) -> Array[float]:
 		var round := ThrowRound.new(level, c[3])
 		var bot := Bot.new(level, c[1], c[2], n % GAMES)
 		bot.uses_horn = true
-		while not round.finished:
+		while not round.finished and not round.goal_reached():
 			bot.act(round, 1.0 / 60.0)
 			round.tick(1.0 / 60.0)
 		wins[n] = int(round.hits >= level.required_hits)

@@ -32,9 +32,9 @@ func _replay(game: Dictionary, level: LevelDefinition) -> void:
 		next[0] += 1
 		return draws[next[0] - 1]
 	level.hawkers = 0
-	# A quarter of the throws and passes that levels and shoes give since 0.16.
+	# A quarter of the throws that levels and shoes give since 0.16. The traffic stopped after two passes more.
 	level.shoes /= THROWS_SINCE
-	level.passes /= THROWS_SINCE
+	var passes := level.shoes + 2
 	var shoe := ShoeType.of(int(game.shoe))
 	var round := ThrowRound.new(level, shoe, draw)
 	round.shoes_left = level.shoes + shoe.extra_throws / THROWS_SINCE
@@ -55,7 +55,9 @@ func _replay(game: Dictionary, level: LevelDefinition) -> void:
 		movers[int(m[0])] = m
 	# Both versions round differently in the last digits, so the end may come a frame later.
 	# The result waits a moment after the last throw now.
-	var ended := func() -> bool: return round.finished or (round.showing_last_throw() and not round.flying)
+	# A level ended at its goal, and every shoe that was left was worth 50 points. Now it goes on.
+	var ended := func() -> bool:
+		return not round.flying and (round.goal_reached() or round.shoes_left == 0 or (round.passes_started >= passes and round.movers.is_empty()))
 	while not ended.call() and frame[0] < int(game.frames) + 2:
 		round.anger = 0.0
 		if round.umbrellas > 0:
@@ -88,5 +90,6 @@ func _replay(game: Dictionary, level: LevelDefinition) -> void:
 		near(results[i][5], expected[5], 0.2, name)
 	if round.umbrellas > 0:
 		return
-	equal([round.score, round.hits, round.shoes_left, round.best_combo, escaped[0], ended.call()],
+	var spare := round.shoes_left * 50 if round.goal_reached() else 0
+	equal([round.score + spare, round.hits, round.shoes_left, round.best_combo, escaped[0], ended.call()],
 			[int(game.score), int(game.hits), int(game.left), int(game.best), int(game.escaped), true], name)

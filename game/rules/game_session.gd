@@ -6,6 +6,8 @@ extends RefCounted
 signal phase_changed(phase: Phase)
 signal throw_resolved(result: ThrowRound.Result)
 signal target_escaped
+## The player has hit often enough to win. The level goes on until the shoes are gone.
+signal goal_reached
 signal horn_sounded
 signal crowd_started
 ## A shoe of the crowd hit the official's car.
@@ -41,6 +43,10 @@ var round: ThrowRound
 var result: LevelResult
 
 var _resume_phase := Phase.MAIN_MENU
+## What the player had before this attempt: the next shoe to open and the best score.
+var _locked_before: ShoeType
+var _best_before := 0
+var _won := false
 
 
 func _init(levels: LevelCatalog, saved: LevelProgress) -> void:
@@ -80,6 +86,7 @@ func in_story() -> bool:
 
 
 func open_level_select() -> bool:
+	_keep_win()
 	return _go_from([Phase.JUNCTION_SELECT, Phase.READY, Phase.RESULT, Phase.PAUSED], Phase.LEVEL_SELECT)
 
 
@@ -93,6 +100,7 @@ func open_junctions() -> bool:
 
 
 func open_menu() -> bool:
+	_keep_win()
 	return _go_from([Phase.JUNCTION_SELECT, Phase.LEVEL_SELECT, Phase.RESULT, Phase.PAUSED], Phase.MAIN_MENU)
 
 
@@ -109,6 +117,7 @@ func next_level() -> bool:
 func retry() -> bool:
 	if phase != Phase.RESULT and (phase != Phase.PAUSED or _resume_phase != Phase.PLAYING):
 		return false
+	_keep_win()
 	_enter(level)
 	return true
 
@@ -176,6 +185,11 @@ func tick(dt: float) -> void:
 			round.drive_on(dt)
 		return
 	round.tick(dt)
+	if round.goal_reached() and not _won:
+		# Saved at once: the level may go on for minutes, and the phone may end the game before that.
+		_won = true
+		_keep_win()
+		goal_reached.emit()
 	if round.finished:
 		_finish()
 
@@ -195,6 +209,9 @@ func _enter(definition: LevelDefinition, with_story := false) -> void:
 
 func _reset_attempt() -> void:
 	result = null
+	_won = false
+	_locked_before = progress.next_shoe()
+	_best_before = progress.best_score(level.id)
 	round = ThrowRound.new(level, shoe())
 	round.resolved.connect(throw_resolved.emit)
 	round.target_escaped.connect(target_escaped.emit)
@@ -202,17 +219,24 @@ func _reset_attempt() -> void:
 	round.crowd_scored.connect(crowd_scored.emit)
 
 
+## Records a level that is won but not over yet.
+func _keep_win() -> void:
+	if _won and phase in [Phase.PLAYING, Phase.PAUSED]:
+		progress.record(level.id, round.score, true)
+		progress_changed.emit()
+
+
 func _finish() -> void:
 	result = LevelResult.new()
 	result.level = level.id
-	result.passed = round.hits >= level.required_hits
+	result.passed = round.goal_reached()
 	result.score = round.score
-	var locked := progress.next_shoe()
-	result.new_best = progress.record(level.id, round.score, result.passed)
+	progress.record(level.id, round.score, result.passed)
+	result.new_best = round.score > _best_before
 	result.best_score = progress.best_score(level.id)
 	result.has_next = level.id < catalog.count() and progress.is_unlocked(level.id + 1)
-	if locked != null and progress.owns(locked):
-		result.new_shoe = locked
+	if _locked_before != null and progress.owns(_locked_before):
+		result.new_shoe = _locked_before
 	result.hits = round.hits
 	result.required_hits = level.required_hits
 	result.best_combo = round.best_combo

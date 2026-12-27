@@ -17,7 +17,7 @@ func test_every_junction_is_fair() -> void:
 		var skilled := n % 80 < 40
 		var bot := Bot.new(level, 0.12 if skilled else 0.30, 0.035 if skilled else 0.08, n % 40)
 		bot.uses_horn = true
-		while not round.finished:
+		while not round.finished and not round.goal_reached():
 			bot.act(round, 1.0 / 60.0)
 			round.tick(1.0 / 60.0)
 		wins[n] = int(round.hits >= level.required_hits)

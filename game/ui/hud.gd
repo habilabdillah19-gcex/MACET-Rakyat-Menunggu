@@ -45,6 +45,9 @@ func setup(session: GameSession) -> void:
 	session.crowd_started.connect(func() -> void:
 		_toast_left = 0.0
 		burst.play("SERBU!", "Semua ikut nimpuk", false))
+	session.goal_reached.connect(func() -> void:
+		_toast_left = 0.0
+		burst.play("MENANG!", "Habiskan sisa sepatumu" if session.round.shoes_left > 0 else ""))
 	session.target_escaped.connect(_toast.bind("Lolos", "Tunggu rombongan berikutnya"))
 
 

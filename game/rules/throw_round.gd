@@ -19,7 +19,6 @@ const RELOAD_SECONDS := 0.45
 const HIT_SCORE := 100
 const BULLSEYE_SCORE := 250
 const COMBO_BONUS := 50
-const SPARE_SHOE_BONUS := 50
 ## For the goods of a hawker who was hit.
 const HAWKER_COST := 50
 const STEP := 1.0 / 120.0
@@ -150,7 +149,7 @@ var anger := 0.0
 var crowds_started := 0
 var crowd_shoes: Array[CrowdShoe] = []
 var finished := false
-## True from the moment the last shoe, or the one that decides the level, is in the air.
+## True from the moment the last shoe is in the air. Not while people wait for the horn: then the level goes on.
 var last_throw := false
 var charging := false
 var flying := false
@@ -178,6 +177,8 @@ var _crowd_counted := false
 ## The player hit the official's car since the last shower.
 var _joined := false
 var _over := false
+## Passes that had started when the last shoe was gone, or -1.
+var _passes_with_shoes := -1
 var _outro := 0.0
 ## Separate from _random, so a shower never changes the traffic of the level.
 var _crowd_random := RandomNumberGenerator.new()
@@ -195,7 +196,7 @@ func _init(level: LevelDefinition, chosen: ShoeType = ShoeType.all[0], draw := C
 
 ## Puts the hawkers in the queue. The same number brings the same walk, whatever the traffic does.
 func wander(number: int) -> void:
-	hawkers = [HawkerWalk.new(-1.0, _level.hawkers > 0, _level.distance, number), HawkerWalk.new(1.0, _level.hawkers > 1, _level.distance, number + 7919)]
+	hawkers = [HawkerWalk.new(-1.0, _level.hawkers > 0, _level.distance, number, _level.hawker_nerve), HawkerWalk.new(1.0, _level.hawkers > 1, _level.distance, number + 7919, _level.hawker_nerve)]
 
 
 ## Moves only the hawkers, for the time before the round starts.
@@ -253,16 +254,20 @@ func cancel_charge() -> void:
 func release() -> bool:
 	if not charging:
 		return false
-	var hit := will_hit()
 	_shoe_power = power()
 	charging = false
 	flying = true
 	_flight = 0.0
 	shoes_left -= 1
-	last_throw = shoes_left == 0 or (hit and hits + 1 >= _level.required_hits)
+	last_throw = shoes_left == 0 and anger < 1.0
 	shoe_y = ThrowPhysics.HAND_HEIGHT
 	shoe_z = 0.0
 	return true
+
+
+## The player has done enough to win. The level goes on until the shoes are gone.
+func goal_reached() -> bool:
+	return hits >= _level.required_hits
 
 
 ## True when the horn would start a shower of shoes: people are furious, and the official is in view
@@ -405,11 +410,17 @@ func _advance() -> void:
 	if crowd_active():
 		last_throw = false
 		return
-	# With people this angry the horn is still a chance when the shoes are gone.
-	if hits >= _level.required_hits or (shoes_left == 0 and anger < 1.0) or (passes_started >= _level.passes and movers.is_empty()):
+	if shoes_left == 0 and (last_throw or anger < 1.0 or _chance_gone()):
 		_end()
 	else:
 		last_throw = false
+
+
+## With people this angry the horn is still a chance when the shoes are gone, until the next official has passed.
+func _chance_gone() -> bool:
+	if _passes_with_shoes < 0:
+		_passes_with_shoes = passes_started
+	return passes_started > _passes_with_shoes and movers.is_empty()
 
 
 func _move_traffic() -> void:
@@ -435,7 +446,7 @@ func _move_traffic() -> void:
 			combo = 0
 			_add_anger(ANGER_PER_ESCAPE)
 			target_escaped.emit()
-	if not movers.is_empty() or passes_started >= _level.passes:
+	if not movers.is_empty():
 		return
 	_pass_gap -= STEP
 	if _pass_gap <= 0.0:
@@ -609,8 +620,6 @@ func _resolve(outcome: Outcome, mover: Mover) -> void:
 	result.z = shoe_z
 	result.velocity = ThrowPhysics.velocity(_shoe_power, _flight)
 	resolved.emit(result)
-	if hits >= _level.required_hits and not crowd_active():
-		_end()
 
 
 func _count_hit(mover: Mover) -> void:
@@ -676,8 +685,6 @@ func _move_crowd() -> void:
 
 
 func _end() -> void:
-	if hits >= _level.required_hits:
-		score += shoes_left * SPARE_SHOE_BONUS
 	charging = false
 	_over = last_throw
 	_outro = OUTRO_SECONDS

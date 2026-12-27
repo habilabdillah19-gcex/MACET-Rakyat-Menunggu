@@ -5,6 +5,7 @@
 **Permainan**
 
 - Jatah lemparan empat kali lipat di semua level. Targetnya tetap, jadi level jauh lebih mudah.
+- Level tidak lagi berhenti saat target tercapai. Permainan jalan terus sampai semua sepatu habis, dan rombongan terus datang. Kemenangan langsung disimpan, jadi boleh keluar lebih awal. Bonus sisa sepatu dihapus karena sepatu selalu habis.
 - Mode Tanpa Henti dan Tantangan Harian dihapus. Sepatu yang sudah terbuka tetap terbuka.
 - Tulisan "Kena …" dan "Rekor …" tidak ada lagi di layar main.
 - **Hit stop:** gambar berhenti 3 sampai 5 frame saat sepatu menghantam mobil pejabat, lebih lama kalau lebih keras.
