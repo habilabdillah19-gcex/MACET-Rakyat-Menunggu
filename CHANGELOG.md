@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.18.1 (belum dirilis)
+
+- Tidak ada lagi warna biru di kolong mobil pengawal. Cahaya strobo tadinya menembus bodi mobil ke aspal, padahal di siang terik strobo tidak menerangi jalan. Lampu strobonya sendiri tetap berkedip.
+
 ## 0.18.0 (belum dirilis)
 
 **Orang**

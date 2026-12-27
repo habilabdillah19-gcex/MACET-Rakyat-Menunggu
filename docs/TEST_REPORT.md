@@ -1,4 +1,4 @@
-# Laporan uji v0.18.0, 27 Desember 2026
+# Laporan uji v0.18.1, 27 Desember 2026
 
 Semua dijalankan dengan Godot 4.8 stable di komputer Linux tanpa kartu grafis.
 

@@ -323,7 +323,6 @@ func test_result_and_level_list_have_no_stars_or_missions() -> void:
 	_close()
 
 
-## More than three flashes a second can trigger seizures.
 ## Indonesian law gives the police blue lamps. Each side fires a burst of short pulses, then the other side.
 func test_the_strobes_are_blue_and_fire_in_bursts_from_side_to_side() -> void:
 	check(Vehicle.STROBE_COLOR.b > Vehicle.STROBE_COLOR.r * 3.0, "blue: %s" % Vehicle.STROBE_COLOR)
@@ -346,21 +345,20 @@ func test_the_strobes_are_blue_and_fire_in_bursts_from_side_to_side() -> void:
 	check(turns >= 8 and turns <= 14, "%d turns in four seconds" % turns)
 
 
-## The lamps are small. What lights up the street around them must not flash more than three times a second.
-func test_the_light_on_the_road_is_slow_enough_to_be_safe() -> void:
-	var flashes := 0
-	var before := 0.0
-	var rising := false
-	for i in 600:
-		var now := Vehicle.strobe_spill(i / 60.0, true)
-		if now > before + 0.001 and not rising:
-			flashes += 1
-		rising = now > before + 0.001 or (rising and now >= before)
-		before = now
-	check(flashes > 5 and flashes <= 30, "%d flashes in ten seconds" % flashes)
-	equal(Vehicle.strobe_spill(0.1, false), Vehicle.strobe_spill(0.4, false), "steady when off")
+func test_the_strobes_are_steady_when_off() -> void:
 	for side in 2:
-		equal(Vehicle.strobe_level(0.1, side, false), Vehicle.strobe_level(0.4, side, false), "steady when off")
+		equal(Vehicle.strobe_level(0.1, side, false), Vehicle.strobe_level(0.4, side, false), "side %d" % side)
+
+
+## A lamp without shadows shines through the car and paints the shade under it. In the sun a strobe lights nothing.
+func test_no_vehicle_colours_the_road_under_it() -> void:
+	for kind: ThrowRound.MoverKind in Vehicle.MODELS:
+		var mover := ThrowRound.Mover.new()
+		mover.kind = kind
+		mover.direction = 1
+		var vehicle := Vehicle.new(mover, true)
+		equal(vehicle.find_children("*", "Light3D", true, false).size(), 0, "vehicle %d" % kind)
+		vehicle.free()
 
 
 func test_the_note_in_the_menu_is_not_cut_off() -> void:
