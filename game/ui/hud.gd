@@ -76,7 +76,8 @@ func tick(dt: float, reduced_motion: bool) -> void:
 	var round := _session.round
 	var level := _session.level
 	%Score.write(str(round.score))
-	_show_goal(round, level)
+	%Level.write("%02d" % level.id)
+	%Extra.write(_session.junction().name)
 	%Shoes.write("%s %d" % [round.shoe.name, round.shoes_left])
 	_answer_left = maxf(0.0, _answer_left - dt)
 	%Answer.visible = _answer_left > 0.0
@@ -93,20 +94,6 @@ func tick(dt: float, reduced_motion: bool) -> void:
 	%Toast.visible = _toast_left > 0.0
 	var fresh := clampf((_toast_left - TOAST_SECONDS + 0.15) / 0.15, 0.0, 1.0)
 	%Toast.scale = Vector2.ONE * (1.0 if reduced_motion else 1.0 + 0.25 * fresh)
-
-
-func _show_goal(round: ThrowRound, level: LevelDefinition) -> void:
-	%Objective.write("Kena %d kali" % round.hits if level.endless else "Kena %d dari %d" % [round.hits, level.required_hits])
-	match _session.mode:
-		GameSession.Mode.LEVEL:
-			%Level.write("%02d" % level.id)
-			%Extra.write(_session.junction().name)
-		GameSession.Mode.ENDLESS:
-			%Level.write("∞")
-			%Extra.write("Rekor %d kena" % _session.progress.endless_best)
-		GameSession.Mode.DAILY:
-			%Level.write("HR")
-			%Extra.write("Hari ke-%d beruntun" % (_session.progress.streak_on(_session.daily.day) + 1))
 
 
 func _show_position(distance: float, wave: float) -> void:

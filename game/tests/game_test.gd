@@ -186,7 +186,7 @@ func test_interface_fits_phones_and_tablets() -> void:
 	_game.session.start_level(2)
 	_game.session.begin()
 	_game.step(FRAME)
-	var names: Array[String] = ["Top/Title", "Top/ScoreBox", "Top/LevelBox", "Top/Pause", "Top/Traffic", "Top/Objective",
+	var names: Array[String] = ["Top/Title", "Top/ScoreBox", "Top/LevelBox", "Top/Pause", "Top/Traffic",
 		"Top/Shoes", "Top/Anger", "Top/Extra", "Bottom/Minimap", "Bottom/Power", "Bottom/Throw", "Bottom/Horn"]
 	for screen: Vector2i in [Vector2i(900, 1600), Vector2i(1080, 2400), Vector2i(2136, 3200), Vector2i(1600, 2560)]:
 		tree.root.size = screen
@@ -328,36 +328,14 @@ func test_the_note_in_the_menu_is_not_cut_off() -> void:
 	_close()
 
 
-func test_menu_shows_what_is_waiting() -> void:
-	await _open(1)
-	check((_screen("MenuDaily") as Button).disabled and (_screen("MenuEndless") as Button).disabled, "closed for a beginner")
-	_close()
+func test_no_hits_or_record_are_counted_over_the_street() -> void:
 	await _open(5)
-	_game.session.progress.endless_best = 12
-	_game.session.start_endless()
-	equal(_game.session.mode, GameSession.Mode.ENDLESS)
+	_game.session.start_level(2)
 	_game.session.begin()
 	_game.step(FRAME)
-	check("12" in (_game.hud.get_node("%Extra") as Label).text, "the record to beat")
-	_game.session.round.hits = 13
-	_game.session.round.shoes_left = 0
-	_until(func() -> bool: return _game.session.phase == GameSession.Phase.RESULT, "the end")
-	equal((_screen("ResultTitle") as Label).text, "Rekor baru!")
-	_tap(_screen("ResultMenu"))
-	check("13" in (_screen("MenuEndless") as Button).text, "the new record in the menu")
-	_close()
-
-
-func test_daily_is_closed_in_the_menu_once_it_is_done() -> void:
-	await _open(5)
-	_tap(_screen("MenuDaily"))
-	equal(_game.session.mode, GameSession.Mode.DAILY)
-	_game.session.begin()
-	_game.session.round.hits = _game.session.level.required_hits
-	_until(func() -> bool: return _game.session.phase == GameSession.Phase.RESULT, "the end")
-	check(not _screen("ResultRetry").visible, "nothing left to retry")
-	_tap(_screen("ResultMenu"))
-	check((_screen("MenuDaily") as Button).disabled, "closed until tomorrow")
+	for label: Label in _game.hud.find_children("*", "Label", true, false):
+		if label.is_visible_in_tree():
+			check(not ("Kena" in label.text or "Rekor" in label.text), label.text)
 	_close()
 
 
@@ -370,16 +348,20 @@ func test_locked_shoes_say_how_many_wins_they_need() -> void:
 	_close()
 
 
-func test_settings_are_an_icon_in_the_corner_and_the_daily_comes_last() -> void:
+func test_settings_are_an_icon_in_the_corner() -> void:
 	await _open(5)
 	var gear: Button = _screen("MenuSettings")
 	var area := gear.get_global_rect()
 	equal(gear.text, "", "an icon without words")
 	check(area.end.x > 860.0 and area.position.y < 60.0, "in the corner: %s" % area)
 	check(area.size.x >= 120.0 and area.size.y >= 120.0, "large enough to touch")
-	var daily := _screen("MenuDaily").global_position.y
-	for name: String in ["MenuPlay", "MenuJunctions", "MenuEndless"]:
-		check(_screen(name).global_position.y < daily, "%s is above the daily challenge" % name)
+	_close()
+
+
+func test_the_menu_offers_the_level_and_the_place_only() -> void:
+	await _open(5)
+	var offered := _game.screens.get_node("Menu/Middle").find_children("*", "Button", true, false).map(func(b: Node) -> String: return b.name)
+	equal(offered, ["MenuPlay", "MenuJunctions"])
 	_close()
 
 

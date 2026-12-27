@@ -18,13 +18,7 @@ var max_unlocked: int:
 	get: return _here().max_unlocked
 var best_scores: Array[int]:
 	get: return _here().best_scores
-## Most hits in one go of Tanpa Henti.
-var endless_best := 0
-## The last day a daily challenge was passed, in days since 1970.
-var daily_last := 0
-var daily_streak := 0
-var best_streak := 0
-## One for every daily challenge passed.
+## Wins in the daily challenge that the game had up to 0.15. They still count, so no shoe closes again.
 var daily_wins := 0
 ## 0 = low, 1 = medium, 2 = high.
 var quality := 1
@@ -61,12 +55,8 @@ func _init(data: Variant, level_count: int) -> void:
 			var saved: Variant = others.get(Junction.all[i].id)
 			if saved is Dictionary:
 				_read_record(saved, _records[i])
-	endless_best = maxi(0, _number(data, "endlessBest", 0))
 	var daily: Variant = data.get("daily")
 	if daily is Dictionary:
-		daily_last = maxi(0, _number(daily, "last", 0))
-		daily_streak = maxi(0, _number(daily, "streak", 0))
-		best_streak = maxi(daily_streak, _number(daily, "bestStreak", 0))
 		daily_wins = maxi(0, _number(daily, "wins", _number(daily, "stars", 0)))
 	var settings: Variant = data.get("settings")
 	if settings is Dictionary:
@@ -117,8 +107,7 @@ func to_save() -> Dictionary:
 	save.merge({
 		"schemaVersion": SCHEMA,
 		"junctions": others,
-		"endlessBest": endless_best,
-		"daily": {"last": daily_last, "streak": daily_streak, "bestStreak": best_streak, "wins": daily_wins},
+		"daily": {"wins": daily_wins},
 		"settings": {"quality": quality, "reducedMotion": reduced_motion, "shoe": shoe,
 			"streetSound": street_sound, "hornSound": horn_sound, "effectsSound": effects_sound,
 			"strobe": strobe, "junction": junction, "autoQuality": auto_quality, "effectStrength": effect_strength},
@@ -159,32 +148,6 @@ func next_shoe() -> ShoeType:
 		if not owns(type):
 			return type
 	return null
-
-
-func daily_done(day: int) -> bool:
-	return day <= daily_last
-
-
-## Days in a row as seen on that day. Today still counts as unbroken until it is over.
-func streak_on(day: int) -> int:
-	return daily_streak if day <= daily_last + 1 else 0
-
-
-func pass_daily(day: int) -> void:
-	if daily_done(day):
-		return
-	daily_streak = streak_on(day) + 1
-	best_streak = maxi(best_streak, daily_streak)
-	daily_last = day
-	daily_wins += 1
-
-
-## Returns whether it is a new record.
-func record_endless(hits: int) -> bool:
-	if hits <= endless_best:
-		return false
-	endless_best = hits
-	return true
 
 
 ## Records a finished attempt. Returns whether it is a new best score.

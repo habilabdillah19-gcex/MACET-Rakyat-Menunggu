@@ -27,8 +27,6 @@ var _opened: Array[Control] = []
 func setup(session: GameSession) -> void:
 	_session = session
 	%MenuPlay.pressed.connect(_play)
-	%MenuDaily.pressed.connect(func() -> void: session.start_daily(DailyChallenge.today()))
-	%MenuEndless.pressed.connect(session.start_endless)
 	%ResultMenu.pressed.connect(session.open_menu)
 	%MenuJunctions.pressed.connect(session.open_junctions)
 	%JunctionsBack.pressed.connect(session.open_menu)
@@ -172,16 +170,7 @@ func _show_junctions() -> void:
 
 func _show_menu() -> void:
 	var progress := _session.progress
-	var today := DailyChallenge.today()
-	var open := _session.modes_open()
 	%MenuPlay.text = "Lanjut level %d · %s" % [progress.max_unlocked, _session.junction().name] if _started() else "Main"
-	var later := "Terbuka di level %d" % GameSession.MODES_FROM_LEVEL
-	var streak := progress.streak_on(today)
-	%MenuDaily.disabled = not open or progress.daily_done(today)
-	%MenuDaily.text = "Tantangan Harian\n" + (later if not open else "Selesai, besok ada lagi" if progress.daily_done(today)
-		else "%d hari beruntun" % streak if streak > 0 else "Hari ini di " + Junction.all[DailyChallenge.place_of(today)].name)
-	%MenuEndless.disabled = not open
-	%MenuEndless.text = "Tanpa Henti\n" + (later if not open else "Rekor %d kena" % progress.endless_best if progress.endless_best > 0 else "Sampai sepatu habis")
 
 
 ## What the wins are for, as a short line.
@@ -201,18 +190,14 @@ func _show_levels() -> void:
 
 func _show_ready() -> void:
 	var level := _session.level
-	var daily := _session.mode == GameSession.Mode.DAILY
 	%ReadyTitle.write(level.title)
 	%ReadyRow.write(level.row_label)
-	match _session.mode:
-		GameSession.Mode.LEVEL: %ReadyExtra.write(_session.junction().place)
-		GameSession.Mode.ENDLESS: %ReadyExtra.write("Rekor: %d kena" % _session.progress.endless_best)
-		GameSession.Mode.DAILY: %ReadyExtra.write("Hari ini di " + _session.junction().name)
-	%ShoeTitle.write("Sepatu hari ini" if daily else "Pilih sepatu · " + _next_shoe())
-	var goal := "Kenai mobil rombongan sebanyak mungkin." if level.endless else "Kenai mobil rombongan %d kali. Jatah %d lemparan." % [level.required_hits, _session.round.shoes_left]
-	%ReadyGoal.write(goal + ("\n" + level.new_threat if level.new_threat else ""))
+	%ReadyExtra.write(_session.junction().place)
+	%ShoeTitle.write("Pilih sepatu · " + _next_shoe())
+	%ReadyGoal.write("Kenai mobil rombongan %d kali. Jatah %d lemparan." % [level.required_hits, _session.round.shoes_left]
+		+ ("\n" + level.new_threat if level.new_threat else ""))
 	for card: ShoeCard in %ShoeGrid.get_children():
-		card.mark(card.shoe == _session.shoe(), not _session.progress.owns(card.shoe), daily)
+		card.mark(card.shoe == _session.shoe(), not _session.progress.owns(card.shoe))
 
 
 func _choose_shoe(kind: ShoeType.Kind) -> void:
@@ -226,26 +211,14 @@ func _show_paused() -> void:
 
 
 func _show_result(result: GameSession.LevelResult) -> void:
-	var mode := _session.mode
-	var progress := _session.progress
+	%ResultTitle.write("Level %d selesai" % result.level if result.passed else "Belum cukup")
+	%ResultExtra.write(_session.junction().place)
+	%ResultExtra.add_theme_color_override(&"font_color", HitBurst.MARIGOLD if result.passed else HitBurst.CREAM)
 	%ResultScore.write(str(result.score))
 	%Press.write("“%s”" % PressConference.closing(result))
 	%ResultNext.visible = result.has_next
-	%ResultRetry.visible = mode != GameSession.Mode.DAILY or not result.passed
-	var good := result.passed
-	var detail := "Kena %d kali, target %d" % [result.hits, result.required_hits]
-	match mode:
-		GameSession.Mode.LEVEL:
-			%ResultTitle.write("Level %d selesai" % result.level if result.passed else "Belum cukup")
-			%ResultExtra.write(_session.junction().place)
-			detail += "\n" + ("Skor terbaik baru!" if result.new_best else "Skor terbaik %d" % result.best_score)
-		GameSession.Mode.ENDLESS:
-			good = result.new_best
-			%ResultTitle.write("Rekor baru!" if good else "Sepatu habis")
-			%ResultExtra.write("Kena %d kali. Rekor %d." % [result.hits, progress.endless_best])
-			detail = "Kombo terbaik %d" % result.best_combo
-		GameSession.Mode.DAILY:
-			%ResultTitle.write("Tantangan selesai" if good else "Belum cukup")
-			%ResultExtra.write("%d hari beruntun. Sampai besok!" % progress.daily_streak if good else "Coba lagi, masih ada waktu hari ini.")
-	%ResultExtra.add_theme_color_override(&"font_color", HitBurst.MARIGOLD if good else HitBurst.CREAM)
-	%ResultDetail.write(detail + "\n" + ("Sepatu baru: %s!" % result.new_shoe.name if result.new_shoe else _next_shoe()))
+	%ResultDetail.write("\n".join([
+		"Kena %d kali, target %d" % [result.hits, result.required_hits],
+		"Skor terbaik baru!" if result.new_best else "Skor terbaik %d" % result.best_score,
+		"Sepatu baru: %s!" % result.new_shoe.name if result.new_shoe else _next_shoe(),
+	]))

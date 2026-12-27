@@ -199,26 +199,13 @@ text = "Lalu lintas berhenti"
 vertical_alignment = 1
 script = ExtResource("4_spcu4")
 
-[node name="Objective" type="Label" parent="Top" unique_id=193933992]
+[node name="Shoes" type="Label" parent="Top" unique_id=1019774617]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 28.0
 offset_top = 182.0
 offset_right = 428.0
 offset_bottom = 228.0
-theme_type_variation = &"Street"
-theme_override_font_sizes/font_size = 30
-text = "Kena 0 dari 2"
-vertical_alignment = 1
-script = ExtResource("4_spcu4")
-
-[node name="Shoes" type="Label" parent="Top" unique_id=1019774617]
-unique_name_in_owner = true
-layout_mode = 0
-offset_left = 28.0
-offset_top = 232.0
-offset_right = 428.0
-offset_bottom = 278.0
 theme_type_variation = &"Street"
 theme_override_font_sizes/font_size = 30
 theme_override_colors/font_color = Color(1, 0.7607843, 0.101960786, 1)
@@ -275,7 +262,7 @@ offset_right = 872.0
 offset_bottom = 258.0
 theme_type_variation = &"Street"
 theme_override_font_sizes/font_size = 30
-text = "Rekor 0 kena"
+text = "Thamrin"
 horizontal_alignment = 2
 vertical_alignment = 1
 script = ExtResource("4_spcu4")

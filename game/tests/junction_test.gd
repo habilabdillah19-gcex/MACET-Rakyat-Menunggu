@@ -76,22 +76,3 @@ func test_levels_are_played_at_the_chosen_junction() -> void:
 	check(s.level.speed > speed, "faster at Senayan")
 	equal(s.junction(), Junction.all[1])
 	check(not s.choose_junction(0), "not in the middle of a level")
-
-
-func test_modes_stay_open_at_a_new_junction() -> void:
-	var s := Make.session({"schemaVersion": 1, "maxUnlockedLevel": 5}, 5)
-	s.choose_junction(4)
-	check(s.modes_open())
-
-
-func test_daily_moves_to_another_junction_every_day() -> void:
-	var levels := LevelCatalog.load_file()
-	var seen := {}
-	for day in range(20000, 20005):
-		seen[DailyChallenge.new(day, levels).junction] = true
-	equal(seen.size(), 5)
-	var s := Make.session({"schemaVersion": 1, "maxUnlockedLevel": 5}, 5)
-	s.start_daily(20001)
-	equal(s.junction(), Junction.all[s.daily.junction])
-	s.open_level_select()
-	equal(s.junction(), Junction.all[0], "back to the own choice")

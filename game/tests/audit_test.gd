@@ -42,7 +42,6 @@ func test_the_line_keeps_its_word_while_the_crowd_throws() -> void:
 	var throws := 0
 	for number in 80:
 		var level := Make.level(2)
-		level.endless = number % 2 == 1
 		level.shoes = 40
 		level.required_hits = 40
 		var round := ThrowRound.new(level, ShoeType.all[number % 6])
@@ -95,16 +94,6 @@ func test_choosing_a_shoe_does_not_move_the_hawkers() -> void:
 	equal(s.round.hawkers[0].place, before)
 
 
-func test_hawkers_walk_differently_every_time_in_endless() -> void:
-	var seen := {}
-	for i in 6:
-		var round := ThrowRound.new(LevelDefinition.endless_run())
-		for k in 600:
-			round.stroll(DT)
-		seen[round.hawkers[0].place] = true
-	check(seen.size() > 2, "%d different walks" % seen.size())
-
-
 func test_a_touch_that_the_phone_takes_away_does_not_throw() -> void:
 	var button := HoldButton.new()
 	button.size = Vector2(100, 100)
@@ -122,11 +111,8 @@ func test_a_touch_that_the_phone_takes_away_does_not_throw() -> void:
 	button.free()
 
 
-func test_back_from_endless_goes_to_the_menu() -> void:
+func test_back_goes_to_the_levels() -> void:
 	var s := Make.session({"schemaVersion": 1, "maxUnlockedLevel": 4}, 5)
-	s.start_endless()
-	s.leave()
-	equal(s.phase, GameSession.Phase.MAIN_MENU)
 	s.start_level(2)
 	s.leave()
 	equal(s.phase, GameSession.Phase.LEVEL_SELECT)
@@ -140,13 +126,6 @@ func test_the_horn_alone_does_not_win() -> void:
 			round.horn()
 			round.tick(DT)
 		equal(round.hits, 0, "level %d without a throw" % id)
-	var endless := ThrowRound.new(LevelDefinition.endless_run())
-	var seconds := 0.0
-	while not endless.finished and seconds < 600.0:
-		endless.horn()
-		endless.tick(DT)
-		seconds += DT
-	check(endless.finished, "Tanpa Henti ends without a throw")
 
 
 func test_people_join_in_after_the_player_hits() -> void:

@@ -12,8 +12,8 @@ func test_random_rounds_never_break_a_promise() -> void:
 	random.seed = 2026
 	var throws := 0
 	for number in ROUNDS:
-		var id := random.randi_range(0, 20)
-		var level := LevelDefinition.endless_run() if id == 0 else Junction.all[number % 5].adapt(levels.get_level(id))
+		var id := random.randi_range(1, 20)
+		var level := Junction.all[number % 5].adapt(levels.get_level(id))
 		var round := ThrowRound.new(level, ShoeType.all[number % 6])
 		var what := "level %d, junction %d, %s" % [id, number % 5, round.shoe.name]
 		throws += _play(round, random, what)

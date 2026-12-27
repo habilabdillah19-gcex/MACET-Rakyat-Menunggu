@@ -34,8 +34,6 @@ var charge_seconds := 1.5
 var shoes := 5
 var passes := 5
 var required_hits := 2
-## Goes on until the shoes run out, see ThrowRound.
-var endless := false
 
 
 static func from_json(data: Dictionary) -> LevelDefinition:
@@ -57,24 +55,6 @@ static func from_json(data: Dictionary) -> LevelDefinition:
 	l.shoes = int(data.shoes)
 	l.passes = int(data.passes)
 	l.required_hits = int(data.requiredHits)
-	return l
-
-
-## Tanpa Henti: starts easy, and ThrowRound makes it harder with every hit.
-static func endless_run() -> LevelDefinition:
-	var l := LevelDefinition.new()
-	l.id = 0
-	l.title = "Tanpa Henti"
-	l.row_label = "Barisan tengah"
-	l.new_threat = "Meleset atau lolos: sepatu hilang."
-	l.distance = 17.0
-	l.speed = 4.2
-	l.both_directions = true
-	l.hawkers = 1
-	l.charge_seconds = 1.7
-	l.shoes = ThrowRound.ENDLESS_SHOES
-	l.required_hits = 1
-	l.endless = true
 	return l
 
 

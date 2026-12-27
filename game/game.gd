@@ -17,6 +17,7 @@ var governor := FrameGovernor.new()
 
 var _store: SaveStore
 var _hurry := false
+var hit_stop := HitStop.new()
 var _honks: Array[float] = []
 var _next_honk := 0.0
 var _frames := PackedFloat32Array()
@@ -51,6 +52,8 @@ func _ready() -> void:
 	session.throw_resolved.connect(func(result: ThrowRound.Result) -> void:
 		world.round_view.show_result(result, session.progress.reduced_motion)
 		effects.land(result))
+	world.round_view.reactor.reacted.connect(func(knock: Knock) -> void:
+		hit_stop.strike(knock, session.progress.effect_strength / 100.0))
 	for button: BaseButton in find_children("*", "BaseButton", true, false):
 		button.pressed.connect(effects.play.bind(&"tap"))
 	_on_phase(session.phase)
@@ -79,6 +82,8 @@ func step(dt: float) -> void:
 	var filming := session.round.showing_last_throw() and not calm
 	_hurry = _hurry and filming
 	var pace := HURRY_SPEED if _hurry else ThrowFilm.PACE[0] if filming and view.film == null else view.film.pace() if filming else 1.0
+	view.reactor.hold = 1.0 if calm else hit_stop.tick(dt)
+	pace *= view.reactor.hold
 	var slow := dt * pace
 	session.tick(slow)
 	if session.in_story():
@@ -146,6 +151,7 @@ func _on_phase(phase: GameSession.Phase) -> void:
 		world.finish_loading()
 		hud.reset_attempt()
 		world.round_view.clear_round()
+		hit_stop.clear()
 		world.round_view.set_distance(session.level.distance, session.progress.reduced_motion)
 	if phase != GameSession.Phase.PLAYING and phase != GameSession.Phase.PAUSED:
 		_aim.clear()

@@ -151,7 +151,6 @@ func test_they_come_into_the_game_step_by_step() -> void:
 	for id in range(1, 21):
 		equal(catalog.get_level(id).hawkers, 0 if id < 5 else 1 if id < 12 else 2, "level %d" % id)
 	check("songan" in catalog.get_level(5).new_threat, "level 5 says so")
-	equal(LevelDefinition.endless_run().hawkers, 1)
 
 
 func test_they_wander_at_random() -> void:

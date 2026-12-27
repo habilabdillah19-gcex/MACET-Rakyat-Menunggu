@@ -6,9 +6,9 @@ enum Kind { SNEAKER, SANDAL, BOOT, CLOG, LOAFER, HEEL }
 
 static var all: Array[ShoeType] = [
 	_make(Kind.SNEAKER, "Sneaker", "Sneakers", "Seimbang", 0, 0.14, 0, 1.0),
-	_make(Kind.SANDAL, "Sandal", "Sandal jepit", "+3 lemparan, tapi kecil", 0, 0.06, 3, 1.0),
-	_make(Kind.BOOT, "Boot", "Sepatu bot", "Tembus payung, tenaga cepat naik", 2, 0.24, -1, 0.75, true),
-	_make(Kind.CLOG, "Clog", "Bakiak", "+50 poin tiap kena, -1 lemparan", 5, 0.15, -1, 1.0, false, 50),
+	_make(Kind.SANDAL, "Sandal", "Sandal jepit", "+12 lemparan, tapi kecil", 0, 0.06, 12, 1.0),
+	_make(Kind.BOOT, "Boot", "Sepatu bot", "Tembus payung, tenaga cepat naik", 2, 0.24, -4, 0.75, true),
+	_make(Kind.CLOG, "Clog", "Bakiak", "+50 poin tiap kena, -4 lemparan", 5, 0.15, -4, 1.0, false, 50),
 	_make(Kind.LOAFER, "Loafer", "Pantofel", "Tenaga naik pelan, tapi agak kecil", 9, 0.09, 0, 1.35),
 	_make(Kind.HEEL, "Heel", "Hak tinggi", "Poin TEPAT dua kali lipat, tapi kecil", 14, 0.07, 0, 1.0, false, 0, 2),
 ]
@@ -18,7 +18,7 @@ var kind: Kind
 var model: String
 var name: String
 var note: String
-## Levels and daily challenges to win before it opens. 0 means it is there from the start.
+## Levels to win before it opens. 0 means it is there from the start.
 var wins_needed: int
 ## Half the size that counts for a hit, in metres.
 var radius: float

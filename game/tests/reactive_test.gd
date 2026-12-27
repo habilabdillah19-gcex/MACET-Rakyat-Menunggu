@@ -159,3 +159,48 @@ func test_only_the_nearest_engines_run() -> void:
 	voices.enabled = false
 	equal(voices.holding().size(), 0)
 	voices.free()
+
+
+func _still_seconds(stop: HitStop) -> float:
+	var lost := 0.0
+	for i in 120:
+		lost += DT * (1.0 - stop.tick(DT))
+	return lost
+
+
+func test_time_stands_still_for_a_moment_at_a_hard_hit() -> void:
+	var stop := HitStop.new()
+	near(_still_seconds(stop), 0.0, 0.0001, "nothing happened")
+	stop.strike(_knock(Knock.Stuff.PAINT, 9.0), 1.0)
+	near(stop.tick(DT), HitStop.STILL, 0.0001, "at once")
+	near(_still_seconds(stop) + DT, 5.0 / 60.0, 0.003, "the hardest hit stops five frames")
+	stop.strike(_knock(Knock.Stuff.GLASS, 9.0 * HitStop.HARD), 1.0)
+	near(_still_seconds(stop), 3.0 / 60.0, 0.003, "the softest one three")
+
+
+func test_soft_knocks_and_the_road_do_not_stop_the_time() -> void:
+	for knock: Knock in [_knock(Knock.Stuff.PAINT, 1.0), _knock(Knock.Stuff.ROAD, 9.0)]:
+		var stop := HitStop.new()
+		stop.strike(knock, 1.0)
+		near(_still_seconds(stop), 0.0, 0.0001)
+	var off := HitStop.new()
+	off.strike(_knock(Knock.Stuff.PAINT, 9.0), 0.0)
+	near(_still_seconds(off), 0.0, 0.0001, "effects are turned off")
+
+
+func test_a_shoe_that_rattles_along_the_car_stops_the_time_only_once() -> void:
+	var stop := HitStop.new()
+	var lost := 0.0
+	for i in 20:
+		stop.strike(_knock(Knock.Stuff.PAINT, 9.0), 1.0)
+		lost += DT * (1.0 - stop.tick(DT))
+	check(lost < 0.1, "%.3f s" % lost)
+
+
+func test_a_slow_phone_does_not_stop_longer() -> void:
+	var stop := HitStop.new()
+	stop.strike(_knock(Knock.Stuff.PAINT, 9.0), 1.0)
+	var lost := 0.0
+	for i in 5:
+		lost += 0.1 * (1.0 - stop.tick(0.1))
+	near(lost, 5.0 / 60.0, 0.004)

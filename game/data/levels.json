@@ -16,8 +16,8 @@
    "umbrellaShare": 0,
    "chargeSeconds": 2.0,
    "requiredHits": 2,
-   "shoes": 6,
-   "passes": 8
+   "shoes": 24,
+   "passes": 32
   },
   {
    "id": 2,
@@ -34,8 +34,8 @@
    "umbrellaShare": 0,
    "chargeSeconds": 1.97,
    "requiredHits": 2,
-   "shoes": 6,
-   "passes": 8
+   "shoes": 24,
+   "passes": 32
   },
   {
    "id": 3,
@@ -52,8 +52,8 @@
    "umbrellaShare": 0,
    "chargeSeconds": 1.95,
    "requiredHits": 2,
-   "shoes": 6,
-   "passes": 8
+   "shoes": 24,
+   "passes": 32
   },
   {
    "id": 4,
@@ -70,8 +70,8 @@
    "umbrellaShare": 0,
    "chargeSeconds": 1.92,
    "requiredHits": 2,
-   "shoes": 6,
-   "passes": 8
+   "shoes": 24,
+   "passes": 32
   },
   {
    "id": 5,
@@ -88,8 +88,8 @@
    "umbrellaShare": 0,
    "chargeSeconds": 1.89,
    "requiredHits": 2,
-   "shoes": 6,
-   "passes": 8
+   "shoes": 24,
+   "passes": 32
   },
   {
    "id": 6,
@@ -106,8 +106,8 @@
    "umbrellaShare": 0,
    "chargeSeconds": 1.87,
    "requiredHits": 2,
-   "shoes": 6,
-   "passes": 8
+   "shoes": 24,
+   "passes": 32
   },
   {
    "id": 7,
@@ -124,8 +124,8 @@
    "umbrellaShare": 0,
    "chargeSeconds": 1.84,
    "requiredHits": 3,
-   "shoes": 7,
-   "passes": 9
+   "shoes": 28,
+   "passes": 36
   },
   {
    "id": 8,
@@ -142,8 +142,8 @@
    "umbrellaShare": 0,
    "chargeSeconds": 1.82,
    "requiredHits": 3,
-   "shoes": 7,
-   "passes": 9
+   "shoes": 28,
+   "passes": 36
   },
   {
    "id": 9,
@@ -160,8 +160,8 @@
    "umbrellaShare": 0,
    "chargeSeconds": 1.79,
    "requiredHits": 3,
-   "shoes": 7,
-   "passes": 9
+   "shoes": 28,
+   "passes": 36
   },
   {
    "id": 10,
@@ -178,8 +178,8 @@
    "umbrellaShare": 0,
    "chargeSeconds": 1.76,
    "requiredHits": 3,
-   "shoes": 7,
-   "passes": 9
+   "shoes": 28,
+   "passes": 36
   },
   {
    "id": 11,
@@ -196,8 +196,8 @@
    "umbrellaShare": 0.15,
    "chargeSeconds": 1.74,
    "requiredHits": 4,
-   "shoes": 7,
-   "passes": 9
+   "shoes": 28,
+   "passes": 36
   },
   {
    "id": 12,
@@ -214,8 +214,8 @@
    "umbrellaShare": 0.165,
    "chargeSeconds": 1.71,
    "requiredHits": 4,
-   "shoes": 7,
-   "passes": 9
+   "shoes": 28,
+   "passes": 36
   },
   {
    "id": 13,
@@ -232,8 +232,8 @@
    "umbrellaShare": 0.18,
    "chargeSeconds": 1.68,
    "requiredHits": 4,
-   "shoes": 7,
-   "passes": 9
+   "shoes": 28,
+   "passes": 36
   },
   {
    "id": 14,
@@ -250,8 +250,8 @@
    "umbrellaShare": 0.195,
    "chargeSeconds": 1.66,
    "requiredHits": 4,
-   "shoes": 7,
-   "passes": 9
+   "shoes": 28,
+   "passes": 36
   },
   {
    "id": 15,
@@ -268,8 +268,8 @@
    "umbrellaShare": 0.21,
    "chargeSeconds": 1.63,
    "requiredHits": 5,
-   "shoes": 10,
-   "passes": 12
+   "shoes": 40,
+   "passes": 48
   },
   {
    "id": 16,
@@ -286,8 +286,8 @@
    "umbrellaShare": 0.225,
    "chargeSeconds": 1.61,
    "requiredHits": 5,
-   "shoes": 10,
-   "passes": 12
+   "shoes": 40,
+   "passes": 48
   },
   {
    "id": 17,
@@ -304,8 +304,8 @@
    "umbrellaShare": 0.24,
    "chargeSeconds": 1.58,
    "requiredHits": 6,
-   "shoes": 11,
-   "passes": 13
+   "shoes": 44,
+   "passes": 52
   },
   {
    "id": 18,
@@ -322,8 +322,8 @@
    "umbrellaShare": 0.255,
    "chargeSeconds": 1.55,
    "requiredHits": 6,
-   "shoes": 11,
-   "passes": 13
+   "shoes": 44,
+   "passes": 52
   },
   {
    "id": 19,
@@ -340,8 +340,8 @@
    "umbrellaShare": 0.27,
    "chargeSeconds": 1.53,
    "requiredHits": 5,
-   "shoes": 11,
-   "passes": 13
+   "shoes": 44,
+   "passes": 52
   },
   {
    "id": 20,
@@ -358,8 +358,8 @@
    "umbrellaShare": 0.285,
    "chargeSeconds": 1.5,
    "requiredHits": 5,
-   "shoes": 11,
-   "passes": 13
+   "shoes": 44,
+   "passes": 52
   }
  ]
 }

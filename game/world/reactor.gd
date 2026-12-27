@@ -33,6 +33,8 @@ var voices := Voices.new()
 var bursts := BurstPool.new()
 ## Speed of time in the picture, more than 0.
 var pace := 1.0
+## The part of it that a hit stop takes. Ears do not notice such a short halt.
+var hold := 1.0
 ## The player asked for little movement: no trails behind the cars.
 var calm := false
 
@@ -92,7 +94,7 @@ func share_at(place: Vector3) -> float:
 func follow(dt: float, vehicles: Array[Vehicle], loose: LooseShoes, flying: Node3D, flying_speed: float, anger: float) -> void:
 	_clock += dt
 	weather.tick(dt)
-	voices.pace = pace
+	voices.pace = pace / hold
 	bursts.tick(dt, pace)
 	for vehicle in vehicles:
 		_drive(dt, vehicle)
