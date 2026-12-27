@@ -325,3 +325,57 @@ func test_back_in_the_menu_puts_the_game_aside_on_android() -> void:
 	Engine.unregister_singleton("AndroidRuntime")
 	phone.free()
 	_close()
+
+
+func test_a_hit_on_the_car_holds_the_street_but_not_the_sound() -> void:
+	await _play()
+	var round := _game.session.round
+	_until(func() -> bool:
+		if not round.charging:
+			_game.session.press()
+		return round.will_hit(), "a good moment")
+	_game.session.release()
+	_until(func() -> bool: return round.hits == 1, "a hit")
+	_game.step(FRAME)
+	var held := 0
+	for i in 12:
+		var car := _game.world.round_view.vehicles()[0]
+		var before := car.position.x
+		_game.step(FRAME)
+		held += int(_game.world.round_view.reactor.pace < 0.1)
+		near(_game.world.round_view.reactor.voices.pace, 1.0, 0.001, "the bang keeps its pitch")
+		if _game.world.round_view.reactor.pace < 0.1:
+			check(absf(car.position.x - before) < 0.01, "the car stands")
+	check(held in range(2, 6), "held for %d frames" % held)
+	_close()
+
+
+func test_every_kind_of_shoe_stops_the_time_when_it_hits() -> void:
+	for type in ShoeType.all:
+		await _play()
+		var stops := []
+		_game.world.round_view.reactor.reacted.connect(func(knock: Knock) -> void:
+			if knock.stuff != Knock.Stuff.ROAD:
+				stops.append(knock.strength()))
+		_game.session.phase = GameSession.Phase.READY
+		_game.session.progress.daily_wins = 60
+		_game.session.choose_shoe(type.kind)
+		_game.session.begin()
+		var round := _game.session.round
+		_until(func() -> bool:
+			if not round.charging:
+				_game.session.press()
+			return round.will_hit(), "a good moment")
+		_game.session.release()
+		_until(func() -> bool: return not stops.is_empty(), type.name + " reaches the car")
+		check(not stops.is_empty() and stops[0] >= HitStop.HARD, "%s: %s" % [type.name, stops])
+		_close()
+
+
+func test_reduced_motion_has_no_hit_stop() -> void:
+	await _play()
+	_game.session.progress.reduced_motion = true
+	_game.world.round_view.reactor.knock(Knock.new(Knock.Stuff.PAINT, Vector3.ZERO, Vector3.UP, 9.0, 0.0, 0.4))
+	_game.step(FRAME)
+	near(_game.world.round_view.reactor.pace, 1.0, 0.001)
+	_close()

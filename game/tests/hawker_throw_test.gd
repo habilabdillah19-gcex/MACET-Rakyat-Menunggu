@@ -9,7 +9,6 @@ func _level(hawkers := 2, metres := 14.0) -> LevelDefinition:
 	level.hawkers = hawkers
 	level.distance = metres
 	level.shoes = 60
-	level.passes = 200
 	level.required_hits = 60
 	return level
 
@@ -149,9 +148,29 @@ func test_how_often_they_are_in_the_way() -> void:
 func test_they_come_into_the_game_step_by_step() -> void:
 	var catalog := LevelCatalog.load_file()
 	for id in range(1, 21):
-		equal(catalog.get_level(id).hawkers, 0 if id < 5 else 1 if id < 12 else 2, "level %d" % id)
-	check("songan" in catalog.get_level(5).new_threat, "level 5 says so")
-	equal(LevelDefinition.endless_run().hawkers, 1)
+		equal(catalog.get_level(id).hawkers, 0 if id < 3 else 1 if id < 9 else 2, "level %d" % id)
+	check("songan" in catalog.get_level(3).new_threat, "level 3 says so")
+
+
+func test_they_are_in_the_way_more_with_every_level() -> void:
+	var catalog := LevelCatalog.load_file()
+	var shares: Array[float] = []
+	for id: int in [3, 6, 9, 12, 16, 20]:
+		shares.append(_in_the_way(catalog.get_level(id)))
+	print("      share of the time in the line: %s" % [shares])
+	for i in range(1, shares.size()):
+		check(shares[i] > shares[i - 1], "more often than before: %s" % [shares])
+	check(shares[-1] > 0.3 and shares[-1] < 0.6, "the last level leaves gaps: %.2f" % shares[-1])
+
+
+func test_a_pole_with_goods_stops_a_throw_that_would_go_over_a_head() -> void:
+	for nerve: float in [0.0, 1.0]:
+		var level := _level()
+		level.hawker_nerve = nerve
+		var round := ThrowRound.new(level)
+		_wait_for_hawker(round).linger(5.0)
+		round.movers.clear()
+		equal(_throw_at(round, 2.4, 14.0).outcome == ThrowRound.Outcome.HAWKER, nerve == 1.0, "nerve %.0f" % nerve)
 
 
 func test_they_wander_at_random() -> void:

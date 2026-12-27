@@ -9,17 +9,20 @@ const OLD_SIZES := {
 	ThrowRound.MoverKind.ESCORT: Vector3(0.95, 0.3, 1.65),
 }
 
+const THROWS_SINCE := 4
+## Per level: metres per second of the convoy and seconds for the power meter, before levels got harder.
+const OLD_SPEEDS: Array[float] = [3.6, 3.72, 3.83, 3.95, 4.06, 4.18, 4.29, 4.41, 4.53, 4.64, 4.76, 4.87, 4.99, 5.11, 5.22, 5.34, 5.45, 5.57, 5.68, 5.8]
+const OLD_CHARGES: Array[float] = [2.0, 1.97, 1.95, 1.92, 1.89, 1.87, 1.84, 1.82, 1.79, 1.76, 1.74, 1.71, 1.68, 1.66, 1.63, 1.61, 1.58, 1.55, 1.53, 1.5]
 
 ## Games that are compared only until the shoe that knocks an umbrella down.
 var _shorter := 0
 
 
 func test_same_input_gives_the_unity_results() -> void:
-	var catalog := LevelCatalog.load_file()
 	var games: Array = JSON.parse_string(FileAccess.get_file_as_string("res://tests/unity_replays.json"))
 	equal(games.size(), 120)
 	for game: Dictionary in games:
-		_replay(game, catalog.get_level(int(game.level)))
+		_replay(game, LevelCatalog.load_file().get_level(int(game.level)))
 	print("      %d of 120 stop early at an umbrella" % _shorter)
 	check(_shorter < 30, "too few games are compared to the end")
 
@@ -32,7 +35,14 @@ func _replay(game: Dictionary, level: LevelDefinition) -> void:
 		next[0] += 1
 		return draws[next[0] - 1]
 	level.hawkers = 0
-	var round := ThrowRound.new(level, ShoeType.of(int(game.shoe)), draw)
+	level.speed = OLD_SPEEDS[level.id - 1]
+	level.charge_seconds = OLD_CHARGES[level.id - 1]
+	# A quarter of the throws that levels and shoes give since 0.16. The traffic stopped after two passes more.
+	level.shoes /= THROWS_SINCE
+	var passes := level.shoes + 2
+	var shoe := ShoeType.of(int(game.shoe))
+	var round := ThrowRound.new(level, shoe, draw)
+	round.shoes_left = level.shoes + shoe.extra_throws / THROWS_SINCE
 	round.bonnets = {} as Dictionary[ThrowRound.MoverKind, Vector2]  # the whole car was one box
 	round.car_height = OLD_SIZES[ThrowRound.MoverKind.TARGET].z
 	# The goals of that time. Later levels ask for more hits now.
@@ -50,7 +60,9 @@ func _replay(game: Dictionary, level: LevelDefinition) -> void:
 		movers[int(m[0])] = m
 	# Both versions round differently in the last digits, so the end may come a frame later.
 	# The result waits a moment after the last throw now.
-	var ended := func() -> bool: return round.finished or (round.showing_last_throw() and not round.flying)
+	# A level ended at its goal, and every shoe that was left was worth 50 points. Now it goes on.
+	var ended := func() -> bool:
+		return not round.flying and (round.goal_reached() or round.shoes_left == 0 or (round.passes_started >= passes and round.movers.is_empty()))
 	while not ended.call() and frame[0] < int(game.frames) + 2:
 		round.anger = 0.0
 		if round.umbrellas > 0:
@@ -83,5 +95,6 @@ func _replay(game: Dictionary, level: LevelDefinition) -> void:
 		near(results[i][5], expected[5], 0.2, name)
 	if round.umbrellas > 0:
 		return
-	equal([round.score, round.hits, round.shoes_left, round.best_combo, escaped[0], ended.call()],
+	var spare := round.shoes_left * 50 if round.goal_reached() else 0
+	equal([round.score + spare, round.hits, round.shoes_left, round.best_combo, escaped[0], ended.call()],
 			[int(game.score), int(game.hits), int(game.left), int(game.best), int(game.escaped), true], name)

@@ -52,6 +52,13 @@ func _make(spec: Dictionary) -> Material:
 		if spec.has("albedo"):
 			m.emission_texture = m.albedo_texture
 			m.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
+	if spec.has("fill"):
+		# Light that the bright road and the haze throw back into the shade, so faces stay readable.
+		m.emission_enabled = true
+		m.emission = Color.WHITE
+		m.emission_energy_multiplier = spec.fill
+		m.emission_texture = m.albedo_texture
+		m.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
 	if spec.get("cutout", false):
 		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 		m.alpha_scissor_threshold = 0.45

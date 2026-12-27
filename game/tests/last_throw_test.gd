@@ -12,7 +12,6 @@ func _level() -> LevelDefinition:
 	level.both_directions = true
 	level.speed_change = 0.1
 	level.shoes = 40
-	level.passes = 40
 	level.required_hits = 40
 	return level
 
@@ -64,19 +63,34 @@ func _throw(round: ThrowRound, hit: bool) -> void:
 	round.release()
 
 
-func test_only_the_last_shoe_or_the_deciding_hit_is_the_last_throw() -> void:
-	var level := Make.level(2)  # four shoes, two hits
-	var round := ThrowRound.new(level)
+func test_only_the_last_shoe_is_the_last_throw() -> void:
+	for hit: bool in [true, false]:
+		var round := ThrowRound.new(Make.level(2))  # four shoes, two hits to win
+		for i in 4:
+			_throw(round, hit)
+			equal(round.last_throw, i == 3, "shoe %d" % i)
+
+
+func test_the_level_goes_on_after_the_goal_until_the_shoes_are_gone() -> void:
+	var round := ThrowRound.new(Make.level(2))
+	for i in 3:
+		_throw(round, true)
+	for i in 120 * 60:
+		round.tick(DT)
+	check(round.goal_reached(), "two hits were enough")
+	check(not round.finished and round.can_charge(), "but there is a shoe left")
+	round.anger = 0.0  # or the horn would still be a chance
 	_throw(round, true)
-	check(not round.last_throw, "the first of two hits")
-	_throw(round, false)
-	check(not round.last_throw, "a miss with shoes left")
-	_throw(round, true)
-	check(round.last_throw, "this one decides")
-	round = ThrowRound.new(level)
-	for i in 4:
-		_throw(round, false)
-		equal(round.last_throw, i == 3, "shoe %d" % i)
+	for i in 120 * 10:
+		round.tick(DT)
+	check(round.finished and round.shoes_left == 0)
+
+
+func test_the_official_keeps_coming_while_there_are_shoes() -> void:
+	var round := ThrowRound.new(Make.level(2))
+	for i in 120 * 300:
+		round.tick(DT)
+	check(not round.finished and round.passes_started > 20, "%d passes" % round.passes_started)
 
 
 ## Otherwise the result covers the hit that everybody waited for.
@@ -85,7 +99,7 @@ func test_the_round_ends_a_moment_after_the_last_throw() -> void:
 	var landed := [0.0]
 	var clock := 0.0
 	round.resolved.connect(func(_r: ThrowRound.Result) -> void: landed[0] = clock)
-	_throw(round, true)
+	round.shoes_left = 1
 	_throw(round, true)
 	while not round.finished and clock < 20.0:
 		clock += DT
@@ -93,4 +107,4 @@ func test_the_round_ends_a_moment_after_the_last_throw() -> void:
 		if landed[0] > 0.0:
 			check(not round.begin_charge(), "it is over")
 	check(round.finished and round.last_throw)
-	near(round.hits, 2, 0.0)
+	equal(round.hits, 1)

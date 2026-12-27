@@ -14,6 +14,18 @@ const CROSSING := 2.9
 const FRONT_REACH := 1.9
 ## How often they go to the front when they could.
 const FRONT_CHANCE := 0.45
+## What changes from calm hawkers (x) to the boldest (y): that chance, the most places they visit there, how long
+## they stand at the side and in front, how far from the middle, how fast they walk, and how soon they are back.
+const CHANCE := Vector2(FRONT_CHANCE, 1.0)
+const VISITS := Vector2(2.0, 7.0)
+const SIDE_WAIT := Vector2(1.0, 0.3)
+const FRONT_WAIT := Vector2(0.5, 0.9)
+const FRONT_SPREAD := Vector2(1.0, 0.4)
+const PACE := Vector2(1.0, 1.35)
+const AWAY := Vector2(13.0, 6.0)
+## From this nerve on they carry goods on a pole, up to POLE_TOP.
+const POLE_NERVE := 0.4
+const POLE_TOP := Vector2(2.15, 2.6)
 ## Their own corner of the front, where the aisle between the scooters begins, and the stops in it.
 ## x to the side, and metres from the lane.
 const STOPS: Array[Vector2] = [Vector2(1.5, 4.7), Vector2(2.65, 5.6), Vector2(2.65, 8.2), Vector2(2.65, 10.6), Vector2(2.65, 13.4), Vector2(2.65, 16.2)]
@@ -27,7 +39,6 @@ const HEIGHT := 1.85
 const AMAZED_SECONDS := 0.9
 const UPSET_SECONDS := 3.2
 const HURRY := 1.9
-const AWAY_SECONDS := 13.0
 
 ## x and metres from the lane.
 var place: Vector2
@@ -42,6 +53,11 @@ var in_front := false
 ## Seconds since a shoe hit them.
 var since_hit := 1e6
 
+## Top of what a shoe can hit.
+var height := HEIGHT
+var has_pole := false
+
+var _nerve := 0.0
 var _side: float
 var _crosses: bool
 ## Number of stops that the player can see, and the stop they are at.
@@ -55,7 +71,11 @@ var _random := RandomNumberGenerator.new()
 
 
 ## side: -1 for the aisle on the left, 1 on the right. crosses: walks through the line of the throw.
-func _init(side: float, crosses: bool, distance: float, number: int) -> void:
+func _init(side: float, crosses: bool, distance: float, number: int, nerve := 0.0) -> void:
+	_nerve = nerve
+	has_pole = nerve >= POLE_NERVE
+	if has_pole:
+		height = lerpf(POLE_TOP.x, POLE_TOP.y, inverse_lerp(POLE_NERVE, 1.0, nerve))
 	_side = side
 	_crosses = crosses
 	# In the nearest rows the aisle is out of sight.
@@ -98,7 +118,7 @@ func linger(seconds: float) -> void:
 
 
 func touched_by(y: float, z: float, radius: float) -> bool:
-	return absf(place.x) < HALF_WIDTH + radius and absf(z) < HALF_DEPTH + radius and y < HEIGHT + radius
+	return absf(place.x) < HALF_WIDTH + radius and absf(z) < HALF_DEPTH + radius and y < height + radius
 
 
 ## The goods jump, then they go back to the side and stay there for a while.
@@ -120,7 +140,7 @@ func tick(dt: float, front_free: bool) -> void:
 		look = _facing() + SHOW * sin(_clock * 1.6)
 	else:
 		var way := _goal - place
-		var step := SPEED * (HURRY if upset() else 1.0) * dt
+		var step := SPEED * _by_nerve(PACE) * (HURRY if upset() else 1.0) * dt
 		if way.length() <= step:
 			place = _goal
 			_choose(front_free)
@@ -133,22 +153,23 @@ func tick(dt: float, front_free: bool) -> void:
 
 
 func _choose(front_free: bool) -> void:
-	_wait = _random.randf_range(0.7, 3.2)
+	var pause := _random.randf_range(0.7, 3.2)
+	_wait = pause * _by_nerve(SIDE_WAIT)
 	if _front_stops > 0:
 		_front_stops -= 1
 		_goal = _front_spot()
-		_wait *= 0.5  # nobody dawdles in front of a convoy
+		_wait = pause * _by_nerve(FRONT_WAIT)  # nobody dawdles in front of a convoy
 		return
 	if place.y < STOPS[0].y - 0.1:
 		_stop = 0
 	else:
 		in_front = false
-		if _stop == 0 and since_hit > AWAY_SECONDS and front_free and _random.randf() < FRONT_CHANCE:
+		if _stop == 0 and since_hit > _by_nerve(AWAY) and front_free and _random.randf() < _by_nerve(CHANCE):
 			in_front = true
-			_front_stops = _random.randi_range(0, 2)
+			_front_stops = _random.randi_range(0, roundi(_by_nerve(VISITS)))
 			_goal = _front_spot()
 			return
-		_stop = clampi(_stop + (1 if _random.randf() < 0.5 else -1), 0, _stops - 1)
+		_stop = clampi(_stop + (1 if _random.randf() < 0.5 - 0.3 * _nerve else -1), 0, _stops - 1)
 	_goal = _spot(_stop)
 
 
@@ -160,7 +181,11 @@ func _front_spot() -> Vector2:
 	if not _crosses:
 		return Vector2(_side * _random.randf_range(1.3, FRONT_REACH), CROSSING + 0.6)
 	# Mostly to the side where they are not.
-	return Vector2(-signf(place.x) * _random.randf_range(-0.3, FRONT_REACH), CROSSING)
+	return Vector2(-signf(place.x) * _random.randf_range(-0.3, FRONT_REACH) * _by_nerve(FRONT_SPREAD), CROSSING)
+
+
+func _by_nerve(range: Vector2) -> float:
+	return lerpf(range.x, range.y, _nerve)
 
 
 ## To the riders and a little to the back of the queue.

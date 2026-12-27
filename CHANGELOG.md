@@ -1,5 +1,41 @@
 # Changelog
 
+## 0.17.0 (belum dirilis)
+
+**Permainan**
+
+- Level tidak lagi berhenti saat target tercapai. Permainan jalan terus sampai semua sepatu habis, dan rombongan terus datang. Kemenangan langsung disimpan, jadi boleh keluar lebih awal. Bonus sisa sepatu dihapus karena sepatu selalu habis.
+- Lemparan makin berat di setiap level. Tenaga penuh dalam 2 detik di level 1 dan 1 detik di level 20 (dulu 1,5), dan rombongan melaju 3,6 sampai 6,5 meter per detik (dulu 5,8).
+- Asongan makin mengganggu di setiap level: menyeberang mulai level 3, berdua mulai level 9, makin sering ke depan, dan makin lama berdiri di garis lemparan.
+- Mulai level 10 asongan membawa tongkat dagangan yang makin tinggi, dari 2,15 sampai 2,6 meter. Lempar lebih tinggi atau tunggu sampai lewat.
+
+**Perbaikan**
+
+- Kemenangan dan skor ikut disimpan saat permainan dijeda. Dulu hilang kalau ponsel menutup permainan yang sedang dijeda.
+- Teks target di kartu level tidak lagi menjadi tiga baris dan mendesak kartu sepatu.
+- Setelah sepatu terakhir, rombongan yang lolos tidak lagi menyuruh menunggu rombongan berikutnya.
+
+## 0.16.0 (belum dirilis)
+
+**Permainan**
+
+- Jatah lemparan empat kali lipat di semua level. Targetnya tetap, jadi level jauh lebih mudah.
+- Mode Tanpa Henti dan Tantangan Harian dihapus. Sepatu yang sudah terbuka tetap terbuka.
+- Tulisan "Kena …" dan "Rekor …" tidak ada lagi di layar main.
+- **Hit stop:** gambar berhenti 3 sampai 5 frame saat sepatu menghantam mobil pejabat, lebih lama kalau lebih keras.
+
+**Suara dan cahaya**
+
+- Sirine pengawal mengikuti urutan pengawalan di Indonesia: "tot tot", "wuk wuk", lalu lolongan panjang. Dihitung, bukan rekaman.
+- Strobo biru berkedip tiga kali di kiri lalu tiga kali di kanan.
+
+**Tampilan**
+
+- Kepala dan wajah pejabat, dua pedagang, tiga pengendara, dan pengawal memakai GNM Head dari Google, lengkap dengan mata, gigi, dan ekspresi.
+- Sandal, sepatu bot, bakiak, pantofel, dan hak tinggi dibentuk ulang dengan tekstur, relief, kilap, dan bekas pakai seperti Sneakers.
+- Orang di tempat teduh lebih terang, supaya wajahnya terbaca.
+- Payung pejabat terlihat utuh. Dulu sisi luarnya tidak tergambar. Tangannya tidak lagi menembus kain.
+
 ## 0.15.1 (belum dirilis)
 
 Audit rendering, efek visual, dan suara. Setiap perbaikan punya tes sendiri di `game/tests/street_life_test.gd`.

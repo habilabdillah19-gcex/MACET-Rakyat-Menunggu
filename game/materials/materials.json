@@ -1325,44 +1325,69 @@
    "emission": 0.6
   },
   {
-   "name": "Sandal sole",
+   "name": "Shoe Sandal",
    "color": [
-    0.78,
-    0.76,
-    0.7
+    1,
+    1,
+    1
    ],
-   "smoothness": 0.2,
-   "metallic": 0
+   "smoothness": 0.4,
+   "metallic": 0,
+   "albedo": "Shoe_Sandal.jpg",
+   "normal": "Shoe_Sandal_N.jpg",
+   "roughness": "Shoe_Sandal_R.jpg"
   },
   {
-   "name": "Sandal strap",
+   "name": "Shoe Boot",
    "color": [
-    0.02,
-    0.16,
-    0.55
+    1,
+    1,
+    1
    ],
-   "smoothness": 0.45,
-   "metallic": 0
+   "smoothness": 0.4,
+   "metallic": 0,
+   "albedo": "Shoe_Boot.jpg",
+   "normal": "Shoe_Boot_N.jpg",
+   "roughness": "Shoe_Boot_R.jpg"
   },
   {
-   "name": "Boot rubber",
+   "name": "Shoe Clog",
    "color": [
-    0.72,
-    0.5,
-    0.02
+    1,
+    1,
+    1
    ],
-   "smoothness": 0.72,
-   "metallic": 0
+   "smoothness": 0.4,
+   "metallic": 0,
+   "albedo": "Shoe_Clog.jpg",
+   "normal": "Shoe_Clog_N.jpg",
+   "roughness": "Shoe_Clog_R.jpg"
   },
   {
-   "name": "Boot sole",
+   "name": "Shoe Loafer",
    "color": [
-    0.03,
-    0.03,
-    0.03
+    1,
+    1,
+    1
    ],
-   "smoothness": 0.3,
-   "metallic": 0
+   "smoothness": 0.4,
+   "metallic": 0,
+   "albedo": "Shoe_Loafer.jpg",
+   "normal": "Shoe_Loafer_N.jpg",
+   "roughness": "Shoe_Loafer_R.jpg"
+  },
+  {
+   "name": "Shoe Heel",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.4,
+   "metallic": 0,
+   "albedo": "Shoe_Heel.jpg",
+   "normal": "Shoe_Heel_N.jpg",
+   "roughness": "Shoe_Heel_R.jpg"
   },
   {
    "name": "Shoe leather",
@@ -1375,66 +1400,6 @@
    "metallic": 0,
    "albedo": "Shoe.jpg",
    "normal": "Shoe_N.jpg"
-  },
-  {
-   "name": "Clog wood",
-   "color": [
-    0.42,
-    0.2,
-    0.07
-   ],
-   "smoothness": 0.35,
-   "metallic": 0
-  },
-  {
-   "name": "Clog strap",
-   "color": [
-    0.03,
-    0.03,
-    0.03
-   ],
-   "smoothness": 0.35,
-   "metallic": 0
-  },
-  {
-   "name": "Loafer leather",
-   "color": [
-    0.1,
-    0.035,
-    0.015
-   ],
-   "smoothness": 0.82,
-   "metallic": 0
-  },
-  {
-   "name": "Loafer sole",
-   "color": [
-    0.02,
-    0.015,
-    0.01
-   ],
-   "smoothness": 0.4,
-   "metallic": 0
-  },
-  {
-   "name": "Heel leather",
-   "color": [
-    0.62,
-    0.01,
-    0.03
-   ],
-   "smoothness": 0.88,
-   "metallic": 0
-  },
-  {
-   "name": "Insole",
-   "color": [
-    0.7,
-    0.52,
-    0.34
-   ],
-   "smoothness": 0.3,
-   "metallic": 0
   },
   {
    "name": "Bridge",
@@ -1485,7 +1450,8 @@
    ],
    "smoothness": 0.5,
    "metallic": 0,
-   "albedo": "Props.jpg"
+   "albedo": "Props.jpg",
+   "fill": 0.3
   },
   {
    "name": "Bottle",
@@ -1520,7 +1486,8 @@
    "metallic": 0,
    "albedo": "People_Hawker_B.jpg",
    "normal": "People_Hawker_B_N.jpg",
-   "roughness": "People_Hawker_B_R.jpg"
+   "roughness": "People_Hawker_B_R.jpg",
+   "fill": 0.22
   },
   {
    "name": "People Hawker A",
@@ -1533,7 +1500,8 @@
    "metallic": 0,
    "albedo": "People_Hawker_A.jpg",
    "normal": "People_Hawker_A_N.jpg",
-   "roughness": "People_Hawker_A_R.jpg"
+   "roughness": "People_Hawker_A_R.jpg",
+   "fill": 0.22
   },
   {
    "name": "Grille",
@@ -1658,7 +1626,8 @@
    "metallic": 0,
    "albedo": "People_Rider_A.jpg",
    "normal": "People_Rider_A_N.jpg",
-   "roughness": "People_Rider_A_R.jpg"
+   "roughness": "People_Rider_A_R.jpg",
+   "fill": 0.22
   },
   {
    "name": "People Rider C",
@@ -1671,7 +1640,8 @@
    "metallic": 0,
    "albedo": "People_Rider_C.jpg",
    "normal": "People_Rider_C_N.jpg",
-   "roughness": "People_Rider_C_R.jpg"
+   "roughness": "People_Rider_C_R.jpg",
+   "fill": 0.22
   },
   {
    "name": "People Escort",
@@ -1684,7 +1654,8 @@
    "metallic": 0,
    "albedo": "People_Escort.jpg",
    "normal": "People_Escort_N.jpg",
-   "roughness": "People_Escort_R.jpg"
+   "roughness": "People_Escort_R.jpg",
+   "fill": 0.22
   },
   {
    "name": "People Rider B",
@@ -1697,7 +1668,8 @@
    "metallic": 0,
    "albedo": "People_Rider_B.jpg",
    "normal": "People_Rider_B_N.jpg",
-   "roughness": "People_Rider_B_R.jpg"
+   "roughness": "People_Rider_B_R.jpg",
+   "fill": 0.22
   },
   {
    "name": "Body Suv",
@@ -1821,6 +1793,19 @@
    ],
    "flake": 0.7
   },
-  {"name": "People Passenger", "color": [1, 1, 1], "smoothness": 0.3, "metallic": 0, "albedo": "People_Passenger.jpg", "normal": "People_Passenger_N.jpg", "roughness": "People_Passenger_R.jpg"}
+  {
+   "name": "People Passenger",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.3,
+   "metallic": 0,
+   "albedo": "People_Passenger.jpg",
+   "normal": "People_Passenger_N.jpg",
+   "roughness": "People_Passenger_R.jpg",
+   "fill": 0.22
+  }
  ]
 }

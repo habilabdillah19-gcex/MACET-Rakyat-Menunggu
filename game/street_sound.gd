@@ -4,7 +4,9 @@ extends Node
 
 const STREET_VOLUME := 0.85
 const MENU_SHARE := 0.4
-const CONVOY_VOLUME := 0.6
+const CONVOY_VOLUME := 0.62
+## A siren carries far: it is heard well before the convoy is in front.
+const CONVOY_CARRIES := 1.3
 const FADE_PER_SECOND := 1.6
 ## The street steps back while the player honks, so the horn is heard over everything.
 const HORN_SHARE := 0.35
@@ -38,5 +40,5 @@ func tick(phase: GameSession.Phase, nearness: float, dt: float) -> void:
 	var room := HORN_SHARE if _honking > 0.0 else 1.0
 	var fade := (DUCK_PER_SECOND if _honking > 0.0 else FADE_PER_SECOND) * dt
 	_street.volume_linear = move_toward(_street.volume_linear, STREET_VOLUME * share * room, fade)
-	var siren := room * CONVOY_VOLUME * nearness * nearness if in_street and enabled else 0.0
+	var siren := room * CONVOY_VOLUME * pow(nearness, CONVOY_CARRIES) if in_street and enabled else 0.0
 	_convoy.volume_linear = move_toward(_convoy.volume_linear, siren, fade)

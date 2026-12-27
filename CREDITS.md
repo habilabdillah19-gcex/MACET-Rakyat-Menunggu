@@ -13,6 +13,7 @@ Semua aset pihak ketiga di repo ini boleh dipakai dalam game komersial. Dua sumb
 | Font `Bungee-Regular` | [Bungee](https://github.com/djrrb/Bungee), © 2023 The Bungee Project Authors | [OFL 1.1](game/fonts/Bungee-OFL.txt) |
 | Font `Archivo-Regular`, `Archivo-Bold` | [Archivo](https://github.com/Omnibus-Type/Archivo), © 2020 The Archivo Project Authors, diambil dari font variabelnya | [OFL 1.1](game/fonts/Archivo-OFL.txt) |
 | Bentuk dasar tubuh manusia, bentuk wajah dan badan, dan mata | [MakeHuman](https://github.com/makehumancommunity/makehuman) base mesh dan target | CC0 |
+| Bentuk kepala, mata, gigi, dan ekspresi wajah (`Hawker_*`, `Passenger`, `Rider_*`, `Escort`) | [GNM Head](https://github.com/google/GNM) versi 3.0, © Google LLC. Diubah: wajah dibuat acak secara statistik (bukan orang nyata), disederhanakan, dan digabung dengan badan MakeHuman | [Apache 2.0](game/licenses/GNM-LICENSE.txt) |
 
 Engine: [Godot](https://godotengine.org), © 2014-sekarang para kontributor Godot, [lisensi MIT](https://godotengine.org/license).
 

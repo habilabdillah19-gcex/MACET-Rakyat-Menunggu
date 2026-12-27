@@ -88,3 +88,17 @@ func test_the_street_shows_them_where_the_round_has_them() -> void:
 		near(model.position.x, round.hawkers[i].place.x, 0.001)
 		near(model.position.z, round.hawkers[i].place.y, 0.001)
 	world.free()
+
+
+func test_the_pole_is_as_high_as_the_rules_say() -> void:
+	for nerve: float in [0.0, 0.5, 1.0]:
+		var walk := HawkerWalk.new(1.0, true, 20.0, 1, nerve)
+		for model in Hawkers.MODELS:
+			var hawker := Hawker.new(model)
+			tree.root.add_child(hawker)
+			hawker.follow(walk, false, 1.0)
+			var pole: MeshInstance3D = hawker.find_child("Pole", true, false)
+			equal(pole.visible, nerve > 0.0, "nerve %.1f" % nerve)
+			if pole.visible:
+				near((pole.global_transform * pole.get_aabb()).end.y, walk.height, 0.05, "top of the pole")
+			hawker.free()

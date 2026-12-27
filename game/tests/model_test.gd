@@ -185,3 +185,18 @@ func test_scooter_bodies_are_closed_so_no_side_can_be_seen_through() -> void:
 				edges[[a, b]] = true
 			check(wrong < 8, "%s: %d edges run the same way twice" % [model, wrong])
 		root.free()
+
+
+func test_the_umbrella_can_be_seen_from_above_and_from_below() -> void:
+	var car: Node = load("res://models/Car_Target.glb").instantiate()
+	var cloth: MeshInstance3D = car.find_child("UmbrellaMesh", true, false)
+	var points := cloth.mesh.get_faces()
+	var above := 0
+	var below := 0
+	for i in range(0, points.size(), 3):
+		var up := (points[i + 2] - points[i]).cross(points[i + 1] - points[i]).normalized().y
+		above += int(up > 0.3)
+		below += int(up < -0.3)
+	check(above > 200, "%d faces of cloth look up" % above)
+	check(below > 200, "%d faces of cloth look down" % below)
+	car.free()

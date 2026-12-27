@@ -56,21 +56,45 @@ func test_passing_unlocks_the_next_level_and_saves_the_best() -> void:
 	Make.finish(s, true)
 	equal(s.phase, Phase.RESULT)
 	check(s.result.passed and s.result.new_best and s.result.score > 0)
-	equal([s.progress.max_unlocked, saves[0]], [3, 1])
+	equal([s.progress.max_unlocked, saves[0]], [3, 2], "saved at the goal and at the end")
 	check(s.next_level())
 	equal([s.level.id, s.round.score], [3, 0])
 
 
-func test_letting_every_car_pass_fails_the_level() -> void:
+func test_missing_with_every_shoe_fails_the_level() -> void:
 	var s := Make.playing()
-	var escaped := [0]
-	s.target_escaped.connect(func() -> void: escaped[0] += 1)
 	Make.finish(s, false)
-	equal(escaped[0], 5)
+	equal([s.phase, s.round.shoes_left], [Phase.RESULT, 0])
 	check(not s.result.passed and not s.next_level())
 	equal(s.progress.max_unlocked, 2)
 	check(s.retry())
 	equal(s.round.shoes_left, 4)
+
+
+## A level can take ten minutes now. Whoever has reached the goal must not lose it by leaving.
+func test_the_goal_is_kept_when_the_player_leaves_early() -> void:
+	var s := Make.playing()
+	var reached := [0]
+	s.goal_reached.connect(func() -> void: reached[0] += 1)
+	var player := Bot.new(s.level, 0.0, 0.0, 1)
+	while s.round.hits < 3:
+		player.act(s.round, 1.0 / 60.0)
+		s.tick(1.0 / 60.0)
+	equal([reached[0], s.phase, s.progress.max_unlocked], [1, Phase.PLAYING, 3])
+	var score := s.round.score
+	s.pause()
+	equal(s.progress.best_score(2), score, "the phone may end a paused game, so the score is safe already")
+	check(s.open_menu())
+
+
+func test_leaving_before_the_goal_records_nothing() -> void:
+	var s := Make.playing()
+	var player := Bot.new(s.level, 0.0, 0.0, 1)
+	while s.round.hits < 1:
+		player.act(s.round, 1.0 / 60.0)
+		s.tick(1.0 / 60.0)
+	check(s.pause() and s.open_menu())
+	equal([s.progress.max_unlocked, s.progress.best_score(2)], [2, 0])
 
 
 func test_shoe_is_chosen_before_the_level_and_remembered() -> void:

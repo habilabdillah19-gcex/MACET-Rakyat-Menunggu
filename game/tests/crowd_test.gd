@@ -53,7 +53,7 @@ func test_a_hit_makes_people_angrier_and_the_meter_stops_at_full() -> void:
 	var round := ThrowRound.new(level)
 	round.anger = 0.95
 	var player := Bot.new(level, 0.0, 0.0, 1)
-	while not round.finished:
+	while round.hits == 0:
 		player.act(round, 1.0 / 60.0)
 		round.tick(1.0 / 60.0)
 	equal([round.hits, round.anger], [1, 1.0])
@@ -88,10 +88,11 @@ func test_shower_waits_until_the_official_is_on_the_street() -> void:
 	equal(round.anger, 1.0, "nothing is wasted")
 
 
-func test_shower_can_win_the_level_after_the_last_shoe_has_landed() -> void:
+func test_shower_can_end_the_level_after_the_last_shoe_has_landed() -> void:
 	var level := Make.level()
 	level.required_hits = 1
 	var round := _angry_round(level)
+	round.shoes_left = 0
 	round.horn()
 	while round.hits == 0:
 		round.tick(DT)

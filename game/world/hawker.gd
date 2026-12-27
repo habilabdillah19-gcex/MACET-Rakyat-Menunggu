@@ -9,11 +9,14 @@ const STRIDE := 1.08
 ## The start they get when a shoe lands on their goods.
 const HOP := 0.16
 const HOP_SECONDS := 0.5
+## Height of the pole in the model. It slides down to where the round has its top.
+const POLE_HEIGHT := 2.6
 const LEAN := deg_to_rad(-13.0)
 const GOODS := [Color(0.75, 0.08, 0.05), Color(0.9, 0.6, 0.05), Color(0.1, 0.4, 0.75), Color(0.85, 0.85, 0.8), Color(0.1, 0.5, 0.2)]
 
 var _body: MeshInstance3D
 var _model: Node3D
+var _pole: Node3D
 var _spill := CPUParticles3D.new()
 var _hits := 0.0
 
@@ -22,6 +25,7 @@ func _init(model: PackedScene) -> void:
 	_model = model.instantiate()
 	add_child(_model)
 	_body = find_child("Person", true, false)
+	_pole = find_child("Pole", true, false)
 	_make_spill()
 
 
@@ -30,6 +34,8 @@ func follow(walk: HawkerWalk, calm: bool, pace: float) -> void:
 	_spill.speed_scale = pace
 	position = Vector3(walk.place.x, 0.0, walk.place.y)
 	rotation.y = walk.heading
+	_pole.visible = walk.has_pole
+	_pole.position.y = walk.height - POLE_HEIGHT
 	var moment := walk.walked / STRIDE * STEPS
 	var part := fposmod(moment, 1.0)
 	var now := posmod(floori(moment), STEPS)

@@ -6,6 +6,8 @@ extends RefCounted
 signal phase_changed(phase: Phase)
 signal throw_resolved(result: ThrowRound.Result)
 signal target_escaped
+## The player has hit often enough to win. The level goes on until the shoes are gone.
+signal goal_reached
 signal horn_sounded
 signal crowd_started
 ## A shoe of the crowd hit the official's car.
@@ -13,13 +15,10 @@ signal crowd_scored
 ## The save data changed and should be written.
 signal progress_changed
 
-enum Mode { LEVEL, ENDLESS, DAILY }
 enum Phase { MAIN_MENU, JUNCTION_SELECT, LEVEL_SELECT, STORY, READY, PLAYING, PAUSED, RESULT }
 
 ## The screens before a level.
 const BROWSING: Array[Phase] = [Phase.MAIN_MENU, Phase.JUNCTION_SELECT, Phase.LEVEL_SELECT]
-## Tanpa Henti and the daily challenge open once this level is open.
-const MODES_FROM_LEVEL := 4
 
 
 class LevelResult:
@@ -39,13 +38,15 @@ class LevelResult:
 var catalog: LevelCatalog
 var progress: LevelProgress
 var phase := Phase.MAIN_MENU
-var mode := Mode.LEVEL
-var daily: DailyChallenge
 var level: LevelDefinition
 var round: ThrowRound
 var result: LevelResult
 
 var _resume_phase := Phase.MAIN_MENU
+## What the player had before this attempt: the next shoe to open and the best score.
+var _locked_before: ShoeType
+var _best_before := 0
+var _won := false
 
 
 func _init(levels: LevelCatalog, saved: LevelProgress) -> void:
@@ -56,12 +57,12 @@ func _init(levels: LevelCatalog, saved: LevelProgress) -> void:
 
 
 func shoe() -> ShoeType:
-	return ShoeType.of(daily.shoe if mode == Mode.DAILY else progress.shoe as int)
+	return ShoeType.of(progress.shoe)
 
 
 ## Where the game takes place now.
 func junction() -> Junction:
-	return Junction.all[daily.junction if mode == Mode.DAILY else progress.junction]
+	return Junction.all[progress.junction]
 
 
 ## Picks another place, with its own progress. All are open from the start.
@@ -85,12 +86,13 @@ func in_story() -> bool:
 
 
 func open_level_select() -> bool:
+	_keep_win()
 	return _go_from([Phase.JUNCTION_SELECT, Phase.READY, Phase.RESULT, Phase.PAUSED], Phase.LEVEL_SELECT)
 
 
-## Leaves the start or the result: to the list of levels, or to the menu where the other modes begin.
+## Leaves the start or the result, to the list of levels.
 func leave() -> bool:
-	return _go_from([Phase.READY, Phase.RESULT], Phase.LEVEL_SELECT if mode == Mode.LEVEL else Phase.MAIN_MENU)
+	return _go_from([Phase.READY, Phase.RESULT], Phase.LEVEL_SELECT)
 
 
 func open_junctions() -> bool:
@@ -98,32 +100,13 @@ func open_junctions() -> bool:
 
 
 func open_menu() -> bool:
+	_keep_win()
 	return _go_from([Phase.JUNCTION_SELECT, Phase.LEVEL_SELECT, Phase.RESULT, Phase.PAUSED], Phase.MAIN_MENU)
 
 
 ## Starts from the menu or the level list. Plays the story first if the level has one.
 func start_level(id: int) -> bool:
 	return phase in BROWSING and _prepare(id, true)
-
-
-func modes_open() -> bool:
-	return range(Junction.all.size()).any(func(i: int) -> bool: return progress.junction_level(i) >= MODES_FROM_LEVEL)
-
-
-func start_endless() -> bool:
-	if phase != Phase.MAIN_MENU or not modes_open():
-		return false
-	_enter(Mode.ENDLESS, LevelDefinition.endless_run())
-	return true
-
-
-## The challenge of that day, see DailyChallenge.today. Closed once it is passed.
-func start_daily(day: int) -> bool:
-	if phase != Phase.MAIN_MENU or not modes_open() or progress.daily_done(day):
-		return false
-	daily = DailyChallenge.new(day, catalog)
-	_enter(Mode.DAILY, daily.level)
-	return true
 
 
 func next_level() -> bool:
@@ -134,9 +117,8 @@ func next_level() -> bool:
 func retry() -> bool:
 	if phase != Phase.RESULT and (phase != Phase.PAUSED or _resume_phase != Phase.PLAYING):
 		return false
-	if mode == Mode.DAILY and progress.daily_done(daily.day):
-		return false
-	_enter(mode, level)
+	_keep_win()
+	_enter(level)
 	return true
 
 
@@ -147,7 +129,7 @@ func finish_story() -> bool:
 
 ## Picks what to throw. Only before the level starts, and it is remembered.
 func choose_shoe(kind: ShoeType.Kind) -> bool:
-	if phase != Phase.READY or mode == Mode.DAILY or not progress.owns(ShoeType.of(kind)):
+	if phase != Phase.READY or not progress.owns(ShoeType.of(kind)):
 		return false
 	progress.shoe = kind
 	var walking := round.hawkers
@@ -173,6 +155,7 @@ func pause() -> bool:
 		return false
 	_resume_phase = phase
 	round.cancel_charge()
+	_keep_win()
 	_go(Phase.PAUSED)
 	return true
 
@@ -203,6 +186,11 @@ func tick(dt: float) -> void:
 			round.drive_on(dt)
 		return
 	round.tick(dt)
+	if round.goal_reached() and not _won:
+		# Saved at once: the level may go on for minutes, and the phone may end the game before that.
+		_won = true
+		_keep_win()
+		goal_reached.emit()
 	if round.finished:
 		_finish()
 
@@ -210,12 +198,11 @@ func tick(dt: float) -> void:
 func _prepare(id: int, with_story: bool) -> bool:
 	if not progress.is_unlocked(id):
 		return false
-	_enter(Mode.LEVEL, _level(id), with_story)
+	_enter(_level(id), with_story)
 	return true
 
 
-func _enter(next_mode: Mode, definition: LevelDefinition, with_story := false) -> void:
-	mode = next_mode
+func _enter(definition: LevelDefinition, with_story := false) -> void:
 	level = definition
 	_reset_attempt()
 	_go(Phase.STORY if with_story and level.plays_story else Phase.READY)
@@ -223,6 +210,9 @@ func _enter(next_mode: Mode, definition: LevelDefinition, with_story := false) -
 
 func _reset_attempt() -> void:
 	result = null
+	_won = false
+	_locked_before = progress.next_shoe()
+	_best_before = progress.best_score(level.id)
 	round = ThrowRound.new(level, shoe())
 	round.resolved.connect(throw_resolved.emit)
 	round.target_escaped.connect(target_escaped.emit)
@@ -230,31 +220,29 @@ func _reset_attempt() -> void:
 	round.crowd_scored.connect(crowd_scored.emit)
 
 
+## Records a level that is won but not over yet.
+func _keep_win() -> void:
+	if _won and phase in [Phase.PLAYING, Phase.PAUSED]:
+		progress.record(level.id, round.score, true)
+		progress_changed.emit()
+
+
 func _finish() -> void:
 	result = LevelResult.new()
 	result.level = level.id
-	result.passed = round.hits >= level.required_hits
+	result.passed = round.goal_reached()
 	result.score = round.score
-	var locked := progress.next_shoe()
-	match mode:
-		Mode.LEVEL: _record_level()
-		Mode.ENDLESS: result.new_best = progress.record_endless(round.hits)
-		Mode.DAILY:
-			if result.passed:
-				progress.pass_daily(daily.day)
-	if locked != null and progress.owns(locked):
-		result.new_shoe = locked
+	progress.record(level.id, round.score, result.passed)
+	result.new_best = round.score > _best_before
+	result.best_score = progress.best_score(level.id)
+	result.has_next = level.id < catalog.count() and progress.is_unlocked(level.id + 1)
+	if _locked_before != null and progress.owns(_locked_before):
+		result.new_shoe = _locked_before
 	result.hits = round.hits
 	result.required_hits = level.required_hits
 	result.best_combo = round.best_combo
 	progress_changed.emit()
 	_go(Phase.RESULT)
-
-
-func _record_level() -> void:
-	result.new_best = progress.record(level.id, round.score, result.passed)
-	result.best_score = progress.best_score(level.id)
-	result.has_next = level.id < catalog.count() and progress.is_unlocked(level.id + 1)
 
 
 func _go_from(allowed: Array[Phase], next: Phase) -> bool:
@@ -266,6 +254,4 @@ func _go_from(allowed: Array[Phase], next: Phase) -> bool:
 
 func _go(next: Phase) -> void:
 	phase = next
-	if phase in BROWSING:
-		mode = Mode.LEVEL
 	phase_changed.emit(next)

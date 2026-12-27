@@ -11,9 +11,17 @@ SIDE = {'L': 1, 'R': -1}
 JEANS = dict(color=(.028, .040, .075), worn=(.13, .165, .24), thread=(.42, .20, .05))
 BLACK_JEANS = dict(color=(.013, .013, .015), worn=(.075, .078, .085), thread=(.05, .05, .055))
 KHAKI = dict(color=(.17, .12, .07), worn=(.3, .24, .16), thread=(.10, .07, .04))
-FINE = dict(Head=1.7, Eyes=1.7, HandL=1.1, HandR=1.1, Cap=1.2)
-TRIS = dict(Trousers=1500, Top=1500, Collar=240, Vest=1100, Head=1700, Eyes=100, HandL=760, HandR=760, FootL=420, FootR=420, SandalL=240, SandalR=240,
+FINE = dict(Head=1.9, Eyes=1.9, Teeth=1.2, HandL=1.1, HandR=1.1, Cap=1.2)
+TRIS = dict(Trousers=1500, Top=1500, Collar=240, Vest=1100, Head=2600, Eyes=120, Teeth=140, Tongue=60, HandL=760, HandR=760, FootL=420, FootR=420, SandalL=240, SandalR=240,
             ShoeL=330, ShoeR=330, Cap=800, Strap=190, Bag=150, Scarf=420)
+
+
+# Who they are: a throw of the dice of the head model, and the face that they make.
+LOCAL = dict(asian=.75, middle_eastern=.25)
+FACES = dict(Hawker_A=dict(seed=16, mix=LOCAL, face=dict(happy=.75)), Hawker_B=dict(seed=11, mix=LOCAL, face=dict(surprise=.8, happy=.3)),
+             Passenger=dict(seed=12, mix=dict(asian=1), face=dict(happy=.60), spread=.95),
+             Rider_A=dict(seed=6, mix=LOCAL), Rider_B=dict(seed=1, female=1., mix=dict(asian=1), face=dict(corners_down=.3)),
+             Rider_C=dict(seed=10, mix=LOCAL, face=dict(squint=.4, corners_down=.4)), Escort=dict(seed=3, mix=LOCAL, face=dict(compress_face=.3)))
 
 
 # ---- goods
@@ -134,6 +142,27 @@ def drinks(root):
     return m.object('Goods', root)
 
 
+def pole(root):
+    """A stick on the back with goods that hang from a crossbar, high above the head. The game slides it up level by level."""
+    rnd = __import__('random').Random(7)
+    m = Mesh()
+    Y, TOP = .19, 2.58
+    n = len(m.uv)
+    m.tube([(0, Y, .98), (0, Y, TOP)], .011, 'Props', 8)
+    m.tube([(-.25, Y, TOP - .03), (.25, Y, TOP - .03)], .007, 'Props', 6)
+    m.tube([(-.21, Y, TOP - .27), (.21, Y, TOP - .27)], .006, 'Props', 6)
+    m.uv[n:] = [swatch('orange')] * (len(m.uv) - n)
+    kinds = ('kacang', 'keripik', 'permen', 'kuaci', 'kopi')
+    for row, (z, half) in enumerate(((TOP - .03, .21), (TOP - .27, .17))):
+        for i in range(5):
+            x = -half + i * half / 2
+            for k, side in enumerate((-1, 1)):       # seen from the front and from the back
+                for j in range(2):
+                    R = turn(rnd.uniform(-.10, .10), rnd.uniform(-.08, .08), rnd.uniform(-.12, .12) + (math.pi if side > 0 else 0))
+                    pack(m, kinds[(i + row * 2 + j) % 5], (x, Y + side * .024, z - .062 - j * .098), (.078, .024, .096), R)
+    return m.object('Pole', root)
+
+
 # ---- people
 
 def hawker(name):
@@ -148,6 +177,7 @@ def hawker(name):
     walk = [steps((-.27, .105, .30), (.27, .150, -.62), -.055), steps((.02, .085, 0), (.10, .215, -.45), -.012),
             steps((.27, .150, -.62), (-.27, .105, .30), -.055), steps((.10, .215, -.45), (.02, .085, 0), -.012)]
     p = Person(name, 'male', OLD if a else {**YOUNG, 'macrodetails/asian-male-old': .35, 'macrodetails/asian-male-young': .65, 'nose/nose-scale-horiz-incr': .5, 'chin/chin-width-incr' if False else 'head/head-round': .5}, 1.64 if a else 1.68, rest)
+    p.face = Face(p, **FACES[name])
     pants = trousers(p, DENIM if a else COTTON, ease=.019, loose=.09)
     if a:
         shirt = top(p, POLO, 'short', collar='polo', over=[pants], hem=.06)
@@ -167,7 +197,7 @@ def hawker(name):
     if not a:
         scarf(p)
     hip, neck = p.J['upperleg01.L'][2], p.J['neck01'][2]
-    look = dict(tone=(.215, .105, .058), old=.95, beard=.55, grey=.55) if a else dict(tone=(.19, .090, .048), old=.35, beard=.75)
+    look = dict(tone=(.215, .105, .058), old=.95, beard=.38, grey=.55) if a else dict(tone=(.19, .090, .048), old=.35, beard=.45)
     look.update({DENIM: JEANS, COTTON: BLACK_JEANS, RUBBER: dict(color=(.02, .10, .30), bed=(.42, .41, .37)) if a else dict(color=(.30, .02, .02), bed=(.38, .36, .32)),
                  POLO: dict(color=(.40, .36, .29), stripes=((.1, .3, (.045, .06, .15)), (.5, .62, (.28, .045, .035))), collar=(.045, .06, .15), hem=.06),
                  VEST: dict(color=(.25, .022, .018), gap=.05, hem=.03, yoke=(.018, .025, .07), pockets=((hip + .12, .05, .065), (neck - .17, .042, .045))),
@@ -179,6 +209,7 @@ def hawker(name):
     moving(p, o, walk, ['Step_%d' % i for i in range(4)])
     drop(p)
     (snacks if a else drinks)(root)
+    pole(root)
     return root
 
 
@@ -189,6 +220,7 @@ def official():
     spec = dict(lean=3, nod=-4, curl={'L': 20, 'R': 4}, hands={'R': ((-.46, -.17, 1.67), (-1, 0, -.5), (-.05, -.05, 1), (.1, -1, .05)), 'L': ((.30, -.24, 1.09), (1, .4, -.2), (-.3, -1, -.05), (0, 0, -1))},
                 feet={'L': ((.12, 0, .085), (0, -1, 0), (.1, -1, 0)), 'R': ((-.12, 0, .085), (0, -1, 0), (-.1, -1, 0))})
     p = Person('Passenger', 'male', {**YOUNG, 'macrodetails/asian-male-old': .35, 'macrodetails/asian-male-young': .65, 'head/head-square': .3}, 1.74, spec)
+    p.face = Face(p, **FACES['Passenger'])
     pants = trousers(p, COTTON)
     top(p, SUIT, 'long', collar='polo', over=[pants], hem=.10, ease=.024, loose=.045, stiff=22, bend=3)
     # The shirt collar lies closer to the neck than the jacket.
@@ -205,7 +237,7 @@ def official():
         p.thing(m, 'Cuff' + s, BAG, 'lowerarm02.' + s)
     knot(p)
     dark = (.012, .014, .024)
-    o = complete(p, 'Passenger', dict(tone=(.24, .125, .072), old=.35, beard=0, hair=1., grey=.05, brow=1.) | {
+    o = complete(p, 'Passenger', dict(tone=(.24, .125, .072), old=.35, beard=0, hair=1., grey=.05, brow=.2) | {
         BAG: dict(color=(.60, .60, .58)),
         SUIT: dict(color=dark, shirt=(.60, .60, .58), tie=(.20, .012, .016), long=True, hem=.10), COTTON: dict(BLACK_JEANS, color=dark), SCARF: dict(color=(.20, .012, .016), worn=(.34, .03, .03))},
         dict(TRIS, Trousers=300, Top=2600, Collar=420, Head=2600, HandL=700, HandR=900, Knot=120, CuffL=120, CuffR=120), dict(FINE, Head=2.0, Eyes=1., Trousers=.3))
@@ -244,7 +276,7 @@ def hair(p, o):
     t = np.clip((r[:, 1] - front) / (back - front) * 2.2 - .55, 0, 1)
     low = crown - (.050 + .135 * t * t * (3 - 2 * t))
     ear = (abs(r[:, 0]) > half + .001) & (r[:, 2] < crown - .075)
-    k = ramp(r[:, 2] - low, -.002, .022) * ~ear
+    k = ramp(r[:, 2] - low, -.004, .046) ** .8 * ~ear
     high = ramp(r[:, 2], crown - .10, crown - .02)
     thick = (.007 + .013 * high + .005 * high * ramp(-r[:, 0], -.05, .05)) * (.86 + .28 * noise(r, (.018, .05, .03), 61, 2))
     n = np.empty(len(r) * 3, 'f')
@@ -270,12 +302,10 @@ def glasses(m, p):
     j, R = p.bones['head'][1], Matrix([list(r) for r in p.R['head']])
     place = lambda q: Vector(p.H['head']) + R @ (Vector(q) - Vector(j))
     crown, front, back, half = skull(p)
-    e = []
-    for g in ('helper-l-eye', 'helper-r-eye'):
-        i = sorted({k for q, f in p.faces if q == g for k in f})
-        e.append((p.rest[i].min(0) + p.rest[i].max(0)) / 2)
+    e = [q for q, _ in eyes_at(p)]
+    skin_ = p.face.rest if p.face else p.rest[:13380]
     z, x0 = (e[0][2] + e[1][2]) / 2 - .003, abs(e[0][0])
-    y = min(p.rest[i][1] for i in range(13380) if abs(abs(p.rest[i][0]) - x0) < .02 and abs(p.rest[i][2] - z) < .024) - .006
+    y = min(q[1] for q in skin_ if abs(abs(q[0]) - x0) < .02 and abs(q[2] - z) < .024) - .006
     for s in (-1, 1):
         def at(k, a, lift=0.):
             u, w = math.cos(a), math.sin(a)
@@ -331,8 +361,7 @@ def scarf(p):
 def helmet(m, p, color, visor='Visor Clear', stripe=None):
     """Open helmet as most riders wear: shell, rubber edge, liner, hinged visor, strap under the chin."""
     crown, front, back, half = skull(p)
-    brow = (p.rest[:13380] * p.brows[:13380, None]).sum(0)[2] / p.brows[:13380].sum()
-    lips = (p.rest * p.lips[:, None]).sum(0)[2] / p.lips.sum()
+    brow, lips = brow_at(p)[2], lips_at(p)[2]
     j = p.bones['head'][1]
     R = Matrix([list(r) for r in p.R['head']])
     place = lambda q: Vector(p.H['head']) + R @ (Vector(q) - Vector(j))
@@ -401,6 +430,7 @@ def rider(name, root, spec):
     """Dresses the rider of a motorbike in this pose."""
     c = RIDERS[name]
     p = Person(name, c['sex'], c['mix'], c['tall'], spec)
+    p.face = Face(p, **FACES[name])
     dressed(p, c)
     look = {'tone': c['tone'], 'beard': c['beard'], c['wear']: c['cloth'], c['legs']: c['trouser'], SHOE: c['shoe'], GLOVE: dict(color=(.015, .015, .017))}
     o = complete(p, name, look, TRIS, dict(FINE, Head=1.35))

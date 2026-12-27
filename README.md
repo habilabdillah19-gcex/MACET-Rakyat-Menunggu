@@ -12,7 +12,7 @@ Ada lima simpang yang bisa dipilih sejak awal, masing-masing 20 level:
 | Bawah patung Pancoran | Motor pengawal lebih cepat datang |
 | Gajah Mada – Harmoni | Datang dari dua arah |
 
-Enam jenis sepatu terbuka dengan memenangkan level di simpang mana pun. Selain itu ada mode **Tanpa Henti** dan satu **Tantangan Harian**.
+Enam jenis sepatu terbuka dengan memenangkan level di simpang mana pun.
 
 Nama lama game ini MACET: Rakyat Menunggu, dan masih dipakai sebagai nama repo. Sampai versi 0.7.0 game ini dibuat dengan Unity. Sejak 0.8.0 memakai **Godot**, yang gratis, tanpa akun, dan tanpa lisensi yang harus diaktifkan.
 
@@ -39,8 +39,8 @@ Yang sering diubah:
 | Tombol, tulisan, dan warna | `game/ui/hud.tscn`, `game/ui/screens.tscn`, `game/ui/theme.tres` |
 | Matahari, langit, dan kabut | `game/world/world.tscn` |
 | Jenis sepatu dan jumlah kemenangan untuk membukanya | `game/rules/shoe_type.gd` |
-| Tanpa Henti dan Emosi Warga | angka di awal `game/rules/throw_round.gd` |
-| Tantangan Harian | `game/rules/daily_challenge.gd` |
+| Emosi Warga | angka di awal `game/rules/throw_round.gd` |
+| Lama gambar berhenti saat benturan | `game/rules/hit_stop.gd` |
 
 ## Membuat APK
 

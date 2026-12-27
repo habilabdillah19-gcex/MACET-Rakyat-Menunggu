@@ -107,8 +107,9 @@ func test_open_umbrella_protects_the_roof_except_from_the_boot() -> void:
 
 func test_shoes_change_the_number_of_throws() -> void:
 	var l := Make.level()
+	l.shoes = 24
 	var given := ShoeType.all.map(func(s: ShoeType) -> int: return ThrowRound.new(l, s).shoes_left - l.shoes)
-	equal(given, [0, 3, -1, -1, 0, 0])
+	equal(given, [0, 12, -4, -4, 0, 0])
 
 
 func test_horn_never_runs_out_but_the_convoy_gets_used_to_it() -> void:
@@ -131,7 +132,6 @@ func test_horn_never_runs_out_but_the_convoy_gets_used_to_it() -> void:
 func _throw_past_outrider(height: float, covered: bool) -> Outcome:
 	var l := Make.level()
 	l.escorts = 1
-	l.passes = 40
 	var power := ThrowPhysics.power_for(l.distance, height)
 	var lead := _lead(l, power)
 	var round := ThrowRound.new(l)
