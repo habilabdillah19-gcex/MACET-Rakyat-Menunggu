@@ -9,9 +9,9 @@ const TURNS := 6
 ## Who faces along the pavement walks it, this many metres to and fro.
 const STROLL := 14.0
 const STROLL_SPEED := 1.05
-const STEP_METRES := 1.03
-const PHASES := 8
-const TURN_RATE := 2.6
+## Metres per second that they gain or lose in a second, and radians per second while they turn round.
+const STROLL_EASE := 1.5
+const TURN_SPEED := 2.4
 
 
 class Member:
@@ -21,8 +21,12 @@ class Member:
 	var home: Transform3D
 	var strolls := false
 	var walked := 0.0
+	## Metres from the start of the stretch, which way they go, and how fast.
+	var on := 0.0
+	var back := false
+	var pace := 0.0
+	var turning := 0.0
 	var owed := 0.0
-	var heading := 0.0
 
 
 ## Share of the people who move at all, for slow phones.
@@ -44,9 +48,12 @@ func gather(street: Node3D) -> void:
 			member.puppet = Puppet.new(body)
 			member.mind = Onlooker.new(member.puppet.gestures(), hash(body.name) + _members.size())
 			member.home = body.transform
-			member.heading = body.rotation.y
 			member.strolls = String(group.name).begins_with("Walker") and absf(body.global_basis.z.x) > 0.9
-			member.walked = fposmod(_members.size() * 3.7, STROLL * 2.0)
+			member.on = fposmod(_members.size() * 3.7, STROLL)
+			member.back = _members.size() % 2 == 1
+			member.turning = 1.0 if member.back else 0.0
+			if member.strolls:
+				_stroll(member, 0.0)
 			_members.append(member)
 
 
@@ -80,7 +87,8 @@ func follow(dt: float, camera: Camera3D, car: Vector3, shoe: Vector3, anger: flo
 		member.owed += dt
 		var way := member.body.global_position - camera.global_position
 		var near_by := way.length_squared() < NEAR_METRES * NEAR_METRES and lively
-		if not near_by and i % TURNS != _turn:
+		# Steps show every skipped picture, so who walks moves in every second one at least.
+		if not near_by and i % TURNS != _turn and not (member.strolls and lively and i % 2 == _turn % 2):
 			continue
 		# Nobody sees what is behind the camera.
 		if way.dot(-camera.global_basis.z) < -2.0:
@@ -91,30 +99,28 @@ func follow(dt: float, camera: Camera3D, car: Vector3, shoe: Vector3, anger: flo
 
 func _move(member: Member, dt: float, calm: bool) -> void:
 	member.mind.tick(dt, member.body.global_position, member.body.global_basis.z, _sight, calm)
-	var mix := member.mind.mix
 	if member.strolls:
-		mix = _stroll(member, dt)
-	member.puppet.pose(mix, member.mind.look, member.mind.sway, member.mind.hop)
+		_stroll(member, dt)
+		member.puppet.pose({}, member.mind.look, member.mind.sway)
+		return
+	member.puppet.pose(member.mind.mix, member.mind.look, member.mind.sway, member.mind.hop, member.mind.wave, dt)
 
 
-## To the end of the stretch and back again.
-func _stroll(member: Member, dt: float) -> Dictionary[StringName, float]:
-	member.walked += STROLL_SPEED * dt
-	var on := fposmod(member.walked, STROLL * 2.0)
-	var back := on > STROLL
+## To the end of the stretch, a halt, a turn on the spot, and back again.
+func _stroll(member: Member, dt: float) -> void:
+	var ahead := 1.0 if member.back else 0.0
+	member.turning = move_toward(member.turning, ahead, TURN_SPEED / PI * dt)
+	var still_to_turn := absf(member.turning - ahead)
+	var left := member.on if member.back else STROLL - member.on
+	var braking := left <= member.pace * member.pace / (2.0 * STROLL_EASE) + 0.02
+	member.pace = move_toward(member.pace, 0.0 if braking or still_to_turn > 0.12 else STROLL_SPEED, STROLL_EASE * dt)
+	var gone := minf(member.pace * dt, left)
+	member.on += -gone if member.back else gone
+	# Small steps while they turn, or they would spin like a top.
+	member.walked += gone + 0.4 * dt * float(still_to_turn > 0.0 and gone < 0.4 * dt)
+	member.puppet.walk(member.walked, clampf(member.pace / STROLL_SPEED + 0.35 * sin(PI * still_to_turn), 0.0, 1.0))
+	if braking and member.pace == 0.0:
+		member.back = not member.back
 	var along := member.home.basis.z.normalized()
-	member.body.position = member.home.origin + along * ((STROLL * 2.0 - on if back else on) - STROLL / 2.0)
-	member.heading = lerp_angle(member.heading, atan2(along.x, along.z) + (PI if back else 0.0), 1.0 - exp(-TURN_RATE * dt))
-	member.body.rotation.y = member.heading
-	return steps(member.walked)
-
-
-## The gestures of someone who has walked this far. weight: 0 while standing still.
-static func steps(metres: float, weight := 1.0) -> Dictionary[StringName, float]:
-	var moment := metres / STEP_METRES * PHASES
-	var now := posmod(floori(moment), PHASES)
-	var mix: Dictionary[StringName, float] = {}
-	mix[StringName("Walk_%d" % now)] = 1.0
-	mix[StringName("Walk_%d" % ((now + 1) % PHASES))] = fposmod(moment, 1.0)
-	mix[&""] = 1.0 - weight
-	return mix
+	member.body.position = member.home.origin + along * (member.on - STROLL / 2.0)
+	member.body.rotation.y = atan2(along.x, along.z) + PI * smoothstep(0.0, 1.0, member.turning)

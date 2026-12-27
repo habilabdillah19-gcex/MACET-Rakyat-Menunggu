@@ -1,4 +1,4 @@
-"""Street life at the far kerb: a warung under a tarpaulin, a bench, laundry on a line, pots, jerrycans.
+"""Street life at the far kerb: laundry on a line, pots, jerrycans.
 Everything stands well behind the convoy lane, where the player looks."""
 import math
 from mathutils import Matrix, Vector
@@ -37,56 +37,6 @@ class Corner:
         p, q = self.p(a0, b0), self.p(a1, b0)
         z = self.at.z + .02
         self.skirt((p.x, p.y), (q.x, q.y), (self.p(a0, b1) - p).xy.normalized(), b1 - b0, .55, z)
-
-
-def bench(c, a, b, wide=1.5):
-    c.box(a, b, .44, (wide, .30, .04), 'Wood pole')
-    for k in (-1, 1):
-        for q in (-.1, .1):
-            c.rod((a + k * (wide / 2 - .12), b + q, 0), (a + k * (wide / 2 - .16), b + q * .7, .43), .02)
-    c.shade(a - wide / 2, a + wide / 2, b - .2, b + .25)
-
-
-def warung(c, roof, banner, words):
-    """Four bamboo poles, a sagging tarpaulin with a banner in front, a table full of jars and a bench."""
-    wide, deep, front, back = 3.4, 2.1, 2.45, 2.05
-    for a in (-wide / 2, wide / 2):
-        c.rod((a, -deep / 2, 0), (a, -deep / 2, front), .028)
-        c.rod((a, deep / 2, 0), (a, deep / 2, back), .028)
-        # guy ropes
-        c.lines.tube([c.p(a, -deep / 2, front), c.p(a * 1.28, -deep / 2 - .5, .02)], .008, 'Cable', 3, False)
-    sag = lambda s, t: .16 * math.sin(math.pi * s) * math.sin(math.pi * t) + .03 * math.sin(s * 17 + t * 5)
-    c.cloth(lambda s, t: c.p((s - .5) * (wide + .3), (t - .5) * (deep + .4), front + (back - front) * t - sag(s, t)), 12, 6, roof)
-    ripple = lambda s: .05 * math.sin(s * 21) + .03 * math.sin(s * 8 + 1)
-    c.cloth(lambda s, t: c.p((s - .5) * wide, -deep / 2 - .1 + ripple(s) * t, front - .06 - t * .42), 24, 2, banner)
-    c.cloth(lambda s, t: c.p((s - .5) * wide, deep / 2 + ripple(s) * t * 2, back - .05 - t * 1.5), 20, 3, roof)
-    at = c.p(0, -deep / 2 - .19, front - .27)
-    c.write(words, tuple(at), .27, 'Paint White' if banner != 'Cloth White' else 'Cloth Maroon', (math.pi / 2, 0, c.angle))
-    # table with an oilcloth, jars, tins and a kettle
-    c.box(0, -.35, .74, (2.5, .7, .04), 'Wood pole')
-    c.cloth(lambda s, t: c.p((s - .5) * 2.52, -.71 + .02 * math.sin(s * 30) * t, .765 - t * .34), 20, 1, 'Cloth Orange')
-    for a in (-1.15, 1.15):
-        for b in (-.62, -.08):
-            c.rod((a, b, 0), (a, b, .73), .025)
-    for i in range(7):
-        a, r = -1.05 + i * .33, c.dice.uniform(.065, .09)
-        jar = c.p(a, -.35 + c.dice.uniform(-.1, .15), .76)
-        c.m.lathe(jar, (0, 0, 1), [(0, 0), (0, r), (.2, r), (.23, r * .75)], 'Bottle', 10)
-        c.m.lathe(jar, (0, 0, 1), [(.01, 0), (.01, r * .9), (c.dice.uniform(.08, .17), r * .9), (.17, 0)], c.dice.choice(('Paint Beige', 'Cloth Batik', 'Cloth Khaki')), 8)
-        c.m.lathe(jar, (0, 0, 1), [(.225, r * .8), (.26, r * .8), (.26, 0)], c.dice.choice(('Paint Red', 'Awning blue', 'Paint White')), 10)
-    # sachets hang from the front beam in strips
-    c.rod((-wide / 2, -deep / 2 + .1, 2.2), (wide / 2, -deep / 2 + .1, 2.2), .015)
-    for i in range(11):
-        a = -1.45 + i * .29
-        colour = c.dice.choice(('Paint Red', 'Awning blue', 'Cloth Green', 'Cloth Orange', 'Paint White', 'Cloth Maroon'))
-        n = c.dice.randint(4, 7)
-        for k in range(n):
-            c.box(a, -deep / 2 + .1 + .01 * math.sin(k + i), 2.13 - k * .105, (.085, .012, .095), colour)
-    # a tin of crackers and a gas bottle under the table
-    c.m.lathe(c.p(1.0, .35, 0), (0, 0, 1), [(0, 0), (0, .17), (.4, .17), (.42, .14), (.42, 0)], 'Paint Beige', 14)
-    c.m.lathe(c.p(.5, .3, 0), (0, 0, 1), [(0, 0), (0, .12), (.05, .15), (.22, .15), (.29, .09), (.33, .09), (.33, 0)], 'Cloth Green', 12)
-    bench(c, -.1, -1.35, 2.2)
-    c.shade(-1.7, 1.7, -1.0, 1.0)
 
 
 def laundry(c, long=4.2):
@@ -143,17 +93,9 @@ def kerb(city):
     return city['f1'], city['edge'](city['f1']), city['right'](city['f1'])
 
 
-def taken(city, x):
-    """No tree grows through a warung."""
-    f1, left, right = kerb(city)
-    return min(abs(x - left + 17.2), abs(x - right - 7.4)) < 4
-
-
 def build(city):
     f1, left, right = kerb(city)
-    warung(Corner(city, left - 17.2, f1 + 4.9, 3), 'Awning blue', 'Cloth Orange', 'NASI UDUK')
     laundry(Corner(city, left - 6.0, f1 + 5.0, -4))
     oddments(Corner(city, left - 5.2, f1 + 3.6, 0))
-    warung(Corner(city, right + 7.4, f1 + 4.9, -4), 'Awning', 'Cloth White', 'KOPI  MIE REBUS')
     laundry(Corner(city, right + 17.6, f1 + 5.0, 6), 5.0)
     oddments(Corner(city, right + 3.2, f1 + 4.2, -8))

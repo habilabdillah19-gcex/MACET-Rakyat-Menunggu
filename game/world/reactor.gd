@@ -119,6 +119,7 @@ func _drive(dt: float, vehicle: Vehicle) -> void:
 	voices.hold(StringName("motor%d" % vehicle.number), name, vehicle.position, ENGINE_VOLUME * (0.45 + 0.55 * motor.load) * minf(motor.rpm / 1500.0, 1.4),
 			motor.rpm / LOOP_RPM[name], 0.3)
 	var share := share_at(vehicle.position + Vector3.UP * 0.5)
+	vehicle.smoke(0.0 if calm else share, weather.wind, pace)
 	vehicle.raise_dust(0.0 if calm else share * weather.dryness, weather.wind, pace)
 	if vehicle.skid <= 0.0:
 		_trails.erase(vehicle)
@@ -156,6 +157,6 @@ func _wait(dt: float, anger: float) -> void:
 		smoker.emitting = share > 0.05 and smoker.visible
 		smoker.speed_scale = clampf(0.7 + 0.3 * smoke, 0.5, 2.0) * pace
 		smoker.initial_velocity_max = _smoke_speeds[i] * clampf(smoke, 0.8, 2.6)
-		smoker.color.a = clampf(share * (0.45 + 0.35 * smoke), 0.0, 1.0)
+		smoker.color.a = clampf(share * (0.65 + 0.35 * smoke), 0.0, 1.0)
 		smoker.gravity = Vector3(0.0, 0.28, 0.0) + weather.wind * 0.8
 		voices.hold(StringName("scooter%d" % i), &"engine_scooter", smoker.position, 0.2 * minf(motor.rpm / 3000.0, 1.3) * (0.6 + 0.4 * motor.load), motor.rpm / 3000.0, 0.1)

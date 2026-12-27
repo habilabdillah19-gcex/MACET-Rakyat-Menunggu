@@ -9,14 +9,19 @@ from tailor import attr, get
 BONES = {
     'Hips': (None, 'root', 'root', ('root', 'pelvis')),
     'Waist': ('Hips', 'spine05', 'spine03', ('spine05', 'spine04', 'spine03')),
-    'Chest': ('Waist', 'spine02', 'spine01', ('spine02', 'spine01', 'clavicle', 'shoulder', 'breast')),
+    'Chest': ('Waist', 'spine02', 'spine01', ('spine02', 'spine01', 'breast')),
     'Neck': ('Chest', 'neck01', 'neck02', ('neck',)),
     'Head': ('Neck', 'head', 'head', None),        # everything else: jaw, eyes, tongue
 }
 for s in 'LR':
-    BONES.update({'UpperArm' + s: ('Chest', 'upperarm01.' + s, 'upperarm01.' + s, ('upperarm',)),
-                  'LowerArm' + s: ('UpperArm' + s, 'lowerarm01.' + s, 'lowerarm01.' + s, ('lowerarm',)),
-                  'Hand' + s: ('LowerArm' + s, 'wrist.' + s, 'wrist.' + s, ('wrist', 'finger', 'metacarpal')),
+    BONES.update({'Shoulder' + s: ('Chest', 'clavicle.' + s, 'shoulder01.' + s, ('clavicle', 'shoulder')),
+                  'UpperArm' + s: ('Shoulder' + s, 'upperarm01.' + s, 'upperarm01.' + s, ('upperarm',)),
+                  'LowerArm' + s: ('UpperArm' + s, 'lowerarm01.' + s, 'lowerarm01.' + s, ('lowerarm01',)),
+                  'Twist' + s: ('LowerArm' + s, 'lowerarm02.' + s, 'lowerarm02.' + s, ('lowerarm02',)),
+                  'Hand' + s: ('Twist' + s, 'wrist.' + s, 'wrist.' + s, ('wrist', 'finger1-1', 'metacarpal')),
+                  'Thumb' + s: ('Hand' + s, 'finger1-2.' + s, 'finger1-3.' + s, ('finger1-2', 'finger1-3')),
+                  'Fingers' + s: ('Hand' + s, 'finger3-1.' + s, 'finger3-1.' + s, tuple(f'finger{i}-1' for i in range(2, 6))),
+                  'Tips' + s: ('Fingers' + s, 'finger3-2.' + s, 'finger3-3.' + s, tuple(f'finger{i}-{k}' for i in range(2, 6) for k in (2, 3))),
                   'Thigh' + s: ('Hips', 'upperleg01.' + s, 'upperleg01.' + s, ('upperleg',)),
                   'Shin' + s: ('Thigh' + s, 'lowerleg01.' + s, 'lowerleg01.' + s, ('lowerleg',)),
                   'Foot' + s: ('Shin' + s, 'foot.' + s, 'foot.' + s, ('foot', 'toe'))})

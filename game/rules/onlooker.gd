@@ -22,12 +22,17 @@ const NOTICES := 45.0
 const FILMS := 26.0
 ## How fast head and limbs follow what the person wants, per second.
 const HEAD_RATE := 5.5
-const LIMB_RATE := 5.0
+const LIMB_SECONDS := 0.22
 const CHEER_SECONDS := Vector2(1.8, 3.2)
 const SULK_SECONDS := 2.4
 ## From this anger on some of them shake a fist now and then. Furious people do not stop.
 const ANGRY := 0.45
 const PUMPS_PER_SECOND := 1.7
+## Waves of the raised arms per second, and how far the upper arm, the forearm and the hand swing, in radians.
+const WAVES := Vector2(0.95, 1.45)
+const SWINGS: Dictionary[StringName, float] = {&"UpperArm": 0.10, &"LowerArm": 0.20, &"Hand": 0.26}
+## Each part swings a moment after the one before it.
+const LAG := 0.7
 const IDLE_SECONDS := Vector2(2.2, 4.5)
 const IDLE_GAP := Vector2(4.0, 13.0)
 const GLANCE_SECONDS := Vector2(1.6, 6.0)
@@ -40,6 +45,8 @@ var mix: Dictionary[StringName, float] = {}
 var look := Vector2.ZERO
 ## Small turns that never stop: breathing and shifting weight.
 var sway: Dictionary[StringName, Vector3] = {}
+## Swinging arms while they cheer, about the axes of the person.
+var wave: Dictionary[StringName, Vector3] = {}
 ## Metres above the ground while they jump for joy.
 var hop := 0.0
 
@@ -52,6 +59,9 @@ var _clock := 0.0
 var _delay := 0.0
 var _temper := 0.0
 var _cheers := 0.0
+var _beat := 0.0
+## How fast each gesture is coming or going.
+var _haste: Dictionary[StringName, float] = {}
 var _idle: StringName
 var _idle_left := 0.0
 var _gap := 0.0
@@ -66,6 +76,7 @@ func _init(gestures: Array[StringName], number: int) -> void:
 	_delay = _random.randf_range(0.08, 0.55)
 	_temper = _random.randf()
 	_cheers = _random.randf_range(CHEER_SECONDS.x, CHEER_SECONDS.y)
+	_beat = _random.randf_range(WAVES.x, WAVES.y)
 	_gap = _random.randf_range(0.0, IDLE_GAP.y)
 	for gesture in _knows:
 		mix[gesture] = 0.0
@@ -81,15 +92,35 @@ func tick(dt: float, place: Vector3, facing: Vector3, sight: Sight, calm := fals
 		var goal := 1.0 if gesture == wants else 0.0
 		if gesture == &"FistDown" and wants == &"Fist" and not calm:
 			goal = pump
-		var rate := LIMB_RATE * (3.0 if gesture == &"FistDown" else 1.0)
-		mix[gesture] = lerpf(mix[gesture], goal, 1.0 - exp(-rate * dt))
+		_ease(gesture, goal, LIMB_SECONDS * (0.35 if gesture == &"FistDown" else 1.0), dt)
 	look = look.lerp(_gaze(dt, place, facing, sight), 1.0 - exp(-HEAD_RATE * dt))
 	var glee: float = mix.get(&"Cheer", 0.0) if not calm else 0.0
-	hop = glee * 0.05 * absf(sin(_clock * 9.0))
+	var phase := _clock * TAU * _beat
+	# They bounce on their toes, softly at the top and at the bottom.
+	hop = glee * 0.035 * (0.5 - 0.5 * cos(phase * 2.0))
+	wave.clear()
+	if glee > 0.01:
+		var late := 0.0
+		for part in SWINGS:
+			# The two arms are never quite together.
+			wave[StringName(part + "L")] = Vector3(0.35 * sin(phase * 2.0 - late), 0.0, sin(phase - late)) * SWINGS[part] * glee
+			wave[StringName(part + "R")] = Vector3(0.35 * sin(phase * 2.0 - late - 0.5), 0.0, sin(phase - late - 0.9)) * SWINGS[part] * glee
+			late += LAG
 	var breath := 0.0 if calm else sin(_clock * TAU / BREATH_SECONDS)
 	var lean := 0.0 if calm else sin(_clock * 0.53) + 0.6 * sin(_clock * 0.31 + 2.0)
-	sway[&"Chest"] = Vector3(-0.014 * breath, 0.0, 0.012 * lean + 0.10 * glee * sin(_clock * 9.0))
+	sway[&"Chest"] = Vector3(-0.014 * breath, 0.0, 0.012 * lean + 0.05 * glee * sin(phase + 0.6))
 	sway[&"Waist"] = Vector3(0.006 * breath, 0.010 * lean, 0.014 * lean)
+
+
+## Starts slowly and arrives slowly, whatever the length of the picture.
+func _ease(gesture: StringName, goal: float, seconds: float, dt: float) -> void:
+	var rate := 2.0 / seconds
+	var x := rate * dt
+	var fade := 1.0 / (1.0 + x + 0.48 * x * x + 0.235 * x * x * x)
+	var off := mix[gesture] - goal
+	var push: float = (_haste.get(gesture, 0.0) + rate * off) * dt
+	_haste[gesture] = (_haste.get(gesture, 0.0) - rate * push) * fade
+	mix[gesture] = clampf(goal + (off + push) * fade, 0.0, 1.0)
 
 
 func _choose(dt: float, place: Vector3, sight: Sight) -> StringName:

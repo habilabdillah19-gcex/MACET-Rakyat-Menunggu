@@ -598,7 +598,7 @@ for x in range(-170, 175, 10):
     if x < mx0 - 7 or x > mx1 + 7:
         if MIDDLE_KIND == 'garden':
             spawn('Tree', x + random.uniform(-1.5, 1.5), (MY0 + MY1) / 2 + random.uniform(-.5, .5), .25, random.uniform(0, 360), random.uniform(.40, .52))
-    if (x < edge(f1) - 9 or x > right(f1) + 9) and not open_view(x, f1 + 5) and not kampung.taken(globals(), x):
+    if (x < edge(f1) - 9 or x > right(f1) + 9) and not open_view(x, f1 + 5):
         spawn('Tree', x + random.uniform(-2, 2), f1 + 5.5, .15, random.uniform(0, 360), random.uniform(.55, .8))
     if (x < xl - 12 or x > xr + 12) and abs(x) < 60:
         spawn('Tree', x + random.uniform(-2, 2), n0 - 7, .15, random.uniform(0, 360), random.uniform(.5, .62))

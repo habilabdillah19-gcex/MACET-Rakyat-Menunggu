@@ -15,9 +15,7 @@ uniform float broken : hint_range(0.0, 1.0) = 0.0;
 /// Paint on the road, and in alpha how well it has held. Must be a colour: OpenGL darkens a plain vec4.
 uniform vec4 paint : source_color = vec4(0.0);
 
-/// Dips deeper than this hold water. The shift decides where they lie.
-const float PUDDLE = 0.80;
-const vec2 PUDDLE_SHIFT = vec2(7.08, 41.56);
+#include "res://materials/puddles.gdshaderinc"
 
 varying vec3 place;
 varying vec3 facing;
@@ -28,19 +26,6 @@ void vertex() {
 	// The photo lies along the world axes.
 	TANGENT = vec3(1.0, 0.0, 0.0);
 	BINORMAL = vec3(0.0, 0.0, 1.0);
-}
-
-float chance(vec2 cell) {
-	return fract(sin(dot(mod(cell, 97.0), vec2(12.9898, 78.233))) * 437.5453);
-}
-
-/// Smooth random hills, 0 to 1, one per unit.
-float hills(vec2 p) {
-	vec2 cell = floor(p);
-	vec2 f = p - cell;
-	f = f * f * (3.0 - 2.0 * f);
-	return mix(mix(chance(cell), chance(cell + vec2(1.0, 0.0)), f.x),
-			mix(chance(cell + vec2(0.0, 1.0)), chance(cell + vec2(1.0, 1.0)), f.x), f.y);
 }
 
 void fragment() {
@@ -73,9 +58,9 @@ void fragment() {
 		color = mix(color, paint.rgb * (0.62 + 0.45 * near.r) * mix(1.0, 0.75, far.r), left * 0.93);
 	}
 	// Water stands in shallow dips of the road, with a dark wet rim. It never rains: somebody washed the street.
-	float dip = broken * (hills(at / vec2(5.2, 3.4) + PUDDLE_SHIFT) + 0.035 * (near.r - 0.5));
+	float dip = broken * dip_at(at, near.r);
 	float wet = smoothstep(PUDDLE - 0.06, PUDDLE, dip);
-	float water = smoothstep(PUDDLE, PUDDLE + 0.015, dip) * step(0.7, abs(facing.y));
+	float water = water_at(dip) * step(0.7, abs(facing.y));
 	color *= (1.0 - 0.45 * wet) * (1.0 - 0.45 * water);
 	rough = mix(mix(rough, rough * 0.7, wet), 0.03, water);
 	ALBEDO = color * COLOR.r;

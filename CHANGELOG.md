@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.19.0 (belum dirilis)
+
+Nama game menjadi **Puk-Ketimpuk**. ID aplikasi tetap `com.habilabdillah.nimpuk`, jadi pembaruan terpasang di atas versi lama dan kemajuan tetap ada.
+
+**Suasana**
+
+- Kabut polusi dan matahari sore yang rendah kembali, menggantikan langit biru dari 0.18.0. Gedung jauh memudar di udara kotor.
+- Asap knalpot terlihat halus di belakang motor antrean dan rombongan. Makin berat mesin bekerja, makin tebal asapnya.
+- Genangan memantulkan orang dan kendaraan yang bergerak. Tadinya hanya langit dan gedung. Mati di kualitas rendah atau saat ponsel kewalahan.
+- Warung dan bangku di trotoar dihapus.
+- Jam di dasbor menunjukkan 17.05, sesuai tinggi matahari.
+
+**Orang**
+
+- Lengan baju mengikuti lengan, bahu ikut terangkat, pergelangan tidak lagi terpuntir, dan jari bisa mengepal.
+- Gerakan tangan mulai dan berhenti pelan, dengan lengan bawah dan telapak yang menyusul.
+- Langkah pejalan kaki memakai 16 pose yang disambung mulus. Mereka mengerem, berputar di tempat, lalu jalan lagi.
+- Barang jualan menempel di jari asongan, dan kotaknya disangga tangan kiri.
+
 ## 0.18.1 (belum dirilis)
 
 - Tidak ada lagi warna biru di kolong mobil pengawal. Cahaya strobo tadinya menembus bodi mobil ke aspal, padahal di siang terik strobo tidak menerangi jalan. Lampu strobonya sendiri tetap berkedip.
