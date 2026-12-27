@@ -1806,6 +1806,58 @@
    "normal": "People_Passenger_N.jpg",
    "roughness": "People_Passenger_R.jpg",
    "fill": 0.22
+  },
+  {
+   "name": "People Walker D",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.3,
+   "metallic": 0,
+   "albedo": "People_Walker_D.jpg",
+   "normal": "People_Walker_D_N.jpg",
+   "roughness": "People_Walker_D_R.jpg"
+  },
+  {
+   "name": "People Walker A",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.3,
+   "metallic": 0,
+   "albedo": "People_Walker_A.jpg",
+   "normal": "People_Walker_A_N.jpg",
+   "roughness": "People_Walker_A_R.jpg"
+  },
+  {
+   "name": "People Walker B",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.3,
+   "metallic": 0,
+   "albedo": "People_Walker_B.jpg",
+   "normal": "People_Walker_B_N.jpg",
+   "roughness": "People_Walker_B_R.jpg"
+  },
+  {
+   "name": "People Walker C",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.3,
+   "metallic": 0,
+   "albedo": "People_Walker_C.jpg",
+   "normal": "People_Walker_C_N.jpg",
+   "roughness": "People_Walker_C_R.jpg"
   }
  ]
 }

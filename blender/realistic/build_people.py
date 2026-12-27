@@ -55,37 +55,6 @@ def rider(name):
     return root
 
 
-def walker(name):
-    """Pedestrians: A strolls, B looks at a phone, C films the convoy, D cheers."""
-    root = empty(name)
-    stand = {'L': ((.10, .02, .085), (0, -1, 0), (.15, -1, 0)), 'R': ((-.11, -.05, .085), (0, -1, 0), (-.2, -1, 0))}
-    phone = None
-    if name == 'Walker_A':
-        wear, sex = dict(top='Cloth Batik', bottom='Cloth Black', shoes='Cloth Black', skin='Skin 1', hair='Hair', sleeve='short'), 'male'
-        f = {'L': ((.10, -.22, .09), (0, -1, 0), (.05, -1, .15)), 'R': ((-.10, .24, .12), (0, -1, 0), (-.05, -1, -.3))}
-        h = {'L': ((.27, .16, .90), (.3, 1, 0), (0, -.1, -1), (-1, 0, 0)), 'R': ((-.27, -.20, .93), (-.3, 1, 0), (0, -.4, -1), (1, 0, 0))}
-    elif name == 'Walker_B':
-        wear, sex, f = dict(top='Cloth White', bottom='Cloth Grey', shoes='Cloth Maroon', skin='Skin 0', hair='Hair'), 'female', stand
-        h = {'L': ((.10, -.26, 1.12), (1, .4, -.4), (-.4, -1, .4), (0, .4, 1)), 'R': ((-.24, .02, .82), (-.3, 1, 0), (0, -.1, -1), (1, 0, 0))}
-        phone = (.06, -.36, 1.17)
-    elif name == 'Walker_C':
-        wear, sex, f = dict(top='Cloth Blue', bottom='Cloth Denim', shoes='Cloth White', skin='Skin 2', hair='Hair', sleeve='short'), 'male', stand
-        h = {'L': ((.10, -.34, 1.62), (1, .2, -.6), (-.2, -.2, 1), (-.2, -1, 0)), 'R': ((-.27, -.02, .88), (-.3, 1, 0), (0, -.1, -1), (1, 0, 0))}
-        phone = (.05, -.40, 1.76)
-    else:
-        wear, sex, f = dict(top='Cloth Orange', bottom='Cloth Khaki', shoes='Cloth Black', skin='Skin 1', hair='Hair', sleeve='short'), 'female', stand
-        h = {'L': ((.30, -.12, 1.72), (1, .3, -.3), (.1, -.1, 1), (-.2, -1, 0)), 'R': ((-.30, -.12, 1.70), (-1, .3, -.3), (-.1, -.1, 1), (.2, -1, 0))}
-    o, hp, Rh = dress(sex, dict(root=(0, 0, -.03), lean=2, hands=h, feet=f, curl={'L': 28 if phone else 8, 'R': 24 if name != 'Walker_D' else 8}), wear, 'Person', 3000 if name in ('Walker_C', 'Walker_D') else 3800)
-    o.parent = root
-    if phone:
-        m = Mesh()
-        m.box(phone, (.075, .012, .15), 'Black plastic', Matrix.Rotation(-.7 if name == 'Walker_B' else -.1, 3, 'X'))
-        if name == 'Walker_B':
-            m.ellipsoid((-.24, .05, 1.02), (.05, .13, .13), 'Cloth Khaki', 14, 8)
-        m.object('Phone', root)
-    return root
-
-
 def thrower():
     """The player seen from outside during the last throw. Looks along +Y like the player does. The right arm
     is its own part, stretched forward, and the game swings it at the shoulder."""
@@ -265,10 +234,10 @@ def cockpit():
 if __name__ == '__main__':
     which = [a for a in sys.argv if a in RIDERS or a in ('Walker_A', 'Walker_B', 'Walker_C', 'Walker_D', 'Hawker_A', 'Hawker_B', 'Passenger', 'Cockpit', 'Thrower')][0]
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    r = rider(which) if which in RIDERS else walker(which) if which.startswith('Walker') else characters.hawker(which) if which.startswith('Hawker') else characters.official() if which == 'Passenger' else thrower() if which == 'Thrower' else cockpit()
+    r = rider(which) if which in RIDERS else characters.walker(which) if which.startswith('Walker') else characters.hawker(which) if which.startswith('Hawker') else characters.official() if which == 'Passenger' else thrower() if which == 'Thrower' else cockpit()
     if which in RIDERS or which == 'Thrower':
         contact(r, (.10, .78) if which != 'Escort' else (.22, 1.05), .26, .8, (0, 0 if which != 'Thrower' else .03))
     if which.startswith(('Walker', 'Hawker')):
         contact(r, (.13, .10), .22, .75)
     # the six shoes in the hand lie inside each other
-    export(which, [r], lambda o: not o.name.startswith('Held'), which not in ('Cockpit', 'Passenger'), morph=which.startswith('Hawker'))
+    export(which, [r], lambda o: not o.name.startswith('Held'), which not in ('Cockpit', 'Passenger'))

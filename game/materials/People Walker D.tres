@@ -1,0 +1,14 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://textures/People_Walker_D.jpg" id="1_irenf"]
+[ext_resource type="Texture2D" path="res://textures/People_Walker_D_N.jpg" id="2_7txk2"]
+[ext_resource type="Texture2D" path="res://textures/People_Walker_D_R.jpg" id="3_4uvxn"]
+
+[resource]
+resource_name = "People Walker D"
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("1_irenf")
+roughness_texture = ExtResource("3_4uvxn")
+normal_enabled = true
+normal_texture = ExtResource("2_7txk2")
+texture_filter = 5

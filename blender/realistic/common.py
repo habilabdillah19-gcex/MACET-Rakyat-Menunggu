@@ -302,6 +302,6 @@ def export(name, roots, shade=lambda o: True, ground=True, morph=False):
     # Materials go along by name only: the game puts its own on every surface.
     bpy.ops.export_scene.gltf(filepath=str(MODELS / (name + '.glb')), export_format='GLB', use_selection=True, export_apply=not morph,
                               export_yup=True, export_materials='EXPORT', export_image_format='NONE', export_animations=False,
-                              export_skins=False, export_vertex_color='ACTIVE', export_all_vertex_colors=False, export_morph=morph, export_cameras=False, export_lights=False)
+                              export_skins=any(o.type == 'ARMATURE' for o in objs), export_extras=True, export_rest_position_armature=False, export_vertex_color='ACTIVE', export_all_vertex_colors=False, export_morph=morph, export_cameras=False, export_lights=False)
     tris = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objs if o.type == 'MESH')
     print('EXPORTED', name, len(objs), 'objects', tris, 'triangles', flush=True)

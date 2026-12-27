@@ -1,30 +1,33 @@
 class_name Hawker
 extends Node3D
-## Someone who sells to the queue, drawn where HawkerWalk has them. The model holds four moments of
-## a step, which are mixed while they walk.
+## Someone who sells to the queue, drawn where HawkerWalk has them.
 
-const STEPS := 4
-## Metres for a left and a right step.
-const STRIDE := 1.08
 ## The start they get when a shoe lands on their goods.
 const HOP := 0.16
 const HOP_SECONDS := 0.5
 ## Height of the pole in the model. It slides down to where the round has its top.
 const POLE_HEIGHT := 2.6
-const LEAN := deg_to_rad(-13.0)
+const LEAN := deg_to_rad(-6.0)
+const OFFER_RATE := 2.2
 const GOODS := [Color(0.75, 0.08, 0.05), Color(0.9, 0.6, 0.05), Color(0.1, 0.4, 0.75), Color(0.85, 0.85, 0.8), Color(0.1, 0.5, 0.2)]
 
-var _body: MeshInstance3D
+var _puppet: Puppet
 var _model: Node3D
 var _pole: Node3D
+var _goods: Node3D
+var _goods_rest: Vector3
 var _spill := CPUParticles3D.new()
 var _hits := 0.0
+var _offer := 0.0
+var _clock := 0.0
 
 
 func _init(model: PackedScene) -> void:
 	_model = model.instantiate()
 	add_child(_model)
-	_body = find_child("Person", true, false)
+	_puppet = Puppet.new(_model)
+	_goods = find_child("Goods", true, false)
+	_goods_rest = _goods.position
 	_pole = find_child("Pole", true, false)
 	_make_spill()
 
@@ -36,18 +39,32 @@ func follow(walk: HawkerWalk, calm: bool, pace: float) -> void:
 	rotation.y = walk.heading
 	_pole.visible = walk.has_pole
 	_pole.position.y = walk.height - POLE_HEIGHT
-	var moment := walk.walked / STRIDE * STEPS
-	var part := fposmod(moment, 1.0)
-	var now := posmod(floori(moment), STEPS)
-	for i in STEPS:
-		var share := 1.0 - part if i == now else part if i == (now + 1) % STEPS else 0.0
-		_body.set_blend_shape_value(i, share * walk.stride)
+	var mix := Audience.steps(walk.walked, walk.stride)
+	# While they stand they hold their goods out, first to one side and then to the other.
+	_offer = move_toward(_offer, walk.offering() * (1.0 - walk.stride), OFFER_RATE * _seconds(walk))
+	var fright := 0.0 if calm else clampf(1.0 - walk.since_hit / HawkerWalk.AMAZED_SECONDS, 0.0, 1.0)
+	mix[&"Shift"] = (1.0 - walk.stride) * 0.8
+	mix[&"Offer"] = smoothstep(0.0, 1.0, _offer)
+	mix[&"Duck"] = smoothstep(0.0, 0.5, fright)
+	var phase := walk.walked / Audience.STEP_METRES * TAU
+	var swing := walk.stride * (0.4 if calm else 1.0)
+	_puppet.pose(mix, Vector2(walk.glance(), 0.0), {&"Chest": Vector3(0.0, 0.0, 0.02 * swing * sin(phase))})
+	# The tray hangs from the neck and swings a moment after the hips.
+	_goods.position = _goods_rest + Vector3(0.0, 0.012 * swing * cos(phase * 2.0 - 0.7), 0.0)
+	_goods.rotation = Vector3(0.018 * cos(phase * 2.0 - 0.9), 0.0, 0.022 * sin(phase - 0.6)) * swing
 	if walk.since_hit < _hits:
 		_spill.restart()
 	_hits = walk.since_hit
 	var start := 0.0 if calm else maxf(0.0, 1.0 - walk.since_hit / HOP_SECONDS)
 	_model.position.y = HOP * sin(PI * (1.0 - start)) if start > 0.0 else 0.0
 	_model.rotation.x = LEAN * sin(PI * minf(1.0, walk.since_hit / HawkerWalk.AMAZED_SECONDS)) if not calm else 0.0
+
+
+## Street seconds since the last picture.
+func _seconds(walk: HawkerWalk) -> float:
+	var passed := maxf(0.0, walk.clock() - _clock)
+	_clock = walk.clock()
+	return minf(passed, 0.1)
 
 
 ## Little bags that fly off the tray.

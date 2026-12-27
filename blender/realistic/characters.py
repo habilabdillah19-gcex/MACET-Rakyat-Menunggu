@@ -1,5 +1,6 @@
 """The people who are seen from close by: hawkers, riders, the escort and the thrower."""
 from wardrobe import *
+from rig import rig
 from build_props import uv, swatch
 
 YOUNG = {'macrodetails/asian-male-young': 1, 'macrodetails/universal-male-young-averagemuscle-averageweight': 1}
@@ -85,7 +86,7 @@ def straps(m, y, z, half, color='black'):
 
 
 def snacks(root):
-    """A cardboard box of peanuts, seeds and sweets."""
+    """A cardboard box of peanuts, seeds and sweets. Gives the one that the hawker holds up."""
     rnd = __import__('random').Random(3)
     m = Mesh()
     Y, Z, W, D, H = -.375, .985, .50, .33, .13
@@ -109,8 +110,10 @@ def snacks(root):
         for j in range(4):
             pack(m, 'kopi' if i else 'permen', (-.215 + i * .107, Y - D / 2 - .012, Z - .005 - j * .058), (.050, .008, .056), turn(rnd.uniform(-.1, .1), 0, 0))
     block(m, (0, Y - D / 2 - .010, Z - .075), (.23, .005, .23), carton, turn(.03, .03), front='sign')
+    m.object('Goods', root)
+    m = Mesh()
     pack(m, 'kacang', (-.213, -.395, 1.545), (.085, .034, .135), turn(-.1, .12, .15))
-    return m.object('Goods', root)
+    return m.object('Offered', root)
 
 
 def drinks(root):
@@ -138,8 +141,10 @@ def drinks(root):
         pack(m, ('tisu', 'tisu2', 'basah', 'tisu')[i], (-.165 + i * .108, Y - .105, Z + .040), (.104, .050, .130), turn(-.22, rnd.uniform(-.06, .06), rnd.uniform(-.08, .08)))
         pack(m, ('keripik', 'kuaci', 'kacang', 'permen')[i], (-.170 + i * .108, Y - .035, Z + .070), (.096, .036, .130), turn(-.16, rnd.uniform(-.08, .08), 0))
     block(m, (.03, Y - D / 2 - .012, Z - .020), (.20, .005, .15), uv('carton', .5, .5), turn(.02, -.03), front='sign2')
+    m.object('Goods', root)
+    m = Mesh()
     bottle(m, (-.213, -.385, 1.420), sport=True, k=1.05, R=turn(.12, .05, .3))
-    return m.object('Goods', root)
+    return m.object('Offered', root)
 
 
 def pole(root):
@@ -165,20 +170,108 @@ def pole(root):
 
 # ---- people
 
+PHASES = 8
+REACH = .31         # metres that a foot is ahead of the hips when it lands
+
+
+def walk(lean, nod, hands_=None, reach=REACH):
+    """One step with each foot in eight moments. Without hands the arms swing against the legs."""
+    def foot(t):
+        """Where the foot is, how high the ankle, and how far the toes point up."""
+        if t < .6:          # on the ground, and it stays where it is while the body passes
+            u = t / .6
+            off = max(0, (u - .68) / .32)
+            return -reach + 2 * reach * u, .085 + .062 * off ** 1.4, .30 * max(0, 1 - u / .16) - .75 * off
+        u = (t - .6) / .4
+        return reach - 2 * reach * u * u * (3 - 2 * u), .085 + .062 * (1 - u) ** 1.5 + .075 * math.sin(math.pi * u) ** 1.2, -.75 * (1 - u) ** 1.3 + .30 * u ** 2
+    out = []
+    for i in range(PHASES):
+        t = i / PHASES
+        f = {'L': foot(t), 'R': foot((t + .5) % 1)}
+        swing = math.cos(2 * math.pi * t)           # 1 when the left foot is ahead
+        arms = hands_ or {k: ((s * (.255 + .01 * swing * s), .02 + s * swing * .20, .875 + .035 * abs(swing)), (s * .45, 1, 0), (0, -.28 + s * swing * .22, -1), (-s, .1, 0)) for k, s in SIDE.items()}
+        out.append(dict(root=(.016 * math.sin(2 * math.pi * t), 0, -.028 - .014 * math.cos(4 * math.pi * t)), turn=-7 * swing, tilt=-3.5 * math.sin(2 * math.pi * t), twist=(11 if hands_ is None else 6) * swing, side=3 * math.sin(2 * math.pi * t),
+                        lean=lean, nod=nod, hands=arms, curl={'L': 24, 'R': 24},
+                        feet={k: ((SIDE[k] * .085, y, z), (SIDE[k] * .12, -1, 0), (SIDE[k] * .07, -1, up)) for k, (y, z, up) in f.items()}))
+    return out
+
+
+SHORTS = dict(color=(.075, .080, .052), worn=(.2, .2, .15), thread=(.04, .04, .03), end=.42, cargo=True)
+WALKERS = dict(
+    Walker_A=dict(sex='male', mix={**OLD, 'head/head-square': .3}, tall=1.66, tone=(.215, .110, .062), old=.7, beard=.3, grey=.22, wear=SHIRT, legs=COTTON, trouser=BLACK_JEANS, feet='sandals',
+                  cloth=dict(color=(.105, .048, .022), print=(.40, .27, .13), hem=.10), rubber=dict(color=(.05, .025, .015), bed=(.16, .10, .06)), face=dict(seed=21, mix=LOCAL, face=dict(corners_down=.3))),
+    Walker_B=dict(sex='female', mix=WOMAN, tall=1.57, tone=(.34, .19, .115), beard=0, wear=SHIRT, sleeve='long', legs=DENIM, trouser=JEANS, feet='shoes',
+                  cloth=dict(color=(.36, .33, .30), long=True, hem=.09), scarf=(.10, .17, .19), shoe=dict(color=(.42, .39, .35), sole=(.45, .43, .39)), face=dict(seed=5, female=1., mix=dict(asian=1), face=dict(happy=.2)), phone=True),
+    Walker_C=dict(sex='female', mix=WOMAN, tall=1.60, tone=(.30, .165, .098), beard=0, wear=SHIRT, sleeve='long', legs=COTTON, trouser=KHAKI, feet='shoes',
+                  cloth=dict(color=(.30, .10, .085), print=(.44, .24, .18), long=True, hem=.09), scarf=(.36, .27, .20), shoe=dict(color=(.05, .05, .055), sole=(.45, .43, .39)), face=dict(seed=8, female=1., mix=dict(asian=1), face=dict(surprise=.5)), phone=True),
+    Walker_D=dict(sex='male', mix=YOUNG, tall=1.69, tone=(.225, .112, .062), beard=.25, wear=SHIRT, legs=COTTON, trouser=SHORTS, feet='sandals',
+                  cloth=dict(color=(.030, .031, .035), hem=.11, fade=.35), rubber=dict(color=(.015, .015, .017), bed=(.05, .05, .052)), face=dict(seed=14, mix=LOCAL, face=dict(happy=.6))))
+SMALL = dict(Trousers=1100, Top=1300, Collar=180, Head=1500, Eyes=70, Teeth=80, Tongue=30, HandL=420, HandR=420, FootL=300, FootR=300, SandalL=140, SandalR=140, ShoeL=220, ShoeR=220, Hijab=900)
+
+
+def walker(name):
+    """People on the pavement: they stand on one leg, look at a phone, film the convoy, cheer and walk."""
+    root = empty(name)
+    c = WALKERS[name]
+    k = c['tall'] / 1.70
+    down = {n: ((s * .245, .015, .865 * k), (s * .5, 1, 0), (0, -.22, -1), (-s, .1, 0)) for n, s in SIDE.items()}
+    # the weight is on the right leg
+    rest = dict(root=(-.028, 0, -.022), tilt=4, side=-6, twist=3, lean=2, nod=3, hands=down, curl={'L': 26, 'R': 22},
+                feet={'L': ((.135, -.05, .085), (.25, -1, 0), (.30, -1, 0)), 'R': ((-.075, .02, .085), (-.05, -1, 0), (-.16, -1, 0))})
+    p = Person(name, c['sex'], c['mix'], c['tall'], rest)
+    p.face = Face(p, **c['face'])
+    end = c['trouser'].get('end', .075)
+    pants = trousers(p, c['legs'], ease=.030 if 'cargo' in c['trouser'] else .021, loose=.10, hem=end)
+    shirt = top(p, c['wear'], c.get('sleeve', 'short'), collar='polo' if name == 'Walker_A' else None, over=[pants], hem=c['cloth']['hem'], ease=.036 if 'cargo' in c['trouser'] else .026, loose=.10)
+    head(p)
+    skin_ = next(q for q in p.done if q.name.startswith('Head'))
+    if 'scarf' in c:
+        hijab(p)
+    else:
+        hair(p, skin_)
+    for s in 'LR':
+        hands(p, s, .62 if c.get('sleeve') != 'long' else .05)
+        if c['feet'] == 'sandals':
+            feet(p, s, end + .05 if end > .1 else .16)
+            sandals(p, s)
+        else:
+            shoes(p, s)
+    look = dict(tone=c['tone'], old=c.get('old', .1), beard=c['beard'], grey=c.get('grey', 0.), hair=0. if 'scarf' in c else 1.)
+    look |= {c['wear']: c['cloth'], c['legs']: c['trouser'], SHOE: c.get('shoe'), RUBBER: c.get('rubber'), SCARF: dict(color=c.get('scarf', (0, 0, 0)))}
+    o = complete(p, name, look, SMALL, dict(Head=1.7, Eyes=1.7, HandL=1., HandR=1.), size=512)
+    stiff = []
+    if c.get('phone'):
+        w, i1, i5 = (p.H[b + '.L'] for b in ('wrist', 'finger2-1', 'finger5-1'))
+        along = Vector((i1 + i5) / 2 - w).normalized()
+        across = Vector(i1 - i5).normalized()
+        palm = along.cross(across) * -1
+        if palm.x > 0:          # towards the body when the arm hangs
+            palm = -palm
+        m = Mesh()
+        m.box(Vector(w) + along * .115 + palm * .030, (.074, .150, .009), 'Black plastic', Matrix((across, along, palm)).transposed())
+        stiff.append((m.object('Phone', root), 'HandL'))
+    up = lambda s, x, y, z: ((s * x, y, z * k), (s, .3, -.5), (s * .06, -.12, 1), (-s * .2, -1, 0))
+    but = lambda **q: {**rest, **q, 'hands': {**down, **q.get('hands', {})}}
+    rig(p, o, root, {**{'Walk_%d' % i: q for i, q in enumerate(walk(3, 2))},
+                     'Shift': but(root=(.028, 0, -.022), tilt=-4, side=6, twist=-3, feet={'L': ((.075, .02, .085), (.05, -1, 0), (.16, -1, 0)), 'R': ((-.135, -.05, .085), (-.25, -1, 0), (-.30, -1, 0))}),
+                     'Phone': but(lean=6, nod=22, hands={'L': ((.10, -.27, 1.10 * k), (1, .4, -.5), (-.45, -1, .55), (-.1, .7, 1))}, curl={'L': 34, 'R': 22}),
+                     'Film': but(lean=-2, nod=-3, hands={'L': ((.13, -.36, 1.50 * k), (1, .2, -.7), (-.1, -.15, 1), (-.1, 1, 0)), 'R': ((-.02, -.33, 1.46 * k), (-1, .2, -.7), (.5, -.3, 1), (.2, 1, 0))}, curl={'L': 34, 'R': 34}),
+                     'Cheer': but(lean=-3, nod=-6, hands={'L': up(1, .30, -.10, 1.80), 'R': up(-1, .30, -.10, 1.82)}),
+                     'Fist': but(lean=5, hands={'R': up(-1, .28, -.22, 1.68)}, curl={'L': 26, 'R': 60})}, stiff)
+    drop(p)
+    return root
+
+
 def hawker(name):
     root = empty(name)
     a = name == 'Hawker_A'
     hands_ = {'L': ((.275, -.27, .955), (1, .7, -.4), (-.30, -1, .10), (-.7, 0, -.6)), 'R': ((-.27, -.31, 1.40), (-1, .3, -.7), (.10, -.25, 1), (.9, -.5, 0))}
     flat = (0, -1, 0)
 
-    def steps(l, r, z):
-        return dict(root=(0, 0, z), lean=3, nod=3, hands=hands_, curl={'L': 34, 'R': 52}, feet={k: ((SIDE[k] * .095, y, h), flat, (SIDE[k] * .08, -1, t)) for k, (y, h, t) in (('L', l), ('R', r))})
-    rest = steps((.02, .085, 0), (-.03, .085, 0), -.015)
-    walk = [steps((-.27, .105, .30), (.27, .150, -.62), -.055), steps((.02, .085, 0), (.10, .215, -.45), -.012),
-            steps((.27, .150, -.62), (-.27, .105, .30), -.055), steps((.10, .215, -.45), (.02, .085, 0), -.012)]
+    rest = dict(root=(0, 0, -.015), lean=3, nod=3, hands=hands_, curl={'L': 34, 'R': 52}, feet={k: ((SIDE[k] * .10, y, .085), flat, (SIDE[k] * t, -1, 0)) for k, y, t in (('L', .02, .12), ('R', -.03, .20))})
     p = Person(name, 'male', OLD if a else {**YOUNG, 'macrodetails/asian-male-old': .35, 'macrodetails/asian-male-young': .65, 'nose/nose-scale-horiz-incr': .5, 'chin/chin-width-incr' if False else 'head/head-round': .5}, 1.64 if a else 1.68, rest)
     p.face = Face(p, **FACES[name])
-    pants = trousers(p, DENIM if a else COTTON, ease=.019, loose=.09)
+    pants = trousers(p, DENIM if a else COTTON, ease=.023, loose=.12)
     if a:
         shirt = top(p, POLO, 'short', collar='polo', over=[pants], hem=.06)
         vest = top(p, VEST, sleeveless=True, over=[pants, shirt], slit=.05, ease=.034, loose=.03, hem=.03, name='Vest', stiff=25, bend=3)
@@ -205,10 +298,11 @@ def hawker(name):
                  CAP: dict(color=(.028, .032, .060), front=(.24, .22, .19)) if a else dict(color=(.045, .048, .050)),
                  BAG: dict(color=(.020, .020, .022)), SCARF: dict(color=(.32, .29, .24), worn=(.10, .02, .02))})
     o = complete(p, name, look, TRIS, FINE)
-    o.parent = root
-    moving(p, o, walk, ['Step_%d' % i for i in range(4)])
+    # one hand stays at the tray, the other shows the goods: up, and out to a rider
+    offer = {**hands_, 'R': ((-.24, -.50, 1.28), (-1, .3, -.7), (.05, -1, .35), (.9, 0, -.4))}
+    rig(p, o, root, {**{'Walk_%d' % i: {**q, 'curl': rest['curl']} for i, q in enumerate(walk(3, 3, hands_))},
+                     'Shift': dict(rest, root=(-.035, 0, -.022), tilt=4, side=-6), 'Offer': dict(rest, lean=9, hands=offer), 'Duck': dict(rest, root=(0, .05, -.10), lean=15, nod=-8)}, [((snacks if a else drinks)(root), 'HandR')])
     drop(p)
-    (snacks if a else drinks)(root)
     pole(root)
     return root
 
@@ -258,15 +352,6 @@ def official():
     f.data.transform(Matrix.Translation(-elbow))
     f.parent = arm
     return root
-
-
-def trim(o, keep):
-    import bmesh
-    bm = bmesh.new()
-    bm.from_mesh(o.data)
-    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not keep(v.index)], context='VERTS')
-    bm.to_mesh(o.data)
-    bm.free()
 
 
 def hair(p, o):
@@ -426,6 +511,25 @@ RIDERS = dict(
 )
 
 
+def gestures(spec):
+    """What the riders in the queue do while they wait, from the pose in which they sit."""
+    up = lambda s, x, y, z: ((s * x, y, z), (s, .4, -.6), (s * .05, -.15, 1), (-s * .3, -1, 0))
+    free = lambda s: ((s * .20, -.06, .86), (s, .5, 0), (-s * .25, -1, -.25), (0, 0, -1))
+    def but(**k):
+        q = {**spec, **{a: b for a, b in k.items() if a != 'hands'}}
+        q['hands'] = {**spec['hands'], **k.get('hands', {})}
+        return q
+    return dict(
+        Cheer=but(lean=-2, nod=-8, hands={'L': up(1, .36, -.02, 1.84), 'R': up(-1, .36, -.02, 1.86)}),
+        Fist=but(lean=8, nod=2, hands={'R': up(-1, .30, -.20, 1.72)}),
+        FistDown=but(lean=10, nod=4, hands={'R': up(-1, .33, -.30, 1.52)}),
+        Point=but(lean=6, hands={'R': ((-.26, -.62, 1.44), (-1, .2, -.7), (.05, -1, .08), (.2, 0, -1))}),
+        Wipe=but(lean=8, nod=18, hands={'L': ((.10, -.27, 1.40), (1, -.1, -.5), (-.55, .10, .8), (0, 1, .2))}),
+        Rest=but(lean=0, nod=0, hands={'L': free(1), 'R': free(-1)}),
+        Slump=but(lean=17, nod=16),
+        Stretch=but(lean=-7, nod=-10, hands={'L': free(1), 'R': free(-1)}))
+
+
 def rider(name, root, spec):
     """Dresses the rider of a motorbike in this pose."""
     c = RIDERS[name]
@@ -434,11 +538,14 @@ def rider(name, root, spec):
     dressed(p, c)
     look = {'tone': c['tone'], 'beard': c['beard'], c['wear']: c['cloth'], c['legs']: c['trouser'], SHOE: c['shoe'], GLOVE: dict(color=(.015, .015, .017))}
     o = complete(p, name, look, TRIS, dict(FINE, Head=1.35))
-    o.parent = root
-    drop(p)
     m = Mesh()
     helmet(m, p, c['helm'], 'Visor' if name == 'Escort' else 'Visor Clear', c['stripe'])
-    m.object('Helmet', root)
+    h = m.object('Helmet', root)
+    if name == 'Escort':        # has both hands full
+        o.parent = root
+    else:
+        rig(p, o, root, gestures(spec), [(h, 'Head')])
+    drop(p)
     return p, o
 
 

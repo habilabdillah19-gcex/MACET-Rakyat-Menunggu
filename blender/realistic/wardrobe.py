@@ -1,5 +1,6 @@
 """What people wear, and how skin, hair and fabrics are painted. No brands."""
 from common import *
+import bmesh
 import numpy as np
 from tailor import *
 from paint import *
@@ -37,9 +38,39 @@ def hands(p, side, up=0., gid=SKIN, ease=0.):
     p.finish(o, gid, levels=2 if not up else 1)
 
 
-def feet(p, side):
+def feet(p, side, up=.16):
+    """The foot, and the leg up to this height."""
     n = 'LR'.index(side)
-    p.finish(p.mesh('Foot' + side, np.isin(p.part, (3 + n, 8 + n)), [((0, 0, .16), (0, 0, 1), {3 + n, 8 + n})]), SKIN, levels=1)
+    p.finish(p.mesh('Foot' + side, np.isin(p.part, (3 + n, 8 + n)), [((0, 0, up), (0, 0, 1), {3 + n, 8 + n})]), SKIN, levels=1)
+
+
+def hijab(p):
+    """A headscarf that falls over the shoulders and leaves the face free."""
+    crown, front, back, half = skull(p)
+    lips, k = lips_at(p), p.J['neck01']
+    low = k[2] - .13
+    keep = np.isin(p.part, (0, 1, 2, 5)) & (p.rest[:, 2] > low - .06)
+    o = p.mesh('Hijab', keep, [((0, 0, low), (0, -.12, -1), {0, 1, 2, 5})], relax=22, ease=.024)
+    r, c = attr(o, 'rest'), get(o.data)
+    chin, brow = lips[2] - .056, brow_at(p)[2] + .030
+    mid, tall = (chin + brow) / 2, (brow - chin) / 2
+    face = (r[:, 1] < front + .062) & ((r[:, 0] / (half * .84)) ** 2 + ((r[:, 2] - mid) / tall) ** 2 < 1)
+    trim(o, lambda i: not face[i])
+    # it stands off the chest, and further from it towards the edge
+    r, c = attr(o, 'rest'), get(o.data)
+    n = np.empty(len(c) * 3, 'f')
+    o.data.vertices.foreach_get('normal', n)
+    put(o.data, c + n.reshape(-1, 3) * (.036 * np.clip((k[2] + .03 - r[:, 2]) / .10, 0, 1))[:, None])
+    return p.finish(o, SCARF, thick=.003)
+
+
+def trim(o, keep):
+    """Takes away the vertices that fail the test."""
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not keep(v.index)], context='VERTS')
+    bm.to_mesh(o.data)
+    bm.free()
 
 
 # ---- clothes that hang
@@ -494,6 +525,11 @@ def painter(p, look):
         shade = (.80 + .40 * n1) * (.93 + .14 * n2) * (.90 + .20 * n3)
         return shade * (.35 + .65 * op ** .9), .0005 * (n3 - .5) + .0007 * (n2 - .5), n1, n2, n3
 
+    def folds(P, across, size, seed):
+        """Sharp creases a few centimetres apart, lying across an axis. 1 on the ridge."""
+        k = noise(P, tuple(size if i == across else size * 3.2 for i in range(3)), seed, 2)
+        return (1 - np.minimum(1, abs(k - .5) * 5.5)) ** 2.2
+
     def stitch(along, across, at, thread, c, h):
         """A seam with its thread. across: metres from the seam."""
         g = line(across - at, .0007, .0010) * ((along * 230) % 1 < .66)
@@ -505,6 +541,13 @@ def painter(p, look):
         a, r = leg(P)
         z = P[:, 2]
         c = v3(s['color']) * shade[:, None]
+        # cloth bunches up on the shoe, behind the knee and at the groin
+        end = s.get('end', .075)
+        near = lambda q, w: np.exp(-((z - q) / w) ** 2)
+        bunch = np.clip(near(end + .06, .085) + near(knee[2], .075) * (.45 + .55 * (np.cos(a) < 0)) + .8 * near(hip[2] - .05, .065), 0, 1)
+        fold = folds(P, 2, .021, 34) * bunch
+        h += .0040 * fold
+        c *= (1 + .30 * fold - .16 * bunch)[:, None]
         out, inn = (a - np.pi / 2) * r, (a + np.pi / 2) * r
         inn[z > hip[2] - .09] = 1
         frontal = np.cos(a)
@@ -547,10 +590,17 @@ def painter(p, look):
         fly = (abs(P[:, 0]) < .1) & (P[:, 1] < hip[1]) & (z > hip[2] - .03)
         c *= (1 - .5 * line(np.where(fly, P[:, 0], 1), .0010, .0015))[:, None]
         # hem: a turned edge that rubs on the ground
-        low = z - .075
+        low = z - end
         c, h = stitch(a * r, low, .020, s['thread'], c, h)
         h += .0011 * (1 - ramp(low, .0215, .0235))
         dirt = ramp(-z, -.30, -.09) * (.35 + .8 * noise(P, .04, 33, 3))
+        if 'cargo' in s:       # big pockets with a flap on the outside of the thigh
+            px, pz = out, z - (hip[2] - .24)
+            e = np.maximum(abs(px) - .075, abs(pz) - .085)
+            f = np.maximum(abs(px) - .079, abs(pz - .066) - .026)
+            h += .0040 * (1 - ramp(e, -.0015, .0004)) + .0028 * (1 - ramp(f, -.0015, .0004))
+            c *= (1 - .45 * line(e, .0010, .0022) - .5 * line(f, .0010, .0022))[:, None]
+            c, h = stitch(z + px, f, -.005, s['thread'], c, h)
         c = c * (1 - .38 * dirt[:, None]) + v3((.20, .16, .12)) * shade[:, None] * .38 * dirt[:, None]
         return c, h, .84 + .10 * n3
 
@@ -677,6 +727,20 @@ def painter(p, look):
                 h += .0020 * (1 - ramp(f, -.0012, .0004)) * on
                 shade *= 1 - .5 * line(f, .0009, .0016) * on
                 c, h = stitch(z + x, np.where(on, e, 1), -.004, np.array(s['color']) * 1.8 + .01, c, h)
+        # creases: rings inside the elbow, a gather above the hem, drag lines from the armpit
+        elbow = np.exp(-((t - length * .53) / .055) ** 2) * arm
+        gather = np.exp(-((z - hip[2] - .07) / .075) ** 2) * ~arm * ~collar
+        pit = np.exp(-((np.hypot(abs(x) - abs(arms['L'][0][0]) + .03, z - arms['L'][0][2] + .09)) / .085) ** 2) * ~collar
+        lean_ = np.stack([x, P[:, 1], z - .55 * abs(x)], 1)
+        fold = np.clip(folds(np.stack([P[:, 1], P[:, 1], t], 1), 2, .017, 48) * elbow + folds(P, 2, .024, 49) * gather + folds(lean_, 2, .026, 50) * pit, 0, 1)
+        h += .0038 * fold * (gid != SUIT)
+        shade = shade * (1 + (.26 * fold - .13 * np.clip(elbow + gather + pit, 0, 1)) * (gid != SUIT))
+        # the sun takes the colour out of the shoulders and the back
+        fade = ramp(z, neck[2] - .20, neck[2] - .02) * ~collar * (.35 + .8 * n1) * s.get('fade', .22) * (gid != SUIT)
+        c = c * (1 - fade[:, None]) + (c.mean(1, keepdims=True) * .6 + .10) * fade[:, None]
+        if gid in (POLO, SHIRT):          # damp between the shoulder blades and under the arms
+            damp = np.clip(np.exp(-(x / .085) ** 2 - ((z - neck[2] + .17) / .13) ** 2) * ~fr * ~arm + .9 * np.exp(-(np.hypot(abs(x) - abs(arms['L'][0][0]) + .01, z - arms['L'][0][2] + .07) / .05) ** 2), 0, 1) * ramp(n1 + .3 * n2, .35, .75)
+            shade *= 1 - .30 * damp
         # seams of the shoulder, the sides and the edges
         sh = np.where(off < .14, t - .012, 1)
         h -= .0013 * line(sh, .0009, .0015)
@@ -752,7 +816,12 @@ def painter(p, look):
             rough[:] = .55 + .2 * n2
         elif gid == SCARF:
             k = np.minimum(abs((P[:, 0] * 45) % 1 - .5), abs(((P[:, 1] + z) * 45) % 1 - .5))
-            c = c * (1 - .6 * (k < .09)[:, None]) + v3(s['worn']) * .6 * (k < .09)[:, None]
+            if 'worn' in s:
+                c = c * (1 - .6 * (k < .09)[:, None]) + v3(s['worn']) * .6 * (k < .09)[:, None]
+            else:               # a plain headscarf, folded round the face and gathered under the chin
+                fold = folds(np.stack([P[:, 0], P[:, 1], z - .8 * abs(P[:, 0])], 1), 2, .022, 51) * ramp(-z, -lips[2] - .01, -lips[2] + .05)
+                h += .0036 * fold
+                c *= (1 + .22 * fold)[:, None]
         return c, h, rough
 
     def paint(P, gid, lip, brw, op):
@@ -791,38 +860,6 @@ def complete(p, name, look, budget, larger, size=1024, depth=1.):
     textures(maps, name, painter(p, look), depth)
     o = join(lows, 'Person', register(name))
     return o
-
-
-def moving(p, o, specs, names):
-    """Shape keys: every vertex of the light mesh moves like the skin that was next to it at rest."""
-    from mathutils.kdtree import KDTree
-    ref = np.concatenate([get(q.data) for q in p.done])
-    rest = np.concatenate([attr(q, 'rest') for q in p.done])
-    rest[rest[:, 2] > 5, 2] -= 9
-    body = sorted({i for g, f in p.faces if g == 'body' for i in f})
-    t1, t2 = KDTree(len(ref)), KDTree(len(body))
-    for i, c in enumerate(ref):
-        t1.insert(c, i)
-    for k, i in enumerate(body):
-        t2.insert(p.rest[i], i)
-    t1.balance()
-    t2.balance()
-    moved = [q - p.v for q in p.poses(specs)]
-    co = get(o.data)
-    out = np.zeros((len(specs), len(co), 3))
-    for k, c in enumerate(co):
-        r = rest[t1.find(c)[1]]
-        found = t2.find_n(r, 8)
-        w = np.array([1 / (d + .004) ** 2 for _, _, d in found])
-        w /= w.sum()
-        ids = [i for _, i, _ in found]
-        for s in range(len(specs)):
-            out[s, k] = w @ moved[s][ids]
-    o.shape_key_add(name='Basis', from_mix=False)
-    for s, n in enumerate(names):
-        key = o.shape_key_add(name=n, from_mix=False)
-        key.value = 0
-        key.data.foreach_set('co', (co + out[s]).astype('f').ravel())
 
 
 def drop(p):
