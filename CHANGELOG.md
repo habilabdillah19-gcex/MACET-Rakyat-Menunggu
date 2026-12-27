@@ -9,7 +9,7 @@ Nama game menjadi **Puk-Ketimpuk**. ID aplikasi tetap `com.habilabdillah.nimpuk`
 - Kabut polusi dan matahari sore yang rendah kembali, menggantikan langit biru dari 0.18.0. Gedung jauh memudar di udara kotor.
 - Asap knalpot terlihat halus di belakang motor antrean dan rombongan. Makin berat mesin bekerja, makin tebal asapnya.
 - Genangan memantulkan orang dan kendaraan yang bergerak. Tadinya hanya langit dan gedung. Mati di kualitas rendah atau saat ponsel kewalahan.
-- Warung dan bangku di trotoar dihapus.
+- Warung, gerobak, dan bangku di trotoar dihapus.
 - Jam di dasbor menunjukkan 17.05, sesuai tinggi matahari.
 
 **Orang**

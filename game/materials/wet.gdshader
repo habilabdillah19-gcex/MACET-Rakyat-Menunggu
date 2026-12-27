@@ -77,7 +77,7 @@ void fragment() {
 		}
 	}
 	// Still far behind: the ray slips past the edge of somebody and does not touch them.
-	if (behind(VERTEX + ray * far, PROJECTION_MATRIX, INV_PROJECTION_MATRIX, uv) > 0.06 + 0.02 * far) {
+	if (behind(VERTEX + ray * far, PROJECTION_MATRIX, INV_PROJECTION_MATRIX, uv) > 0.32) {
 		discard;
 	}
 	// Water mirrors most at a flat angle.

@@ -523,7 +523,7 @@ def open_view(x, y):
     return KEY == 'senayan' and -1 < (x - right(f1)) and x < 6 + y * .33 or KEY == 'pancoran' and abs(x) < 26 and y < 130 or KEY == 'harmoni' and right(f1) - 2 < x < 46 and y < 120 and int(x + y) % 5
 
 
-# ---------------------------------------------------------------- power line, food carts
+# ---------------------------------------------------------------- power line
 wires = Mesh()
 
 
@@ -560,35 +560,6 @@ gap = [x for x in range(-118, 119, 26) if not (edge(f1) - 5 < x < right(f1) + 5)
 string([(x, f1 + 2.9) for x in gap], (1, 0))
 string([(right(y) + 1.9, y) for y in range(round(f1 + 9), 220, 27)], (SL, 1))
 
-
-def cart(x, y, deg, roof):
-    """Food cart: glass case on a painted cupboard with two wheels, under a parasol."""
-    turn = Matrix.Rotation(math.radians(deg), 3, 'Z')
-    P = lambda a, b, z: Vector((x, y, .165 + z)) + turn @ Vector((a, b, 0))
-    fur.box(P(0, 0, .72), (1.5, .72, .62), 'Paint Beige' if roof == 'Awning' else 'Paint Taxi', turn)
-    fur.box(P(0, 0, 1.05), (1.6, .82, .05), 'Steel', turn)
-    fur.box(P(-.3, 0, 1.32), (.8, .6, .5), 'Car glass', turn)
-    for k in (-.72, .72):
-        for b in (-.36, .36):
-            fur.tube([P(k, b, 1.05), P(k, b, 2.0)], .022, 'Wood pole', 6)
-    fur.box(P(0, 0, 2.03), (1.8, 1.1, .05), roof, turn)
-    for k in (-.38, .38):
-        fur.lathe(P(.3, k, .3), turn @ Vector((0, 1, 0)), [(-.03, 0), (-.03, .3), (.03, .3), (.03, 0)], 'Rubber', 16)
-    fur.tube([P(-1.5, .2, .1), P(-1.5, .2, 2.3)], .025, 'Steel', 6)
-    c = P(-1.5, .2, 2.05)
-    fur.lathe(c, (0, 0, 1), [(-.02, 1.15), (.26, .62), (.42, 0)], roof, 10)
-    fur.lathe(c, (0, 0, 1), [(.42, 0), (.24, .62), (-.02, 1.15)], roof, 10)
-    for k in range(3):      # plastic stools
-        s = P(-1.9 + .55 * k, -.7, 0)
-        fur.lathe(s, (0, 0, 1), [(0, .17), (.42, .13), (.43, 0)], 'Paint Red', 10)
-    for b in (-.75, .75):
-        skirt((x - 1, y + b * .4), (x + 1, y + b * .4), (0, 1 if b > 0 else -1), .6, .65, .185)
-
-
-cart(edge(f1) - 10.5, f1 + 4.0, 4, 'Awning')
-cart(right(f1) + 12.5, f1 + 4.1, -5, 'Awning blue')
-if not CANAL:
-    cart(edge(f1) - 24, f1 + 4.2, 0, 'Awning blue')
 
 import kampung
 kampung.build(globals())
