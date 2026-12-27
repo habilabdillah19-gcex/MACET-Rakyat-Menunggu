@@ -22,6 +22,21 @@ func _reopen() -> void:
 	await tree.process_frame
 
 
+## With the last shoe gone nobody should wait for the next convoy: the level is about to end.
+func test_a_convoy_that_gets_away_after_the_last_shoe_does_not_ask_to_wait() -> void:
+	await _open()
+	_game.session.start_level(1)
+	_game.session.finish_story()
+	_game.session.begin()
+	_game.session.target_escaped.emit()
+	var note: Label = _game.hud.get_node("%ToastNote")
+	equal(note.text, "Tunggu rombongan berikutnya")
+	_game.session.round.shoes_left = 0
+	_game.session.target_escaped.emit()
+	equal(note.text, "Sepatumu habis")
+	_close()
+
+
 func _close() -> void:
 	_game.free()
 	DirAccess.remove_absolute(SAVE)

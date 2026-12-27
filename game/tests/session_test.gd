@@ -82,8 +82,9 @@ func test_the_goal_is_kept_when_the_player_leaves_early() -> void:
 		s.tick(1.0 / 60.0)
 	equal([reached[0], s.phase, s.progress.max_unlocked], [1, Phase.PLAYING, 3])
 	var score := s.round.score
-	check(s.pause() and s.open_menu())
-	equal(s.progress.best_score(2), score)
+	s.pause()
+	equal(s.progress.best_score(2), score, "the phone may end a paused game, so the score is safe already")
+	check(s.open_menu())
 
 
 func test_leaving_before_the_goal_records_nothing() -> void:

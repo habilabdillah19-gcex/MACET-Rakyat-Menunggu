@@ -10,6 +10,9 @@ const OLD_SIZES := {
 }
 
 const THROWS_SINCE := 4
+## Per level: metres per second of the convoy and seconds for the power meter, before levels got harder.
+const OLD_SPEEDS: Array[float] = [3.6, 3.72, 3.83, 3.95, 4.06, 4.18, 4.29, 4.41, 4.53, 4.64, 4.76, 4.87, 4.99, 5.11, 5.22, 5.34, 5.45, 5.57, 5.68, 5.8]
+const OLD_CHARGES: Array[float] = [2.0, 1.97, 1.95, 1.92, 1.89, 1.87, 1.84, 1.82, 1.79, 1.76, 1.74, 1.71, 1.68, 1.66, 1.63, 1.61, 1.58, 1.55, 1.53, 1.5]
 
 ## Games that are compared only until the shoe that knocks an umbrella down.
 var _shorter := 0
@@ -32,6 +35,8 @@ func _replay(game: Dictionary, level: LevelDefinition) -> void:
 		next[0] += 1
 		return draws[next[0] - 1]
 	level.hawkers = 0
+	level.speed = OLD_SPEEDS[level.id - 1]
+	level.charge_seconds = OLD_CHARGES[level.id - 1]
 	# A quarter of the throws that levels and shoes give since 0.16. The traffic stopped after two passes more.
 	level.shoes /= THROWS_SINCE
 	var passes := level.shoes + 2

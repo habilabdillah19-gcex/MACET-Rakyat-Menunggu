@@ -48,7 +48,8 @@ func setup(session: GameSession) -> void:
 	session.goal_reached.connect(func() -> void:
 		_toast_left = 0.0
 		burst.play("MENANG!", "Habiskan sisa sepatumu" if session.round.shoes_left > 0 else ""))
-	session.target_escaped.connect(_toast.bind("Lolos", "Tunggu rombongan berikutnya"))
+	session.target_escaped.connect(func() -> void:
+		_toast("Lolos", "Tunggu rombongan berikutnya" if session.round.shoes_left > 0 else "Sepatumu habis"))
 
 
 ## The inset map belongs to the place.

@@ -155,6 +155,7 @@ func pause() -> bool:
 		return false
 	_resume_phase = phase
 	round.cancel_charge()
+	_keep_win()
 	_go(Phase.PAUSED)
 	return true
 

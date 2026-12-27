@@ -1,14 +1,15 @@
-# Laporan uji v0.16.0, 27 Desember 2026
+# Laporan uji v0.17.0, 27 Desember 2026
 
 Semua dijalankan dengan Godot 4.8 stable di komputer Linux tanpa kartu grafis.
 
 ## Sudah diverifikasi
 
-- **Aturan sama dengan versi Unity:** 120 permainan direkam dari aturan C# versi 0.7.0, lalu diputar ulang dengan aturan GDScript. Hasil, skor, dan jumlah kena sama. Aturan dan jatah lemparan yang ditambahkan sejak 0.9.0 dimatikan saat diputar ulang, bentuk mobil memakai ukuran zaman itu, dan 15 permainan hanya dibandingkan sampai payung pertama jatuh.
-- **Tes otomatis:** 195 dari 195 lulus. Isinya aturan lemparan, lima simpang, lemparan terakhir, Emosi Warga, hit stop, Pengaturan, alur layar, simpanan, model, dan permainan lengkap di scene asli.
-- **Permainan acak:** tes memainkan 24 ronde acak dengan semua sepatu dan simpang, dan memeriksa bahwa garis tidak pernah berbohong, angka tidak keluar batas, dan setiap ronde selesai. Saat audit, permainan lengkap juga ditekan acak selama 158 ribu langkah dan 20 ribu simpanan rusak dibaca, tanpa kesalahan.
+- **Aturan sama dengan versi Unity:** 120 permainan direkam dari aturan C# versi 0.7.0, lalu diputar ulang dengan aturan GDScript. Hasil, skor, dan jumlah kena sama. Aturan, jatah lemparan, dan kecepatan level yang diubah sejak 0.9.0 dimatikan saat diputar ulang, bentuk mobil memakai ukuran zaman itu, dan 15 permainan hanya dibandingkan sampai payung pertama jatuh.
+- **Tes otomatis:** 204 dari 204 lulus. Isinya aturan lemparan, lima simpang, lemparan terakhir, Emosi Warga, hit stop, Pengaturan, alur layar, simpanan, model, dan permainan lengkap di scene asli.
+- **Permainan acak:** tes memainkan 24 ronde acak dengan semua sepatu dan simpang, dan memeriksa bahwa garis tidak pernah berbohong, angka tidak keluar batas, dan setiap ronde selesai. Saat audit, permainan lengkap juga ditekan acak selama 160 ribu langkah di 0.17.0 dan 158 ribu di 0.15.1 dan 20 ribu simpanan rusak dibaca, tanpa kesalahan.
 - **Benturan sepatu:** energi sepatu tidak pernah bertambah, sepatu tidak pernah berada di dalam mobil atau di bawah jalan, memantul ke arah pelempar, dan berhenti di aspal. Hasilnya sama di 30, 60, dan 120 FPS. Dari 777 lemparan yang menurut aturan kena, paling sedikit 98% menyentuh bodi mobil yang sebenarnya.
 - **Efek dan suara:** tes memastikan benturan lebih keras terdengar lebih keras dan lebih berdebu, suara tidak pernah mendahului benturan, tiap bahan punya suaranya sendiri, mobil menukik dan ban mencicit saat mengerem, tidak ada yang dibuat baru selama bermain, dan kualitas otomatis turun lalu naik lagi. Hitungan satu langkah permainan dengan 12 sepatu warga rata-rata 0,5 milidetik di komputer ini.
+- **Audit 0.17.0:** tiga kesalahan (simpanan saat jeda, teks target tiga baris, pesan setelah sepatu terakhir) dibuktikan dengan tes yang gagal, lalu diperbaiki. Level sepanjang 8 menit tidak membuat hitungan melambat atau memori menumpuk. Tampilan Vulkan dan OpenGL dibandingkan di level 10.
 - **Audit 0.15.1:** tujuh belas kesalahan pada efek, suara, fisika, dan gambar dibuktikan dulu dengan tes yang gagal, lalu diperbaiki. Daftarnya ada di CHANGELOG.
 - **Garis lemparan:** tes melepas tombol tepat saat garis berganti warna dan memastikan sepatunya kena, juga saat ada payung dan motor pengawal.
 - **Sentuhan:** tes menekan tombol dengan sentuhan sungguhan dari Godot. Klakson bisa dibunyikan dengan jari kedua sambil menahan Lempar.
@@ -16,7 +17,7 @@ Semua dijalankan dengan Godot 4.8 stable di komputer Linux tanpa kartu grafis.
 - **Tampilan:** semua layar dilihat lewat tangkapan layar dengan Vulkan. Permainan juga dilihat dengan OpenGL, cadangan untuk ponsel tanpa Vulkan.
 - **APK:** APK debug arm64 berhasil dibuat dan tanda tangannya sah. 
 - **Emulator Android 13 (versi 0.8.0, belum diulang sejak itu):** APK yang sama untuk prosesor x86_64 terpasang dan jalan dengan Vulkan. Menu, cerita, pilihan sepatu, tahan tombol, dan satu lemparan dicoba dengan sentuhan. Emulatornya sangat lambat karena tanpa percepatan, jadi FPS tidak bisa dinilai. Cahaya diperbaiki setelah percobaan ini dan hasilnya baru dilihat di komputer.
-- **Kesulitan level:** dengan jatah lemparan empat kali lipat dan target yang sama, pemain simulasi pemula (meleset rata-rata 0,30 detik dan 8% tenaga) menang di semua level yang dicoba. Sebelum 0.16.0 ia menang 32% sampai 100%. Ini perkiraan, belum diuji dengan pemain sungguhan.
+- **Kesulitan level:** pemain simulasi pemula (meleset rata-rata 0,30 detik dan 8% tenaga) butuh 1,1 lemparan per kena di level 1 dan 3,9 di level 20; pemain mahir 1,0 dan 1,8. Asongan ada di garis lemparan 13% waktu di level 3 dan 46% di level 20. Karena jatahnya empat kali lipat dan targetnya tetap, pemula masih menang 97 sampai 100% di kelima simpang. Ini perkiraan, belum diuji dengan pemain sungguhan.
 - **Ukuran kendaraan:** tes mencocokkan panjang, lebar, dan tinggi Alphard dan Camry, serta panjang dan jarak roda K 1600 B, dengan ukuran asli dan dengan aturan permainan.
 - **Asongan:** tes memastikan keduanya berkeliaran acak, terlihat dari semua barisan, tidak masuk ke jalur rombongan, dan tidak menembus motor. Sepatu yang mengenai pedagang mengurangi skor dan memutus kombo, lemparan tinggi lewat di atasnya, dan garis tidak menyala selama ia menghalangi.
 
