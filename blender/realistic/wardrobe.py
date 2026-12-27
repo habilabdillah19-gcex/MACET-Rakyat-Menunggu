@@ -3,6 +3,7 @@ from common import *
 import numpy as np
 from tailor import *
 from paint import *
+from gnm_head import Face, model
 
 
 # ---- parts of the body that stay visible
@@ -10,6 +11,17 @@ from paint import *
 def head(p, collar=.06):
     """Head and neck down to a little below the collar, with the eyes."""
     k = p.J['neck01']
+    if p.face:
+        g = model()['groups']
+        p.finish(p.face.mesh('Head', g['skin'] > .5, ((0, k[1], k[2] - collar), (0, -.35, -1))), SKIN, levels=1)
+        front = np.zeros(len(p.face.rest), bool)
+        for e, r in p.face.eyes:
+            front |= (np.linalg.norm(p.face.rest - e, axis=1) < r * 1.3) & (p.face.rest[:, 1] < e[1] + r * .25)
+        p.finish(p.face.mesh('Eyes', (g['eye_exteriors'] > .5) & front), EYE, levels=1)
+        if p.face.open:
+            p.finish(p.face.teeth(), TEETH, levels=0)
+            p.finish(p.face.mesh('Tongue', g['tongue'] > .5), TONGUE, levels=0)
+        return
     top = np.isin(p.part, (0, 1, 2, 5)) & (p.rest[:, 2] > k[2] - .12)
     o = p.mesh('Head', top, [((0, k[1], k[2] - collar), (0, -.35, -1), {0, 1, 2, 5})])
     p.finish(o, SKIN, levels=2)
@@ -210,16 +222,38 @@ def sandals(p, side):
 # ---- hats and bags
 
 def skull(p):
+    """Crown, front, back and half the width of the head."""
+    if p.face:
+        return p.face.skull
     v = p.rest[(p.region == 'head') & (np.arange(len(p.part)) < 13380)]
     return v[:, 2].max(), v[:, 1].min(), v[:, 1].max(), abs(v[v[:, 2] > v[:, 2].max() - .09][:, 0]).max()
+
+
+def brow_at(p):
+    return p.face.brow if p.face else (p.rest[:13380] * p.brows[:13380, None]).sum(0) / p.brows[:13380].sum()
+
+
+def lips_at(p):
+    return p.face.lips if p.face else (p.rest * p.lips[:, None]).sum(0) / p.lips.sum()
+
+
+def eyes_at(p):
+    """Middle and radius of both eyes."""
+    if p.face:
+        return p.face.eyes
+    out = []
+    for g in ('helper-l-eye', 'helper-r-eye'):
+        i = sorted({k for q, f in p.faces if q == g for k in f})
+        out.append(((p.rest[i].min(0) + p.rest[i].max(0)) / 2, (p.rest[i].max(0) - p.rest[i].min(0))[0] / 2))
+    return out
 
 
 def cap(p):
     """A soft cap with six panels and a curved peak, pulled down to the brows."""
     crown, front, back, half = skull(p)
-    b = (p.rest * p.brows[:, None]).sum(0) / p.brows.sum()
+    b = brow_at(p)
     from mathutils.bvhtree import BVHTree
-    tree = BVHTree.FromPolygons([tuple(v) for v in p.rest], [f for g, f in p.faces if g == 'body' and all(p.part[i] == 5 for i in f)])
+    tree = p.face.tree() if p.face else BVHTree.FromPolygons([tuple(v) for v in p.rest], [f for g, f in p.faces if g == 'body' and all(p.part[i] == 5 for i in f)])
     c = Vector((0, (front + back) / 2 + .004, b[2] + .020))
     n, k = 48, 12
     rows = []
@@ -334,12 +368,7 @@ def bag(p, at, size, turn=0., tilt=0.):
 def painter(p, look):
     """look: tone (skin colour), old, beard, hair, and for each fabric a dict with its colours."""
     J = p.J
-    lips = (p.rest * p.lips[:, None]).sum(0) / p.lips.sum()
-    brow = (p.rest[:13380] * p.brows[:13380, None]).sum(0) / p.brows[:13380].sum()
-    eyes = {}
-    for g in ('helper-l-eye', 'helper-r-eye'):
-        i = sorted({k for q, f in p.faces if q == g for k in f})
-        eyes[g] = (p.rest[i].min(0) + p.rest[i].max(0)) / 2, (p.rest[i].max(0) - p.rest[i].min(0))[0] / 2
+    lips, brow, eyes = lips_at(p), brow_at(p), dict(enumerate(eyes_at(p)))
     crown, front, back, half = skull(p)
     hip, knee, ankle = (J[k + '.L'] for k in ('upperleg01', 'lowerleg01', 'foot'))
     neck = J['neck01']
@@ -393,13 +422,15 @@ def painter(p, look):
         hairs = noise(P, (.0011, .006, .0045), 11, 2)
         thin = look.get('brow', 0.)
         B = ramp(brw + .35 * (hairs - .5), .34 + .36 * thin, .62 + .30 * thin) * (P[:, 2] > brow[2] - .012)
+        if p.face:          # single hairs with skin between them
+            B *= .30 + .62 * ramp(hairs, .30, .62)
         dark = np.array((.012, .009, .008)) if old < .5 else np.array((.07, .065, .06))
         c = c * (1 - .88 * B[:, None]) + dark * .88 * B[:, None]
         # stubble around the mouth and on the jaw
         jaw = ramp(-P[:, 2], -lips[2] - .018, -lips[2] - .004) * ramp(P[:, 1], front - .01, front + .02) * (P[:, 2] > lips[2] - .075) * ramp(-P[:, 1], -(front + .11), -(front + .07))
         lipup = np.exp(-((P[:, 2] - lips[2] - .013) / .007) ** 2) * (abs(P[:, 0]) < .030) * (P[:, 1] < front + .035)
         chin = np.exp(-((P[:, 2] - lips[2] + .032) / .016) ** 2) * (abs(P[:, 0]) < .022) * (P[:, 1] < front + .045)
-        beard = look.get('beard', .3) * np.clip(.45 * jaw + lipup + .9 * chin, 0, 1) * (1 - L) * (.45 + .9 * noise(P, (.0012, .0012, .003), 12, 2))
+        beard = look.get('beard', .3) * np.clip(.45 * jaw + lipup + .9 * chin, 0, 1) * (1 - L) * (.20 + 1.15 * ramp(noise(P, (.0010, .0010, .0028), 12, 2), .30, .75))
         c = c * (1 - .8 * np.clip(beard, 0, 1)[:, None]) + dark * .8 * np.clip(beard, 0, 1)[:, None]
         # wrinkles
         if old:
@@ -440,7 +471,7 @@ def painter(p, look):
             m = l < r * 1.35
             a = np.arccos(np.clip(-d[m, 1] / l[m], -1, 1))
             ang = np.arctan2(d[m, 2], d[m, 0])
-            white = v3((.56, .47, .41)) * (1 - .35 * ramp(d[m, 2], 0, r * .7))[:, None]
+            white = v3((.64, .56, .50)) * (1 - .35 * ramp(d[m, 2], 0, r * .7))[:, None]
             fibre = .6 + .8 * noise(np.stack([ang * 6, a * 4, a * 0], 1), 1., 3, 2)
             iris = v3((.075, .032, .014)) * fibre[:, None] * (1 - .6 * ramp(a, .38, .50))[:, None]
             k = ramp(a, .47, .54)[:, None]
@@ -448,6 +479,14 @@ def painter(p, look):
             k = ramp(a, .17, .21)[:, None]
             c[m] = q * k + .002 * (1 - k)
         return c, np.zeros(len(P)), rough
+
+    def mouth_inside(P, op, g):
+        tone = v3((.50, .43, .33)) if g == TEETH else v3((.24, .070, .060))
+        deep = ramp(P[:, 1], front + .022, front + .055)      # it is dark behind the front teeth
+        # a gap every 7 to 8 mm, narrower at the sides
+        gap = np.exp(-((((np.abs(P[:, 0]) ** .93 / .0072) + .5) % 1 - .5) / .07) ** 2) * (g == TEETH)
+        c = tone * (.85 + .3 * noise(P, .004, 71, 2) - .45 * gap)[:, None] * (1 - .85 * deep)[:, None] * (.35 + .65 * op)[:, None]
+        return c, .0003 * noise(P, .002, 72), np.full(len(P), .22)
 
     def cloth(P, s, op):
         """Every woven fabric: uneven dye, wear on the edges, fine relief."""
@@ -725,6 +764,8 @@ def painter(p, look):
                 q = skin(P[m], lip[m], brw[m], op[m])
             elif g == EYE:
                 q = eye(P[m])
+            elif g in (TEETH, TONGUE):
+                q = mouth_inside(P[m], op[m], g)
             elif g in (DENIM, COTTON):
                 q = legs(P[m], op[m], look[g], g == DENIM)
             elif g in (POLO, SHIRT, NYLON, VEST, SUIT):

@@ -4,7 +4,7 @@ from common import *
 import numpy as np
 from tailor import apply, attr, get, only
 
-SKIN, HAIR, EYE, DENIM, NYLON, POLO, VEST, SHOE, GLOVE, RUBBER, CAP, BAG, COTTON, SCARF, SHIRT, SUIT = range(1, 17)
+SKIN, HAIR, EYE, DENIM, NYLON, POLO, VEST, SHOE, GLOVE, RUBBER, CAP, BAG, COTTON, SCARF, SHIRT, SUIT, TEETH, TONGUE = range(1, 19)
 
 
 # ---- noise
@@ -135,7 +135,7 @@ def sides(person, rest, name):
                 out[m & on] = 6 + ((rest[m & on] - (i1 + p1) / 2) @ n > 0)
         return out
     if name.startswith('Head'):
-        lo = J['head'][1]
+        lo = (person.face.eyes[0][0][1] + .045) if person.face else J['head'][1]
         return (y > lo + .012).astype(int)
     if name.startswith('Foot'):
         return (z > .022).astype(int)

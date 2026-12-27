@@ -62,6 +62,7 @@ class Person:
         self.J = {k: b[1] for k, b in self.bones.items()}
         self.done = []          # finished high detail objects
         self.collide = None
+        self.face = None        # a GNM head instead of the one of the body, see gnm_head.py
 
     def poses(self, specs):
         """Where the body goes in other poses, vertex by vertex."""
