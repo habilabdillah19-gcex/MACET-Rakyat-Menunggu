@@ -18,7 +18,7 @@
 
 [sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_h8lre"]
 panorama = ExtResource("3_fyhu2")
-energy_multiplier = 0.33
+energy_multiplier = 1.5
 
 [sub_resource type="Sky" id="Sky_ysn08"]
 sky_material = SubResource("PanoramaSkyMaterial_h8lre")
@@ -27,24 +27,24 @@ sky_material = SubResource("PanoramaSkyMaterial_h8lre")
 background_mode = 2
 sky = SubResource("Sky_ysn08")
 ambient_light_source = 3
-ambient_light_energy = 2.7
+ambient_light_energy = 1.5
 reflected_light_source = 2
 tonemap_mode = 3
 tonemap_white = 6.0
 tonemap_exposure = 1.0
 glow_enabled = true
-glow_intensity = 0.7
+glow_intensity = 0.55
 glow_strength = 1.1
 glow_bloom = 0.0
-glow_hdr_threshold = 1.0
+glow_hdr_threshold = 1.6
 adjustment_enabled = true
 adjustment_color_correction = ExtResource("12_grade")
 fog_enabled = true
 fog_mode = 1
-fog_light_color = Color(0.78, 0.74, 0.69, 1)
+fog_light_color = Color(0.62, 0.72, 0.86, 1)
 fog_sun_scatter = 0.12
-fog_light_energy = 0.42
-fog_density = 0.5
+fog_light_energy = 0.6
+fog_density = 0.36
 fog_sky_affect = 0.08
 fog_depth_curve = 0.9
 fog_depth_begin = 8.0
@@ -101,10 +101,10 @@ script = ExtResource("1_ai45w")
 environment = SubResource("Environment_m0cxt")
 
 [node name="Sun" type="DirectionalLight3D" parent="." unique_id=2017050585]
-transform = Transform3D(-0.9914449, 0.0337827, -0.1260786, 0.0000000, 0.9659258, 0.2588190, 0.1305262, 0.2566048, -0.9576622, -5, 9, -30)
-light_color = Color(1, 0.82, 0.6, 1)
+transform = Transform3D(0.4756242, 0.5306110, -0.7015936, 0.0000000, 0.7975839, 0.6032080, 0.8796486, -0.2869003, 0.3793502, -5, 9, -30)
+light_color = Color(1, 0.93, 0.82, 1)
 shadow_blur = 1.4
-light_energy = 2.2
+light_energy = 2.1
 shadow_enabled = true
 directional_shadow_mode = 1
 directional_shadow_max_distance = 50.0

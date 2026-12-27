@@ -70,6 +70,8 @@ var _shake := 0.0
 var _flight := 0.0
 var _thrown_for := 0.0
 var _hawkers := Hawkers.new()
+## The people of the street.
+var audience := Audience.new()
 var _seen_before := Projection.IDENTITY
 
 @onready var camera: StreetCamera = $Camera
@@ -83,6 +85,7 @@ var _seen_before := Projection.IDENTITY
 
 func _ready() -> void:
 	add_child(_hawkers)
+	add_child(audience)
 	add_child(loose)
 	add_child(reactor)
 	var smokers: Array[CPUParticles3D] = []
@@ -127,6 +130,7 @@ func clear_round() -> void:
 	_crowd.clear()
 	loose.clear()
 	reactor.forget()
+	audience.settle()
 	film = null
 	convoy_nearness = 0.0
 
@@ -181,6 +185,8 @@ func draw(round: ThrowRound, level: LevelDefinition, dt: float, reduced_motion: 
 	reactor.pace = pace
 	reactor.follow(dt, vehicles(), loose, flying_shoe() if round.flying else null, speed, round.anger)
 	_hawkers.follow(round.hawkers, reduced_motion, pace)
+	var car := Vector3(_target_x, 1.5, 0.0) if convoy_nearness > 0.0 else Vector3.INF
+	audience.follow(dt, camera, car, flying_shoe().global_position if round.flying else Vector3.INF, round.anger, reduced_motion)
 	for i in _flying.size():
 		_flying[i].visible = round.flying and i == round.shoe.kind
 	if round.flying:
@@ -220,8 +226,9 @@ func flying_shoe() -> Node3D:
 
 func show_result(result: ThrowRound.Result, reduced_motion: bool) -> void:
 	_let_go(result)
-	if result.success() and not reduced_motion:
-		_shake = 1.0
+	if result.success():
+		audience.struck()
+		_shake = 0.0 if reduced_motion else 1.0
 
 
 ## From here on the shoe obeys mechanics instead of the rules.

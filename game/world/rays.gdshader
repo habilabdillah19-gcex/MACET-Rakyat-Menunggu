@@ -8,10 +8,10 @@ render_mode unshaded, blend_add, depth_draw_never, depth_test_disabled, cull_dis
 uniform sampler2D depth_texture : hint_depth_texture, filter_nearest, repeat_disable;
 /// Points towards the sun, in the world.
 uniform vec3 sun = vec3(0.0, 0.2, -1.0);
-uniform vec3 tint : source_color = vec3(1.0, 0.82, 0.56);
+uniform vec3 tint : source_color = vec3(0.96, 0.95, 0.90);
 uniform float strength = 0.7;
 /// Haze near the ground: how much, and the height in metres at which most of it ends.
-uniform vec2 haze = vec2(0.13, 2.0);
+uniform vec2 haze = vec2(0.07, 2.0);
 const int STEPS = 20;
 /// How far towards the sun a pixel looks, as a share of the way.
 const float REACH = 0.92;

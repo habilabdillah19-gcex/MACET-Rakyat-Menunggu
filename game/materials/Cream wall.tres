@@ -19,6 +19,6 @@ shader_parameter/roughness = 1.0
 shader_parameter/metallic = 0.0
 shader_parameter/normal_depth = 1.0
 shader_parameter/stain_size = null
-shader_parameter/stain = 0.55
+shader_parameter/stain = 0.8
 shader_parameter/dust = Vector3(0, 3.2, 0.55)
 shader_parameter/rust = 0.0

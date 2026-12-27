@@ -71,7 +71,7 @@ def ik(root, a, b, goal, pole):
 
 
 def pose(sex, spec):
-    """spec: root (offset), lean, hands {L:(wrist, pole, dir, palm)}, feet {L:(ankle, pole, dir)}, head pitch/yaw, curl."""
+    """spec: root (offset), turn, tilt and hip (degrees of the pelvis), lean, side and twist (degrees of the spine), hands {L:(wrist, pole, dir, palm)}, feet {L:(ankle, pole, dir)}, head pitch/yaw, curl."""
     v, faces, bones, W = base(sex)
     R, H = {}, {}
     order = []
@@ -83,10 +83,10 @@ def pose(sex, spec):
                 del left[k]
     aim, full, extra = {}, {}, {}
     rot = lambda ax, deg: np.array(Matrix.Rotation(math.radians(deg), 3, ax))
-    R0 = rot('X', spec.get('hip', 0))
+    R0 = rot('Z', spec.get('turn', 0)) @ rot('Y', spec.get('tilt', 0)) @ rot('X', spec.get('hip', 0))
     lean = spec.get('lean', 0)
     for b in ('spine05', 'spine04', 'spine03', 'spine02', 'spine01'):
-        extra[b] = rot('X', lean / 5)
+        extra[b] = rot('Z', spec.get('twist', 0) / 5) @ rot('Y', spec.get('side', 0) / 5) @ rot('X', lean / 5)
     for b in ('neck01', 'neck02', 'neck03', 'head'):
         extra[b] = rot('Z', spec.get('yaw', 0) / 4) @ rot('X', spec.get('nod', 0) / 4)
     goals = {}

@@ -48,6 +48,8 @@ func _ready() -> void:
 	session.horn_sounded.connect(_honk)
 	session.crowd_started.connect(_honk_together)
 	session.crowd_started.connect(effects.play.bind(&"cheer", 0.92))
+	session.target_escaped.connect(world.round_view.audience.escaped)
+	session.crowd_scored.connect(world.round_view.audience.struck)
 	session.target_escaped.connect(effects.play.bind(&"boo"))
 	session.throw_resolved.connect(func(result: ThrowRound.Result) -> void:
 		world.round_view.show_result(result, session.progress.reduced_motion)

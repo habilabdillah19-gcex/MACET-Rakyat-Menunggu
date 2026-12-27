@@ -18,8 +18,6 @@ const OUTRIDERS: Array[float] = [5.0, -4.6]
 const OUTRIDER_LANE := 2.3
 ## Seconds for one flash on the left and one on the right. Three flashes a second is the safe limit.
 const STROBE_SECONDS := 0.7
-## How much a strobe lights the road and its surroundings. More would look like neon under the car.
-const STROBE_SPILL := 1.1
 ## Blue belongs to the police in Indonesia (UU 22/2009, article 59). Red is for others.
 const STROBE_COLOR := Color(0.08, 0.27, 1.0)
 ## A burst of short pulses on one side, then on the other, as LED strobes do.
@@ -116,8 +114,6 @@ var _seat_height: float
 var _umbrella: Node3D
 ## Left and right lights in turn.
 var _strobes: Array[MeshInstance3D] = []
-## Throws the colour of the strobes on the road and on whatever is near.
-var _flicker: OmniLight3D
 var _open := UMBRELLA_CLOSED
 var _dust: CPUParticles3D
 
@@ -144,12 +140,6 @@ func _init(mover: ThrowRound.Mover, guarded: bool) -> void:
 		_back_hubs.append(wheel.position)
 	if mover.kind == ThrowRound.MoverKind.CONVOY:
 		_add_strobes(self, 0.55, 1.52, 0.1)
-		_flicker = OmniLight3D.new()
-		_flicker.position = Vector3(0.0, 1.9, 0.1)
-		_flicker.omni_range = 7.0
-		_flicker.light_specular = 1.5
-		_flicker.light_color = STROBE_COLOR
-		add_child(_flicker)
 	if mover.kind == ThrowRound.MoverKind.ESCORT:
 		_add_strobes(self, 0.21, 1.06, 0.85)
 	if mover.kind != ThrowRound.MoverKind.TARGET:
@@ -269,12 +259,6 @@ static func strobe_level(clock: float, side: int, flashing: bool) -> float:
 	return 1.0 if into < STROBE_PULSES * PULSE_EVERY and fmod(into, PULSE_EVERY) < PULSE_SECONDS else STROBE_REST
 
 
-## How strongly the strobes light the street, 0 to 1. It swells slowly instead of flashing: such a large part
-## of the picture must not flash more than three times a second.
-static func strobe_spill(clock: float, flashing: bool) -> float:
-	return 0.6 + 0.4 * sin(TAU * clock / STROBE_SECONDS) if flashing else 0.5
-
-
 func _add_strobes(to: Node3D, aside: float, up: float, ahead: float) -> void:
 	for side in 2:
 		var light := MeshInstance3D.new()
@@ -311,8 +295,6 @@ func follow(mover: ThrowRound.Mover, place: Vector3, clock: float, dt: float, re
 	flashing = flashing and not reduced_motion
 	for i in _strobes.size():
 		_strobes[i].scale = Vector3.ONE * 0.85 * strobe_level(clock, i % 2, flashing)
-	if _flicker != null:
-		_flicker.light_energy = STROBE_SPILL * strobe_spill(clock, flashing)
 	for wheel: Node3D in _wheels:
 		wheel.rotation.x += absf(place.x - _last_x) / wheel.position.y  # its middle is one radius above the road
 	_last_x = place.x

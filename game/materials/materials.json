@@ -398,7 +398,7 @@
    "normal": "Plaster_N.jpg",
    "roughness": "Plaster_R.jpg",
    "shader": "weathered",
-   "stain": 0.55,
+   "stain": 0.8,
    "dust": [
     0,
     3.2,
@@ -418,7 +418,7 @@
    "normal": "Plaster_N.jpg",
    "roughness": "Plaster_R.jpg",
    "shader": "weathered",
-   "stain": 0.55,
+   "stain": 0.8,
    "dust": [
     0,
     3.2,
@@ -438,7 +438,7 @@
    "normal": "Plaster_N.jpg",
    "roughness": "Plaster_R.jpg",
    "shader": "weathered",
-   "stain": 0.55,
+   "stain": 0.8,
    "dust": [
     0,
     3.2,
@@ -458,7 +458,7 @@
    "normal": "Plaster_N.jpg",
    "roughness": "Plaster_R.jpg",
    "shader": "weathered",
-   "stain": 0.55,
+   "stain": 0.8,
    "dust": [
     0,
     3.2,
@@ -969,9 +969,9 @@
   {
    "name": "Skin 0",
    "color": [
-    0.34,
-    0.19,
-    0.115
+    0.205,
+    0.108,
+    0.066
    ],
    "smoothness": 0.42,
    "metallic": 0
@@ -1806,6 +1806,58 @@
    "normal": "People_Passenger_N.jpg",
    "roughness": "People_Passenger_R.jpg",
    "fill": 0.22
+  },
+  {
+   "name": "People Walker D",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.3,
+   "metallic": 0,
+   "albedo": "People_Walker_D.jpg",
+   "normal": "People_Walker_D_N.jpg",
+   "roughness": "People_Walker_D_R.jpg"
+  },
+  {
+   "name": "People Walker A",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.3,
+   "metallic": 0,
+   "albedo": "People_Walker_A.jpg",
+   "normal": "People_Walker_A_N.jpg",
+   "roughness": "People_Walker_A_R.jpg"
+  },
+  {
+   "name": "People Walker B",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.3,
+   "metallic": 0,
+   "albedo": "People_Walker_B.jpg",
+   "normal": "People_Walker_B_N.jpg",
+   "roughness": "People_Walker_B_R.jpg"
+  },
+  {
+   "name": "People Walker C",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.3,
+   "metallic": 0,
+   "albedo": "People_Walker_C.jpg",
+   "normal": "People_Walker_C_N.jpg",
+   "roughness": "People_Walker_C_R.jpg"
   }
  ]
 }

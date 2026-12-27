@@ -19,4 +19,4 @@ shader_parameter/roughness = 1.0
 shader_parameter/tile = 4.0
 shader_parameter/wear = 1.0
 shader_parameter/broken = 1.0
-shader_parameter/paint = Vector4(0.4, 0.4, 0.385, 0.46)
+shader_parameter/paint = Color(0.6651851, 0.6651851, 0.6538066, 0.46)

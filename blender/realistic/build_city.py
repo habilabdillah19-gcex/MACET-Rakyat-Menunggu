@@ -590,12 +590,15 @@ cart(right(f1) + 12.5, f1 + 4.1, -5, 'Awning blue')
 if not CANAL:
     cart(edge(f1) - 24, f1 + 4.2, 0, 'Awning blue')
 
+import kampung
+kampung.build(globals())
+
 # trees, hedges
 for x in range(-170, 175, 10):
     if x < mx0 - 7 or x > mx1 + 7:
         if MIDDLE_KIND == 'garden':
             spawn('Tree', x + random.uniform(-1.5, 1.5), (MY0 + MY1) / 2 + random.uniform(-.5, .5), .25, random.uniform(0, 360), random.uniform(.40, .52))
-    if (x < edge(f1) - 9 or x > right(f1) + 9) and not open_view(x, f1 + 5):
+    if (x < edge(f1) - 9 or x > right(f1) + 9) and not open_view(x, f1 + 5) and not kampung.taken(globals(), x):
         spawn('Tree', x + random.uniform(-2, 2), f1 + 5.5, .15, random.uniform(0, 360), random.uniform(.55, .8))
     if (x < xl - 12 or x > xr + 12) and abs(x) < 60:
         spawn('Tree', x + random.uniform(-2, 2), n0 - 7, .15, random.uniform(0, 360), random.uniform(.5, .62))
@@ -643,8 +646,9 @@ if MIDDLE_KIND == 'garden':
 for m, x, y, a in (('Rider_A', -1.75, -7.2, 176), ('Rider_B', 2.0, -7.9, 184), ('Rider_C', 3.6, -7.0, 180), ('Rider_B', -3.3, -8.2, 181), ('Rider_C', -1.7, -13.3, 181), ('Rider_A', 1.9, -14.6, 182), ('Rider_C', 3.7, -14.9, 178), ('Rider_B', -3.4, -14.3, 183),
                    ('Rider_A', -1.8, -17.9, 180), ('Rider_B', 2.1, -18.9, 179), ('Rider_C', -2.0, -22.8, 182), ('Rider_A', 1.8, -23.6, 178), ('Car_Mpv', -2.7, -27.5, 180), ('Car_Suv', 2.65, -28.2, 180)):
     spawn(m, x, y, 0, a)
-for m, x, y, a in (('Walker_A', xl - 3.1, n0 - 2.0, 130), ('Walker_B', xl - 4.4, n0 - 2.6, 165), ('Walker_A', edge(f1) - 4.5, f1 + 2.6, 20), ('Walker_B', edge(f1) - 6.4, f1 + 3.3, 60), ('Walker_B', right(f1) + 4.4, f1 + 2.4, -20),
-                   ('Walker_A', right(f1) + 9, f1 + 4.2, 90), ('Walker_B', -34, f1 + 3.8, 90), ('Walker_A', 31, f1 + 3.4, -90)):
+for m, x, y, a in (('Walker_A', xl - 3.1, n0 - 2.0, 130), ('Walker_B', xl - 4.4, n0 - 2.6, 165), ('Walker_A', edge(f1) - 4.5, f1 + 2.2, 20), ('Walker_B', edge(f1) - 7.6, f1 + 3.9, 60), ('Walker_B', right(f1) + 4.4, f1 + 2.4, -20),
+                   # who faces along the kerb walks there, between two poles and behind the ones who stopped
+                   ('Walker_A', 25, f1 + 2.85, 90), ('Walker_B', -27, f1 + 2.85, 90), ('Walker_D', 51, f1 + 2.85, -90), ('Walker_C', -53, f1 + 2.85, -90)):
     spawn(m, x, y, .165, a)
 # people who stopped to watch, along the far kerb and at the near corners
 crowd = random.Random(5)

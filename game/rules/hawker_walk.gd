@@ -112,6 +112,20 @@ func upset() -> bool:
 	return since_hit < UPSET_SECONDS
 
 
+## 1 while they hold their goods out to somebody, 0 while they only stand there.
+func offering() -> float:
+	return 1.0 if waiting() and not upset() and sin(_clock * 1.6) > 0.2 else 0.0
+
+
+## The head turns a little ahead of the body, in radians.
+func glance() -> float:
+	return 0.35 * sin(_clock * 1.6 + 0.7) if waiting() else 0.12 * sin(_clock * 0.9)
+
+
+func clock() -> float:
+	return _clock
+
+
 func linger(seconds: float) -> void:
 	_goal = place
 	_wait = seconds
