@@ -20,7 +20,14 @@ const OUTRIDER_LANE := 2.3
 const STROBE_SECONDS := 0.7
 ## How much a strobe lights the road and its surroundings. More would look like neon under the car.
 const STROBE_SPILL := 1.1
-const STROBE_COLORS: Array[Color] = [Color(0.15, 0.4, 1.0), Color(1.0, 0.12, 0.08)]
+## Blue belongs to the police in Indonesia (UU 22/2009, article 59). Red is for others.
+const STROBE_COLOR := Color(0.08, 0.27, 1.0)
+## A burst of short pulses on one side, then on the other, as LED strobes do.
+const STROBE_PULSES := 3
+const PULSE_SECONDS := 0.05
+const PULSE_EVERY := 0.095
+## A lamp between two pulses.
+const STROBE_REST := 0.12
 
 ## The parts that a shoe can knock against.
 const HARD_PARTS := {
@@ -141,6 +148,7 @@ func _init(mover: ThrowRound.Mover, guarded: bool) -> void:
 		_flicker.position = Vector3(0.0, 1.9, 0.1)
 		_flicker.omni_range = 7.0
 		_flicker.light_specular = 1.5
+		_flicker.light_color = STROBE_COLOR
 		add_child(_flicker)
 	if mover.kind == ThrowRound.MoverKind.ESCORT:
 		_add_strobes(self, 0.21, 1.06, 0.85)
@@ -257,14 +265,21 @@ func leave_print(picture: Texture2D, spot: Vector3, normal: Vector3, size: float
 static func strobe_level(clock: float, side: int, flashing: bool) -> float:
 	if not flashing:
 		return 0.5
-	return maxf(0.12, sin(TAU * clock / STROBE_SECONDS + PI * side))
+	var into := fposmod(clock + side * STROBE_SECONDS / 2.0, STROBE_SECONDS)
+	return 1.0 if into < STROBE_PULSES * PULSE_EVERY and fmod(into, PULSE_EVERY) < PULSE_SECONDS else STROBE_REST
+
+
+## How strongly the strobes light the street, 0 to 1. It swells slowly instead of flashing: such a large part
+## of the picture must not flash more than three times a second.
+static func strobe_spill(clock: float, flashing: bool) -> float:
+	return 0.6 + 0.4 * sin(TAU * clock / STROBE_SECONDS) if flashing else 0.5
 
 
 func _add_strobes(to: Node3D, aside: float, up: float, ahead: float) -> void:
 	for side in 2:
 		var light := MeshInstance3D.new()
 		light.mesh = QuadMesh.new()
-		light.material_override = _glow(STROBE_COLORS[side])
+		light.material_override = _glow(STROBE_COLOR)
 		light.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		light.position = Vector3(aside if side == 0 else -aside, up, ahead)
 		to.add_child(light)
@@ -293,13 +308,11 @@ func follow(mover: ThrowRound.Mover, place: Vector3, clock: float, dt: float, re
 	_feel(mover.speed, dt)
 	springs.tick(dt)
 	_model.rotation = Vector3(springs.pitch, 0.0, springs.roll) * springs.strength
+	flashing = flashing and not reduced_motion
 	for i in _strobes.size():
-		_strobes[i].scale = Vector3.ONE * 0.75 * strobe_level(clock, i % 2, flashing and not reduced_motion)
+		_strobes[i].scale = Vector3.ONE * 0.85 * strobe_level(clock, i % 2, flashing)
 	if _flicker != null:
-		var left := strobe_level(clock, 0, flashing and not reduced_motion)
-		var right := strobe_level(clock, 1, flashing and not reduced_motion)
-		_flicker.light_color = STROBE_COLORS[0] if left >= right else STROBE_COLORS[1]
-		_flicker.light_energy = STROBE_SPILL * maxf(left, right)
+		_flicker.light_energy = STROBE_SPILL * strobe_spill(clock, flashing)
 	for wheel: Node3D in _wheels:
 		wheel.rotation.x += absf(place.x - _last_x) / wheel.position.y  # its middle is one radius above the road
 	_last_x = place.x

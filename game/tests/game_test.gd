@@ -309,15 +309,42 @@ func test_result_and_level_list_have_no_stars_or_missions() -> void:
 
 
 ## More than three flashes a second can trigger seizures.
-func test_strobe_is_slow_enough_to_be_safe_and_can_be_switched_off() -> void:
-	for side: int in 2:
-		var flashes := 0
-		var was := 1.0
-		for i in 600:
-			var now := Vehicle.strobe_level(i / 60.0, side, true)
-			flashes += int(now > 0.6 and was <= 0.6)
-			was = now
-		check(flashes >= 10 and flashes <= 30, "%d flashes in ten seconds" % flashes)
+## Indonesian law gives the police blue lamps. Each side fires a burst of short pulses, then the other side.
+func test_the_strobes_are_blue_and_fire_in_bursts_from_side_to_side() -> void:
+	check(Vehicle.STROBE_COLOR.b > Vehicle.STROBE_COLOR.r * 3.0, "blue: %s" % Vehicle.STROBE_COLOR)
+	var pulses := [0, 0]
+	var lit := [false, false]
+	var turns := 0
+	var last := -1
+	for i in 2400:
+		var bright := 0
+		for side in 2:
+			var now := Vehicle.strobe_level(i / 600.0, side, true) > 0.5
+			bright += int(now)
+			if now and not lit[side]:
+				pulses[side] += 1
+				turns += int(side != last)
+				last = side
+			lit[side] = now
+		check(bright < 2, "never both sides at once")
+	check(pulses[0] >= turns / 2 * 2, "%s pulses in %d turns" % [pulses, turns])
+	check(turns >= 8 and turns <= 14, "%d turns in four seconds" % turns)
+
+
+## The lamps are small. What lights up the street around them must not flash more than three times a second.
+func test_the_light_on_the_road_is_slow_enough_to_be_safe() -> void:
+	var flashes := 0
+	var before := 0.0
+	var rising := false
+	for i in 600:
+		var now := Vehicle.strobe_spill(i / 60.0, true)
+		if now > before + 0.001 and not rising:
+			flashes += 1
+		rising = now > before + 0.001 or (rising and now >= before)
+		before = now
+	check(flashes > 5 and flashes <= 30, "%d flashes in ten seconds" % flashes)
+	equal(Vehicle.strobe_spill(0.1, false), Vehicle.strobe_spill(0.4, false), "steady when off")
+	for side in 2:
 		equal(Vehicle.strobe_level(0.1, side, false), Vehicle.strobe_level(0.4, side, false), "steady when off")
 
 
