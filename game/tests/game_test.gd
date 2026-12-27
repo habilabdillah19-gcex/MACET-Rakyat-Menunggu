@@ -490,19 +490,19 @@ func test_start_grid_shows_the_place_in_the_queue_for_a_moment() -> void:
 	_close()
 
 
-func test_the_game_is_called_puk_puk_timpuk_everywhere() -> void:
-	equal(ProjectSettings.get_setting("application/config/name"), "Puk-Puk-Timpuk")
+func test_the_game_is_called_puk_ketimpuk_everywhere() -> void:
+	equal(ProjectSettings.get_setting("application/config/name"), "Puk-Ketimpuk")
 	var export := ConfigFile.new()
 	export.load("res://export_presets.cfg")
-	equal(export.get_value("preset.0.options", "package/name"), "Puk-Puk-Timpuk")
+	equal(export.get_value("preset.0.options", "package/name"), "Puk-Ketimpuk")
 	equal(export.get_value("preset.0.options", "package/unique_name"), "com.habilabdillah.nimpuk", "updates still install over the old one")
-	check("Puk-Puk-Timpuk" in Pages.about())
+	check("Puk-Ketimpuk" in Pages.about())
 	await _open()
 	var titles := 0
 	for label: Node in _game.find_children("*", "Label", true, false):
 		var words := (label as Label).text.to_upper().replace("\n", "")
-		check(not "NIMPUK-" in words, label.name)
-		titles += int(words == "PUK-PUK-TIMPUK")
+		check(not "NIMPUK-" in words and not "PUK-PUK" in words, label.name)
+		titles += int(words == "PUK-KETIMPUK")
 	equal(titles, 2, "in the menu and while playing")
 	_close()
 

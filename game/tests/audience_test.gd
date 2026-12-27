@@ -44,7 +44,7 @@ func test_everybody_knows_their_gestures() -> void:
 		var body: Node3D = (load("res://models/%s.glb" % model) as PackedScene).instantiate()
 		var known := Puppet.new(body).gestures()
 		check(&"Cheer" in known and &"Fist" in known, model)
-		check((&"Walk_7" in known) == model.begins_with("Walker"), model)
+		check((&"Walk_15" in known) == model.begins_with("Walker"), model)
 		body.free()
 
 
@@ -57,21 +57,68 @@ func test_feet_stay_where_they_are_put_down() -> void:
 		var stood := 0.0
 		var flat := INF
 		for i in 40:
-			puppet.pose(Audience.steps(i * Audience.STEP_METRES / 40.0))
+			puppet.walk(i * Puppet.STEP_METRES / 40.0)
+			puppet.pose({})
 			flat = minf(flat, minf(puppet.place(&"FootL").y, puppet.place(&"FootR").y))
 		var before := {}
 		for i in 80:
-			var metres := i * Audience.STEP_METRES / 40.0
-			puppet.pose(Audience.steps(metres))
+			var metres := i * Puppet.STEP_METRES / 40.0
+			puppet.walk(metres)
+			puppet.pose({})
 			var feet := {&"FootL": puppet.place(&"FootL"), &"FootR": puppet.place(&"FootR")}
 			# The ankle rises when the heel comes up, so look only at feet that lie flat.
 			for foot: StringName in feet:
 				if before.has(foot) and maxf(feet[foot].y, before[foot].y) < flat + 0.012:
-					slid += absf(feet[foot].z - before[foot].z + Audience.STEP_METRES / 40.0)
-					stood += Audience.STEP_METRES / 40.0
+					slid += absf(feet[foot].z - before[foot].z + Puppet.STEP_METRES / 40.0)
+					stood += Puppet.STEP_METRES / 40.0
 			before = feet
 		check(stood > 0.6 and slid < stood * 0.2, "%s slides %.2f m of %.2f" % [model, slid, stood])
 		body.free()
+
+
+## Any corner in the movement shows as a jerk.
+func test_steps_flow_without_a_jerk() -> void:
+	# In millimetres. A heel really does stop short when it lands, hands and head never do.
+	var most: Dictionary[StringName, float] = {&"HandL": 2.5, &"HandR": 2.5, &"Head": 1.0, &"ShinL": 12.0, &"ShinR": 12.0}
+	for model: String in ["Walker_A", "Walker_B", "Walker_C", "Walker_D"]:
+		var body: Node3D = (load("res://models/%s.glb" % model) as PackedScene).instantiate()
+		tree.root.add_child(body)
+		var puppet := Puppet.new(body)
+		for part in most:
+			var seen: Array[Vector3] = []
+			var worst := 0.0
+			for i in 122:
+				puppet.walk(1.05 * i / 60.0)
+				puppet.pose({})
+				seen.append(puppet.place(part))
+				if i >= 3:
+					# How much the acceleration changes from picture to picture.
+					var jerk := seen[i] - 3.0 * seen[i - 1] + 3.0 * seen[i - 2] - seen[i - 3]
+					worst = maxf(worst, jerk.length() * 1000.0)
+			check(worst < most[part], "%s %s: %.2f mm" % [model, part, worst])
+		body.free()
+
+
+## They stop, turn on the spot and set off again, and are never pulled backwards.
+func test_walkers_turn_round_like_people() -> void:
+	_open(Junction.all[0])
+	var walkers := _audience._members.filter(func(member: Audience.Member) -> bool: return member.strolls)
+	check(walkers.size() > 1)
+	var turned := 0
+	for i in 60 * 30:
+		var before: Array = walkers.map(func(member: Audience.Member) -> Transform3D: return member.body.global_transform)
+		for member: Audience.Member in walkers:
+			_audience._stroll(member, FRAME)
+		for k in walkers.size():
+			var body: Node3D = walkers[k].body
+			var gone: Vector3 = body.global_position - before[k].origin
+			var facing: Vector3 = body.global_basis.z.normalized()
+			check(gone.length() < 1.2 * FRAME, "%.3f m in one picture" % gone.length())
+			if gone.length() > 0.002:
+				check(gone.normalized().dot(facing) > 0.85, "walks the way it looks")
+			turned += int(facing.dot(before[k].basis.z.normalized()) < 0.99999)
+	check(turned > 0, "somebody turned")
+	_close()
 
 
 func test_a_hit_lifts_the_hands_of_the_queue() -> void:

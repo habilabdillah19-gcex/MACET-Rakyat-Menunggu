@@ -85,11 +85,15 @@ def straps(m, y, z, half, color='black'):
     m.uv[n:] = [swatch(color)] * (len(m.uv) - n)
 
 
-def snacks(root):
+# Middle of the tray: its back edge rests against the belly. Its bottom lies on the left hand.
+TRAY = (-.345, .985)
+
+
+def snacks(root, p):
     """A cardboard box of peanuts, seeds and sweets. Gives the one that the hawker holds up."""
     rnd = __import__('random').Random(3)
     m = Mesh()
-    Y, Z, W, D, H = -.375, .985, .50, .33, .13
+    Y, Z, W, D, H = TRAY[0], TRAY[1], .50, .33, .13
     carton = uv('carton', .5, .5)
     block(m, (0, Y, Z - H / 2), (W, D, .006), carton)
     for x, y, sx, sy in ((0, Y - D / 2, W, .006), (0, Y + D / 2, W, .006), (-W / 2, Y, .006, D), (W / 2, Y, .006, D)):
@@ -112,15 +116,18 @@ def snacks(root):
     block(m, (0, Y - D / 2 - .010, Z - .075), (.23, .005, .23), carton, turn(.03, .03), front='sign')
     m.object('Goods', root)
     m = Mesh()
-    pack(m, 'kacang', (-.213, -.395, 1.545), (.085, .034, .135), turn(-.1, .12, .15))
+    # Flat on the pads of the fingers, under the thumb.
+    pads, thumb, along, palm = grip(p)
+    across = palm.cross(along)
+    pack(m, 'kacang', pads + palm * .017 + along * .004, (.085, .030, .135), Matrix((-across, -palm, along)).transposed())
     return m.object('Offered', root)
 
 
-def drinks(root):
+def drinks(root, p):
     """A plastic crate of bottles and tissues, as in the photo that Habil sent."""
     rnd = __import__('random').Random(5)
     m = Mesh()
-    Y, Z, W, D, H = -.375, .985, .48, .33, .17
+    Y, Z, W, D, H = TRAY[0], TRAY[1] + .02, .48, .33, .17
     b, t = Z - H / 2, Z + H / 2
     block(m, (0, Y, b), (W, D, .008), 'purple')
     for z, h in ((b + .012, .026), (Z, .012), (t - .010, .022)):
@@ -143,8 +150,24 @@ def drinks(root):
     block(m, (.03, Y - D / 2 - .012, Z - .020), (.20, .005, .15), uv('carton', .5, .5), turn(.02, -.03), front='sign2')
     m.object('Goods', root)
     m = Mesh()
-    bottle(m, (-.213, -.385, 1.420), sport=True, k=1.05, R=turn(.12, .05, .3))
+    # In the fist, with the neck above the thumb.
+    pads, thumb, along, palm = grip(p)
+    axis = palm.cross(along)
+    axis = axis if axis.z > 0 else -axis
+    middle = (Vector(p.H['finger3-1.R']) + Vector(p.H['finger3-3.R']) + thumb) / 3
+    bottle(m, middle + palm * .010 - axis * .105, sport=True, k=1.0, R=Matrix((-along, axis.cross(-along), axis)).transposed())
     return m.object('Offered', root)
+
+
+def grip(p):
+    """The right hand as it is posed: middle of the finger pads, tip of the thumb, along the fingers, and out of the palm."""
+    at = lambda b: Vector(p.H[b + '.R'])
+    pads = sum((at(f'finger{i}-3') for i in (2, 3, 4)), Vector()) / 3
+    along = (pads - at('finger3-1')).normalized()
+    palm = along.cross(at('finger2-1') - at('finger5-1')).normalized()
+    if palm.dot(at('finger1-3') - at('finger3-1')) < 0:
+        palm = -palm
+    return pads, at('finger1-3'), along, palm
 
 
 def pole(root):
@@ -170,12 +193,12 @@ def pole(root):
 
 # ---- people
 
-PHASES = 8
+PHASES = 16
 REACH = .31         # metres that a foot is ahead of the hips when it lands
 
 
 def walk(lean, nod, hands_=None, reach=REACH):
-    """One step with each foot in eight moments. Without hands the arms swing against the legs."""
+    """One step with each foot in sixteen moments. Without hands the arms swing against the legs."""
     def foot(t):
         """Where the foot is, how high the ankle, and how far the toes point up."""
         if t < .6:          # on the ground, and it stays where it is while the body passes
@@ -183,14 +206,14 @@ def walk(lean, nod, hands_=None, reach=REACH):
             off = max(0, (u - .68) / .32)
             return -reach + 2 * reach * u, .085 + .062 * off ** 1.4, .30 * max(0, 1 - u / .16) - .75 * off
         u = (t - .6) / .4
-        return reach - 2 * reach * u * u * (3 - 2 * u), .085 + .062 * (1 - u) ** 1.5 + .075 * math.sin(math.pi * u) ** 1.2, -.75 * (1 - u) ** 1.3 + .30 * u ** 2
+        return reach - 2 * reach * u * u * (3 - 2 * u), .085 + .062 * (1 - u) ** 1.5 + .048 * math.sin(math.pi * u) ** 1.2, -.75 * (1 - u) ** 1.3 + .30 * u ** 2
     out = []
     for i in range(PHASES):
         t = i / PHASES
         f = {'L': foot(t), 'R': foot((t + .5) % 1)}
         swing = math.cos(2 * math.pi * t)           # 1 when the left foot is ahead
         arms = hands_ or {k: ((s * (.255 + .01 * swing * s), .02 + s * swing * .20, .875 + .035 * abs(swing)), (s * .45, 1, 0), (0, -.28 + s * swing * .22, -1), (-s, .1, 0)) for k, s in SIDE.items()}
-        out.append(dict(root=(.016 * math.sin(2 * math.pi * t), 0, -.028 - .014 * math.cos(4 * math.pi * t)), turn=-7 * swing, tilt=-3.5 * math.sin(2 * math.pi * t), twist=(11 if hands_ is None else 6) * swing, side=3 * math.sin(2 * math.pi * t),
+        out.append(dict(root=(.016 * math.sin(2 * math.pi * t), 0, -.019 - .016 * math.cos(4 * math.pi * t)), turn=-7 * swing, tilt=-3.5 * math.sin(2 * math.pi * t), twist=(11 if hands_ is None else 6) * swing, side=3 * math.sin(2 * math.pi * t),
                         lean=lean, nod=nod, hands=arms, curl={'L': 24, 'R': 24},
                         feet={k: ((SIDE[k] * .085, y, z), (SIDE[k] * .12, -1, 0), (SIDE[k] * .07, -1, up)) for k, (y, z, up) in f.items()}))
     return out
@@ -256,8 +279,8 @@ def walker(name):
                      'Shift': but(root=(.028, 0, -.022), tilt=-4, side=6, twist=-3, feet={'L': ((.075, .02, .085), (.05, -1, 0), (.16, -1, 0)), 'R': ((-.135, -.05, .085), (-.25, -1, 0), (-.30, -1, 0))}),
                      'Phone': but(lean=6, nod=22, hands={'L': ((.10, -.27, 1.10 * k), (1, .4, -.5), (-.45, -1, .55), (-.1, .7, 1))}, curl={'L': 34, 'R': 22}),
                      'Film': but(lean=-2, nod=-3, hands={'L': ((.13, -.36, 1.50 * k), (1, .2, -.7), (-.1, -.15, 1), (-.1, 1, 0)), 'R': ((-.02, -.33, 1.46 * k), (-1, .2, -.7), (.5, -.3, 1), (.2, 1, 0))}, curl={'L': 34, 'R': 34}),
-                     'Cheer': but(lean=-3, nod=-6, hands={'L': up(1, .30, -.10, 1.80), 'R': up(-1, .30, -.10, 1.82)}),
-                     'Fist': but(lean=5, hands={'R': up(-1, .28, -.22, 1.68)}, curl={'L': 26, 'R': 60})}, stiff)
+                     'Cheer': but(lean=-3, nod=-6, shrug=26, reach=.93, curl={'L': 26 if c.get('phone') else 9, 'R': 12}, hands={'L': up(1, .32, -.12, 1.90), 'R': up(-1, .30, -.10, 1.92)}),
+                     'Fist': but(lean=5, shrug=20, reach=.92, hands={'R': up(-1, .28, -.22, 1.68)}, curl={'L': 26, 'R': 90}, thumb={'R': 60})}, stiff)
     drop(p)
     return root
 
@@ -265,10 +288,12 @@ def walker(name):
 def hawker(name):
     root = empty(name)
     a = name == 'Hawker_A'
-    hands_ = {'L': ((.275, -.27, .955), (1, .7, -.4), (-.30, -1, .10), (-.7, 0, -.6)), 'R': ((-.27, -.31, 1.40), (-1, .3, -.7), (.10, -.25, 1), (.9, -.5, 0))}
+    # The left hand carries the tray from below, the right one holds something up: a bag on open fingers, a bottle in the fist.
+    hands_ = {'L': ((.235, TRAY[0] + .11, TRAY[1] - .065 - .042), (1, .7, -.4), (-.35, -1, .06), (-.10, 0, 1)),
+              'R': ((-.29, -.29, 1.36), (-1, .3, -.7), (.10, -.12, 1), (.25, -1, .05)) if a else ((-.27, -.27, 1.37), (-1, .3, -.7), (.25, -1, .35), (1, .3, 0))}
     flat = (0, -1, 0)
 
-    rest = dict(root=(0, 0, -.015), lean=3, nod=3, hands=hands_, curl={'L': 34, 'R': 52}, feet={k: ((SIDE[k] * .10, y, .085), flat, (SIDE[k] * t, -1, 0)) for k, y, t in (('L', .02, .12), ('R', -.03, .20))})
+    rest = dict(root=(0, 0, -.015), lean=3, nod=3, hands=hands_, curl={'L': 12, 'R': 13 if a else 52}, thumb={'R': 40 if a else 34}, feet={k: ((SIDE[k] * .10, y, .085), flat, (SIDE[k] * t, -1, 0)) for k, y, t in (('L', .02, .12), ('R', -.03, .20))})
     p = Person(name, 'male', OLD if a else {**YOUNG, 'macrodetails/asian-male-old': .35, 'macrodetails/asian-male-young': .65, 'nose/nose-scale-horiz-incr': .5, 'chin/chin-width-incr' if False else 'head/head-round': .5}, 1.64 if a else 1.68, rest)
     p.face = Face(p, **FACES[name])
     pants = trousers(p, DENIM if a else COTTON, ease=.023, loose=.12)
@@ -299,9 +324,9 @@ def hawker(name):
                  BAG: dict(color=(.020, .020, .022)), SCARF: dict(color=(.32, .29, .24), worn=(.10, .02, .02))})
     o = complete(p, name, look, TRIS, FINE)
     # one hand stays at the tray, the other shows the goods: up, and out to a rider
-    offer = {**hands_, 'R': ((-.24, -.50, 1.28), (-1, .3, -.7), (.05, -1, .35), (.9, 0, -.4))}
-    rig(p, o, root, {**{'Walk_%d' % i: {**q, 'curl': rest['curl']} for i, q in enumerate(walk(3, 3, hands_))},
-                     'Shift': dict(rest, root=(-.035, 0, -.022), tilt=4, side=-6), 'Offer': dict(rest, lean=9, hands=offer), 'Duck': dict(rest, root=(0, .05, -.10), lean=15, nod=-8)}, [((snacks if a else drinks)(root), 'HandR')])
+    offer = {**hands_, 'R': ((-.24, -.48, 1.27), (-1, .3, -.7), (.05, -1, .45), (.35, .4, 1)) if a else ((-.24, -.48, 1.27), (-1, .3, -.7), (.15, -1, .30), (1, .2, 0))}
+    rig(p, o, root, {**{'Walk_%d' % i: {**q, 'curl': rest['curl'], 'thumb': rest['thumb']} for i, q in enumerate(walk(3, 3, hands_))},
+                     'Shift': dict(rest, root=(-.035, 0, -.022), tilt=4, side=-6), 'Offer': dict(rest, lean=9, hands=offer), 'Duck': dict(rest, root=(0, .05, -.10), lean=15, nod=-8)}, [((snacks if a else drinks)(root, p), 'HandR')])
     drop(p)
     pole(root)
     return root
@@ -520,14 +545,14 @@ def gestures(spec):
         q['hands'] = {**spec['hands'], **k.get('hands', {})}
         return q
     return dict(
-        Cheer=but(lean=-2, nod=-8, hands={'L': up(1, .36, -.02, 1.84), 'R': up(-1, .36, -.02, 1.86)}),
-        Fist=but(lean=8, nod=2, hands={'R': up(-1, .30, -.20, 1.72)}),
-        FistDown=but(lean=10, nod=4, hands={'R': up(-1, .33, -.30, 1.52)}),
-        Point=but(lean=6, hands={'R': ((-.26, -.62, 1.44), (-1, .2, -.7), (.05, -1, .08), (.2, 0, -1))}),
+        Cheer=but(lean=-2, nod=-8, shrug=26, reach=.93, curl={'L': 9, 'R': 14}, hands={'L': up(1, .40, -.08, 1.90), 'R': up(-1, .37, -.04, 1.92)}),
+        Fist=but(lean=8, nod=2, shrug=22, reach=.92, curl={**spec['curl'], 'R': 92}, thumb={'R': 62}, hands={'R': up(-1, .30, -.20, 1.72)}),
+        FistDown=but(lean=10, nod=4, shrug=10, curl={**spec['curl'], 'R': 92}, thumb={'R': 62}, hands={'R': up(-1, .33, -.30, 1.52)}),
+        Point=but(lean=6, reach=.97, curl={**spec['curl'], 'R': 26}, hands={'R': ((-.26, -.62, 1.44), (-1, .2, -.7), (.05, -1, .08), (.2, 0, -1))}),
         Wipe=but(lean=8, nod=18, hands={'L': ((.10, -.27, 1.40), (1, -.1, -.5), (-.55, .10, .8), (0, 1, .2))}),
-        Rest=but(lean=0, nod=0, hands={'L': free(1), 'R': free(-1)}),
+        Rest=but(lean=0, nod=0, curl={'L': 16, 'R': 16}, hands={'L': free(1), 'R': free(-1)}),
         Slump=but(lean=17, nod=16),
-        Stretch=but(lean=-7, nod=-10, hands={'L': free(1), 'R': free(-1)}))
+        Stretch=but(lean=-7, nod=-10, curl={'L': 16, 'R': 16}, hands={'L': free(1), 'R': free(-1)}))
 
 
 def rider(name, root, spec):
@@ -555,5 +580,5 @@ def dressed(p, c):
         ease=.028 if c['wear'] == NYLON else .020, loose=.08, stiff=16 if c['wear'] == NYLON else 11, bend=1.2 if c['wear'] == NYLON else .35)
     head(p)
     for s in 'LR':
-        hands(p, s, .62 if c['sleeve'] == 'short' else .05, GLOVE if c['gloves'] else SKIN, .0035 if c['gloves'] else 0)
+        hands(p, s, .62 if c['sleeve'] == 'short' else .10, GLOVE if c['gloves'] else SKIN, .0035 if c['gloves'] else 0)
         shoes(p, s, c.get('boots', False))

@@ -205,8 +205,8 @@ func test_nothing_is_kept_of_shoes_that_are_gone() -> void:
 
 ## OpenGL counts depth from -1 to 1. Without this, smoke is invisible and haze lies on the lens there.
 func test_shaders_that_read_depth_know_both_renderers() -> void:
-	for name: String in ["smoke", "rays", "smear"]:
-		var code: String = (load("res://world/%s.gdshader" % name) as Shader).code
+	for name: String in ["world/smoke", "world/rays", "world/smear", "materials/wet"]:
+		var code: String = (load("res://%s.gdshader" % name) as Shader).code
 		check("depth.gdshaderinc" in code, name)
 		check(not RegEx.create_from_string("vec4\\([^;]*2\\.0 - 1\\.0, (raw|textureLod)").search(code), "%s mixes them up" % name)
 

@@ -8,6 +8,7 @@ const MODELS := {
 	ThrowRound.MoverKind.ESCORT: preload("res://models/Escort.glb"),
 }
 const DUST := preload("res://world/dust.tscn")
+const FUMES := preload("res://world/fumes.tscn")
 const GLOW := preload("res://world/glow.tres")
 const WHEEL_RADIUS := 0.335
 const DUCK_DEPTH := 0.62
@@ -116,6 +117,7 @@ var _umbrella: Node3D
 var _strobes: Array[MeshInstance3D] = []
 var _open := UMBRELLA_CLOSED
 var _dust: CPUParticles3D
+var _fumes: CPUParticles3D
 
 
 func _init(mover: ThrowRound.Mover, guarded: bool) -> void:
@@ -123,6 +125,10 @@ func _init(mover: ThrowRound.Mover, guarded: bool) -> void:
 	add_child(_model)
 	_dust = DUST.instantiate()
 	add_child(_dust)
+	_fumes = FUMES.instantiate()
+	add_child(_fumes)
+	if mover.kind == ThrowRound.MoverKind.ESCORT:
+		_fumes.position = Vector3(0.24, 0.42, -1.05)
 	rotation.y = PI / 2.0 * mover.direction
 	kind = mover.kind
 	number = mover.id
@@ -196,6 +202,14 @@ func tyres() -> Array[Vector3]:
 	for hub in _back_hubs:
 		spots.append(position + basis * Vector3(hub.x, 0.05, hub.z))
 	return spots
+
+
+## Exhaust behind the tail pipe: with the revolutions and the work of the engine. share: how much is drawn at this distance.
+func smoke(share: float, wind: Vector3, pace := 1.0) -> void:
+	_fumes.speed_scale = pace
+	_fumes.emitting = share > 0.05
+	_fumes.color.a = clampf(share * (0.3 + 0.2 * motor.smoke()), 0.0, 1.0)
+	_fumes.gravity = basis.inverse() * wind * 0.8 + Vector3(0.0, 0.25, 0.0)
 
 
 ## Dust behind the wheels: with the speed, the dryness of the road and how near it is. pace is the speed of time.

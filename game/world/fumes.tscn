@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://world/smoke.tres" id="1_smoke"]
+
+[sub_resource type="QuadMesh" id="QuadMesh_fumes"]
+material = ExtResource("1_smoke")
+
+[sub_resource type="Curve" id="Curve_fumes"]
+_data = [Vector2(0, 0.35), 0.0, 1.2, 0, 0, Vector2(1, 1), 0.3, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="Gradient_fumes"]
+offsets = PackedFloat32Array(0, 0.12, 0.5, 1)
+colors = PackedColorArray(0.36, 0.33, 0.29, 0, 0.4, 0.36, 0.31, 0.7, 0.48, 0.43, 0.36, 0.4, 0.56, 0.5, 0.42, 0)
+
+[node name="Fumes" type="CPUParticles3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.28, -2.35)
+cast_shadow = 0
+emitting = false
+amount = 14
+lifetime = 1.7
+randomness = 0.4
+mesh = SubResource("QuadMesh_fumes")
+direction = Vector3(0, 0.15, -1)
+spread = 12.0
+gravity = Vector3(0, 0.2, 0)
+initial_velocity_min = 0.3
+initial_velocity_max = 0.9
+angle_max = 360.0
+scale_amount_min = 0.5
+scale_amount_max = 1.1
+scale_amount_curve = SubResource("Curve_fumes")
+color_ramp = SubResource("Gradient_fumes")

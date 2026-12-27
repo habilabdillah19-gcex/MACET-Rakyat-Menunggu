@@ -16,6 +16,7 @@ var _model: Node3D
 var _pole: Node3D
 var _goods: Node3D
 var _goods_rest: Vector3
+var _hand_rest: Vector3
 var _spill := CPUParticles3D.new()
 var _hits := 0.0
 var _offer := 0.0
@@ -28,6 +29,7 @@ func _init(model: PackedScene) -> void:
 	_puppet = Puppet.new(_model)
 	_goods = find_child("Goods", true, false)
 	_goods_rest = _goods.position
+	_hand_rest = _puppet.place(&"HandL")
 	_pole = find_child("Pole", true, false)
 	_make_spill()
 
@@ -39,19 +41,21 @@ func follow(walk: HawkerWalk, calm: bool, pace: float) -> void:
 	rotation.y = walk.heading
 	_pole.visible = walk.has_pole
 	_pole.position.y = walk.height - POLE_HEIGHT
-	var mix := Audience.steps(walk.walked, walk.stride)
+	_puppet.walk(walk.walked, walk.stride)
+	var mix: Dictionary[StringName, float] = {}
 	# While they stand they hold their goods out, first to one side and then to the other.
 	_offer = move_toward(_offer, walk.offering() * (1.0 - walk.stride), OFFER_RATE * _seconds(walk))
 	var fright := 0.0 if calm else clampf(1.0 - walk.since_hit / HawkerWalk.AMAZED_SECONDS, 0.0, 1.0)
 	mix[&"Shift"] = (1.0 - walk.stride) * 0.8
 	mix[&"Offer"] = smoothstep(0.0, 1.0, _offer)
 	mix[&"Duck"] = smoothstep(0.0, 0.5, fright)
-	var phase := walk.walked / Audience.STEP_METRES * TAU
+	var phase := walk.walked / Puppet.STEP_METRES * TAU
 	var swing := walk.stride * (0.4 if calm else 1.0)
 	_puppet.pose(mix, Vector2(walk.glance(), 0.0), {&"Chest": Vector3(0.0, 0.0, 0.02 * swing * sin(phase))})
-	# The tray hangs from the neck and swings a moment after the hips.
-	_goods.position = _goods_rest + Vector3(0.0, 0.012 * swing * cos(phase * 2.0 - 0.7), 0.0)
-	_goods.rotation = Vector3(0.018 * cos(phase * 2.0 - 0.9), 0.0, 0.022 * sin(phase - 0.6)) * swing
+	# The tray lies on the left hand and goes where it goes, and tips a little on it at every step.
+	var held := _puppet.place(&"HandL")
+	var tip := Basis.from_euler(Vector3(0.010 * cos(phase * 2.0 - 0.9), 0.0, 0.012 * sin(phase - 0.6)) * swing)
+	_goods.transform = Transform3D(tip, held + tip * (_goods_rest - _hand_rest))
 	if walk.since_hit < _hits:
 		_spill.restart()
 	_hits = walk.since_hit

@@ -57,10 +57,10 @@ def frame(d, n):
     return np.stack([d, n, np.cross(d, n)], 1)
 
 
-def ik(root, a, b, goal, pole):
+def ik(root, a, b, goal, pole, reach=.999):
     root, goal = np.array(root), np.array(goal, float)
     d = goal - root
-    L = min(np.linalg.norm(d), (a + b) * .999)
+    L = min(np.linalg.norm(d), (a + b) * reach)
     u = d / np.linalg.norm(d)
     x = (a * a - b * b + L * L) / (2 * L)
     h = math.sqrt(max(0, a * a - x * x))
@@ -71,7 +71,7 @@ def ik(root, a, b, goal, pole):
 
 
 def pose(sex, spec):
-    """spec: root (offset), turn, tilt and hip (degrees of the pelvis), lean, side and twist (degrees of the spine), hands {L:(wrist, pole, dir, palm)}, feet {L:(ankle, pole, dir)}, head pitch/yaw, curl."""
+    """spec: root (offset), turn, tilt and hip (degrees of the pelvis), lean, side and twist (degrees of the spine), hands {L:(wrist, pole, dir, palm)}, feet {L:(ankle, pole, dir)}, head pitch/yaw, curl, shrug (degrees that raised arms lift the shoulders), reach (how straight an arm may get, 1 is straight)."""
     v, faces, bones, W = base(sex)
     R, H = {}, {}
     order = []
@@ -91,6 +91,18 @@ def pose(sex, spec):
         extra[b] = rot('Z', spec.get('yaw', 0) / 4) @ rot('X', spec.get('nod', 0) / 4)
     goals = {}
 
+    def hand_turn(side):
+        """How the hand is turned, and which way the palm of the resting hand looks."""
+        g, h = spec['hands'][side], bones['wrist.' + side][1]
+        i1, p1 = bones[f'finger2-1.{side}'][1], bones[f'finger5-1.{side}'][1]
+        n = np.cross(i1 - h, p1 - h)
+        if np.dot(n, (0, 0, -1)) < 0 and abs(n[2]) > .1 * np.linalg.norm(n):
+            n = -n
+        # palm faces the body in the rest pose
+        if np.dot(n, (-1 if side == 'L' else 1, 0, -1)) < 0:
+            n = -n
+        return frame(g[2], g[3]) @ frame((i1 + p1) / 2 - h, n).T, n
+
     def solve(b):
         p, h, t = bones[b]
         if p is None:
@@ -101,31 +113,32 @@ def pose(sex, spec):
         if b in extra:
             r = r @ extra[b]
         side = b[-1]
+        if b == 'clavicle.' + side and side in spec.get('hands', {}):
+            up = min(1, max(0, (spec['hands'][side][0][2] - H[b][2]) / .3))
+            r = rot('Y', spec.get('shrug', 0) * up * (-1 if side == 'L' else 1)) @ r
         if b == 'upperarm01.' + side and side in spec.get('hands', {}):
             g = spec['hands'][side]
             j = {x: bones[f'{x}.{side}'][1] for x in ('upperarm01', 'lowerarm01', 'wrist')}
-            e, w = ik(H[b], np.linalg.norm(j['lowerarm01'] - j['upperarm01']), np.linalg.norm(j['wrist'] - j['lowerarm01']), g[0], g[1])
+            e, w = ik(H[b], np.linalg.norm(j['lowerarm01'] - j['upperarm01']), np.linalg.norm(j['wrist'] - j['lowerarm01']), g[0], g[1], spec.get('reach', .999))
             r = align(R[p] @ (j['lowerarm01'] - j['upperarm01']), e - H[b]) @ R[p]
             goals['arm' + side] = w - e
         if b == 'lowerarm01.' + side and 'arm' + side in goals:
             r = align(r @ (bones['wrist.' + side][1] - h), goals['arm' + side]) @ r
+        if b == 'lowerarm02.' + side and 'arm' + side in goals:
+            # The two bones of the forearm share a turn of the hand, or the wrist would be wrung like a cloth.
+            axis = goals['arm' + side] / np.linalg.norm(goals['arm' + side])
+            q = Matrix((hand_turn(side)[0] @ r.T).tolist()).to_quaternion()
+            twist = 2 * math.atan2(float(np.dot((q.x, q.y, q.z), axis)), q.w)
+            twist = (twist + math.pi) % (2 * math.pi) - math.pi
+            r = np.array(Matrix.Rotation(twist * .6, 3, Vector(axis))) @ r
         if b == 'wrist.' + side and side in spec.get('hands', {}):
-            g = spec['hands'][side]
-            i1, p1 = bones[f'finger2-1.{side}'][1], bones[f'finger5-1.{side}'][1]
-            d = (i1 + p1) / 2 - h
-            n = np.cross(i1 - h, p1 - h)
-            if np.dot(n, (0, 0, -1)) < 0 and abs(n[2]) > .1 * np.linalg.norm(n) or False:
-                n = -n
-            # palm faces the body in the rest pose
-            if np.dot(n, (-1 if side == 'L' else 1, 0, -1)) < 0:
-                n = -n
-            r = frame(g[2], g[3]) @ frame(d, n).T
+            r, n = hand_turn(side)
             goals['palm' + side] = n / np.linalg.norm(n)
         if b.startswith('finger') and side in spec.get('hands', {}):
             c = spec.get('curl', {}).get(side, 25)
             thumb = b.startswith('finger1')
             seg = int(b.split('-')[1][0])
-            c = (c * .45 if thumb else c * (1, 1.15, .8)[seg - 1])
+            c = (spec.get('thumb', {}).get(side, c * .45) if thumb else c * (1, 1.15, .8)[seg - 1])
             d = t - h
             ax = np.cross(d, goals['palm' + side])
             ax /= np.linalg.norm(ax)

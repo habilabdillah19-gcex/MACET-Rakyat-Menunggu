@@ -17,7 +17,7 @@ Skrip bantuannya:
 
 - `characters.py` berisi pedagang dan pengendara. Bajunya dijahit di `wardrobe.py` dan dijatuhkan dengan simulasi kain di `tailor.py`, lalu `paint.py` memanggang kulit dan kain ke `People_*.jpg`.
 - `rig.py` memberi setiap orang kerangka 17 tulang dan menulis gerakannya (berjalan, bersorak, menyeka keringat, dan lainnya) ke `Rider_*`, `Walker_*`, dan `Hawker_*`. `game/world/puppet.gd` memainkannya.
-- `kampung.py` membuat warung tenda, bangku, jemuran, pot, dan jeriken di trotoar seberang untuk `build_city.py`.
+- `kampung.py` membuat jemuran, pot, dan jeriken di trotoar seberang untuk `build_city.py`.
 - `shoe_bake.py` memanggang warna, relief, dan kilap sepatu ke `Shoe_*.jpg`.
 - `panels.py` menggambar celah, lekuk, kaca, dan sekrup bodi ke `Body_*.jpg` (warna, relief, dan kilap/kaca/plastik).
 - `build_props.py` dan `build_details.py` membuat label dagangan, isi lampu, gril, dan ban. Keduanya cukup Pillow dan NumPy.

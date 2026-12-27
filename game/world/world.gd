@@ -6,6 +6,10 @@ extends Node3D
 const STREET_LAYER := 2
 
 const LEAVES: Array[ShaderMaterial] = [preload("res://world/scatter/twigs.tres"), preload("res://world/scatter/blades.tres")]
+## What lies on the road and can stand under water, and the pass that shows people in it.
+const ROADS: Array[ShaderMaterial] = [preload("res://materials/Asphalt.tres"), preload("res://materials/Road paint.tres"),
+		preload("res://materials/Road paint yellow.tres"), preload("res://materials/Zebra red.tres")]
+const PUDDLES := preload("res://materials/wet.tres")
 ## Share of the screen by which the hottest air bends the picture.
 const HOT_AIR := 0.0045
 
@@ -118,3 +122,5 @@ func thin_out(pixels: float, effects: float, step: int) -> void:
 	_hot = _quality > 1 and step == 0  # copies the whole picture once more
 	_rays.visible = _quality > 0 and step < 3
 	round_view.lens_effects = _quality > 0 and step < 2 and RenderingServer.get_current_rendering_method() != "gl_compatibility"
+	for road in ROADS:
+		road.next_pass = PUDDLES if _quality > 0 and step < 2 else null

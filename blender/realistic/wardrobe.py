@@ -105,11 +105,42 @@ def top(p, gid, sleeve='long', ease=.020, loose=.07, hem=.02, over=(), slit=None
         w = np.clip((r[:, 2] - (k[2] - .005)) / .02, 0, 1) * (abs(r[:, 0]) < .11)
         if slit:       # the zip keeps the edges from flying open
             w = np.maximum(w, .35 * (abs(r[:, 0]) < slit + .012) * (r[:, 1] < k[1]))
-        return w
+        # an open vest has nothing but the shoulders to hang on, and would slide into a rope
+        return np.maximum(w, .35) if sleeveless else w
     p.hang(o, pin, loose=loose, stiff=stiff, bend=bend, inner=over, frames=frames)
+    if sleeve == 'long' and not sleeveless:
+        taper(p, o)
     if collar:
         neckband(p, o, gid, collar)
     return p.finish(o, gid, thick=.004)
+
+
+def taper(p, o):
+    """Sleeves narrow towards the wrist like an arm does, and gather in a cuff around it."""
+    rest, co = attr(o, 'rest'), get(o.data).astype(float)
+    step = lambda x: np.clip(x, 0, 1) ** 2 * (3 - 2 * np.clip(x, 0, 1))
+    for s in 'LR':
+        a, d, l = p.arm(s)
+        t = (rest - a) @ d / l                    # 0 at the shoulder, about .52 at the elbow, 1 at the wrist
+        on = (rest[:, 0] * (1 if s == 'L' else -1) > abs(a[0])) & (t > .1)
+        for start, end, lo, hi in (('upperarm01', 'lowerarm01', 0, .5), ('lowerarm01', 'wrist', .5, 1.2)):
+            q = on & (t > lo) & (t <= hi)
+            u, w = p.H[f'{start}.{s}'], p.H[f'{end}.{s}']
+            axis = (w - u) / np.linalg.norm(w - u)
+            rel = co[q] - u
+            along = (rel @ axis)[:, None] * axis
+            r = np.linalg.norm(rel - along, axis=1)
+            k = 1 - .20 * step((t[q] - .12) / .3) - .28 * step((t[q] - .5) / .33) - .25 * step((t[q] - .90) / .05)
+            # never into the arm
+            skin = p.part == 1 + 'LR'.index(s)
+            ts = (p.rest[skin] - a) @ d / l
+            rs = p.v[skin] - u
+            rs = np.linalg.norm(rs - (rs @ axis)[:, None] * axis, axis=1)
+            bins = np.linspace(lo, min(hi, 1), 9)
+            thick = np.array([np.percentile(rs[abs(ts - b) < .05], 80) if (abs(ts - b) < .05).any() else 0 for b in bins])
+            k = np.maximum(k, np.minimum(1, (np.interp(t[q], bins, thick) + .007) / np.maximum(r, 1e-6)))
+            co[q] = u + along + (rel - along) * k[:, None]
+    put(o.data, co)
 
 
 def neckband(p, o, gid, kind):
