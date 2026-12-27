@@ -6,6 +6,9 @@ extends RefCounted
 ## How a look to the side is shared by the body, the neck and the head.
 const LOOK_SHARES: Dictionary[StringName, float] = {&"Chest": 0.18, &"Neck": 0.32, &"Head": 0.5}
 
+## Fifty people share nine models, so every list of gestures is read once.
+static var _read_before: Dictionary[String, Dictionary] = {}
+
 var _skeleton: Skeleton3D
 var _rest: Dictionary[StringName, Vector3] = {}
 var _bones: Dictionary[StringName, int] = {}
@@ -28,10 +31,13 @@ func _init(model: Node3D) -> void:
 
 static func _read(model: Node3D) -> Dictionary[StringName, Dictionary]:
 	var out: Dictionary[StringName, Dictionary] = {}
-	var given := {}
+	var text := ""
 	for node: Node in [model] + model.get_children():
 		if node.has_meta(&"extras"):
-			given = JSON.parse_string(node.get_meta(&"extras").poses)
+			text = node.get_meta(&"extras").poses
+	if text in _read_before:
+		return _read_before[text]
+	var given: Dictionary = JSON.parse_string(text)
 	for gesture: String in given:
 		var turns: Dictionary[StringName, Quaternion] = {}
 		for bone: String in given[gesture]:
@@ -40,6 +46,7 @@ static func _read(model: Node3D) -> Dictionary[StringName, Dictionary]:
 				turns[StringName(bone)] = Quaternion(q[0], q[1], q[2], q[3])
 		var move: Array = given[gesture].move
 		out[StringName(gesture)] = {"turns": turns, "move": Vector3(move[0], move[1], move[2])}
+	_read_before[text] = out
 	return out
 
 
@@ -47,8 +54,8 @@ func gestures() -> Array[StringName]:
 	return _gestures.keys()
 
 
-## mix: how much of each gesture, on top of each other in this order. &"" is the pose in which the model was made. look: radians to the side and up.
-## sway: extra turn of bones in radians about X, Y and Z.
+## mix: how much of each gesture, on top of each other in this order. &"" is the pose in which the model was made.
+## look: radians to the side and up. sway: extra turn of bones in radians about X, Y and Z.
 func pose(mix: Dictionary[StringName, float], look := Vector2.ZERO, sway: Dictionary[StringName, Vector3] = {}, lift := 0.0) -> void:
 	var move := Vector3.ZERO
 	var shown: Array[StringName] = []

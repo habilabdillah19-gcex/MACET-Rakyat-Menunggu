@@ -5,8 +5,8 @@ extends SceneTree
 
 const SIZE := 32
 const FILE := "res://textures/Grade.png"
-const SHADOWS := Vector3(0.006, 0.030, 0.040)
-const LIGHTS := Vector3(1.015, 0.995, 0.955)
+const SHADOWS := Vector3(0.004, 0.012, 0.022)
+const LIGHTS := Vector3(1.012, 1.0, 0.975)
 
 
 func _initialize() -> void:
@@ -20,13 +20,13 @@ func _initialize() -> void:
 	print("grade written")
 
 
-## Teal in the shadows, gold in the lights, deep but never empty blacks, and leaves that lean to olive.
+## A little blue in the shadows, a little warmth in the lights, deep but never empty blacks, and leaves that lean to olive.
 static func graded(color: Color) -> Color:
 	var c := Vector3(color.r, color.g, color.b)
 	var light := c.dot(Vector3(0.2126, 0.7152, 0.0722))
 	# Greens are yellower and calmer on film.
 	var green := clampf(c.y - maxf(c.x, c.z), 0.0, 1.0)
-	c = c.lerp(Vector3(maxf(c.x, c.y * 0.90), c.y * 0.92, c.z * 0.80), clampf(green * 2.2, 0.0, 0.8))
+	c = c.lerp(Vector3(maxf(c.x, c.y * 0.90), c.y * 0.92, c.z * 0.80), clampf(green * 1.6, 0.0, 0.55))
 	# Contrast: a soft S around the middle, on every channel, which also deepens the colours.
 	c = Vector3(_curve(c.x), _curve(c.y), _curve(c.z))
 	var dark := pow(1.0 - light, 3.0)

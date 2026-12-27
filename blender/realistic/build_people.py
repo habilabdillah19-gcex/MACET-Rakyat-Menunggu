@@ -120,7 +120,7 @@ def cockpit():
             if seg in on:
                 bar(x + a, y + b_, x + c_, y + d)
     digit('0', -.013, -.014, .044, .0052)          # speed: the queue stands still
-    for i, c in enumerate('1705'):                 # clock
+    for i, c in enumerate('1545'):                 # clock
         digit(c, .050 + i * .0115 + (.004 if i > 1 else 0), .012, .015, .0020)
     for y in (.016, .022):
         bar(.0731, y, .0749, y + .0018)

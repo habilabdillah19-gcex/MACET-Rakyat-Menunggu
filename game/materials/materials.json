@@ -398,7 +398,7 @@
    "normal": "Plaster_N.jpg",
    "roughness": "Plaster_R.jpg",
    "shader": "weathered",
-   "stain": 0.55,
+   "stain": 0.8,
    "dust": [
     0,
     3.2,
@@ -418,7 +418,7 @@
    "normal": "Plaster_N.jpg",
    "roughness": "Plaster_R.jpg",
    "shader": "weathered",
-   "stain": 0.55,
+   "stain": 0.8,
    "dust": [
     0,
     3.2,
@@ -438,7 +438,7 @@
    "normal": "Plaster_N.jpg",
    "roughness": "Plaster_R.jpg",
    "shader": "weathered",
-   "stain": 0.55,
+   "stain": 0.8,
    "dust": [
     0,
     3.2,
@@ -458,7 +458,7 @@
    "normal": "Plaster_N.jpg",
    "roughness": "Plaster_R.jpg",
    "shader": "weathered",
-   "stain": 0.55,
+   "stain": 0.8,
    "dust": [
     0,
     3.2,
@@ -969,9 +969,9 @@
   {
    "name": "Skin 0",
    "color": [
-    0.34,
-    0.19,
-    0.115
+    0.205,
+    0.108,
+    0.066
    ],
    "smoothness": 0.42,
    "metallic": 0

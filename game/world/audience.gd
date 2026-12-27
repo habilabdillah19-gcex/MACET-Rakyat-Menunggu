@@ -7,7 +7,7 @@ extends Node
 const NEAR_METRES := 22.0
 const TURNS := 6
 ## Who faces along the pavement walks it, this many metres to and fro.
-const STROLL := 11.0
+const STROLL := 14.0
 const STROLL_SPEED := 1.05
 const STEP_METRES := 1.03
 const PHASES := 8

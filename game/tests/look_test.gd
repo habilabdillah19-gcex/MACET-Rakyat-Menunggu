@@ -1,5 +1,5 @@
 extends TestSuite
-## The late afternoon in the street: low warm sun, exhaust smoke, dust behind the convoy.
+## The dry afternoon in the street: sun from the side, exhaust smoke, dust behind the convoy.
 
 
 func _world() -> World:
@@ -8,12 +8,14 @@ func _world() -> World:
 	return world
 
 
-func test_the_sun_is_low_and_warm() -> void:
+func test_the_sun_shines_from_the_side() -> void:
 	var world := _world()
 	var sun: DirectionalLight3D = world.get_node("Sun")
-	var height := rad_to_deg(asin(sun.global_basis.z.normalized().y))
-	check(height > 12.0 and height < 35.0, "sun stands %.0f degrees high" % height)
-	check(sun.light_color.r > sun.light_color.b * 1.4, "warm light")
+	var way := sun.global_basis.z.normalized()
+	var height := rad_to_deg(asin(way.y))
+	check(height > 30.0 and height < 50.0, "sun stands %.0f degrees high" % height)
+	check(absf(way.x) > 0.6 and way.z > 0.0, "it lights what the player sees from the side, not from behind")
+	check(sun.light_color.r > sun.light_color.b, "a little warm")
 	world.free()
 
 
