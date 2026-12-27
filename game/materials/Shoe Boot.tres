@@ -1,0 +1,14 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://textures/Shoe_Boot.jpg" id="1_a6l28"]
+[ext_resource type="Texture2D" path="res://textures/Shoe_Boot_N.jpg" id="2_chj43"]
+[ext_resource type="Texture2D" path="res://textures/Shoe_Boot_R.jpg" id="3_s54jd"]
+
+[resource]
+resource_name = "Shoe Boot"
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("1_a6l28")
+roughness_texture = ExtResource("3_s54jd")
+normal_enabled = true
+normal_texture = ExtResource("2_chj43")
+texture_filter = 5

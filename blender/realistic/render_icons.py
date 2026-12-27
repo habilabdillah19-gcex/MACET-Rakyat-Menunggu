@@ -5,7 +5,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 source = open(os.path.join(HERE, 'render_preview.py')).read()
 # reuse the preview's light and camera, without the city and without its own render
-source = source.replace("city = load('City')\nsc.collection.children.link(city)", "city = bpy.data.collections.new('empty')").replace("__name__ == '__main__'", 'False')
+source = source.replace("city = load('City_thamrin')\nsc.collection.children.link(city)", "city = bpy.data.collections.new('empty')").replace("__name__ == '__main__'", 'False')
 os.environ.update(CAM='0.95,-0.75,0.62,0,0,0', FOV='18')
 sys.argv = ['render_preview.py', 'free', '', '64']
 exec(source)
