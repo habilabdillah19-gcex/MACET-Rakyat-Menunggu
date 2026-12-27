@@ -1,14 +1,15 @@
-# Laporan uji v0.17.0, 27 Desember 2026
+# Laporan uji v0.18.0, 27 Desember 2026
 
 Semua dijalankan dengan Godot 4.8 stable di komputer Linux tanpa kartu grafis.
 
 ## Sudah diverifikasi
 
 - **Aturan sama dengan versi Unity:** 120 permainan direkam dari aturan C# versi 0.7.0, lalu diputar ulang dengan aturan GDScript. Hasil, skor, dan jumlah kena sama. Aturan, jatah lemparan, dan kecepatan level yang diubah sejak 0.9.0 dimatikan saat diputar ulang, bentuk mobil memakai ukuran zaman itu, dan 15 permainan hanya dibandingkan sampai payung pertama jatuh.
-- **Tes otomatis:** 204 dari 204 lulus. Isinya aturan lemparan, lima simpang, lemparan terakhir, Emosi Warga, hit stop, Pengaturan, alur layar, simpanan, model, dan permainan lengkap di scene asli.
+- **Tes otomatis:** 217 dari 217 lulus. Isinya aturan lemparan, lima simpang, lemparan terakhir, Emosi Warga, hit stop, Pengaturan, alur layar, simpanan, model, dan permainan lengkap di scene asli.
 - **Permainan acak:** tes memainkan 24 ronde acak dengan semua sepatu dan simpang, dan memeriksa bahwa garis tidak pernah berbohong, angka tidak keluar batas, dan setiap ronde selesai. Saat audit, permainan lengkap juga ditekan acak selama 160 ribu langkah di 0.17.0 dan 158 ribu di 0.15.1 dan 20 ribu simpanan rusak dibaca, tanpa kesalahan.
 - **Benturan sepatu:** energi sepatu tidak pernah bertambah, sepatu tidak pernah berada di dalam mobil atau di bawah jalan, memantul ke arah pelempar, dan berhenti di aspal. Hasilnya sama di 30, 60, dan 120 FPS. Dari 777 lemparan yang menurut aturan kena, paling sedikit 98% menyentuh bodi mobil yang sebenarnya.
 - **Efek dan suara:** tes memastikan benturan lebih keras terdengar lebih keras dan lebih berdebu, suara tidak pernah mendahului benturan, tiap bahan punya suaranya sendiri, mobil menukik dan ban mencicit saat mengerem, tidak ada yang dibuat baru selama bermain, dan kualitas otomatis turun lalu naik lagi. Hitungan satu langkah permainan dengan 12 sepatu warga rata-rata 0,5 milidetik di komputer ini.
+- **Audit 0.18.0:** permainan lengkap ditekan acak selama 40 ribu langkah dan satu level dimainkan 7 menit, tanpa kesalahan atau perlambatan. Tes baru memeriksa bahwa kaki tidak meluncur saat menapak, pejalan kaki tidak saling menabrak di kelima simpang, dan antrean bersorak saat kena. Garis zebra yang pudar di OpenGL ditemukan dari gambar dan diperbaiki; gambar Vulkan dan OpenGL dibandingkan lagi di level 8.
 - **Audit 0.17.0:** tiga kesalahan (simpanan saat jeda, teks target tiga baris, pesan setelah sepatu terakhir) dibuktikan dengan tes yang gagal, lalu diperbaiki. Level sepanjang 8 menit tidak membuat hitungan melambat atau memori menumpuk. Tampilan Vulkan dan OpenGL dibandingkan di level 10.
 - **Audit 0.15.1:** tujuh belas kesalahan pada efek, suara, fisika, dan gambar dibuktikan dulu dengan tes yang gagal, lalu diperbaiki. Daftarnya ada di CHANGELOG.
 - **Garis lemparan:** tes melepas tombol tepat saat garis berganti warna dan memastikan sepatunya kena, juga saat ada payung dan motor pengawal.

@@ -12,8 +12,8 @@ uniform float tile = 4.0;
 uniform float wear : hint_range(0.0, 1.0) = 1.0;
 /// How much of the patches and cracks show: only on the road.
 uniform float broken : hint_range(0.0, 1.0) = 0.0;
-/// Paint on the road: linear colour, and how well it has held.
-uniform vec4 paint = vec4(0.0);
+/// Paint on the road, and in alpha how well it has held. Must be a colour: OpenGL darkens a plain vec4.
+uniform vec4 paint : source_color = vec4(0.0);
 
 /// Dips deeper than this hold water. The shift decides where they lie.
 const float PUDDLE = 0.80;

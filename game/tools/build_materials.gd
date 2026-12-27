@@ -101,7 +101,7 @@ func _make_aged(spec: Dictionary) -> ShaderMaterial:
 		values.wear = spec.wear
 		values.broken = 1.0 if spec.get("albedo") == "Asphalt.jpg" else 0.0
 		if spec.has("paint"):
-			values.paint = Vector4(spec.paint[0], spec.paint[1], spec.paint[2], spec.paint[3])
+			values.paint = Color(spec.paint[0], spec.paint[1], spec.paint[2], spec.paint[3]).linear_to_srgb()
 	else:
 		values.metallic = spec.metallic
 		values.stain = spec.stain

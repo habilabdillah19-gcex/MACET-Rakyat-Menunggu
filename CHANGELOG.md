@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.18.0 (belum dirilis)
+
+**Orang**
+
+- Pengendara, pejalan kaki, dan asongan punya kerangka tulang. Pengendara bernapas, menoleh ke iring-iringan, mengikuti sepatu yang terbang, bersorak saat kena, dan mengangkat tangan saat Emosi Warga penuh. Sambil menunggu mereka menyeka keringat, meregangkan badan, atau bersandar, masing-masing pada waktunya sendiri.
+- Empat pejalan kaki baru dengan wajah, batik, kerudung, dan celana kargo. Sebagian berjalan di trotoar, sebagian menonton dan merekam.
+- Asongan berjalan dengan pinggul dan bahu yang berayun, lutut menekuk, dan dagangan yang ikut bergoyang.
+- Baju punya lipatan, jahitan, warna pudar, dan bekas keringat.
+
+**Suasana**
+
+- Langit biru berawan dan matahari dari samping, menggantikan kabut keemasan dengan matahari di depan pemain. Warna benda jadi lebih asli.
+- Genangan air di aspal yang memantulkan langit, tanpa hujan. Tembok lebih kusam.
+- Warung tenda, bangku, jemuran, pot, dan jeriken di trotoar seberang di kelima simpang.
+- Jam di dasbor menunjukkan 15.45, sesuai tinggi matahari.
+
+**Perbaikan**
+
+- Langit tidak lagi pucat: berkasnya tersimpan dengan kurva layar, bukan cahaya sebenarnya.
+- Garis zebra dan jalur merah tidak lagi pudar di ponsel tanpa Vulkan.
+- Getaran udara panas tidak lagi merobek tepi benda di kejauhan.
+
 ## 0.17.0 (belum dirilis)
 
 **Permainan**
