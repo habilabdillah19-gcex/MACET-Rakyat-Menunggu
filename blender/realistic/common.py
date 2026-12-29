@@ -43,6 +43,8 @@ def material(name):
         mix.inputs[7].default_value = (*c[:3], 1)
         t.links.new(im.outputs['Color'], mix.inputs[6])
         t.links.new(mix.outputs[2], b.inputs['Base Color'])
+        if s.get('hair'):
+            t.links.new(im.outputs['Alpha'], b.inputs['Alpha'])
         if s.get('cutout'):
             t.links.new(im.outputs['Alpha'], b.inputs['Alpha'])
             b.inputs['Transmission Weight'].default_value = 0
@@ -78,7 +80,12 @@ def material(name):
             rough = t.nodes.new('ShaderNodeTexImage')
             rough.image = bpy.data.images.load(str(TEXTURES / s['roughness']), check_existing=True)
             rough.image.colorspace_settings.name = 'Non-Color'
-            t.links.new(rough.outputs['Color'], b.inputs['Roughness'])
+            if s.get('shader') == 'person':     # the other channels say what is skin and what is cloth
+                red = t.nodes.new('ShaderNodeSeparateColor')
+                t.links.new(rough.outputs['Color'], red.inputs[0])
+                t.links.new(red.outputs[0], b.inputs['Roughness'])
+            else:
+                t.links.new(rough.outputs['Color'], b.inputs['Roughness'])
     if s.get('normal') and not s.get('solid'):
         im = t.nodes.new('ShaderNodeTexImage')
         im.image = bpy.data.images.load(str(TEXTURES / s['normal']), check_existing=True)

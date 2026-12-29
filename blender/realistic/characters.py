@@ -2,6 +2,7 @@
 from wardrobe import *
 from rig import rig
 from build_props import uv, swatch
+import photo
 
 YOUNG = {'macrodetails/asian-male-young': 1, 'macrodetails/universal-male-young-averagemuscle-averageweight': 1}
 OLD = {'macrodetails/asian-male-old': .8, 'macrodetails/asian-male-young': .2, 'macrodetails/universal-male-old-averagemuscle-averageweight': .7,
@@ -193,41 +194,17 @@ def pole(root):
 
 # ---- people
 
-PHASES = 16
-REACH = .31         # metres that a foot is ahead of the hips when it lands
-
-
-def walk(lean, nod, hands_=None, reach=REACH):
-    """One step with each foot in sixteen moments. Without hands the arms swing against the legs."""
-    def foot(t):
-        """Where the foot is, how high the ankle, and how far the toes point up."""
-        if t < .6:          # on the ground, and it stays where it is while the body passes
-            u = t / .6
-            off = max(0, (u - .68) / .32)
-            return -reach + 2 * reach * u, .085 + .062 * off ** 1.4, .30 * max(0, 1 - u / .16) - .75 * off
-        u = (t - .6) / .4
-        return reach - 2 * reach * u * u * (3 - 2 * u), .085 + .062 * (1 - u) ** 1.5 + .048 * math.sin(math.pi * u) ** 1.2, -.75 * (1 - u) ** 1.3 + .30 * u ** 2
-    out = []
-    for i in range(PHASES):
-        t = i / PHASES
-        f = {'L': foot(t), 'R': foot((t + .5) % 1)}
-        swing = math.cos(2 * math.pi * t)           # 1 when the left foot is ahead
-        arms = hands_ or {k: ((s * (.255 + .01 * swing * s), .02 + s * swing * .20, .875 + .035 * abs(swing)), (s * .45, 1, 0), (0, -.28 + s * swing * .22, -1), (-s, .1, 0)) for k, s in SIDE.items()}
-        out.append(dict(root=(.016 * math.sin(2 * math.pi * t), 0, -.019 - .016 * math.cos(4 * math.pi * t)), turn=-7 * swing, tilt=-3.5 * math.sin(2 * math.pi * t), twist=(11 if hands_ is None else 6) * swing, side=3 * math.sin(2 * math.pi * t),
-                        lean=lean, nod=nod, hands=arms, curl={'L': 24, 'R': 24},
-                        feet={k: ((SIDE[k] * .085, y, z), (SIDE[k] * .12, -1, 0), (SIDE[k] * .07, -1, up)) for k, (y, z, up) in f.items()}))
-    return out
 
 
 SHORTS = dict(color=(.075, .080, .052), worn=(.2, .2, .15), thread=(.04, .04, .03), end=.42, cargo=True)
 WALKERS = dict(
-    Walker_A=dict(sex='male', mix={**OLD, 'head/head-square': .3}, tall=1.66, tone=(.215, .110, .062), old=.7, beard=.3, grey=.22, wear=SHIRT, legs=COTTON, trouser=BLACK_JEANS, feet='sandals',
+    Walker_A=dict(sex='male', mix={**OLD, 'head/head-square': .3}, tall=1.66, tone=(.215, .110, .062), old=.7, beard=.3, grey=.22, hair=('short04', (.085, .078, .072)), wear=SHIRT, legs=COTTON, trouser=BLACK_JEANS, feet='sandals',
                   cloth=dict(color=(.105, .048, .022), print=(.40, .27, .13), hem=.10), rubber=dict(color=(.05, .025, .015), bed=(.16, .10, .06)), face=dict(seed=21, mix=LOCAL, face=dict(corners_down=.3))),
     Walker_B=dict(sex='female', mix=WOMAN, tall=1.57, tone=(.34, .19, .115), beard=0, wear=SHIRT, sleeve='long', legs=DENIM, trouser=JEANS, feet='shoes',
                   cloth=dict(color=(.36, .33, .30), long=True, hem=.09), scarf=(.10, .17, .19), shoe=dict(color=(.42, .39, .35), sole=(.45, .43, .39)), face=dict(seed=5, female=1., mix=dict(asian=1), face=dict(happy=.2)), phone=True),
     Walker_C=dict(sex='female', mix=WOMAN, tall=1.60, tone=(.30, .165, .098), beard=0, wear=SHIRT, sleeve='long', legs=COTTON, trouser=KHAKI, feet='shoes',
                   cloth=dict(color=(.30, .10, .085), print=(.44, .24, .18), long=True, hem=.09), scarf=(.36, .27, .20), shoe=dict(color=(.05, .05, .055), sole=(.45, .43, .39)), face=dict(seed=8, female=1., mix=dict(asian=1), face=dict(surprise=.5)), phone=True),
-    Walker_D=dict(sex='male', mix=YOUNG, tall=1.69, tone=(.225, .112, .062), beard=.25, wear=SHIRT, legs=COTTON, trouser=SHORTS, feet='sandals',
+    Walker_D=dict(sex='male', mix=YOUNG, tall=1.69, tone=(.225, .112, .062), beard=.25, hair=('short01', (.022, .018, .016)), wear=SHIRT, legs=COTTON, trouser=SHORTS, feet='sandals',
                   cloth=dict(color=(.030, .031, .035), hem=.11, fade=.35), rubber=dict(color=(.015, .015, .017), bed=(.05, .05, .052)), face=dict(seed=14, mix=LOCAL, face=dict(happy=.6))))
 SMALL = dict(Trousers=1100, Top=1300, Collar=180, Head=1500, Eyes=70, Teeth=80, Tongue=30, HandL=420, HandR=420, FootL=300, FootR=300, SandalL=140, SandalR=140, ShoeL=220, ShoeR=220, Hijab=900)
 
@@ -247,11 +224,8 @@ def walker(name):
     pants = trousers(p, c['legs'], ease=.030 if 'cargo' in c['trouser'] else .021, loose=.10, hem=end)
     shirt = top(p, c['wear'], c.get('sleeve', 'short'), collar='polo' if name == 'Walker_A' else None, over=[pants], hem=c['cloth']['hem'], ease=.036 if 'cargo' in c['trouser'] else .026, loose=.10)
     head(p)
-    skin_ = next(q for q in p.done if q.name.startswith('Head'))
     if 'scarf' in c:
         hijab(p)
-    else:
-        hair(p, skin_)
     for s in 'LR':
         hands(p, s, .62 if c.get('sleeve') != 'long' else .05)
         if c['feet'] == 'sandals':
@@ -262,7 +236,7 @@ def walker(name):
     look = dict(tone=c['tone'], old=c.get('old', .1), beard=c['beard'], grey=c.get('grey', 0.), hair=0. if 'scarf' in c else 1.)
     look |= {c['wear']: c['cloth'], c['legs']: c['trouser'], SHOE: c.get('shoe'), RUBBER: c.get('rubber'), SCARF: dict(color=c.get('scarf', (0, 0, 0)))}
     o = complete(p, name, look, SMALL, dict(Head=1.7, Eyes=1.7, HandL=1., HandR=1.), size=512)
-    stiff = []
+    stiff = [(photo.hair(p, *c['hair'], root), 'Head')] if 'hair' in c else []
     if c.get('phone'):
         w, i1, i5 = (p.H[b + '.L'] for b in ('wrist', 'finger2-1', 'finger5-1'))
         along = Vector((i1 + i5) / 2 - w).normalized()
@@ -275,9 +249,7 @@ def walker(name):
         stiff.append((m.object('Phone', root), 'HandL'))
     up = lambda s, x, y, z: ((s * x, y, z * k), (s, .3, -.5), (s * .06, -.12, 1), (-s * .2, -1, 0))
     but = lambda **q: {**rest, **q, 'hands': {**down, **q.get('hands', {})}}
-    rig(p, o, root, {**{'Walk_%d' % i: q for i, q in enumerate(walk(3, 2))},
-                     'Shift': but(root=(.028, 0, -.022), tilt=-4, side=6, twist=-3, feet={'L': ((.075, .02, .085), (.05, -1, 0), (.16, -1, 0)), 'R': ((-.135, -.05, .085), (-.25, -1, 0), (-.30, -1, 0))}),
-                     'Phone': but(lean=6, nod=22, hands={'L': ((.10, -.27, 1.10 * k), (1, .4, -.5), (-.45, -1, .55), (-.1, .7, 1))}, curl={'L': 34, 'R': 22}),
+    rig(p, o, root, {'Phone': but(lean=6, nod=22, hands={'L': ((.10, -.27, 1.10 * k), (1, .4, -.5), (-.45, -1, .55), (-.1, .7, 1))}, curl={'L': 34, 'R': 22}),
                      'Film': but(lean=-2, nod=-3, hands={'L': ((.13, -.36, 1.50 * k), (1, .2, -.7), (-.1, -.15, 1), (-.1, 1, 0)), 'R': ((-.02, -.33, 1.46 * k), (-1, .2, -.7), (.5, -.3, 1), (.2, 1, 0))}, curl={'L': 34, 'R': 34}),
                      'Cheer': but(lean=-3, nod=-6, shrug=26, reach=.93, curl={'L': 26 if c.get('phone') else 9, 'R': 12}, hands={'L': up(1, .32, -.12, 1.90), 'R': up(-1, .30, -.10, 1.92)}),
                      'Fist': but(lean=5, shrug=20, reach=.92, hands={'R': up(-1, .28, -.22, 1.68)}, curl={'L': 26, 'R': 90}, thumb={'R': 60})}, stiff)
@@ -322,11 +294,10 @@ def hawker(name):
                  NYLON: dict(color=(.060, .062, .030), long=True, hem=.05, pockets=((hip + .13, .062, .070), (neck - .16, .046, .050))),
                  CAP: dict(color=(.028, .032, .060), front=(.24, .22, .19)) if a else dict(color=(.045, .048, .050)),
                  BAG: dict(color=(.020, .020, .022)), SCARF: dict(color=(.32, .29, .24), worn=(.10, .02, .02))})
-    o = complete(p, name, look, TRIS, FINE)
+    o = complete(p, name, look, TRIS, FINE, size=2048)
     # one hand stays at the tray, the other shows the goods: up, and out to a rider
     offer = {**hands_, 'R': ((-.24, -.48, 1.27), (-1, .3, -.7), (.05, -1, .45), (.35, .4, 1)) if a else ((-.24, -.48, 1.27), (-1, .3, -.7), (.15, -1, .30), (1, .2, 0))}
-    rig(p, o, root, {**{'Walk_%d' % i: {**q, 'curl': rest['curl'], 'thumb': rest['thumb']} for i, q in enumerate(walk(3, 3, hands_))},
-                     'Shift': dict(rest, root=(-.035, 0, -.022), tilt=4, side=-6), 'Offer': dict(rest, lean=9, hands=offer), 'Duck': dict(rest, root=(0, .05, -.10), lean=15, nod=-8)}, [((snacks if a else drinks)(root, p), 'HandR')])
+    rig(p, o, root, {'Offer': dict(rest, lean=9, hands=offer), 'Duck': dict(rest, root=(0, .05, -.10), lean=15, nod=-8)}, [((snacks if a else drinks)(root, p), 'HandR')])
     drop(p)
     pole(root)
     return root
@@ -347,7 +318,6 @@ def official():
     mid = c.mean(0)
     put(p.done[-2].data, (c - mid) * (.90, .90, 1) + mid + (0, 0, .004))
     head(p)
-    hair(p, p.done[-2])
     for s in 'LR':
         hands(p, s, .06)
         a, d, l = p.arm(s)
@@ -368,6 +338,7 @@ def official():
     m = Mesh()
     glasses(m, p)
     m.object('Glasses', root)
+    photo.hair(p, 'short04', (.024, .020, .018), root)
     drop(p)
     arm = empty('WaveArm', elbow, root)
     f = link(bpy.data.objects.new('Forearm', o.data.copy()))
@@ -377,21 +348,6 @@ def official():
     f.data.transform(Matrix.Translation(-elbow))
     f.parent = arm
     return root
-
-
-def hair(p, o):
-    """Lifts the skin above the hairline: short hair, combed to one side."""
-    crown, front, back, half = skull(p)
-    r = attr(o, 'rest').astype(float)
-    t = np.clip((r[:, 1] - front) / (back - front) * 2.2 - .55, 0, 1)
-    low = crown - (.050 + .135 * t * t * (3 - 2 * t))
-    ear = (abs(r[:, 0]) > half + .001) & (r[:, 2] < crown - .075)
-    k = ramp(r[:, 2] - low, -.004, .046) ** .8 * ~ear
-    high = ramp(r[:, 2], crown - .10, crown - .02)
-    thick = (.007 + .013 * high + .005 * high * ramp(-r[:, 0], -.05, .05)) * (.86 + .28 * noise(r, (.018, .05, .03), 61, 2))
-    n = np.empty(len(r) * 3, 'f')
-    o.data.vertices.foreach_get('normal', n)
-    put(o.data, get(o.data) + n.reshape(-1, 3) * (k * thick)[:, None])
 
 
 def knot(p):

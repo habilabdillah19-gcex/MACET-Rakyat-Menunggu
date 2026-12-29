@@ -1,19 +1,16 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Texture2D" path="res://textures/People_Hawker_A.jpg" id="1_t7vkn"]
-[ext_resource type="Texture2D" path="res://textures/People_Hawker_A_N.jpg" id="2_otwkc"]
-[ext_resource type="Texture2D" path="res://textures/People_Hawker_A_R.jpg" id="3_8lec3"]
+[ext_resource type="Shader" path="res://materials/person.gdshader" id="1_otwkc"]
+[ext_resource type="Texture2D" path="res://textures/People_Hawker_A.jpg" id="2_8lec3"]
+[ext_resource type="Texture2D" path="res://textures/People_Hawker_A_N.jpg" id="3_vtknh"]
+[ext_resource type="Texture2D" path="res://textures/People_Hawker_A_R.jpg" id="4_ua4nn"]
 
 [resource]
 resource_name = "People Hawker A"
-vertex_color_use_as_albedo = true
-albedo_texture = ExtResource("1_t7vkn")
-roughness_texture = ExtResource("3_8lec3")
-emission_enabled = true
-emission = Color(1, 1, 1, 1)
-emission_energy_multiplier = 0.22
-emission_operator = 1
-emission_texture = ExtResource("1_t7vkn")
-normal_enabled = true
-normal_texture = ExtResource("2_otwkc")
-texture_filter = 5
+render_priority = 0
+shader = ExtResource("1_otwkc")
+shader_parameter/albedo = Color(1, 1, 1, 1)
+shader_parameter/albedo_texture = ExtResource("2_8lec3")
+shader_parameter/normal_texture = ExtResource("3_vtknh")
+shader_parameter/roughness_texture = ExtResource("4_ua4nn")
+shader_parameter/fill = 0.22

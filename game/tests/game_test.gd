@@ -268,7 +268,7 @@ func test_settings_open_during_a_pause_and_return_to_it() -> void:
 func test_credits_privacy_and_about_can_be_read_in_the_game() -> void:
 	await _open()
 	_tap(_screen("MenuSettings"))
-	for page: Array in [["OpenCredits", "OpenStreetMap"], ["OpenCredits", "Shopify"], ["OpenCredits", "Godot"],
+	for page: Array in [["OpenCredits", "OpenStreetMap"], ["OpenCredits", "Shopify"], ["OpenCredits", "Godot"], ["OpenCredits", "CMU"],
 			["OpenPrivacy", "tidak mengumpulkan"], ["OpenAbout", ProjectSettings.get_setting("application/config/version")]]:
 		_tap(_screen(page[0]))
 		check(page[1] in (_screen("PageText") as Label).text, "%s mentions %s" % page)

@@ -1487,7 +1487,8 @@
    "albedo": "People_Hawker_B.jpg",
    "normal": "People_Hawker_B_N.jpg",
    "roughness": "People_Hawker_B_R.jpg",
-   "fill": 0.22
+   "fill": 0.22,
+   "shader": "person"
   },
   {
    "name": "People Hawker A",
@@ -1501,7 +1502,8 @@
    "albedo": "People_Hawker_A.jpg",
    "normal": "People_Hawker_A_N.jpg",
    "roughness": "People_Hawker_A_R.jpg",
-   "fill": 0.22
+   "fill": 0.22,
+   "shader": "person"
   },
   {
    "name": "Grille",
@@ -1627,7 +1629,8 @@
    "albedo": "People_Rider_A.jpg",
    "normal": "People_Rider_A_N.jpg",
    "roughness": "People_Rider_A_R.jpg",
-   "fill": 0.22
+   "fill": 0.22,
+   "shader": "person"
   },
   {
    "name": "People Rider C",
@@ -1641,7 +1644,8 @@
    "albedo": "People_Rider_C.jpg",
    "normal": "People_Rider_C_N.jpg",
    "roughness": "People_Rider_C_R.jpg",
-   "fill": 0.22
+   "fill": 0.22,
+   "shader": "person"
   },
   {
    "name": "People Escort",
@@ -1655,7 +1659,8 @@
    "albedo": "People_Escort.jpg",
    "normal": "People_Escort_N.jpg",
    "roughness": "People_Escort_R.jpg",
-   "fill": 0.22
+   "fill": 0.22,
+   "shader": "person"
   },
   {
    "name": "People Rider B",
@@ -1669,7 +1674,8 @@
    "albedo": "People_Rider_B.jpg",
    "normal": "People_Rider_B_N.jpg",
    "roughness": "People_Rider_B_R.jpg",
-   "fill": 0.22
+   "fill": 0.22,
+   "shader": "person"
   },
   {
    "name": "Body Suv",
@@ -1805,7 +1811,8 @@
    "albedo": "People_Passenger.jpg",
    "normal": "People_Passenger_N.jpg",
    "roughness": "People_Passenger_R.jpg",
-   "fill": 0.22
+   "fill": 0.22,
+   "shader": "person"
   },
   {
    "name": "People Walker D",
@@ -1818,7 +1825,9 @@
    "metallic": 0,
    "albedo": "People_Walker_D.jpg",
    "normal": "People_Walker_D_N.jpg",
-   "roughness": "People_Walker_D_R.jpg"
+   "roughness": "People_Walker_D_R.jpg",
+   "shader": "person",
+   "fill": 0.16
   },
   {
    "name": "People Walker A",
@@ -1831,7 +1840,9 @@
    "metallic": 0,
    "albedo": "People_Walker_A.jpg",
    "normal": "People_Walker_A_N.jpg",
-   "roughness": "People_Walker_A_R.jpg"
+   "roughness": "People_Walker_A_R.jpg",
+   "shader": "person",
+   "fill": 0.16
   },
   {
    "name": "People Walker B",
@@ -1844,7 +1855,9 @@
    "metallic": 0,
    "albedo": "People_Walker_B.jpg",
    "normal": "People_Walker_B_N.jpg",
-   "roughness": "People_Walker_B_R.jpg"
+   "roughness": "People_Walker_B_R.jpg",
+   "shader": "person",
+   "fill": 0.16
   },
   {
    "name": "People Walker C",
@@ -1857,7 +1870,45 @@
    "metallic": 0,
    "albedo": "People_Walker_C.jpg",
    "normal": "People_Walker_C_N.jpg",
-   "roughness": "People_Walker_C_R.jpg"
+   "roughness": "People_Walker_C_R.jpg",
+   "shader": "person",
+   "fill": 0.16
+  },
+  {
+   "name": "Hair Walker D",
+   "color": [
+    0.022,
+    0.018,
+    0.016
+   ],
+   "smoothness": 0.42,
+   "metallic": 0,
+   "albedo": "Hair_short01.png",
+   "hair": true
+  },
+  {
+   "name": "Hair Walker A",
+   "color": [
+    0.085,
+    0.078,
+    0.072
+   ],
+   "smoothness": 0.42,
+   "metallic": 0,
+   "albedo": "Hair_short04.png",
+   "hair": true
+  },
+  {
+   "name": "Hair Passenger",
+   "color": [
+    0.024,
+    0.02,
+    0.018
+   ],
+   "smoothness": 0.42,
+   "metallic": 0,
+   "albedo": "Hair_short04.png",
+   "hair": true
   }
  ]
 }

@@ -643,4 +643,7 @@ contact_.object('Contact', root)
 empty('LaneMarker', (0, 0, 0), root)
 empty('QueueMarker', (0, -12, 0), root)
 print('buildings', count, 'spawns', spawn_n)
+import light
+light.bake(KEY, root)
+light.finish(KEY)
 export('City_' + KEY, [root], lambda o: o.name.startswith('Furniture'))

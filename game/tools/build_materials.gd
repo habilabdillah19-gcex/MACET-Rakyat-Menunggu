@@ -59,6 +59,13 @@ func _make(spec: Dictionary) -> Material:
 		m.emission_energy_multiplier = spec.fill
 		m.emission_texture = m.albedo_texture
 		m.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
+	if spec.get("hair", false):
+		# Cards with strands on them, seen from both sides. A2C keeps their edges soft.
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+		m.alpha_scissor_threshold = 0.4
+		m.alpha_antialiasing_mode = BaseMaterial3D.ALPHA_ANTIALIASING_ALPHA_TO_COVERAGE
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		m.metallic_specular = 0.35
 	if spec.get("cutout", false):
 		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 		m.alpha_scissor_threshold = 0.45
@@ -81,7 +88,7 @@ func _make(spec: Dictionary) -> Material:
 
 
 ## A surface that shows its age: ground.gdshader for what lies on the street, water.gdshader for the
-## canal, body.gdshader for bodywork and weathered.gdshader for the rest.
+## canal, body.gdshader for bodywork, person.gdshader for people and weathered.gdshader for the rest.
 func _make_aged(spec: Dictionary) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.resource_name = spec.name
@@ -96,7 +103,11 @@ func _make_aged(spec: Dictionary) -> ShaderMaterial:
 	for key: String in ["albedo", "normal", "roughness"]:
 		if spec.has(key):
 			values[key + "_texture"] = load(TEXTURES + spec[key])
-	if spec.shader == "ground":
+	if spec.shader == "person":
+		values.erase("wear_texture")
+		values.erase("roughness")
+		values.fill = spec.get("fill", 0.0)
+	elif spec.shader == "ground":
 		values.tile = spec.tile
 		values.wear = spec.wear
 		values.broken = 1.0 if spec.get("albedo") == "Asphalt.jpg" else 0.0

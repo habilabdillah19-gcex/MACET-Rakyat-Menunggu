@@ -43,13 +43,14 @@ func follow(walk: HawkerWalk, calm: bool, pace: float) -> void:
 	_pole.position.y = walk.height - POLE_HEIGHT
 	_puppet.walk(walk.walked, walk.stride)
 	var mix: Dictionary[StringName, float] = {}
+	var seconds := _seconds(walk)
 	# While they stand they hold their goods out, first to one side and then to the other.
-	_offer = move_toward(_offer, walk.offering() * (1.0 - walk.stride), OFFER_RATE * _seconds(walk))
+	_offer = move_toward(_offer, walk.offering() * (1.0 - walk.stride), OFFER_RATE * seconds)
+	_puppet.wait(seconds)
 	var fright := 0.0 if calm else clampf(1.0 - walk.since_hit / HawkerWalk.AMAZED_SECONDS, 0.0, 1.0)
-	mix[&"Shift"] = (1.0 - walk.stride) * 0.8
 	mix[&"Offer"] = smoothstep(0.0, 1.0, _offer)
 	mix[&"Duck"] = smoothstep(0.0, 0.5, fright)
-	var phase := walk.walked / Puppet.STEP_METRES * TAU
+	var phase := walk.walked / _puppet.step_metres * TAU
 	var swing := walk.stride * (0.4 if calm else 1.0)
 	_puppet.pose(mix, Vector2(walk.glance(), 0.0), {&"Chest": Vector3(0.0, 0.0, 0.02 * swing * sin(phase))})
 	# The tray lies on the left hand and goes where it goes, and tips a little on it at every step.

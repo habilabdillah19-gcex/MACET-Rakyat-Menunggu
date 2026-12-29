@@ -28,6 +28,10 @@ Bahan permukaan dan langit: Poly Haven dan ambientCG (CC0)
 
 Bentuk kepala dan wajah: GNM Head, © Google LLC (Apache License 2.0), diubah. Bukan wajah orang nyata
 
+Badan, kulit, dan rambut orang: MakeHuman (CC0)
+
+Rekaman gerak orang: CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu), dibuat dengan dana NSF EIA-0196217
+
 Huruf: Bungee dan Archivo (SIL Open Font License 1.1)
 
 Dibuat dengan Godot Engine

@@ -45,7 +45,7 @@ func gather(street: Node3D) -> void:
 		for body: Node3D in group.get_children():
 			var member := Member.new()
 			member.body = body
-			member.puppet = Puppet.new(body)
+			member.puppet = Puppet.new(body, _members.size())
 			member.mind = Onlooker.new(member.puppet.gestures(), hash(body.name) + _members.size())
 			member.home = body.transform
 			member.strolls = String(group.name).begins_with("Walker") and absf(body.global_basis.z.x) > 0.9
@@ -98,12 +98,14 @@ func follow(dt: float, camera: Camera3D, car: Vector3, shoe: Vector3, anger: flo
 
 
 func _move(member: Member, dt: float, calm: bool) -> void:
+	member.puppet.calm = calm
+	member.puppet.wait(dt)
 	member.mind.tick(dt, member.body.global_position, member.body.global_basis.z, _sight, calm)
 	if member.strolls:
 		_stroll(member, dt)
 		member.puppet.pose({}, member.mind.look, member.mind.sway)
 		return
-	member.puppet.pose(member.mind.mix, member.mind.look, member.mind.sway, member.mind.hop, member.mind.wave, dt)
+	member.puppet.pose(member.mind.mix, member.mind.look, member.mind.sway, dt)
 
 
 ## To the end of the stretch, a halt, a turn on the spot, and back again.

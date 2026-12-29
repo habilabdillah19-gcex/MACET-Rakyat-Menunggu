@@ -76,6 +76,16 @@ def turned(p, spec):
     return out
 
 
+def bind(p):
+    """How each bone of the model is turned as it was built, seen from the MakeHuman body at rest. With this the
+    recordings of moves.py fit every person."""
+    out = {}
+    for n, b in BONES.items():
+        q = Matrix(p.R[b[2]].tolist()).to_quaternion()
+        out[n] = [round(v, 5) for v in (q.x, q.z, -q.y, q.w)]
+    return out | {'move': [0, 0, 0]}
+
+
 def rig(p, o, root, poses, stiff=()):
     """Hangs the person on bones. stiff: (object, bone) for what one bone carries. poses: name and spec."""
     data = bpy.data.armatures.new('Bones')
@@ -101,5 +111,5 @@ def rig(p, o, root, poses, stiff=()):
                 g.add([int(k)], 1. if bone else float(w[k, i]), 'REPLACE')
         q.parent = a
         q.modifiers.new('Bones', 'ARMATURE').object = a
-    root['poses'] = json.dumps({n: turned(p, s) for n, s in poses.items()})
+    root['poses'] = json.dumps({'Bind': bind(p)} | {n: turned(p, s) for n, s in poses.items()})
     return a

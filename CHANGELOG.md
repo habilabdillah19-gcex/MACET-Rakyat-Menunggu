@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.20.0 (belum dirilis)
+
+Percobaan tampilan yang lebih nyata. Suasana sore berkabut tetap sama.
+
+**Orang**
+
+- Kulit wajah dan badan berasal dari foto kulit manusia (CC0), dengan pori, alis, dan bercak alami. Cahaya matahari menembus daun telinga dan tepi kulit, sementara kain memantulkannya dengan halus.
+- Rambut tersusun dari helai, bukan lagi permukaan yang dicat.
+- Cara berjalan, menunggu, bersorak, bertepuk tangan, tertawa, kesal, dan menggeliat berasal dari rekaman gerak orang sungguhan (CMU). Tiap orang memakai rekaman dan waktu yang berbeda.
+- Orang yang menonton tidak pernah diam seperti patung: berat badannya berpindah, juga saat merekam dengan ponsel.
+- Sesudah kena, warga tidak lagi bersorak serempak. Ada yang bertepuk tangan, tertawa terbungkuk, atau mengepalkan tangan. Saat rombongan lolos, sebagian mengangkat tangan karena kesal.
+
+**Kota**
+
+- Cahaya kelima simpang dihitung lebih dulu dengan pelacakan cahaya: gelap di kolong jalan layang dan di bawah pohon, pantulan hangat dari tembok dan jalan yang kena matahari.
+- Bayangan gedung yang panjang sekarang juga terlihat di kejauhan, tempat ponsel tidak menghitungnya sendiri.
+
 ## 0.19.0 (belum dirilis)
 
 Nama game menjadi **Puk-Ketimpuk**. ID aplikasi tetap `com.habilabdillah.nimpuk`, jadi pembaruan terpasang di atas versi lama dan kemajuan tetap ada.

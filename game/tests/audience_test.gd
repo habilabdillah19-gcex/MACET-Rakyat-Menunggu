@@ -44,7 +44,8 @@ func test_everybody_knows_their_gestures() -> void:
 		var body: Node3D = (load("res://models/%s.glb" % model) as PackedScene).instantiate()
 		var known := Puppet.new(body).gestures()
 		check(&"Cheer" in known and &"Fist" in known, model)
-		check((&"Walk_15" in known) == model.begins_with("Walker"), model)
+		check(&"Clap" in known or model in ["Walker_B", "Walker_C"], model + ": one hand holds the phone")
+		check((&"Laugh" in known) == (model in ["Walker_A", "Walker_D"]), model + ": nobody bends double on a motorbike")
 		body.free()
 
 
@@ -57,20 +58,20 @@ func test_feet_stay_where_they_are_put_down() -> void:
 		var stood := 0.0
 		var flat := INF
 		for i in 40:
-			puppet.walk(i * Puppet.STEP_METRES / 40.0)
+			puppet.walk(i * puppet.step_metres / 40.0)
 			puppet.pose({})
 			flat = minf(flat, minf(puppet.place(&"FootL").y, puppet.place(&"FootR").y))
 		var before := {}
 		for i in 80:
-			var metres := i * Puppet.STEP_METRES / 40.0
+			var metres := i * puppet.step_metres / 40.0
 			puppet.walk(metres)
 			puppet.pose({})
 			var feet := {&"FootL": puppet.place(&"FootL"), &"FootR": puppet.place(&"FootR")}
 			# The ankle rises when the heel comes up, so look only at feet that lie flat.
 			for foot: StringName in feet:
 				if before.has(foot) and maxf(feet[foot].y, before[foot].y) < flat + 0.012:
-					slid += absf(feet[foot].z - before[foot].z + Puppet.STEP_METRES / 40.0)
-					stood += Puppet.STEP_METRES / 40.0
+					slid += absf(feet[foot].z - before[foot].z + puppet.step_metres / 40.0)
+					stood += puppet.step_metres / 40.0
 			before = feet
 		check(stood > 0.6 and slid < stood * 0.2, "%s slides %.2f m of %.2f" % [model, slid, stood])
 		body.free()
@@ -125,14 +126,19 @@ func test_a_hit_lifts_the_hands_of_the_queue() -> void:
 	_open(Junction.all[0])
 	_watch(0.5)
 	_audience.struck()
-	_watch(1.4)
 	var up := 0
 	# Those behind the player's back do nothing: nobody sees them.
 	var riders := _people("Rider").filter(func(body: Node3D) -> bool: return body.position.z < _camera.position.z)
-	for body in riders:
-		var skeleton: Skeleton3D = body.find_children("*", "Skeleton3D", true, false)[0]
-		var height := func(bone: String) -> float: return skeleton.get_bone_global_pose(skeleton.find_bone(bone)).origin.y
-		up += int(maxf(height.call("HandL"), height.call("HandR")) > height.call("Neck"))
+	var glad := {}
+	for i in 12:
+		_watch(0.25)
+		for body in riders:
+			var skeleton: Skeleton3D = body.find_children("*", "Skeleton3D", true, false)[0]
+			var height := func(bone: String) -> float: return skeleton.get_bone_global_pose(skeleton.find_bone(bone)).origin.y
+			# Up in the air, or together in front of the chest.
+			if maxf(height.call("HandL"), height.call("HandR")) > height.call("Chest") + 0.12:
+				glad[body] = true
+	up = glad.size()
 	check(up >= riders.size() * 0.7, "%d of %d" % [up, riders.size()])
 	_close()
 
