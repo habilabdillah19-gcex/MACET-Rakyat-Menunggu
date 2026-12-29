@@ -3,7 +3,7 @@ extends TestSuite
 
 const DT := 1.0 / 30.0
 const AHEAD := Vector3(0.0, 0.0, -1.0)
-const RIDER: Array[StringName] = [&"Cheer", &"Fist", &"FistDown", &"Point", &"Wipe", &"Rest", &"Slump", &"Stretch"]
+const RIDER: Array[StringName] = [&"Cheer", &"Clap", &"Fist", &"FistDown", &"Point", &"Wipe", &"Rest", &"Slump", &"Stretch"]
 
 
 func _watch(person: Onlooker, sight: Onlooker.Sight, seconds: float) -> void:
@@ -40,7 +40,7 @@ func test_a_hit_makes_the_people_cheer_one_after_the_other() -> void:
 		for i in 60:
 			person.tick(DT, Vector3.ZERO, AHEAD, sight)
 			sight.since_hit += DT
-			if person.wants in [&"Cheer", &"Fist"]:
+			if person.wants in [&"Cheer", &"Clap", &"Fist"]:
 				started[number] = i
 				break
 	equal(started.size(), 12, "everybody is glad")
@@ -55,7 +55,22 @@ func test_joy_ends() -> void:
 		for i in 240:
 			person.tick(DT, Vector3.ZERO, AHEAD, sight)
 			sight.since_hit += DT
-		check(person.mix[&"Cheer"] < 0.05, "person %d" % number)
+		check(person.mix[&"Cheer"] + person.mix[&"Clap"] < 0.05, "person %d" % number)
+
+
+## The official got away: some hang their heads, some throw up their hands.
+func test_an_escape_annoys_them_each_in_their_own_way() -> void:
+	var seen := {}
+	for number in 30:
+		var person := Onlooker.new(RIDER + ([&"Upset"] as Array[StringName]), number)
+		var sight := Onlooker.Sight.new()
+		sight.since_escape = 0.0
+		for i in 40:
+			person.tick(DT, Vector3.ZERO, AHEAD, sight)
+			sight.since_escape += DT
+		if person.wants:
+			seen[person.wants] = seen.get(person.wants, 0) + 1
+	check(seen.get(&"Upset", 0) > 4 and seen.get(&"Slump", 0) > 4, str(seen))
 
 
 func test_furious_people_shake_their_fists() -> void:
@@ -78,7 +93,7 @@ func test_nobody_plays_with_a_phone_while_the_convoy_passes() -> void:
 	var sight := Onlooker.Sight.new()
 	sight.car = Vector3(30.0, 1.0, -20.0)
 	for number in 20:
-		var person := Onlooker.new([&"Phone", &"Shift", &"Walk_0"], number)
+		var person := Onlooker.new([&"Phone", &"Laugh"], number)
 		_watch(person, Onlooker.Sight.new(), 20.0)
 		_watch(person, sight, 6.0)
 		check(person.wants != &"Phone", "person %d" % number)

@@ -100,7 +100,8 @@ func test_things_are_darker_where_daylight_does_not_reach() -> void:
 		var darkest := 1.0
 		var brightest := 0.0
 		for part: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
-			if part.name == "Contact":
+			# The picture of the hair is dark between the strands already.
+			if part.name == "Contact" or part.name.begins_with("Hair"):
 				continue
 			for i in part.mesh.get_surface_count():
 				var colors: Variant = part.mesh.surface_get_arrays(i)[Mesh.ARRAY_COLOR]

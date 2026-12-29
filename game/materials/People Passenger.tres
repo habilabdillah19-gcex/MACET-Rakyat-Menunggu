@@ -1,19 +1,16 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Texture2D" path="res://textures/People_Passenger.jpg" id="1_svyee"]
-[ext_resource type="Texture2D" path="res://textures/People_Passenger_N.jpg" id="2_xusju"]
-[ext_resource type="Texture2D" path="res://textures/People_Passenger_R.jpg" id="3_qxrhx"]
+[ext_resource type="Shader" path="res://materials/person.gdshader" id="1_xusju"]
+[ext_resource type="Texture2D" path="res://textures/People_Passenger.jpg" id="2_qxrhx"]
+[ext_resource type="Texture2D" path="res://textures/People_Passenger_N.jpg" id="3_i830d"]
+[ext_resource type="Texture2D" path="res://textures/People_Passenger_R.jpg" id="4_ln7k3"]
 
 [resource]
 resource_name = "People Passenger"
-vertex_color_use_as_albedo = true
-albedo_texture = ExtResource("1_svyee")
-roughness_texture = ExtResource("3_qxrhx")
-emission_enabled = true
-emission = Color(1, 1, 1, 1)
-emission_energy_multiplier = 0.22
-emission_operator = 1
-emission_texture = ExtResource("1_svyee")
-normal_enabled = true
-normal_texture = ExtResource("2_xusju")
-texture_filter = 5
+render_priority = 0
+shader = ExtResource("1_xusju")
+shader_parameter/albedo = Color(1, 1, 1, 1)
+shader_parameter/albedo_texture = ExtResource("2_qxrhx")
+shader_parameter/normal_texture = ExtResource("3_i830d")
+shader_parameter/roughness_texture = ExtResource("4_ln7k3")
+shader_parameter/fill = 0.22

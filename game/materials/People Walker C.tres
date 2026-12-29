@@ -1,14 +1,16 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Texture2D" path="res://textures/People_Walker_C.jpg" id="1_wsies"]
-[ext_resource type="Texture2D" path="res://textures/People_Walker_C_N.jpg" id="2_tiotc"]
-[ext_resource type="Texture2D" path="res://textures/People_Walker_C_R.jpg" id="3_g75rf"]
+[ext_resource type="Shader" path="res://materials/person.gdshader" id="1_tiotc"]
+[ext_resource type="Texture2D" path="res://textures/People_Walker_C.jpg" id="2_g75rf"]
+[ext_resource type="Texture2D" path="res://textures/People_Walker_C_N.jpg" id="3_ntrcs"]
+[ext_resource type="Texture2D" path="res://textures/People_Walker_C_R.jpg" id="4_nv23b"]
 
 [resource]
 resource_name = "People Walker C"
-vertex_color_use_as_albedo = true
-albedo_texture = ExtResource("1_wsies")
-roughness_texture = ExtResource("3_g75rf")
-normal_enabled = true
-normal_texture = ExtResource("2_tiotc")
-texture_filter = 5
+render_priority = 0
+shader = ExtResource("1_tiotc")
+shader_parameter/albedo = Color(1, 1, 1, 1)
+shader_parameter/albedo_texture = ExtResource("2_g75rf")
+shader_parameter/normal_texture = ExtResource("3_ntrcs")
+shader_parameter/roughness_texture = ExtResource("4_nv23b")
+shader_parameter/fill = 0.16

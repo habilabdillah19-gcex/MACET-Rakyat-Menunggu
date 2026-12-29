@@ -284,13 +284,15 @@ def textures(maps, name, painter, depth=1.):
     nrm /= np.linalg.norm(nrm, axis=-1, keepdims=True)
     save(spread(srgb(full(color, 3)), mask), f'People_{name}.jpg')
     save(spread(nrm * .5 + .5, mask), f'People_{name}_N.jpg', 92)
-    save(spread(np.repeat(full(rough, 0)[..., None], 3, 2), mask), f'People_{name}_R.jpg', 85)
+    # roughness, skin and fluff of the fabric, for person.gdshader
+    fluff = np.isin(gid, (DENIM, POLO, VEST, COTTON, SCARF, SHIRT, SUIT, CAP)) * .8 + (gid == NYLON) * .15
+    save(spread(np.stack([full(rough, 0), (gid == SKIN) * mask, fluff * mask], 2), mask), f'People_{name}_R.jpg', 90)
 
 
 def register(name):
     """Adds the material of this person to the table that the game reads."""
     key = 'People ' + name.replace('_', ' ')
-    entry = dict(name=key, color=[1, 1, 1], smoothness=.3, metallic=0, albedo=f'People_{name}.jpg', normal=f'People_{name}_N.jpg', roughness=f'People_{name}_R.jpg')
+    entry = dict(name=key, color=[1, 1, 1], smoothness=.3, metallic=0, albedo=f'People_{name}.jpg', normal=f'People_{name}_N.jpg', roughness=f'People_{name}_R.jpg', shader='person')
     from panels import enter
     enter(entry)
     return key

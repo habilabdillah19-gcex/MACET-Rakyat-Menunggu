@@ -13,6 +13,8 @@ Semua aset pihak ketiga di repo ini boleh dipakai dalam game komersial. Dua sumb
 | Font `Bungee-Regular` | [Bungee](https://github.com/djrrb/Bungee), © 2023 The Bungee Project Authors | [OFL 1.1](game/fonts/Bungee-OFL.txt) |
 | Font `Archivo-Regular`, `Archivo-Bold` | [Archivo](https://github.com/Omnibus-Type/Archivo), © 2020 The Archivo Project Authors, diambil dari font variabelnya | [OFL 1.1](game/fonts/Archivo-OFL.txt) |
 | Bentuk dasar tubuh manusia, bentuk wajah dan badan, dan mata | [MakeHuman](https://github.com/makehumancommunity/makehuman) base mesh dan target | CC0 |
+| Kulit, alis, dan rambut orang (`People_*`, `Hair_*`) | [MakeHuman](https://github.com/makehumancommunity/makehuman) 1.1: foto kulit, alis, dan rambut `short01` dan `short04`. Dipindahkan ke wajah GNM, warnanya disesuaikan, dan digabung dengan baju | CC0 |
+| Rekaman gerak (`data/moves.json`) | [CMU Graphics Lab Motion Capture Database](http://mocap.cs.cmu.edu), dibuat dengan dana NSF EIA-0196217. Dipotong dan dipindahkan ke badan orang di game ini: 07_04, 08_04, 16_15, 18_08, 77_02, 79_69, 79_70, 79_74, 80_43, 82_08, 111_28, 113_21, 113_23 | Bebas dipakai, termasuk dalam produk komersial |
 | Bentuk kepala, mata, gigi, dan ekspresi wajah (`Hawker_*`, `Passenger`, `Rider_*`, `Escort`) | [GNM Head](https://github.com/google/GNM) versi 3.0, © Google LLC. Diubah: wajah dibuat acak secara statistik (bukan orang nyata), disederhanakan, dan digabung dengan badan MakeHuman | [Apache 2.0](game/licenses/GNM-LICENSE.txt) |
 
 Engine: [Godot](https://godotengine.org), © 2014-sekarang para kontributor Godot, [lisensi MIT](https://godotengine.org/license).

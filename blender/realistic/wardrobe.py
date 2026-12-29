@@ -5,6 +5,7 @@ import numpy as np
 from tailor import *
 from paint import *
 from gnm_head import Face, model
+from photo import PHOTO, Skin
 
 
 # ---- parts of the body that stay visible
@@ -437,6 +438,7 @@ def painter(p, look):
     arms = {s: p.arm(s) for s in 'LR'}
     v3 = lambda c: np.array(c, float)[None, :]
     old = look.get('old', 0.)
+    photo = Skin(p, *PHOTO[p.name])
 
     def leg(P):
         """Angle around the leg (0 front, a quarter turn outside) and the radius there."""
@@ -458,36 +460,20 @@ def painter(p, look):
         return t, off
 
     def skin(P, lip, brw, op):
-        base = np.array(look['tone'], float)
+        c, h, B = photo(P, look['tone'])
         n1, n2, n3 = noise(P, .035, 3, 3), noise(P, .009, 4, 2), noise(P, .0022, 5, 2)
-        c = base * (.84 + .32 * n1)[:, None] * (.93 + .14 * n2)[:, None]
-        c *= 1 + (n3 - .5)[:, None] * v3((.10, .14, .16))
-        h = .00035 * (n3 - .5) + .0003 * (n2 - .5)
-        rough = .50 + .12 * n2
+        c *= (.90 + .20 * n1)[:, None]
+        rough = .46 + .16 * n2
         face = ramp(P[:, 2], lips[2] - .06, lips[2] - .03)
-        # blood under the skin: nose, cheeks, ears, knuckles
         near = lambda q, r: np.exp(-((P - q) ** 2).sum(1) / r ** 2)
-        nose = near(np.array((0, front, (lips[2] + brow[2]) / 2 - .004)), .020)
-        warm = nose + .7 * near(np.array((.036, front + .032, lips[2] + .034)), .022) + .7 * near(np.array((-.036, front + .032, lips[2] + .034)), .022) + .6 * ramp(abs(P[:, 0]), half - .004, half + .006) * face
-        c *= 1 + warm[:, None] * v3((.16, -.05, -.10))
-        rough -= .10 * nose + .06 * ramp(P[:, 2], brow[2] + .008, brow[2] + .03) * face
-        socket = sum(np.exp(-np.maximum(0, np.linalg.norm((P - e) * (1, .8, 1.15), axis=1) - r) ** 2 / .009 ** 2) for e, r in eyes.values())
-        c *= 1 - np.minimum(1, socket)[:, None] * v3((.26, .32, .30)) * (1 + .3 * old)
-        lash = sum(np.exp(-np.maximum(0, np.linalg.norm(P - e, axis=1) - r * 1.0) ** 2 / .0013 ** 2) for e, r in eyes.values())
-        c *= 1 - .82 * np.minimum(1, lash)[:, None]
+        # sebum on the nose and the forehead
+        rough -= .10 * near(np.array((0, front, (lips[2] + brow[2]) / 2 - .004)), .020) + .07 * ramp(P[:, 2], brow[2] + .008, brow[2] + .03) * face
         L = ramp(lip, .30, .62)
-        c = c * (1 - L[:, None]) + v3((base[0] * .82, base[1] * .56, base[2] * .62)) * (.85 + .3 * noise(P, (.0016, .01, .01), 8))[:, None] * L[:, None]
         rough -= .14 * L
-        # the line between the lips
-        mouth = line(P[:, 2] - lips[2], .0008, .0018) * (abs(P[:, 0]) < .025) * L
-        c *= 1 - .6 * mouth[:, None]
-        hairs = noise(P, (.0011, .006, .0045), 11, 2)
-        thin = look.get('brow', 0.)
-        B = ramp(brw + .35 * (hairs - .5), .34 + .36 * thin, .62 + .30 * thin) * (P[:, 2] > brow[2] - .012)
-        if p.face:          # single hairs with skin between them
-            B *= .30 + .62 * ramp(hairs, .30, .62)
+        lash = sum(np.exp(-np.maximum(0, np.linalg.norm(P - e, axis=1) - r * 1.0) ** 2 / .0013 ** 2) for e, r in eyes.values())
+        c *= 1 - .75 * np.minimum(1, lash)[:, None]
         dark = np.array((.012, .009, .008)) if old < .5 else np.array((.07, .065, .06))
-        c = c * (1 - .88 * B[:, None]) + dark * .88 * B[:, None]
+        c = c * (1 - .92 * B[:, None]) + dark * .92 * B[:, None]
         # stubble around the mouth and on the jaw
         jaw = ramp(-P[:, 2], -lips[2] - .018, -lips[2] - .004) * ramp(P[:, 1], front - .01, front + .02) * (P[:, 2] > lips[2] - .075) * ramp(-P[:, 1], -(front + .11), -(front + .07))
         lipup = np.exp(-((P[:, 2] - lips[2] - .013) / .007) ** 2) * (abs(P[:, 0]) < .030) * (P[:, 1] < front + .035)
@@ -501,8 +487,8 @@ def painter(p, look):
             side = sum(np.maximum(0, np.sin(np.arctan2(P[:, 2] - e[2], np.sign(e[0]) * P[:, 0] - abs(e[0])) * 14)) ** 5 * np.exp(-((np.linalg.norm(P[:, [0, 2]] - e[[0, 2]], axis=1) - .028) / .008) ** 2) * (np.sign(e[0]) * P[:, 0] > abs(e[0]) + .012) for e, r in eyes.values())
             necks = np.maximum(0, np.sin(P[:, 2] * 2 * np.pi / .017 + 3 * n1)) ** 8 * (P[:, 2] < lips[2] - .05) * (P[:, 2] > neck[2] - .02)
             w = np.clip(brow_lines + .8 * side + .6 * necks, 0, 1) * old
-            h -= .0011 * w
-            c *= 1 - .30 * w[:, None]
+            h -= .0008 * w
+            c *= 1 - .16 * w[:, None]
         # short hair above the hairline
         t = np.clip((P[:, 1] - front) / (back - front) * 2.2 - .55, 0, 1)
         low = crown - (.050 + .135 * t * t * (3 - 2 * t)) + .010 * (noise(P, .012, 15, 2) - .5)

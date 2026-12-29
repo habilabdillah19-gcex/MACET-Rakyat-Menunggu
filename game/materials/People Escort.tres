@@ -1,19 +1,16 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Texture2D" path="res://textures/People_Escort.jpg" id="1_2y3yn"]
-[ext_resource type="Texture2D" path="res://textures/People_Escort_N.jpg" id="2_tii1i"]
-[ext_resource type="Texture2D" path="res://textures/People_Escort_R.jpg" id="3_42fa2"]
+[ext_resource type="Shader" path="res://materials/person.gdshader" id="1_tii1i"]
+[ext_resource type="Texture2D" path="res://textures/People_Escort.jpg" id="2_42fa2"]
+[ext_resource type="Texture2D" path="res://textures/People_Escort_N.jpg" id="3_dfcsb"]
+[ext_resource type="Texture2D" path="res://textures/People_Escort_R.jpg" id="4_1vq3x"]
 
 [resource]
 resource_name = "People Escort"
-vertex_color_use_as_albedo = true
-albedo_texture = ExtResource("1_2y3yn")
-roughness_texture = ExtResource("3_42fa2")
-emission_enabled = true
-emission = Color(1, 1, 1, 1)
-emission_energy_multiplier = 0.22
-emission_operator = 1
-emission_texture = ExtResource("1_2y3yn")
-normal_enabled = true
-normal_texture = ExtResource("2_tii1i")
-texture_filter = 5
+render_priority = 0
+shader = ExtResource("1_tii1i")
+shader_parameter/albedo = Color(1, 1, 1, 1)
+shader_parameter/albedo_texture = ExtResource("2_42fa2")
+shader_parameter/normal_texture = ExtResource("3_dfcsb")
+shader_parameter/roughness_texture = ExtResource("4_1vq3x")
+shader_parameter/fill = 0.22

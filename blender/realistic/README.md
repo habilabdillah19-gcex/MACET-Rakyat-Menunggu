@@ -16,7 +16,10 @@ python render_preview.py level1 out.png 48
 Skrip bantuannya:
 
 - `characters.py` berisi pedagang dan pengendara. Bajunya dijahit di `wardrobe.py` dan dijatuhkan dengan simulasi kain di `tailor.py`, lalu `paint.py` memanggang kulit dan kain ke `People_*.jpg`.
-- `rig.py` memberi setiap orang kerangka 17 tulang dan menulis gerakannya (berjalan, bersorak, menyeka keringat, dan lainnya) ke `Rider_*`, `Walker_*`, dan `Hawker_*`. `game/world/puppet.gd` memainkannya.
+- `photo.py` memindahkan foto kulit, alis, dan rambut MakeHuman ke tiap orang. `PHOTO` di dalamnya mengatur siapa memakai foto mana.
+- `rig.py` memberi setiap orang kerangka tulang dan menulis pose yang tidak ada rekamannya (merekam, menunjuk, menyeka keringat, dan lainnya) ke `Rider_*`, `Walker_*`, dan `Hawker_*`. `game/world/puppet.gd` memainkannya.
+- `moves.py <folder .bvh>` memotong rekaman gerak CMU menjadi `game/data/moves.json`. `CLIPS` di dalamnya mengatur rekaman dan detik mana yang dipakai. Satu berkas cocok untuk semua orang.
+- `light.py` menghitung cahaya tiap simpang dengan Cycles, dipanggil oleh `build_city.py` (sekitar 7 menit per simpang di 4 inti). Hasilnya di `build/light`, lalu `build_street.gd` memasangnya sebagai `game/world/light/*.res`. Ulangi bila matahari, langit, atau gedung berubah.
 - `kampung.py` membuat jemuran, pot, dan jeriken di trotoar seberang untuk `build_city.py`.
 - `shoe_bake.py` memanggang warna, relief, dan kilap sepatu ke `Shoe_*.jpg`.
 - `panels.py` menggambar celah, lekuk, kaca, dan sekrup bodi ke `Body_*.jpg` (warna, relief, dan kilap/kaca/plastik).
@@ -34,7 +37,7 @@ Kelima simpang diatur di `junctions.py`, bangunan penandanya di `landmarks.py`. 
 
 Warna dan tekstur ada di `game/materials/materials.json`, dipakai bersama oleh Blender dan Godot.
 
-Skrip di `sources/` mengolah unduhan asli. Isi folder `MACET_SOURCES`: unduhan dari daftar di [CREDITS.md](../../CREDITS.md), ditambah `mh/` (base mesh, rig, dan target MakeHuman) dan `gnm/`.
+Skrip di `sources/` mengolah unduhan asli. Isi folder `MACET_SOURCES`: unduhan dari daftar di [CREDITS.md](../../CREDITS.md), ditambah `mh/` (base mesh, rig, dan target MakeHuman), `mhdata/` (folder `data` MakeHuman 1.1 dengan `skins`, `hair`, dan `eyebrows`), dan `gnm/`.
 
 Isi `gnm/`: `gnm_head.npz`, `identity_decoder_model.npz`, dan `expression_decoder_model.npz` dari GNM Head 3.0. Ketiganya ada di riwayat repo Google: `git show ca7ed5b^:gnm/shape/data/versions/v3_0/gnm_head.npz`. `gnm_head.py` membuat wajah dari angka acak dan ekspresi, `FACES` di `characters.py` mengatur wajah tiap orang.
 
