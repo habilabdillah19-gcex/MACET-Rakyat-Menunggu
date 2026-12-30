@@ -229,6 +229,29 @@ def knocks():
         save(f'asphalt_{i}', room(sole + .5 * unit(grit), .3), 1.7)
 
 
+def bodies():
+    """What people make: soles, hands, clothes and breath. Quiet, and each only when the picture shows it."""
+    for i in range(1, 5):
+        t = clock(.2)
+        heel = slap(t, rng.uniform(150, 210), .05)
+        ball = np.append(np.zeros(int(rng.uniform(.045, .07) * RATE)), slap(t, rng.uniform(420, 640), .06))[:len(t)]
+        grit = shaped(noise(t) * (rng.random(len(t)) > .97), peak(3200, 1800)) * np.exp(-((t - .07) / .04) ** 2)
+        save(f'step_{i}', unit(heel) + .55 * unit(ball) + .3 * unit(grit), 1.2)
+    for i in range(1, 4):
+        t = clock(.12)
+        save(f'clap_{i}', room(slap(t, rng.uniform(1100, 1900), .035) + .5 * slap(t, rng.uniform(600, 800), .03), .25, .15), 1.3)
+        t = clock(.34)
+        brush = np.exp(-((t - .13) / .07) ** 2) + .5 * np.exp(-((t - .24) / .05) ** 2)
+        save(f'cloth_{i}', sweep(t, noise(t), 1700 + 1500 * brush, np.full(len(t), 1500.)) * brush, 1.1)
+    # A sharp breath in, and a tired one out: only air on the shape of a mouth.
+    t = clock(.38)
+    rise = np.clip(t / .22, 0, 1) ** 2 * np.clip((.36 - t) / .06, 0, 1)
+    save('gasp', shaped(noise(t), lambda f: peak(900, 260)(f) + .8 * peak(2100, 420)(f) + .3 * peak(3400, 700)(f)) * rise, 1.1)
+    t = clock(.8)
+    fall = np.clip(t / .12, 0, 1) * np.exp(-3.4 * t) * np.clip((.78 - t) / .2, 0, 1)
+    save('breath', shaped(noise(t), lambda f: peak(620, 260)(f) + .5 * peak(1500, 420)(f)) * fall, 1.1)
+
+
 def save_loop(name, x, drive=1.0):
     """No fades: the end meets the start."""
     x = unit(np.tanh(unit(x - x.mean()) * drive)) * .8
@@ -284,3 +307,4 @@ if __name__ == '__main__':
     verdict()
     knocks()
     running()
+    bodies()

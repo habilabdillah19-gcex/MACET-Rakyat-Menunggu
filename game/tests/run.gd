@@ -1,6 +1,7 @@
 extends SceneTree
 ## Runs every tests/*_test.gd, or only the files named after "--":
 ##   godot --headless --path game --script res://tests/run.gd -- replay_test
+## or only one test: "-- replay_test.test_name".
 
 
 ## Script errors do not stop a test by themselves, so they are counted here.
@@ -26,10 +27,12 @@ func _run() -> void:
 	var passed := 0
 	var failed := 0
 	for file in ResourceLoader.list_directory("res://tests"):
-		if not file.ends_with("_test.gd") or (not wanted.is_empty() and file.get_basename() not in wanted):
+		var name := file.get_basename()
+		var some := Array(wanted).filter(func(one: String) -> bool: return one.begins_with(name + "."))
+		if not file.ends_with("_test.gd") or (not wanted.is_empty() and name not in wanted and some.is_empty()):
 			continue
 		for method: Dictionary in (load("res://tests/" + file) as GDScript).get_script_method_list():
-			if not method.name.begins_with("test_"):
+			if not method.name.begins_with("test_") or (name not in wanted and not some.is_empty() and "%s.%s" % [name, method.name] not in some):
 				continue
 			# A new instance per test, so no test depends on another.
 			var suite: TestSuite = load("res://tests/" + file).new()

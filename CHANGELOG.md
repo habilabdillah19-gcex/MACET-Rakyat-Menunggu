@@ -1,5 +1,53 @@
 # Changelog
 
+## 0.22.0 (belum dirilis)
+
+Pengendara di antrean dan pedagang asongan kini hidup dengan aturan yang sama seperti warga di trotoar.
+
+**Pengendara**
+
+- Setiap pengendara memilih sendiri: menonton, membuka ponsel, beristirahat, mengobrol dengan pengendara di sebelahnya, atau membeli dari asongan. Yang tidak sabar memainkan gas.
+- Tangan benar-benar menggenggam setang. Sebelumnya tangan melayang di belakangnya.
+- Kaki berpindah antara jalan dan pijakan, dan motor ikut miring sedikit saat berat badan bergeser.
+- Senang, marah, dan takut menular antarpengendara. Sepatu yang jatuh di antrean membuat yang dekat kaget.
+
+**Asongan**
+
+- Kedua asongan punya sifat, perasaan, tenaga, dan ingatan. Mereka mendatangi pembeli, menyerahkan barang dari tangan ke tangan, dan beristirahat di belakang saat lelah.
+- Sepatu yang nyaris kena membuat mereka menunduk, mundur dari depan, dan berhati-hati untuk sementara.
+- Gerak punya bobot: berangkat, berhenti, dan berbelok butuh waktu, badan ikut condong, dan kaki yang menapak tidak bergeser.
+- Garis hijau tetap jujur. Klakson saat sepatu terbang boleh mengagetkan asongan di depan, tetapi tidak mengubah jalannya.
+
+**Perbaikan**
+
+- Barang asongan tidak lagi berhamburan sendiri saat percobaan baru dimulai.
+
+## 0.21.0 (belum dirilis)
+
+Warga di trotoar kini hidup sendiri-sendiri. Setiap orang punya sifat, tujuan, waktu reaksi, perasaan, dan ingatan pendek.
+
+**Gerak**
+
+- Kaki yang menapak tetap di tempatnya, juga saat berbelok, naik trotoar, dan berputar di tempat. Diukur di jalan yang sebenarnya: bergeser 5 cm selama 35 m berjalan.
+- Panjang langkah mengikuti kecepatan, badan condong saat berangkat dan berbelok, kepala tetap tenang, dan yang lelah berjalan lebih pelan dengan napas lebih cepat.
+- Orang yang didorong atau kaget kehilangan keseimbangan sebentar, lalu melangkah untuk berdiri tegak lagi.
+
+**Kecerdasan**
+
+- Warga memilih sendiri: menonton, berjalan, mencari teduh, membuka ponsel, mengobrol, menyeberang, atau pulang. Yang pulang digantikan orang yang datang di luar pandangan.
+- Mereka mencari jalan memutari tiang, pagar tanaman, dan mobil parkir, saling memberi jalan, dan meminta jalan kalau terhalang.
+- Mereka hanya menyeberang di zebra saat jalur rombongan cukup lama kosong, dan tidak pernah menghalangi rombongan.
+- Klakson, sirene, rem mendadak, sepatu yang nyaris kena, benturan, angin kencang, dan pemain yang membidik ditangkap lewat jarak, arah pandang, dan pendengaran. Tiap orang bereaksi pada waktunya sendiri, atau tidak sama sekali. Klakson yang diulang makin tidak dihiraukan.
+
+**Tampilan dan suara**
+
+- Warna baju beragam, dan yang merekam benar-benar memegang ponsel.
+- Bunyi langkah, tepuk tangan, kain, dan napas muncul tepat saat gerakannya terjadi, hanya untuk orang yang dekat.
+
+**Beban**
+
+- Jumlah warga dan ketelitian gerak mengikuti kualitas dan kecepatan ponsel. Orang yang jauh bergerak lebih sederhana, yang di luar layar hanya dihitung.
+
 ## 0.20.0 (belum dirilis)
 
 Percobaan tampilan yang lebih nyata. Suasana sore berkabut tetap sama.

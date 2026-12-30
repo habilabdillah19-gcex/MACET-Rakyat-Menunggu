@@ -5,9 +5,9 @@ extends Node3D
 
 const FOLDER := "res://audio/effects/%s.wav"
 ## Different takes of the same knock.
-const TAKES: Dictionary[StringName, int] = {&"paint": 3, &"glass": 3, &"rubber": 3, &"asphalt": 3}
+const TAKES: Dictionary[StringName, int] = {&"paint": 3, &"glass": 3, &"rubber": 3, &"asphalt": 3, &"step": 4, &"clap": 3, &"cloth": 3}
 const LOOPS: Array[StringName] = [&"engine", &"engine_bike", &"engine_scooter", &"skid", &"scrape", &"air"]
-const SINGLE: Array[StringName] = [&"helmet", &"bonk", &"umbrella", &"goods"]
+const SINGLE: Array[StringName] = [&"helmet", &"bonk", &"umbrella", &"goods", &"gasp", &"breath"]
 ## By quality: knocks at once, and running sounds at once.
 const SHOTS: Array[int] = [4, 7, 10]
 const HOLDS: Array[int] = [2, 4, 6]

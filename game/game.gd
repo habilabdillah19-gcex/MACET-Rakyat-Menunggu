@@ -125,6 +125,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 func _honk(pitch := 1.0) -> void:
+	# People hear it, whether the phone plays it or not.
+	world.round_view.audience.happen(Happening.Kind.HORN, world.round_view.camera.global_position + Vector3(3.0 * (pitch - 1.0), -0.6, -0.8))
 	if not session.progress.horn_sound:
 		return
 	_horn.pitch_scale = pitch

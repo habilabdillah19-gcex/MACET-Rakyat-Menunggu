@@ -73,6 +73,7 @@ func finish_loading() -> void:
 	for part: GeometryInstance3D in _street.find_children("*", "GeometryInstance3D", true, false):
 		part.layers = STREET_LAYER
 	add_child(_street)
+	round_view.audience.weather = round_view.reactor.weather
 	round_view.audience.gather(_street)
 	# The mirror is taken again only when it moves.
 	_mirror.position.x = 0.01 if _mirror.position.x == 0.0 else 0.0
@@ -107,6 +108,7 @@ func show_story(on: bool) -> void:
 func apply_quality(quality: int) -> void:
 	Quality.apply(quality, get_viewport(), _sun)
 	round_view.reactor.set_quality(quality)
+	round_view.audience.quality = quality
 	for smoke: CPUParticles3D in find_children("Exhaust*", "CPUParticles3D"):
 		smoke.visible = quality > 0
 		smoke.emitting = quality > 0
@@ -118,7 +120,7 @@ func apply_quality(quality: int) -> void:
 func thin_out(pixels: float, effects: float, step: int) -> void:
 	Quality.set_pixels(_quality, get_viewport(), pixels)
 	round_view.reactor.detail.allowed = effects
-	round_view.audience.lively = step < 2
+	round_view.audience.spared = step
 	_hot = _quality > 1 and step == 0  # copies the whole picture once more
 	_rays.visible = _quality > 0 and step < 3
 	round_view.lens_effects = _quality > 0 and step < 2 and RenderingServer.get_current_rendering_method() != "gl_compatibility"

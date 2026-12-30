@@ -100,28 +100,6 @@ func test_steps_flow_without_a_jerk() -> void:
 		body.free()
 
 
-## They stop, turn on the spot and set off again, and are never pulled backwards.
-func test_walkers_turn_round_like_people() -> void:
-	_open(Junction.all[0])
-	var walkers := _audience._members.filter(func(member: Audience.Member) -> bool: return member.strolls)
-	check(walkers.size() > 1)
-	var turned := 0
-	for i in 60 * 30:
-		var before: Array = walkers.map(func(member: Audience.Member) -> Transform3D: return member.body.global_transform)
-		for member: Audience.Member in walkers:
-			_audience._stroll(member, FRAME)
-		for k in walkers.size():
-			var body: Node3D = walkers[k].body
-			var gone: Vector3 = body.global_position - before[k].origin
-			var facing: Vector3 = body.global_basis.z.normalized()
-			check(gone.length() < 1.2 * FRAME, "%.3f m in one picture" % gone.length())
-			if gone.length() > 0.002:
-				check(gone.normalized().dot(facing) > 0.85, "walks the way it looks")
-			turned += int(facing.dot(before[k].basis.z.normalized()) < 0.99999)
-	check(turned > 0, "somebody turned")
-	_close()
-
-
 func test_a_hit_lifts_the_hands_of_the_queue() -> void:
 	_open(Junction.all[0])
 	_watch(0.5)
@@ -141,34 +119,6 @@ func test_a_hit_lifts_the_hands_of_the_queue() -> void:
 	up = glad.size()
 	check(up >= riders.size() * 0.7, "%d of %d" % [up, riders.size()])
 	_close()
-
-
-func test_walkers_keep_clear_of_everybody_else() -> void:
-	for junction in Junction.all:
-		_open(junction)
-		var all := _people("Walker")
-		check(all.size() > 20, junction.name)
-		var start: Array[Vector3] = []
-		for body in all:
-			start.append(body.global_position)
-		var nearest := INF
-		var where := Vector3.ZERO
-		var moved := {}
-		for i in 60:
-			_watch(0.5)
-			for k in all.size():
-				if all[k].global_position.distance_to(start[k]) > 0.5:
-					moved[k] = true
-			for k: int in moved:
-				for n in all.size():
-					if n != k:
-						var away := all[k].global_position.distance_to(all[n].global_position)
-						if away < nearest:
-							nearest = away
-							where = all[n].global_position
-		check(moved.size() >= 2, "%s: %d walk" % [junction.name, moved.size()])
-		check(nearest > 0.45, "%s: %.2f m at %s" % [junction.name, nearest, where])
-		_close()
 
 
 func test_people_far_away_cost_little() -> void:

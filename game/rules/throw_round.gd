@@ -22,6 +22,8 @@ const COMBO_BONUS := 50
 ## For the goods of a hawker who was hit.
 const HAWKER_COST := 50
 const STEP := 1.0 / 120.0
+## A shoe that passes nearer than this frightens a hawker, in metres.
+const SCARES_METRES := 0.9
 ## The horn can sound as often as the player likes. It startles the convoy into braking, and
 ## then the drivers are used to the noise for a while, so honking non-stop is no way to win.
 const HORN_SECONDS := 1.8
@@ -164,6 +166,8 @@ var _accumulator := 0.0
 var _charge_time := 0.0
 var _reload := 0.0
 var _flight := 0.0
+## Metres by which the shoe in the air missed each hawker so far.
+var _close_calls := PackedFloat32Array([INF, INF])
 var _pass_gap := 0.8
 var _clock := 0.0
 var _shoe_power := 0.0
@@ -258,6 +262,7 @@ func release() -> bool:
 	charging = false
 	flying = true
 	_flight = 0.0
+	_close_calls.fill(INF)
 	shoes_left -= 1
 	last_throw = shoes_left == 0 and anger < 1.0
 	shoe_y = ThrowPhysics.HAND_HEIGHT
@@ -308,6 +313,8 @@ func horn() -> bool:
 	if horn_calm <= 0.0:
 		horn_time = HORN_SECONDS
 		horn_calm = HORN_SECONDS + HORN_CALM_SECONDS
+	for hawker in hawkers:
+		hawker.hear_horn()
 	return true
 
 
@@ -511,7 +518,10 @@ func _move_shoe() -> void:
 	var p := ThrowPhysics.position(_shoe_power, _flight)
 	shoe_y = p.y
 	shoe_z = p.x
-	for hawker in hawkers:
+	for i in hawkers.size():
+		var hawker := hawkers[i]
+		var off := Vector2(hawker.place.x, shoe_z - _level.distance + hawker.place.y).length() + maxf(0.0, shoe_y - hawker.height)
+		_close_calls[i] = minf(_close_calls[i], off)
 		if hawker.touched_by(shoe_y, shoe_z - _level.distance + hawker.place.y, shoe.radius):
 			hawker.be_hit()
 			_resolve(Outcome.HAWKER, null)
@@ -601,6 +611,10 @@ func _diagnose(landing: float) -> Outcome:
 func _resolve(outcome: Outcome, mover: Mover) -> void:
 	flying = false
 	_reload = RELOAD_SECONDS
+	# Only now, so that the shoe finds everybody where the green line had them.
+	for i in hawkers.size():
+		if hawkers[i].since_hit > 0.0 and _close_calls[i] < SCARES_METRES:
+			hawkers[i].scare(1.0 - 0.5 * _close_calls[i] / SCARES_METRES)
 	var result := Result.new()
 	result.outcome = outcome
 	if result.success():
