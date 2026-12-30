@@ -57,6 +57,7 @@ func setup(origin:Vector3,level:int,seed_value:int)->void:
 		var goal:Vector2=_loop_point(loop_s+.65,side) if walker else initial
 		var p:=Pose.new()
 		add_child(p);p.position=Vector3(initial.x,ground,initial.y);p.build(seed_value*31+i*7919);p.hide()
+		if not walker:p.equip_marshal()
 		people.append({"id":i,"node":p,"p":initial,"v":Vector2.ZERO,"goal":goal,"side":side,"lane":absf(initial.x),"walker":walker,"loop_s":loop_s,"loop_v":0.0,
 			"speed":rng.randf_range(.82,1.46),"accel":rng.randf_range(1.2,2.25),"turn":rng.randf_range(2.0,3.4),
 			"caution":rng.randf_range(.25,.95),"sociability":rng.randf(),"delay":rng.randf_range(.22,1.22),

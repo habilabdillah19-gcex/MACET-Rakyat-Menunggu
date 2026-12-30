@@ -161,6 +161,14 @@ func update_pose(dt:float,vel:Vector3,accel:Vector3,emotion:float,fatigue:float,
 	head.rotation.y=clampf(look,-.65,.65)
 	hair_mesh.position=head.position+Vector3(0,.07*h,.005*h)
 	var gait_swing:float=sin(gait_phase)*minf(pace*.13,.23)
+	var detailed:=marshal!=null and quality>0
+	if marshal and marshal.visible!=detailed:
+		marshal.visible=detailed
+		for part in simple_parts:part.visible=not detailed
+	if detailed:
+		_joint("Hip",pelvis.position,Basis.from_euler(pelvis.rotation))
+		_joint("Chest",pelvis.position,Basis.from_euler(torso.rotation))
+		_joint("Head",neck.position,Basis.from_euler(head.rotation))
 	for i in range(2):
 		var side:float=-1 if i==0 else 1
 		var hip:Vector3=Vector3(side*.115*h,pelvis.position.y,0)
@@ -182,7 +190,15 @@ func update_pose(dt:float,vel:Vector3,accel:Vector3,emotion:float,fatigue:float,
 		var hand:=elbow+Vector3(-side*.018,-.235*h,arm_swing*.55-emotion*.085)
 		_limb(upper_arms[i],shoulder,elbow,.12*h);_limb(forearms[i],elbow,hand,.085*h)
 		hands[i].position=hand
-		if quality==0:
+		if detailed:
+			var suffix:=str(i)
+			_segment_pose("Thigh"+suffix,hip,knee,.43)
+			_segment_pose("Shin"+suffix,knee,ankle,.43)
+			_joint("Boot"+suffix,ankle,Basis.IDENTITY)
+			_segment_pose("Arm"+suffix,shoulder,elbow,.255)
+			_segment_pose("Sleeve"+suffix,elbow,hand,.235)
+			_joint("Palm"+suffix,hand,Basis(Quaternion(Vector3.DOWN,(hand-elbow).normalized())))
+		elif quality==0:
 			forearms[i].hide();hands[i].hide();_limb(upper_arms[i],shoulder,hand,.105*h)
 		else:
 			forearms[i].show();hands[i].show()
@@ -190,3 +206,45 @@ func update_pose(dt:float,vel:Vector3,accel:Vector3,emotion:float,fatigue:float,
 		if swing_leg!=i:planted_error=maxf(planted_error,to_global(ankle).distance_to(anchors[i]))
 	last_pos=global_position
 	return last_foot_audio
+
+# Optional skinned crossing attendant. No second locomotion clock.
+var marshal:Node3D
+var skeleton:Skeleton3D
+var joints:Dictionary={}
+var simple_parts:Array[Node3D]=[]
+
+func equip_marshal()->void:
+	var path:="res://assets/models/Damar.glb"
+	if not ResourceLoader.exists(path):return
+	var scene:=load(path) as PackedScene
+	if not scene:return
+	var model:=scene.instantiate() as Node3D
+	var rig:Skeleton3D
+	var rigs:=model.find_children("*","Skeleton3D",true,false)
+	if rigs.size()!=1:
+		model.free()
+		return
+	rig=rigs[0]
+	for name_key in ["Hip","Chest","Head","Thigh0","Thigh1","Shin0","Shin1","Boot0","Boot1","Arm0","Arm1","Sleeve0","Sleeve1","Palm0","Palm1"]:
+		var index:=rig.find_bone(name_key)
+		if index<0:
+			model.free()
+			return
+		joints[name_key]=index
+	for child in get_children():
+		if child is MeshInstance3D and not child.mesh is PlaneMesh:simple_parts.append(child)
+	marshal=model
+	skeleton=rig
+	add_child(model)
+	model.scale=Vector3.ONE*h
+	model.hide()
+
+func _joint(key:String,point:Vector3,rotation_delta:Basis)->void:
+	var index:int=joints[key]
+	var rest:=skeleton.get_bone_global_rest(index)
+	skeleton.set_bone_global_pose(index,Transform3D(rotation_delta*rest.basis,point/h))
+
+func _segment_pose(key:String,start:Vector3,finish:Vector3,length_m:float)->void:
+	var delta:=finish-start
+	var turn:=Basis(Quaternion(Vector3.DOWN,delta.normalized()))
+	_joint(key,start,turn*Basis.from_scale(Vector3(1,delta.length()/(length_m*h),1)))
