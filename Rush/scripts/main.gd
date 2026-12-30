@@ -69,6 +69,7 @@ var courtesy_id:int=0
 var records:RefCounted
 var record_fx:AudioStreamPlayer
 var shadow_count:int=0
+var controls_detail:=preload("res://scripts/cockpit_detail.gd").new()
 var steer_wheel:Node3D
 var analog_steer:float=0.0
 var visual_steer:float=0.0
@@ -353,6 +354,7 @@ func _setup_player()->void:
 	player.name="Player"
 	add_child(player)
 	cockpit=_mesh_instance("res://assets/models/"+str(role_config.vehicle),player)
+	controls_detail.install(cockpit,role=="patwal")
 	for n in cockpit.find_children("*","MeshInstance3D",true,false):
 		var mesh:MeshInstance3D=n
 		mesh.layers=2
@@ -944,8 +946,7 @@ func _release_controls()->void:
 	analog_steer=0
 	visual_steer=0
 	if is_instance_valid(steer_wheel):
-		steer_wheel.rotation.z=0
-		if role=="patwal":steer_wheel.rotation.y=0
+		controls_detail.steer(0.0)
 	if is_instance_valid(hud):hud.clear_controls()
 
 func _notification(what:int)->void:
@@ -1097,10 +1098,7 @@ func _physics_process(dt:float)->void:
 		else:
 			eye.rotation_degrees=Vector3(-10 if portrait else -12,(17.0 if portrait else 11.3)+glance*38.0,0)
 	if is_instance_valid(steer_wheel):
-		if role=="patwal":
-			steer_wheel.rotation.y=-visual_steer*.35
-			steer_wheel.rotation.z=-visual_steer*.09
-		else:steer_wheel.rotation.z=-visual_steer*.68
+		controls_detail.steer(visual_steer)
 	if signal_nodes.size()==2:
 		signal_nodes[0].visible=sign_l and int(elapsed*3)%2==0
 		signal_nodes[1].visible=sign_r and int(elapsed*3)%2==0
@@ -1256,6 +1254,7 @@ func _physics_process(dt:float)->void:
 	# Publish cockpit instruments from final committed speed, including contact response.
 	if is_instance_valid(speed_needle):speed_needle.rotation.z=deg_to_rad(-speed*3.6*1.3)
 	if is_instance_valid(speed_display):speed_display.text="%d" % (speed*3.6)
+	if not is_instance_valid(fx):controls_detail.instruments(speed*3.6,1100.0)
 	if is_instance_valid(fx):
 		# Restore the authored camera origins; no accumulated presentation offset.
 		if camera_mode==0:fx.base_rotation=eye.rotation_degrees
@@ -1270,6 +1269,7 @@ func _physics_process(dt:float)->void:
 		telemetry["night"]=level_profile.time_of_day=="night"
 		telemetry["patient_risk"]=1.0-float(patient.stability)/100.0 if patient!=null else 0.0
 		fx.update_fx(dt,speed,previous_speed,steering,gas,brake,float(level_profile.wetness),near or side_risk,contact_strength,1.0-remaining_fraction,vehicles,telemetry)
+		controls_detail.instruments(speed*3.6,float(fx.rpm))
 		if done:
 			fx.finish()
 			if is_instance_valid(crowd):crowd.set_paused(true)
