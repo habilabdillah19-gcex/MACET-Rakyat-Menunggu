@@ -1,5 +1,7 @@
 # RUSH • TOT-TOT-WUK-WUK
 
+Setelah clone, pulihkan aset kota sekali sebelum impor Godot. Dari root repo, jalankan `py -3 Rush/restore_city.py` di Windows atau `python3 Rush/restore_city.py` di Linux/macOS. Gunakan Python 3 dengan dukungan lzma dan sistem berkas yang mendukung hard link seperti NTFS. Skrip memverifikasi SHA-256 arsip dan hasil ekstraksi, serta menjaga file lokal yang berbeda.
+
 Buka `Rush/project.godot` di Godot 4.8. Jalankan semua perintah pengujian dari folder `Rush/`. Proyek ini berdiri sendiri dan tidak mengubah game di direktori lain.
 
 Versi 0.6.6 dengan integrasi eksperimental Damar. Satu petugas penyeberangan memakai rig Blender di Medium dan High. Low tetap memakai karakter prosedural. Lihat [catatan perubahan](CHANGELOG.md) dan [hasil pengujian lokal](QA.md). Bukti render dan log lengkap tersimpan terpisah dalam paket RUSH-v066-Damar.zip.
