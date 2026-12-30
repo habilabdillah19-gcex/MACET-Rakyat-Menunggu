@@ -249,15 +249,14 @@ func _mesh_instance(path:String,parent:Node3D)->Node3D:
 	parent.add_child(obj)
 	return obj
 
-func _setup_world()->void:
+var district:=preload("res://scripts/jakarta.gd").new()
+
+func _legacy_city()->void:
 	var city:=_mesh_instance("res://assets/models/city.glb",self)
 	# Triplanar PBR detail on exported static urban surfaces. No map flattening.
 	for n in city.find_children("*","MeshInstance3D",true,false):
 		var mesh:MeshInstance3D=n
 		var nm:String=mesh.name.to_lower()
-		if destination!=null and ("damp asphalt" in nm or "lane paint" in nm or "concrete jersey" in nm or "road sign green" in nm):
-			mesh.hide()
-			continue
 		if "damp" in nm or ("concrete" in nm and "jersey" in nm):
 			var mat:=StandardMaterial3D.new()
 			mat.albedo_texture=load("res://assets/textures/asphalt.png" if "damp" in nm else "res://assets/textures/concrete.png")
@@ -271,6 +270,12 @@ func _setup_world()->void:
 				mat.normal_scale=0.55
 			mesh.material_override=mat
 			texture_overrides+=1
+
+func _setup_world()->void:
+	if destination!=null:
+		district.setup(self,level_profile.time_of_day,float(level_profile.wetness))
+	else:
+		_legacy_city()
 	var e:=Environment.new()
 	var sky:=Sky.new()
 	var material:=ProceduralSkyMaterial.new()
@@ -320,6 +325,11 @@ func _setup_world()->void:
 			e.fog_light_color=Color(.58,.64,.70)
 			sun.rotation_degrees.x=-48
 			sun.light_color=Color(1,.94,.84)
+		elif day=="dusk" and destination!=null:
+			sun.rotation_degrees=Vector3(-16,-32,0)
+			sun.light_color=Color(1,.72,.5)
+			e.fog_light_color=Color(.67,.52,.43)
+			e.fog_density=.0025
 		elif day=="night":
 			material.sky_top_color=Color(.025,.04,.09)
 			material.sky_horizon_color=Color(.075,.095,.15)
@@ -330,7 +340,7 @@ func _setup_world()->void:
 			e.ambient_light_energy=.32
 			e.fog_light_color=Color(.08,.12,.18)
 			# Generic fictional road lights, not real-location operational data.
-			for j in range(6):
+			for j in range(6 if destination==null else 0):
 				var lamp:=OmniLight3D.new()
 				lamp.position=route.pos(30+j*58,-5.2)+Vector3(0,5.5,0)
 				lamp.light_energy=2.1
@@ -646,9 +656,22 @@ func _setup_destination()->void:
 	var access:=_mesh_instance("res://assets/models/osm_corridor_v063.glb",self)
 	access.name="FictionalServiceAccess"
 	access.position=Vector3.ZERO
+	var barrier:=StandardMaterial3D.new()
+	barrier.albedo_texture=preload("res://assets/textures/concrete.png")
+	barrier.uv1_triplanar=true
+	barrier.uv1_world_triplanar=true
+	barrier.uv1_scale=Vector3.ONE*.42
+	barrier.albedo_color=Color("bebbb3").lerp(Color("8b8983"),float(level_profile.wetness))
+	barrier.roughness=lerpf(.88,.52,float(level_profile.wetness))
 	for n in access.find_children("*","MeshInstance3D",true,false):
 		var mesh_name:String=str(n.name).to_lower()
 		var concrete:bool="private facility driveway" in mesh_name or "arrival apron" in mesh_name
+		if mesh_name.begins_with("fictional city block") or mesh_name.begins_with("window strip") or mesh_name.begins_with("generic streetlight") or mesh_name.begins_with("lamp housing"):
+			n.hide()
+			continue
+		if "generic barrier" in mesh_name:
+			n.material_override=barrier
+			continue
 		if "asphalt" in mesh_name or concrete:
 			var surface:=StandardMaterial3D.new()
 			surface.albedo_texture=load("res://assets/textures/concrete.png" if concrete else "res://assets/textures/asphalt.png")
@@ -657,12 +680,15 @@ func _setup_destination()->void:
 			if not concrete:
 				surface.normal_enabled=true
 				surface.normal_texture=load("res://assets/textures/asphalt_normal.png")
+				surface.normal_scale=lerpf(.56,.29,float(level_profile.wetness))
+				surface.albedo_color=Color.WHITE.lerp(Color("aeb8c0"),float(level_profile.wetness))
 			surface.roughness=lerpf(.82 if concrete else .72,.28,float(level_profile.wetness))
 			if concrete:
 				var damp:=clampf(float(level_profile.wetness),0.0,1.0)
 				surface.albedo_color=Color("b0aca4").lerp(Color("77797a"),damp)
 				surface.uv1_scale=Vector3.ONE*.32
 			n.material_override=surface
+			texture_overrides+=1
 	destination_facility=_mesh_instance("res://assets/models/"+str(destination_data[Session.mode].asset),self)
 	destination_facility.name="DestinationFacility"
 	var facility_origin:=Vector3(float(destination_data.facility_origin[0]),0,float(destination_data.facility_origin[1]))
@@ -1025,6 +1051,7 @@ func _player_traffic_lane()->float:
 	return _player_position().x-route.center(y)
 func _pose()->void:
 	player.position=_player_position()
+	district.follow(player.position)
 	player.rotation.y=destination.heading(y) if destination!=null and destination.branch else route.heading(y)
 	if mirror_cams.size()!=fixture.mirrors.size():return
 	for i in range(mirror_cams.size()):
