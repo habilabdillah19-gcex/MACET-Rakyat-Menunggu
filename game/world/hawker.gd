@@ -12,6 +12,7 @@ const OFFER_RATE := 2.2
 const GOODS := [Color(0.75, 0.08, 0.05), Color(0.9, 0.6, 0.05), Color(0.1, 0.4, 0.75), Color(0.85, 0.85, 0.8), Color(0.1, 0.5, 0.2)]
 
 var _puppet: Puppet
+var _legs: Legs
 var _model: Node3D
 var _pole: Node3D
 var _goods: Node3D
@@ -27,6 +28,7 @@ func _init(model: PackedScene) -> void:
 	_model = model.instantiate()
 	add_child(_model)
 	_puppet = Puppet.new(_model)
+	_legs = Legs.new(_puppet)
 	_goods = find_child("Goods", true, false)
 	_goods_rest = _goods.position
 	_hand_rest = _puppet.place(&"HandL")
@@ -53,6 +55,7 @@ func follow(walk: HawkerWalk, calm: bool, pace: float) -> void:
 	var phase := walk.walked / _puppet.step_metres * TAU
 	var swing := walk.stride * (0.4 if calm else 1.0)
 	_puppet.pose(mix, Vector2(walk.glance(), 0.0), {&"Chest": Vector3(0.0, 0.0, 0.02 * swing * sin(phase))})
+	_legs.plant(seconds, 1.0, 0.0, walk.stride, walk.heading, func(_at: Vector2) -> float: return _model.global_position.y)
 	# The tray lies on the left hand and goes where it goes, and tips a little on it at every step.
 	var held := _puppet.place(&"HandL")
 	var tip := Basis.from_euler(Vector3(0.010 * cos(phase * 2.0 - 0.9), 0.0, 0.012 * sin(phase - 0.6)) * swing)

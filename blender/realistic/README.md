@@ -48,4 +48,5 @@ godot --headless --path game --import                                  # tekstur
 godot --headless --path game --script res://tools/build_materials.gd   # materials.json berubah
 godot --headless --path game --import
 godot --path game --script res://tools/build_street.gd                 # City_*.glb berubah; tanpa --headless
+godot --headless --path game --script res://tools/build_walk.gd            # sesudah build_street.gd: peta jalan kaki
 ```

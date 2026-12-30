@@ -117,3 +117,76 @@ func test_everybody_breathes_but_not_in_step() -> void:
 		person.tick(DT, Vector3.ZERO, AHEAD, Onlooker.Sight.new())
 		chests.append(person.sway[&"Chest"].x)
 	check(chests.max() - chests.min() > 0.01, str(chests))
+
+
+## The same person hears the same horn, once while they wait and once while they look at a phone.
+func test_who_is_busy_takes_in_less() -> void:
+	var missed := 0
+	for number in 40:
+		var strengths: Array[int] = []
+		for what: Errand.Kind in [Errand.Kind.WATCH, Errand.Kind.PHONE]:
+			var person := Onlooker.new(RIDER, number)
+			person.errand = what
+			person.notice(Happening.make(Happening.Kind.HORN, Vector3(0.0, 1.0, -34.0)), Vector3.ZERO, AHEAD)
+			strengths.append(person._notices.size())
+		check(strengths[1] <= strengths[0], "person %d" % number)
+		missed += strengths[0] - strengths[1]
+	check(missed > 0, "somebody misses it")
+
+
+func test_the_fifth_horn_startles_nobody() -> void:
+	var first := 0.0
+	var fifth := 0.0
+	for number in 20:
+		var person := Onlooker.new(RIDER, number)
+		for i in 5:
+			person.startle = Vector3.ZERO
+			person.notice(Happening.make(Happening.Kind.HORN, Vector3(0.0, 1.0, -3.0)), Vector3.ZERO, AHEAD)
+			_watch(person, Onlooker.Sight.new(), 1.5)
+			if i == 0:
+				first += person.startle.length()
+			elif i == 4:
+				fifth += person.startle.length()
+	check(first > 1.0 and fifth < first * 0.2, "%.2f and then %.2f" % [first, fifth])
+
+
+func test_a_shoe_that_comes_close_makes_them_step_out_of_its_way() -> void:
+	var frightened := 0
+	for number in 12:
+		var person := Onlooker.new(RIDER, number)
+		person.notice(Happening.make(Happening.Kind.NEAR_MISS, Vector3(0.6, 1.2, -2.0), Vector3(0.0, 0.0, 9.0)), Vector3.ZERO, AHEAD)
+		_watch(person, Onlooker.Sight.new(), 1.0)
+		if person.startle != Vector3.ZERO:
+			check(person.startle.x < 0.0 and absf(person.startle.z) < 0.01, "to the side, not along with it: %s" % person.startle)
+			frightened += int(person.mood.fear > 0.1)
+	check(frightened >= 4, "and it frightens the most of them: %d" % frightened)
+
+
+## Whoever has just cheered does not hang their head in the next moment.
+func test_nobody_is_glad_and_annoyed_at_once() -> void:
+	for number in 40:
+		var person := Onlooker.new(RIDER + ([&"Upset"] as Array[StringName]), number)
+		var sight := Onlooker.Sight.new()
+		sight.since_hit = 0.0
+		sight.since_escape = 0.6
+		for i in 60:
+			person.tick(DT, Vector3.ZERO, AHEAD, sight)
+			sight.since_hit += DT
+			sight.since_escape += DT
+			if person.mood.joy > 0.6:
+				check(person.wants not in [&"Upset", &"Slump"], "person %d: %s with joy %.2f" % [number, person.wants, person.mood.joy])
+
+
+func test_tired_people_breathe_faster() -> void:
+	var breaths: Array[int] = []
+	for tired: float in [0.0, 1.0]:
+		var person := Onlooker.new(RIDER, 3)
+		var count := 0
+		var before := 0.5
+		for i in 900:
+			person.mood.tired = tired
+			person.tick(DT, Vector3.ZERO, AHEAD, Onlooker.Sight.new())
+			count += int(before < 0.5 and person.breath() >= 0.5)
+			before = person.breath()
+		breaths.append(count)
+	check(breaths[1] > breaths[0] * 1.3, str(breaths))

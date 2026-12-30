@@ -29,6 +29,8 @@ const SOFT := Vector3(0.0, 0.35, 0.94)
 const SOFT_STUFF: Dictionary[ThrowRound.Outcome, Knock.Stuff] = {
 	ThrowRound.Outcome.BULLSEYE: Knock.Stuff.HEAD, ThrowRound.Outcome.GUARDED: Knock.Stuff.HELMET,
 	ThrowRound.Outcome.BLOCKED: Knock.Stuff.CLOTH, ThrowRound.Outcome.HAWKER: Knock.Stuff.GOODS}
+## From this strength on a knock makes people look.
+const LOUD := 0.25
 const SMEAR_FRAME := 1.0 / 60.0
 const ARM_BACK := -2.6
 const ARM_FORWARD := -0.9
@@ -72,6 +74,7 @@ var _thrown_for := 0.0
 var _hawkers := Hawkers.new()
 ## The people of the street.
 var audience := Audience.new()
+var _aimed := false
 var _seen_before := Projection.IDENTITY
 
 @onready var camera: StreetCamera = $Camera
@@ -92,6 +95,10 @@ func _ready() -> void:
 	smokers.assign(find_children("Exhaust*", "CPUParticles3D"))
 	reactor.setup(_impact, smokers)
 	loose.knocked.connect(reactor.knock)
+	audience.voices = reactor.voices
+	reactor.reacted.connect(func(knock: Knock) -> void:
+		if knock.strength() > LOUD:
+			audience.happen(Happening.Kind.THUD, knock.place))
 	for kind: ThrowRound.MoverKind in Vehicle.HARD_PARTS:
 		Vehicle.shape(kind)  # takes a moment, so not during the first throw
 	for shoe in ShoeType.all:
@@ -186,6 +193,12 @@ func draw(round: ThrowRound, level: LevelDefinition, dt: float, reduced_motion: 
 	reactor.follow(dt, vehicles(), loose, flying_shoe() if round.flying else null, speed, round.anger)
 	_hawkers.follow(round.hawkers, reduced_motion, pace)
 	var car := Vector3(_target_x, 1.5, 0.0) if convoy_nearness > 0.0 else Vector3.INF
+	audience.traffic.follow(round, level, dt)
+	audience.hear_brakes(vehicles())
+	audience.dodge(loose.bodies())
+	if round.charging and not _aimed:
+		audience.happen(Happening.Kind.AIM, to_world(0.0, EYE_HEIGHT, 0.0))
+	_aimed = round.charging
 	audience.follow(dt, camera, car, flying_shoe().global_position if round.flying else Vector3.INF, round.anger, reduced_motion)
 	for i in _flying.size():
 		_flying[i].visible = round.flying and i == round.shoe.kind

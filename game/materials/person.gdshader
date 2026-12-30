@@ -11,16 +11,28 @@ uniform sampler2D roughness_texture : hint_default_white, filter_linear_mipmap, 
 /// Light that the bright road and the haze throw back into the shade, so faces stay readable.
 uniform float fill = 0.0;
 
+/// Colour of the shirt of this one person against that of the model, and how much of it shows. Clothes above the height in
+/// metres only, so that trousers stay as they are.
+instance uniform vec4 dye = vec4(1.0, 1.0, 1.0, 0.0);
+instance uniform float hem = 0.0;
+
 /// How far around the edge of the shade each colour gets.
 const vec3 THROUGH = vec3(0.42, 0.16, 0.09);
 const vec3 BLOOD = vec3(1.0, 0.28, 0.14);
 
 varying float skin;
 varying float fluff;
+varying float height;
+
+void vertex() {
+	height = VERTEX.y;
+}
 
 void fragment() {
 	vec3 kind = texture(roughness_texture, UV).rgb;
 	vec3 color = albedo.rgb * texture(albedo_texture, UV).rgb;
+	float shirt = dye.a * smoothstep(0.1, 0.3, kind.b) * (1.0 - kind.g) * smoothstep(hem - 0.015, hem + 0.015, height);
+	color = mix(color, dot(color, vec3(0.21, 0.72, 0.07)) * dye.rgb, shirt);
 	skin = kind.g;
 	fluff = kind.b;
 	ALBEDO = color * COLOR.rgb;

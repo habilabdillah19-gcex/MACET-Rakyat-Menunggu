@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.21.0 (belum dirilis)
+
+Warga di trotoar kini hidup sendiri-sendiri. Setiap orang punya sifat, tujuan, waktu reaksi, perasaan, dan ingatan pendek.
+
+**Gerak**
+
+- Kaki yang menapak tetap di tempatnya, juga saat berbelok, naik trotoar, dan berputar di tempat. Diukur di jalan yang sebenarnya: bergeser 5 cm selama 35 m berjalan.
+- Panjang langkah mengikuti kecepatan, badan condong saat berangkat dan berbelok, kepala tetap tenang, dan yang lelah berjalan lebih pelan dengan napas lebih cepat.
+- Orang yang didorong atau kaget kehilangan keseimbangan sebentar, lalu melangkah untuk berdiri tegak lagi.
+
+**Kecerdasan**
+
+- Warga memilih sendiri: menonton, berjalan, mencari teduh, membuka ponsel, mengobrol, menyeberang, atau pulang. Yang pulang digantikan orang yang datang di luar pandangan.
+- Mereka mencari jalan memutari tiang, pagar tanaman, dan mobil parkir, saling memberi jalan, dan meminta jalan kalau terhalang.
+- Mereka hanya menyeberang di zebra saat jalur rombongan cukup lama kosong, dan tidak pernah menghalangi rombongan.
+- Klakson, sirene, rem mendadak, sepatu yang nyaris kena, benturan, angin kencang, dan pemain yang membidik ditangkap lewat jarak, arah pandang, dan pendengaran. Tiap orang bereaksi pada waktunya sendiri, atau tidak sama sekali. Klakson yang diulang makin tidak dihiraukan.
+
+**Tampilan dan suara**
+
+- Warna baju beragam, dan yang merekam benar-benar memegang ponsel.
+- Bunyi langkah, tepuk tangan, kain, dan napas muncul tepat saat gerakannya terjadi, hanya untuk orang yang dekat.
+
+**Beban**
+
+- Jumlah warga dan ketelitian gerak mengikuti kualitas dan kecepatan ponsel. Orang yang jauh bergerak lebih sederhana, yang di luar layar hanya dihitung.
+
 ## 0.20.0 (belum dirilis)
 
 Percobaan tampilan yang lebih nyata. Suasana sore berkabut tetap sama.
