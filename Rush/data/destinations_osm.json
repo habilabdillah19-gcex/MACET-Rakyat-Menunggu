@@ -1,0 +1,75 @@
+{
+  "scope": "OSM Cawang\u2013Pluit actual motorway fork to Gatot Subroto road; building and short private forecourt fictional.",
+  "junction_station": 448,
+  "bay_station": 759.111942,
+  "bay_half_length": 4.0,
+  "bay_half_width": 1.7,
+  "branch_entry_offset": 0,
+  "branch_final_offset": -33.34774899999999,
+  "branch_curve_length_station": 311.111942,
+  "access_length_m": 315.58,
+  "terminal_origin_x": -4.502633,
+  "extra_budget_seconds": 66,
+  "ambulans": {
+    "name": "RS HARAPAN",
+    "bay": "IGD \u00b7 SERAH TERIMA",
+    "asset": "hospital_destination.glb"
+  },
+  "patwal": {
+    "name": "POS LAYANAN KOTA",
+    "bay": "AREA TIBA",
+    "asset": "service_destination.glb"
+  },
+  "network": "osm_corridor_v063.json",
+  "branch_points": [
+    [
+      -4.502633,
+      448.0
+    ],
+    [
+      -13.034389,
+      489.842492
+    ],
+    [
+      -18.23516,
+      599.223659
+    ],
+    [
+      -21.143585,
+      637.345
+    ],
+    [
+      -26.454748,
+      656.657974
+    ],
+    [
+      -26.743958,
+      709.985675
+    ],
+    [
+      -26.850382,
+      729.111942
+    ],
+    [
+      -28.650382,
+      735.111942
+    ],
+    [
+      -33.850381999999996,
+      743.111942
+    ],
+    [
+      -37.850381999999996,
+      752.111942
+    ],
+    [
+      -37.850381999999996,
+      759.111942
+    ]
+  ],
+  "osm_branch_end": 729.111942,
+  "facility_origin": [
+    -5.850381999999996,
+    -685.111942
+  ]
+}

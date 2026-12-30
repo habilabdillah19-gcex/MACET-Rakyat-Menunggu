@@ -1,0 +1,7 @@
+.godot/
+build/
+*.apk
+*.aab
+*.log
+*.blend1
+__pycache__/

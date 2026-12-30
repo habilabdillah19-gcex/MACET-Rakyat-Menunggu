@@ -1,0 +1,49 @@
+{
+  "source": "OpenStreetMap API (public motorway geometry only)",
+  "source_url": "https://www.openstreetmap.org/copyright",
+  "check_date": "2026-12-26",
+  "way_count": 6,
+  "all_coordinate_sequences_identical": true,
+  "ways": [
+    {
+      "way_id": "28190908",
+      "nodes": 10,
+      "lanes": "3",
+      "geometry_match": true
+    },
+    {
+      "way_id": "28196656",
+      "nodes": 8,
+      "lanes": "3",
+      "geometry_match": true
+    },
+    {
+      "way_id": "562407887",
+      "nodes": 2,
+      "lanes": "3",
+      "geometry_match": true
+    },
+    {
+      "way_id": "562407890",
+      "nodes": 2,
+      "lanes": "3",
+      "geometry_match": true
+    },
+    {
+      "way_id": "749982039",
+      "nodes": 2,
+      "lanes": "3",
+      "geometry_match": true
+    },
+    {
+      "way_id": "749982040",
+      "nodes": 7,
+      "lanes": "3",
+      "geometry_match": true
+    }
+  ],
+  "limits": "Centerlines and lane-count tags only; no verified elevations, lane width, barriers, signs, buildings, or traffic conditions.",
+  "exported_road_mesh_vertices_checked": 1416,
+  "max_lateral_mesh_alignment_residual_m": 1.754386715902001e-06,
+  "mesh_alignment_test": "passed, based on projected OSM centerlines and assumed width; not survey accuracy"
+}

@@ -1,0 +1,12 @@
+{
+  "vehicle_design_reference":"BMW K 1600 B civilian touring bagger, older generation per BMW Motorrad Indonesia EU-4 technical data",
+  "source":"https://www.bmw-motorrad.co.id/en/models/tour/k1600b/technicaldata.html",
+  "accessed":"2026-12-26",
+  "length_mm":2470,"width_including_mirrors_mm":1000,"height_mm":1300,"wheelbase_mm":1618,"seat_height_mm":750,
+  "unladen_ready_to_ride_kg":336,"permitted_total_kg":560,"payload_kg":224,
+  "engine_displacement_cc":1649,"engine_configuration":"inline six-cylinder","power_hp":160,"power_rpm":7750,"torque_nm":175,"torque_rpm":5250,"gear_count":6,"fuel_capacity_l":26.5,
+  "front_tyre":"120/70 ZR17","rear_tyre":"190/55 ZR17",
+  "other_generation_note":"The current US 2027 civilian K 1600 B has an updated power delivery, approx. 344 kg ready to ride and 10.25-inch TFT. Do not silently mix model generations.",
+  "other_generation_source":"https://www.bmwmotorcycles.com/en/models/tour/k1600b/technicaldata.html",
+  "design_scope":"Public civilian proportions and general visual inspiration only. Fictional service livery, original approximate mesh, not BMW CAD or a recreation of a real police unit. Gameplay remains arcade and does not reproduce vehicle performance or actual procedures."
+}

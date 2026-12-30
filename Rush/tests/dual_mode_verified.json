@@ -1,0 +1,145 @@
+{
+  "version": "0.4.0",
+  "engine": "Godot 4.8 stable",
+  "execution": "headless",
+  "results": {
+    "patwal": [
+      {
+        "id": "D01",
+        "menu_selection": "patwal",
+        "physical_mirrors": 2,
+        "world_shared": true
+      },
+      {
+        "hud_sync": true,
+        "id": "D02",
+        "landscape_brake_kmh": 1.08,
+        "portrait_gas_kmh": 25.2
+      },
+      {
+        "blocked_courtesy_prevented": true,
+        "clear_fictional_courtesy_completed": true,
+        "id": "D03",
+        "no_frozen_transition_when_warning_disabled": true,
+        "warning_toggle": true
+      },
+      {
+        "id": "D05",
+        "pause_freezes_mission_timer_and_siren": true
+      },
+      {
+        "actual_completion": "completed",
+        "actual_distance_m": 280.170833333335,
+        "actual_mission_ticks": 1111,
+        "id": "D04",
+        "isolated_course": true,
+        "persistent_record": true,
+        "record_fx": 1,
+        "score": 1610,
+        "unsafe_mission_rejected": true
+      }
+    ],
+    "warga": [
+      {
+        "id": "D01",
+        "menu_selection": "warga",
+        "physical_mirrors": 3,
+        "world_shared": true
+      },
+      {
+        "hud_sync": true,
+        "id": "D02",
+        "landscape_brake_kmh": 4.68000000000001,
+        "portrait_gas_kmh": 28.8
+      },
+      {
+        "citizen_record": true,
+        "id": "D03",
+        "no_warning_control": true
+      }
+    ],
+    "switch": {
+      "distinct_mirrors": true,
+      "menu_return": true,
+      "mute_persistence": true,
+      "same_role_restart": true,
+      "sequence": [
+        "patwal",
+        "warga",
+        "patwal",
+        "patwal_restart"
+      ],
+      "state_reset": true
+    },
+    "gameplay": [
+      {
+        "id": "G01",
+        "result": "PASS",
+        "same_30_60_120_hz": true,
+        "throttle_from_rest_2s_kmh": 14.4
+      },
+      {
+        "brake_priority": true,
+        "damaged_throttle_2s_kmh": 33.66,
+        "id": "G02",
+        "no_reverse_under_brake": true,
+        "result": "PASS"
+      },
+      {
+        "actual_hud_start_kmh": 21.6,
+        "after_brake_both_1s_kmh": 4.68000000000001,
+        "after_brake_hold_kmh": 0.0,
+        "after_gas_1s_kmh": 28.8,
+        "id": "G03",
+        "portrait": true,
+        "result": "PASS",
+        "stationary_under_brake": true
+      },
+      {
+        "clear_controls": true,
+        "id": "G04",
+        "landscape_multitouch": true,
+        "release_independent": true,
+        "result": "PASS"
+      },
+      {
+        "ahead_independent_of_slower_player_behind": true,
+        "id": "G05",
+        "opposing_direction": true,
+        "order_invariant": true,
+        "result": "PASS"
+      },
+      {
+        "follower_stopped": true,
+        "id": "G06",
+        "ordinary_following_12s_min_body_clearance_m": 3.00054594576007,
+        "result": "PASS"
+      },
+      {
+        "finite_slice_exit_no_wrap": true,
+        "id": "G07",
+        "result": "PASS"
+      },
+      {
+        "actual_scene_ticks_checked": 600,
+        "id": "G08",
+        "result": "PASS",
+        "shared_world_camera_and_hud_sync": true
+      },
+      {
+        "id": "G09",
+        "paused_motion_stops": true,
+        "result": "PASS"
+      },
+      {
+        "actors_retired_without_wrap": 9,
+        "id": "G10",
+        "result": "PASS",
+        "same_lane_min_body_clearance_m": 4.65090277777777,
+        "seconds": 60,
+        "seeded_traffic_actor_count": 25
+      }
+    ]
+  },
+  "limits": "No Android device/GPU capture or dense full mission evidence"
+}

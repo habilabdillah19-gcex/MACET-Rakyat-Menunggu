@@ -1,0 +1,69 @@
+{
+  "warga": {
+    "label": "RAKYAT",
+    "vehicle": "carry_cockpit.glb",
+    "fixture": "carry_reference.json",
+    "description": "Berkendara aman di tengah lalu lintas padat.",
+    "body_length": 4.15,
+    "body_width": 1.675,
+    "start_speed": 6.0,
+    "max_speed": 22.0,
+    "objective": "Personal best jarak aman",
+    "external_vehicle": "carry_pickup.glb"
+  },
+  "patwal": {
+    "label": "PATWAL",
+    "vehicle": "cruiser_cockpit.glb",
+    "fixture": "cruiser_reference.json",
+    "description": "Layanan pengawalan fiktif dengan motor touring bagger; tiba dengan aman dan tepat waktu.",
+    "body_length": 2.47,
+    "body_width": 1.0,
+    "start_speed": 5.0,
+    "max_speed": 20.0,
+    "objective": "Misi layanan aman tepat waktu; jumlah kendaraan umum dilalui hanya statistik akhir",
+    "mission_distance": 280.0,
+    "mission_time_budget": 80.0,
+    "note": "Arcade fictional game values, not real escort tactics or operational data."
+  },
+  "ambulans": {
+    "label": "AMBULANS",
+    "vehicle": "carry_cockpit.glb",
+    "fixture": "carry_reference.json",
+    "description": "Antar pasien kritis fiktif dalam waktu terbatas.",
+    "body_length": 4.15,
+    "body_width": 1.675,
+    "start_speed": 6.0,
+    "max_speed": 22.0,
+    "objective": "Tiba dengan aman sebelum waktu habis",
+    "external_vehicle": "ambulance_exterior.glb",
+    "scenario": "ambulance"
+  },
+  "arcade_rakyat": {
+    "label": "ARCADE \u00b7 RAKYAT",
+    "vehicle": "carry_cockpit.glb",
+    "fixture": "carry_reference.json",
+    "description": "Pertahankan posisi dalam arena kompetisi tertutup.",
+    "body_length": 4.15,
+    "body_width": 1.675,
+    "start_speed": 6.0,
+    "max_speed": 22.0,
+    "objective": "Finish di tiga besar tanpa benturan",
+    "external_vehicle": "carry_pickup.glb",
+    "scenario": "arcade"
+  },
+  "arcade_patwal": {
+    "label": "ARCADE \u00b7 PATWAL",
+    "vehicle": "cruiser_cockpit.glb",
+    "fixture": "cruiser_reference.json",
+    "description": "Kejar posisi podium di arena kompetisi tertutup.",
+    "body_length": 2.47,
+    "body_width": 1.0,
+    "start_speed": 5.0,
+    "max_speed": 20.0,
+    "objective": "Finish di tiga besar tanpa benturan",
+    "mission_distance": 280.0,
+    "mission_time_budget": 80.0,
+    "note": "Arcade fictional game values, not real escort tactics or operational data.",
+    "scenario": "arcade"
+  }
+}

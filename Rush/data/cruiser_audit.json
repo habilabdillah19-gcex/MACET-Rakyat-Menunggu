@@ -1,0 +1,17 @@
+{
+  "result": "PASS",
+  "mirrors": [
+    {
+      "name": "MirrorSurfaceLeft",
+      "anchor_residual_m": 2.9514833470717947e-08,
+      "uv": true
+    },
+    {
+      "name": "MirrorSurfaceRight",
+      "anchor_residual_m": 2.9514833470717947e-08,
+      "uv": true
+    }
+  ],
+  "rigs": "found",
+  "limits": "Physical anchor and UV check only; not GPU/device visual evidence."
+}
