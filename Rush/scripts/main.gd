@@ -537,17 +537,25 @@ func _setup_player()->void:
 		player.add_child(beam)
 	_pose()
 
+const FleetMotion=preload("res://scripts/fleet_motion.gd")
+
 func _actor(model:String,start:float,lane:float,velocity:float,opposite:bool=false,fictional:bool=false)->Node3D:
 	if destination!=null:start+=spawn_station
 	var n:=Node3D.new()
 	add_child(n)
-	var body:=_mesh_instance("res://assets/models/"+model+".glb",n)
+	var fleet:=destination!=null and model in FleetMotion.MODELS
+	var path:=("traffic_" if fleet else "")+model
+	var body:=_mesh_instance("res://assets/models/"+path+".glb",n)
+	if fleet:body.position.y=.021
 	for obj in body.find_children("*","MeshInstance3D",true,false):
 		var mesh:MeshInstance3D=obj
 		mesh.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		var material:Material=mesh.get_active_material(0)
 		if material is StandardMaterial3D and ("Paint " in material.resource_name or "Pearl white" in material.resource_name):
 			var paint:StandardMaterial3D=material.duplicate()
+			if fleet:
+				var index:=posmod(hash([game_seed,vehicles.size(),model]),FleetMotion.PALETTE.size())
+				paint.albedo_color=Color(FleetMotion.PALETTE[index])
 			paint.albedo_texture=load("res://assets/textures/paint_weathering.png")
 			paint.roughness_texture=load("res://assets/textures/paint_roughness.png")
 			paint.uv1_triplanar=true
@@ -569,6 +577,7 @@ func _actor(model:String,start:float,lane:float,velocity:float,opposite:bool=fal
 	n.add_child(contact)
 	shadow_count+=1
 	vehicles.append({"id":vehicles.size(),"model":model,"active":true,"node":n,"base":start,"y":start,"lane":lane,"speed":velocity,"cruise":velocity,"phase":vehicles.size()*0.79,"opp":opposite,"fictional":fictional,"width":2.4 if model=="truck" else (1.0 if model in ["escort_motor","race_bike"] else (1.675 if model=="carry_pickup" else 1.85)),"length":5.9 if model=="truck" else (2.47 if model in ["escort_motor","race_bike"] else (4.15 if model=="carry_pickup" else 4.5))})
+	if fleet:vehicles.back()["rolling"]=FleetMotion.new(body)
 	if fictional and model in ["escort","escort_motor"]:
 		var light:=OmniLight3D.new()
 		light.light_color=Color(0.08,0.36,1.0)
@@ -1072,7 +1081,10 @@ func _step_npcs(dt:float,player_sample:Dictionary={})->void:
 	for a in vehicles:
 		var n:Node3D=a.node
 		n.visible=a.active
+		var previous:=n.position
 		n.position=route.pos(float(a.y),float(a.lane),a.opp)
+		if dt>0 and a.active and a.has("rolling"):
+			a.rolling.advance(previous.distance_to(n.position))
 		n.rotation.y=route.heading(float(a.y),a.opp)
 	for i in range(event_lights.size()):
 		event_lights[i].light_energy=2.7 if int(elapsed*4.0+i)%2==0 else 0.15
