@@ -1,0 +1,40 @@
+name: Reel Threads Godot
+on:
+  push:
+    branches: [capture/threads-reel-14]
+permissions:
+  contents: read
+jobs:
+  frames:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        scene: [0, 1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 4
+          persist-credentials: false
+      - name: Godot 4.8 and software Vulkan
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers
+          curl -fsSL https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -o /tmp/editor.zip
+          unzip -q /tmp/editor.zip -d /tmp
+          mv /tmp/Godot_v4.8-stable_linux.x86_64 /tmp/godot
+          /tmp/godot --headless --path game --import
+      - name: Capture in Mobile renderer
+        run: |
+          export GALLERY="$RUNNER_TEMP/frames"
+          export PART="${{ matrix.scene }}"
+          mkdir -p "$GALLERY"
+          export VK_DRIVER_FILES=$(find /usr/share/vulkan/icd.d -name 'lvp*.json' | head -1)
+          xvfb-run -a -s "-screen 0 1200x2100x24" /tmp/godot --audio-driver Dummy --resolution 450x938 --fixed-fps 15 --path game --script "$GITHUB_WORKSPACE/tools/reel.gd"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Puk-Ketimpuk-${{ matrix.scene }}
+          path: ${{ runner.temp }}/frames/*.jpg
+          if-no-files-found: error
