@@ -252,7 +252,9 @@ func show_result(result: ThrowRound.Result, reduced_motion: bool) -> void:
 ## Visual launch model. Same release speed and mass give the same pose at any frame rate.
 static func release_spin(type: ShoeType, speed: float) -> Vector3:
 	var mass := ShoeTumble.STUFF[type.kind].x
-	var rate := clampf(0.72 * speed * sqrt(0.35 / mass), 4.0, 21.0)
+	# The elevated heel puts more mass away from the rotation axis.
+	var inertia_factor := 1.5 if type.kind == ShoeType.Kind.HEEL else 1.0
+	var rate := clampf(0.72 * speed * sqrt(0.35 / (mass * inertia_factor)), 4.0, 21.0)
 	var twist: float = TWIST[type.kind]
 	return Vector3(-1.0, twist * 0.5, twist).normalized() * rate
 
