@@ -13,7 +13,7 @@ const SEATED := 0.65
 const EVERY := {Citizen.Reach.NEAR: 1, Citizen.Reach.MIDDLE: 2, Citizen.Reach.FAR: 4, Citizen.Reach.UNSEEN: 10}
 ## Share of the people on the pavement who are there, and microseconds of a picture for all of them, by quality.
 const SHARES: Array[float] = [0.45, 0.75, 1.0]
-const BUDGETS: Array[int] = [2200, 3200, 4500]
+const BUDGETS: Array[int] = [1800, 2550, 4000]
 ## No step in the lives of people is longer than this, whatever the pictures do.
 const LONGEST := 0.1
 const SEES_OTHERS := 2.3
@@ -295,6 +295,7 @@ func _send_away(one: Citizen) -> void:
 
 ## car and shoe: where they are in the street, or Vector3.INF.
 func follow(dt: float, camera: Camera3D, car: Vector3, shoe: Vector3, anger: float, calm: bool) -> void:
+	var began := Time.get_ticks_usec()  # Include weather, hearing and group reactions in the budget.
 	_sight.car = car
 	_sight.shoe = shoe
 	_sight.anger = anger
@@ -307,9 +308,10 @@ func follow(dt: float, camera: Camera3D, car: Vector3, shoe: Vector3, anger: flo
 		happen(Happening.Kind.SIREN, car)
 	_convoy_known = car != Vector3.INF
 	_hear_hawkers()
-	var began := Time.get_ticks_usec()
 	var budget := BUDGETS[quality]
 	var count := _people.size()
+	var eye := camera.global_position
+	var forward := -camera.global_basis.z
 	# Who waited longest because time was up comes first now.
 	var first := _deferred
 	_deferred = 0
@@ -319,7 +321,7 @@ func follow(dt: float, camera: Camera3D, car: Vector3, shoe: Vector3, anger: flo
 		if one.away:
 			_wait_outside(one, camera)
 			continue
-		_measure(one, camera)
+		_measure(one, camera, eye, forward)
 		if (one.number + _turn) % EVERY[one.reach] != 0 and one.owed < 0.25:
 			continue
 		if one.reach != Citizen.Reach.NEAR and Time.get_ticks_usec() - began > budget and one.owed < 0.3:
@@ -329,12 +331,14 @@ func follow(dt: float, camera: Camera3D, car: Vector3, shoe: Vector3, anger: flo
 		_live(one, calm)
 
 
-func _measure(one: Citizen, camera: Camera3D) -> void:
-	var way := one.body.global_position + Vector3.UP - camera.global_position
+func _measure(one: Citizen, camera: Camera3D, eye: Vector3, forward: Vector3) -> void:
+	var chest := one.body.global_position + Vector3.UP
+	var way := chest - eye
 	var far := way.length()
-	if way.dot(-camera.global_basis.z) < -1.5 or far > 4.0 and not camera.is_position_in_frustum(one.body.global_position + Vector3.UP):
+	var behind := way.dot(forward) < -1.5
+	if behind or far > 4.0 and not camera.is_position_in_frustum(chest):
 		# Somebody at the edge of the picture still throws a shadow into it.
-		one.reach = Citizen.Reach.UNSEEN if way.dot(-camera.global_basis.z) < -1.5 or far > 25.0 else Citizen.Reach.MIDDLE
+		one.reach = Citizen.Reach.UNSEEN if behind or far > 25.0 else Citizen.Reach.MIDDLE
 	elif far < NEAR_METRES[quality] * (1.0 if one.seat == null else SEATED) and spared < 3:
 		one.reach = Citizen.Reach.NEAR
 	else:
@@ -446,6 +450,9 @@ func _others(one: Citizen) -> Array[Steering.Other]:
 		if far > SEES_OTHERS:
 			continue
 		one.near_by += 1
+		# Count the crowd, but avoid allocating neighbours outside the nearest set.
+		if away.size() == MOST_OTHERS and far > away[MOST_OTHERS - 1]:
+			continue
 		var other := Steering.Other.new()
 		other.place = two.gait.place
 		other.velocity = two.gait.velocity

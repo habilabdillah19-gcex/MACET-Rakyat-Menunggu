@@ -39,7 +39,7 @@ void fragment() {
 	vec3 far = texture(wear_texture, at / 37.0).rgb;
 	vec3 near = texture(wear_texture, at.yx / 9.3 + 0.37).rgb;
 	// Tyres leave dark tracks along the lanes: this street runs along x, the other one along z.
-	float across = smoothstep(7.0, 10.0, at.y) + smoothstep(-31.0, -34.0, at.y);
+	float across = smoothstep(7.0, 10.0, at.y) + (1.0 - smoothstep(-34.0, -31.0, at.y));
 	float track = mix(texture(wear_texture, vec2(at.x / 90.0, at.y / 14.0)).r, texture(wear_texture, vec2(at.y / 90.0, at.x / 14.0)).r, across);
 	float stain = far.r * 0.5 + near.r * 0.25 + track * 0.25;
 	color *= mix(1.0, 0.62 + 0.8 * stain, wear);
@@ -59,13 +59,16 @@ void fragment() {
 	}
 	// Water stands in shallow dips of the road, with a dark wet rim. It never rains: somebody washed the street.
 	float dip = broken * dip_at(at, near.r);
-	float wet = smoothstep(PUDDLE - 0.06, PUDDLE, dip);
+	// Repaired asphalt and cracks hold moisture after the crown has dried.
+	float soak = damp * broken * clamp(0.26 + 0.32 * near.r + 0.24 * patched + 0.45 * crack, 0.0, 1.0);
+	float wet = max(soak, smoothstep(PUDDLE - 0.06 - damp * 0.10, PUDDLE, dip));
+	rough = max(rough, 0.48 * broken) + 0.08 * crack;
 	float water = water_at(dip) * step(0.7, abs(facing.y));
 	color *= (1.0 - 0.45 * wet) * (1.0 - 0.45 * water);
-	rough = mix(mix(rough, rough * 0.7, wet), 0.03, water);
+	rough = mix(mix(rough, rough * 0.55, wet), 0.03, water);
 	ALBEDO = color * COLOR.r;
-	ROUGHNESS = rough;
+	ROUGHNESS = min(rough, 1.0);
 	SPECULAR = mix(0.35, 0.5, water);
 	NORMAL_MAP = texture(normal_texture, uv).rgb;
-	NORMAL_MAP_DEPTH = mix(0.6, 0.02, water) * step(0.7, abs(facing.y));
+	NORMAL_MAP_DEPTH = mix(0.54 + 0.18 * crack, 0.02, water) * step(0.7, abs(facing.y));
 }

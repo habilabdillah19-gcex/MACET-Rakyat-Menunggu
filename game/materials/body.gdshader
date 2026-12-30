@@ -59,21 +59,26 @@ void fragment() {
 	float low = 1.0 - smoothstep(dust.x, dust.y, height);
 	float dusty = clamp(dust.z * (low * (0.45 + 0.9 * cloud) + stain * 0.18 * cloud), 0.0, 0.85);
 	// Dust stays where no hand and no rain comes: in gaps, under edges, around the wheels.
-	dusty = clamp(dusty + dust.z * 0.35 * smoothstep(0.75, 0.3, COLOR.r) * (0.5 + cloud), 0.0, 0.85) * (1.0 - 0.75 * kind.g);
+	dusty = clamp(dusty + dust.z * 0.35 * (1.0 - smoothstep(0.3, 0.75, COLOR.r)) * (0.5 + cloud), 0.0, 0.85) * (1.0 - 0.75 * kind.g);
 	color = mix(color, DUST, dusty);
 	ALBEDO = color * COLOR.r;
 	METALLIC = metallic * (1.0 - max(dusty, bare)) * (1.0 - max(kind.g, kind.b));
-	ROUGHNESS = mix(kind.r * roughness, 0.95, max(dusty, bare));
+	// Broaden subpixel highlights at curved edges instead of sparkling in motion.
+	vec3 spread = fwidth(NORMAL);
+	float variance = min(0.075, dot(spread, spread) * 0.22);
+	float base = mix(kind.r * roughness, 0.95, max(dusty, bare));
+	ROUGHNESS = sqrt(min(1.0, base * base + variance));
 	// Smooth lacquer and glass mirror the sky.
 	SPECULAR = mix(mix(0.6, 0.4, smoothstep(0.1, 0.5, ROUGHNESS)), 0.5, kind.g) * COLOR.r;
 	// A clear coat lies over the paint: a second, mirror-smooth layer that dust makes dull.
 	CLEARCOAT = (1.0 - kind.g) * (1.0 - kind.b) * (1.0 - max(dusty, bare)) * COLOR.r;
-	CLEARCOAT_ROUGHNESS = 0.06 + 0.3 * dirt * stain;
+	float coat = 0.085 + 0.30 * dirt * stain + 0.20 * dusty;
+	CLEARCOAT_ROUGHNESS = sqrt(coat * coat + variance);
 	if (flake > 0.0) {
 		// Every flake lies a little askew, so single ones catch the sun. Flakes smaller than a pixel would only be
 		// noise, so they melt into the paint.
 		vec3 tilt = scatter(floor(local * FLAKES_PER_METRE)) - 0.5;
-		float seen = flake * CLEARCOAT * smoothstep(0.9, 0.35, length(fwidth(local)) * FLAKES_PER_METRE);
+		float seen = flake * CLEARCOAT * (1.0 - smoothstep(0.35, 0.9, length(fwidth(local)) * FLAKES_PER_METRE));
 		NORMAL = normalize(NORMAL + tilt * 0.08 * seen);
 		METALLIC = mix(METALLIC, 0.6, seen * 0.3);
 		ALBEDO += vec3(0.02, 0.022, 0.026) * seen * step(0.42, tilt.x);

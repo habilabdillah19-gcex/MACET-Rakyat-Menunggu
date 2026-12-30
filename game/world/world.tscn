@@ -33,21 +33,21 @@ tonemap_mode = 3
 tonemap_white = 6.0
 tonemap_exposure = 1.0
 glow_enabled = true
-glow_intensity = 0.7
+glow_intensity = 0.42
 glow_strength = 1.1
 glow_bloom = 0.0
-glow_hdr_threshold = 1.0
+glow_hdr_threshold = 1.35
 adjustment_enabled = true
 adjustment_color_correction = ExtResource("12_grade")
 fog_enabled = true
 fog_mode = 1
-fog_light_color = Color(0.78, 0.74, 0.69, 1)
+fog_light_color = Color(0.72, 0.76, 0.80, 1)
 fog_sun_scatter = 0.12
 fog_light_energy = 0.42
 fog_density = 0.5
 fog_sky_affect = 0.08
 fog_depth_curve = 0.9
-fog_depth_begin = 8.0
+fog_depth_begin = 18.0
 fog_depth_end = 420.0
 
 [sub_resource type="Gradient" id="Gradient_aysyn"]
@@ -102,7 +102,7 @@ environment = SubResource("Environment_m0cxt")
 
 [node name="Sun" type="DirectionalLight3D" parent="." unique_id=2017050585]
 transform = Transform3D(-0.9914449, 0.0337827, -0.1260786, 0.0000000, 0.9659258, 0.2588190, 0.1305262, 0.2566048, -0.9576622, -5, 9, -30)
-light_color = Color(1, 0.82, 0.6, 1)
+light_color = Color(1, 0.87, 0.695, 1)
 shadow_blur = 1.4
 light_energy = 2.2
 shadow_enabled = true

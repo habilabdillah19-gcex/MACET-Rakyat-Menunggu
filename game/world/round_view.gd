@@ -22,8 +22,8 @@ const FLIGHT_GROWTH := 1.9
 ## Metres that the crowd's shoes rise above a straight line.
 const CROWD_ARC := 3.2
 const OUTSIDE_SHOE := 1.5
-## Turns of a flying shoe, radians per second.
-const SPIN := Vector3(-2.0 * TAU, 0.0, 0.0)
+## Small lateral twists from the grip, in ShoeType order.
+const TWIST := [0.05, 0.24, 0.025, -0.08, 0.09, -0.18]
 const SOFT := Vector3(0.0, 0.35, 0.94)
 ## What has no hard model of its own.
 const SOFT_STUFF: Dictionary[ThrowRound.Outcome, Knock.Stuff] = {
@@ -180,12 +180,15 @@ func tick(dt: float, reduced_motion: bool) -> void:
 	_thrown_for = 0.0
 	if not reduced_motion:
 		_cockpit.position.y += sin(_clock * 38.0) * 0.0012  # the engine idles
+		# Aiming steadies the head. Reset by _place every frame, including reduced motion.
+		var steady := 0.22 if _aimed else 1.0
+		camera.position += Vector3(0.0011 * sin(_clock * 1.27), 0.002 * sin(_clock * 1.61), 0.0) * steady
 
 
 ## dt is time in the street, which runs at this pace compared with a clock.
 func draw(round: ThrowRound, level: LevelDefinition, dt: float, reduced_motion: bool, pace := 1.0) -> void:
 	_draw_vehicles(round, level, dt, reduced_motion)
-	_draw_hand(round)
+	_draw_hand(round, reduced_motion)
 	_draw_crowd(round, dt)
 	loose.tick(dt, vehicles())
 	var speed := ThrowPhysics.velocity(round.aim_power(), round.flight_time()).length() if round.flying else 0.0
@@ -209,7 +212,8 @@ func draw(round: ThrowRound, level: LevelDefinition, dt: float, reduced_motion: 
 		shoe.position = _drawn(at.x, at.y)
 		_flight = round.shoe_z / distance
 		shoe.scale = Vector3.ONE * OUTSIDE_SHOE if outside else Vector3.ONE * lerpf(1.0, FLIGHT_GROWTH, clampf(2.0 * round.shoe_z / distance, 0.0, 1.0))
-		shoe.rotation += SPIN * dt
+		var spin := release_spin(round.shoe, ThrowPhysics.speed(round.aim_power()))
+		shoe.quaternion = Quaternion(spin.normalized(), spin.length() * round.flight_time())
 
 
 ## The whole flight from the hand to the point where it ends, or nothing when no throw is planned.
@@ -245,19 +249,30 @@ func show_result(result: ThrowRound.Result, reduced_motion: bool) -> void:
 		_shake = 0.0 if reduced_motion else 1.0
 
 
+## Visual launch model. Same release speed and mass give the same pose at any frame rate.
+static func release_spin(type: ShoeType, speed: float) -> Vector3:
+	var mass := ShoeTumble.STUFF[type.kind].x
+	var rate := clampf(0.72 * speed * sqrt(0.35 / mass), 4.0, 21.0)
+	var twist: float = TWIST[type.kind]
+	return Vector3(-1.0, twist * 0.5, twist).normalized() * rate
+
+
 ## From here on the shoe obeys mechanics instead of the rules.
 func _let_go(result: ThrowRound.Result) -> void:
 	var type := ShoeType.all[_holding]
 	var flown := flying_shoe()
 	var model := _shoe_model(type)
-	model.quaternion = flown.quaternion
+	# Resolve at the fixed collision time, even if a frame skipped the last part of the arc.
+	var spin := release_spin(type, result.velocity.x / ThrowPhysics.COS)
+	var seconds := result.z / maxf(result.velocity.x, 0.001)
+	model.quaternion = Quaternion(spin.normalized(), spin.length() * seconds)
 	model.scale = flown.scale
 	var place := to_world(0.0, result.y, result.z)
 	var soft := SOFT.normalized() if SOFT_STUFF.has(result.outcome) else Vector3.ZERO
 	match result.outcome:
 		ThrowRound.Outcome.HIT: place = _contact(ThrowRound.MoverKind.TARGET, result)
 		ThrowRound.Outcome.ESCORT_CAR: place = _contact(ThrowRound.MoverKind.CONVOY, result)
-	loose.add(type, model, _drawn(result.z, result.y), place, Vector3(0.0, result.velocity.y, -result.velocity.x), SPIN, soft, SOFT_STUFF.get(result.outcome, Knock.Stuff.CLOTH))
+	loose.add(type, model, _drawn(result.z, result.y), place, Vector3(0.0, result.velocity.y, -result.velocity.x), spin, soft, SOFT_STUFF.get(result.outcome, Knock.Stuff.CLOTH))
 
 
 ## Where the shoe really touches the bodywork that the rules say it hit.
@@ -334,10 +349,17 @@ func _place() -> void:
 
 
 ## Pulls the arm back while power builds. The shoe leaves the hand and returns after the throw.
-func _draw_hand(round: ThrowRound) -> void:
-	var pull := Vector3(0.0, -0.05, 0.10) * round.power()
+func _draw_hand(round: ThrowRound, reduced_motion: bool) -> void:
+	var charge := round.aim_power() if round.flying else round.power()
+	var back := Vector3(0.018, -0.05, 0.10) * smoothstep(0.0, 1.0, charge)
+	var pull := back
 	if round.flying:
-		pull = Vector3(0.0, 0.04, -0.12)
+		var t := round.flight_time()
+		var reach := Vector3(-0.032, 0.04, -0.12)
+		pull = back.lerp(reach, smoothstep(0.0, 0.105, t))
+		pull *= 1.0 - smoothstep(0.12, 0.47, t)
+	elif not reduced_motion:
+		pull.y += 0.0025 * sin(_clock * 1.61 - 0.32) * (1.0 - charge)
 	_arm.position = pull
 	_holding = round.shoe.kind
 	for i in _held.size():

@@ -7,7 +7,7 @@ uniform sampler2D albedo_texture : source_color, filter_linear_mipmap_anisotropi
 /// Metres that the tip moves in the wind.
 uniform float sway = 0.0;
 /// The wind of this moment, from Weather. 1 is a usual breeze.
-uniform float breeze = 1.0;
+uniform vec2 wind_xz = vec2(1.0, 0.6);
 /// Colour of the sunlight that shines through.
 uniform vec3 through : source_color = vec3(0.0);
 
@@ -18,7 +18,7 @@ void vertex() {
 	NORMAL = normalize(INSTANCE_CUSTOM.yzw * 2.0 - 1.0);
 	vec3 place = MODEL_MATRIX[3].xyz;
 	float gust = sin(TIME * 1.1 + place.x * 0.23 + place.z * 0.17) + 0.5 * sin(TIME * 2.7 + place.x * 1.9 + place.y);
-	VERTEX.xz += vec2(1.0, 0.6) * sway * breeze * gust * (1.0 - UV2.y);
+	VERTEX.xz += wind_xz * sway * (0.45 + 0.55 * gust) * (1.0 - UV2.y);
 }
 
 void fragment() {

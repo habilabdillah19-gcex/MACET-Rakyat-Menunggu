@@ -9,6 +9,7 @@ render_mode unshaded, blend_mix, depth_draw_never, shadows_disabled;
 uniform sampler2D screen_texture : hint_screen_texture, filter_linear, repeat_disable;
 uniform sampler2D depth_texture : hint_depth_texture, filter_nearest, repeat_disable;
 uniform sampler2D wear_texture : hint_default_black, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform vec2 wind_xz = vec2(1.0, 0.0);
 const int STEPS = 28;
 const int REFINE = 4;
 /// Metres that the first step covers, and how much longer each following one is.
@@ -39,7 +40,13 @@ void fragment() {
 		discard;
 	}
 	// The wind hardly moves it.
-	vec2 ripple = vec2(sin(place.x * 9.0 + place.z * 4.0 + TIME * 1.3), cos(place.z * 11.0 - place.x * 3.0 + TIME * 1.1)) * 0.0035;
+	float speed = length(wind_xz);
+	vec2 along = wind_xz / max(speed, 0.001);
+	vec2 across = vec2(-along.y, along.x);
+	vec2 p = vec2(dot(place.xz, along), dot(place.xz, across));
+	vec2 ripple = along * sin(p.x * 9.0 + p.y * 4.0 - TIME * 1.3)
+			+ across * cos(p.y * 11.0 + p.x * 3.0 - TIME * 1.1);
+	ripple *= 0.0035 * min(speed, 1.8);
 	vec3 up = normalize(mat3(VIEW_MATRIX) * vec3(ripple.x, 1.0, ripple.y));
 	vec3 view = normalize(VERTEX);
 	vec3 ray = reflect(view, up);
