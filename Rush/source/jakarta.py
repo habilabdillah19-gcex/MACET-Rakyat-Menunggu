@@ -246,12 +246,15 @@ for o in load('osm_corridor_v063'):
  if o.name.startswith(('Fictional city block','Window strip','Generic streetlight','Lamp housing')):o.hide_render=True
  if 'asphalt' in o.name.lower():o.data.materials[0]=asphalt
  if 'generic barrier' in o.name:o.data.materials[0]=cement
-for model,y,lane in [('sedan',309,-3.5),('carry_pickup',317,3.5),('van',337,0),('truck',377,-3.5),('sedan',351,3.5),('escort',403,0),('van',434,3.5),('sedan',465,-3.5),('van',363,14),('truck',342,17)]:
+fleet='--fleet' in sys.argv
+near=[('sedan',301,0),('carry_pickup',303,3.5),('van',305,-3.5),('truck',315,3.5)] if fleet else [('sedan',309,-3.5),('carry_pickup',317,3.5),('van',337,0),('truck',377,-3.5)]
+for model,y,lane in near+[('sedan',351,3.5),('escort',403,0),('van',434,3.5),('sedan',465,-3.5),('van',363,14),('truck',342,17)]:
  reverse=lane>10
  line=road['reverse'] if reverse else road['forward']
  x=center(line,y)+(lane-14 if reverse else lane)
  yaw=-math.atan((center(line,y+1)-center(line,y-1))*.5)+(pi if reverse else 0)
  transform=Matrix.Translation(V((x,y,.03)))@Matrix.Rotation(yaw,4,'Z')
+ if fleet and model in ('sedan','carry_pickup','van','truck'):model='traffic_'+model
  for o in load(model):
   if o.parent is None:o.matrix_world=transform@o.matrix_world
   if o.type=='MESH' and o.active_material and 'paint' in o.active_material.name.lower():
@@ -277,8 +280,8 @@ for dusk in [False,True]:
  glazing.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value=.85 if dusk else 0
  lamp.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value=3 if dusk else 0
  mix.inputs[2].default_value=(.58,.34,.21,1) if dusk else (.46,.58,.71,1)
- s.camera.location=V((center(road['forward'],294),294,4.4 if dusk else 1.55))
- s.camera.rotation_euler=V((-.018,1,.08 if dusk else .028)).to_track_quat('-Z','Y').to_euler()
+ s.camera.location=V((center(road['forward'],294),294,(2.45 if fleet else 4.4) if dusk else 1.55))
+ s.camera.rotation_euler=V((-.018,1,(-.055 if fleet else .08) if dusk else .028)).to_track_quat('-Z','Y').to_euler()
  s.camera.data.lens=29 if dusk else 25
  s.render.resolution_x,s.render.resolution_y=(648,1152) if dusk else (1088,612)
  s.render.filepath=str(out/('Dusk.png' if dusk else 'Day.png'))
