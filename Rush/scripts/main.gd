@@ -411,6 +411,12 @@ func _setup_player()->void:
 	if role=="warga":
 		exterior=_mesh_instance("res://assets/models/"+str(role_config.external_vehicle),player)
 		exterior.name="PlayerExterior"
+		if str(role_config.external_vehicle)=="ambulance_exterior.glb":
+			_mesh_instance("res://assets/models/ambulance_trim.glb",exterior)
+			var designation:=exterior.find_child("Vehicle type label",true,false) as Node3D
+			if designation:
+				designation.rotation=Vector3(PI*.5,0,0)
+				designation.scale*=1.24
 		for n in exterior.find_children("*","MeshInstance3D",true,false):
 			(n as MeshInstance3D).cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		exterior.hide()
@@ -650,11 +656,16 @@ func _setup_destination()->void:
 				surface.normal_enabled=true
 				surface.normal_texture=load("res://assets/textures/asphalt_normal.png")
 			surface.roughness=lerpf(.82 if concrete else .72,.28,float(level_profile.wetness))
+			if concrete:
+				var damp:=clampf(float(level_profile.wetness),0.0,1.0)
+				surface.albedo_color=Color("b0aca4").lerp(Color("77797a"),damp)
+				surface.uv1_scale=Vector3.ONE*.32
 			n.material_override=surface
 	destination_facility=_mesh_instance("res://assets/models/"+str(destination_data[Session.mode].asset),self)
 	destination_facility.name="DestinationFacility"
 	var facility_origin:=Vector3(float(destination_data.facility_origin[0]),0,float(destination_data.facility_origin[1]))
 	destination_facility.position=facility_origin
+	preload("res://scripts/arrival_finish.gd").install(destination_facility,float(level_profile.wetness),level_profile.time_of_day=="night")
 	for x in [-35.0,-29.0]:
 		var lamp:=OmniLight3D.new()
 		lamp.position=facility_origin+Vector3(x,3.1,-78);lamp.light_color=Color(1,.88,.72)
@@ -669,8 +680,6 @@ func _setup_destination()->void:
 		destination_guides.append(marker)
 	# In-world route sign and destination label, not a live map location.
 	_destination_label(Vector3(origin.x-5.0,4.1,-440), "‹  "+destination.name,Color("c9f6d9"),55)
-	_destination_label(facility_origin+Vector3(-32,6.4,-84),destination.name,Color("f8efc5"),64)
-	_destination_label(facility_origin+Vector3(-32,3.1,-71),destination.bay_name,Color("ffda74"),38)
 func _refresh_destination_guides()->void:
 	if destination==null:return
 	var enabled:bool=destination.branch and y>destination.junction+20 and not paused and not done and speed>.2 and absf(offset)<.75
