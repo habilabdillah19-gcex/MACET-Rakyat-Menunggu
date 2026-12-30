@@ -1,0 +1,13 @@
+{
+  "name": "Fictional road-service visual identity",
+  "base": "pearl white",
+  "primary_accent": "cobalt blue",
+  "secondary_accent": "coral red",
+  "art_policy": "Original abstract diagonal wraps and contrast accents; no real agency logo, unit number, insignia, or copying a specific real unit.",
+  "player_asset": "cruiser_cockpit.glb",
+  "ambient_bike_asset": "escort_motor.glb",
+  "ambient_car_asset": "escort.glb",
+  "applies_to": ["warga", "patwal"],
+  "role_note": "Rakyat retains civilian Carry; the fictional service actors have shared themed body materials visible in the external view and physical mirrors. Patwal player has the same palette on fairing, tank and panniers.",
+  "gameplay_effect": "none"
+}

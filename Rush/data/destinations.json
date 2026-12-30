@@ -1,0 +1,23 @@
+{
+  "scope": "Fictional destination extension after the rendered OSM slice; no real facility/route claims.",
+  "junction_station": 448.0,
+  "bay_station": 522.0,
+  "bay_half_length": 4.0,
+  "bay_half_width": 1.7,
+  "branch_entry_offset": -3.5,
+  "branch_final_offset": -32.0,
+  "branch_curve_length_station": 52.0,
+  "access_length_m": 82.418,
+  "terminal_origin_x": -4.502633,
+  "extra_budget_seconds": 26,
+  "ambulans": {
+    "name": "RS HARAPAN",
+    "bay": "IGD \u00b7 SERAH TERIMA",
+    "asset": "hospital_destination.glb"
+  },
+  "patwal": {
+    "name": "POS LAYANAN KOTA",
+    "bay": "AREA TIBA",
+    "asset": "service_destination.glb"
+  }
+}

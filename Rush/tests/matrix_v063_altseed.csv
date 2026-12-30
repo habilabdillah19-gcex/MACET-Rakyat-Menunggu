@@ -1,0 +1,5 @@
+mode,level,result,station,speed,distance,target,seconds,budget,safety,condition,branch,arrived,passed,medal,ticks,traffic,incidents,comfort,npc_overlap_samples,pause,saved,unlocked,full_ok
+ambulans,1,completed,757.820492519274,0.47633333333446,434.268441666702,435.58,68.9333333333307,102.0,97.0,100.0,true,true,7,2,4136,13,1,97.314083333331,0,true,true,2,True
+ambulans,20,completed,757.855555369948,0.42633333333485,644.303125000081,645.58,118.333333333328,144.0,97.0,100.0,true,true,13,1,7100,40,2,92.4025713453417,0,true,true,20,True
+patwal,1,completed,757.859460308882,0.42166666666778,434.307591666702,435.58,69.1833333333307,103.0,97.0,100.0,true,true,5,3,4151,13,1,-1.0,0,true,true,2,True
+patwal,20,completed,757.841882909501,0.45100000000148,644.289536111188,645.58,117.633333333328,146.0,97.0,100.0,true,true,14,3,7058,40,2,-1.0,0,true,true,20,True

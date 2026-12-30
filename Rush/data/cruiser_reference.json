@@ -1,0 +1,50 @@
+{
+  "reference": "Original fictional service touring bagger inspired by civilian BMW K 1600 B proportions; no official markings or replication of actual service hardware.",
+  "note": "Manufacturer standard bike envelope; original illustrative art, not BMW CAD. +Y forward in Blender, -Z forward in Godot.",
+  "eye": [
+    0,
+    -0.56,
+    1.62
+  ],
+  "mirrors": [
+    {
+      "name": "MirrorSurfaceLeft",
+      "position": [
+        -0.405,
+        0.68,
+        1.28
+      ],
+      "size": [
+        0.175,
+        0.105
+      ],
+      "rear_direction": [
+        -0.15,
+        -1,
+        0.02
+      ]
+    },
+    {
+      "name": "MirrorSurfaceRight",
+      "position": [
+        0.405,
+        0.68,
+        1.28
+      ],
+      "size": [
+        0.175,
+        0.105
+      ],
+      "rear_direction": [
+        0.15,
+        -1,
+        0.02
+      ]
+    }
+  ],
+  "role": "patwal",
+  "body_length": 2.47,
+  "body_width": 1.0,
+  "wheelbase": 1.618,
+  "seat_height": 0.75
+}

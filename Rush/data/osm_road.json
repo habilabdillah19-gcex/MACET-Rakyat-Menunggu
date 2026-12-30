@@ -1,0 +1,175 @@
+{
+  "name": "Jalan Tol Cawang\u2013Pluit",
+  "source": "OpenStreetMap contributors, ODbL 1.0",
+  "license": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "attribution": "https://www.openstreetmap.org/copyright",
+  "fixture": "Road centerlines only, no real convoy/event data; scenery and vehicles are fictional.",
+  "ways": [
+    {
+      "id": "28190908",
+      "name": "Jalan Tol Cawang\u2013Pluit",
+      "lanes": "3",
+      "nodes": [
+        {
+          "lat": -6.2360547,
+          "lon": 106.8259702
+        },
+        {
+          "lat": -6.2340756,
+          "lon": 106.8230118
+        },
+        {
+          "lat": -6.2337556,
+          "lon": 106.8225835
+        },
+        {
+          "lat": -6.2329014,
+          "lon": 106.8216046
+        },
+        {
+          "lat": -6.2328391,
+          "lon": 106.821553
+        },
+        {
+          "lat": -6.2321939,
+          "lon": 106.8210112
+        },
+        {
+          "lat": -6.2307696,
+          "lon": 106.8200123
+        },
+        {
+          "lat": -6.229098,
+          "lon": 106.8189194
+        },
+        {
+          "lat": -6.2270098,
+          "lon": 106.8174939
+        },
+        {
+          "lat": -6.2264447,
+          "lon": 106.8171119
+        }
+      ]
+    },
+    {
+      "id": "28196656",
+      "name": "Jalan Tol Cawang\u2013Pluit",
+      "lanes": "3",
+      "nodes": [
+        {
+          "lat": -6.2315275,
+          "lon": 106.8207373
+        },
+        {
+          "lat": -6.2321121,
+          "lon": 106.8211576
+        },
+        {
+          "lat": -6.2327755,
+          "lon": 106.8216737
+        },
+        {
+          "lat": -6.2331768,
+          "lon": 106.822082
+        },
+        {
+          "lat": -6.2336628,
+          "lon": 106.8226552
+        },
+        {
+          "lat": -6.233967,
+          "lon": 106.8230821
+        },
+        {
+          "lat": -6.2351784,
+          "lon": 106.8248856
+        },
+        {
+          "lat": -6.2359498,
+          "lon": 106.8260546
+        }
+      ]
+    },
+    {
+      "id": "562407887",
+      "name": "Jalan Tol Cawang\u2013Pluit",
+      "lanes": "3",
+      "nodes": [
+        {
+          "lat": -6.2261033,
+          "lon": 106.8170475
+        },
+        {
+          "lat": -6.2263753,
+          "lon": 106.8172326
+        }
+      ]
+    },
+    {
+      "id": "562407890",
+      "name": "Jalan Tol Cawang\u2013Pluit",
+      "lanes": "3",
+      "nodes": [
+        {
+          "lat": -6.2264447,
+          "lon": 106.8171119
+        },
+        {
+          "lat": -6.2261767,
+          "lon": 106.8169321
+        }
+      ]
+    },
+    {
+      "id": "749982039",
+      "name": "Jalan Tol Cawang\u2013Pluit",
+      "lanes": "3",
+      "nodes": [
+        {
+          "lat": -6.2310766,
+          "lon": 106.8204264
+        },
+        {
+          "lat": -6.2315275,
+          "lon": 106.8207373
+        }
+      ]
+    },
+    {
+      "id": "749982040",
+      "name": "Jalan Tol Cawang\u2013Pluit",
+      "lanes": "3",
+      "nodes": [
+        {
+          "lat": -6.2263753,
+          "lon": 106.8172326
+        },
+        {
+          "lat": -6.2269092,
+          "lon": 106.8175888
+        },
+        {
+          "lat": -6.2276071,
+          "lon": 106.8180757
+        },
+        {
+          "lat": -6.2280084,
+          "lon": 106.8183558
+        },
+        {
+          "lat": -6.2289678,
+          "lon": 106.8189861
+        },
+        {
+          "lat": -6.2298389,
+          "lon": 106.8195811
+        },
+        {
+          "lat": -6.2310766,
+          "lon": 106.8204264
+        }
+      ]
+    }
+  ]
+}

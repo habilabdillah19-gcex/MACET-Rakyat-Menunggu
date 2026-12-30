@@ -1,0 +1,75 @@
+{
+  "reference": "Suzuki New Carry Flat Deck AC-PS, 2022 official brochure; inspired original art, no Suzuki logo or licensed CAD reproduction",
+  "source": "https://www.suzuki.co.id/uploads/brochures/NewCarryPickup.pdf",
+  "official_mm": {
+    "length": 4150,
+    "width": 1675,
+    "height": 1870,
+    "wheelbase": 2205,
+    "bed_length": 2505,
+    "bed_width": 1665,
+    "bed_height": 360
+  },
+  "official_tire": "165/80R13",
+  "official_engine": "K15B-C 1462 cc, 4 cylinders, 5-speed manual",
+  "official_features": "1 DIN audio, rectangular storage, AC/PS, 3-person cabin, driver-side sliding seat",
+  "note": "Cab internal dimensions, eye point and mirror mounting points are original estimates informed by brochure imagery; not manufacturer measurements. Coordinates in Blender local meters, +Y forward; Godot +X right +Y up -Z forward. Portrait uses natural narrower field and glance to access far-side mirror; landscape shows all three.",
+  "eye": [
+    0.34,
+    -0.46,
+    1.46
+  ],
+  "mirrors": [
+    {
+      "name": "MirrorSurfaceCenter",
+      "position": [
+        0,
+        0.65,
+        1.675
+      ],
+      "size": [
+        0.245,
+        0.075
+      ],
+      "rear_direction": [
+        0,
+        -1,
+        0.0
+      ]
+    },
+    {
+      "name": "MirrorSurfaceLeft",
+      "position": [
+        -0.985,
+        0.83,
+        1.43
+      ],
+      "size": [
+        0.175,
+        0.125
+      ],
+      "rear_direction": [
+        -0.2,
+        -1,
+        -0.03
+      ]
+    },
+    {
+      "name": "MirrorSurfaceRight",
+      "position": [
+        0.985,
+        0.83,
+        1.43
+      ],
+      "size": [
+        0.175,
+        0.125
+      ],
+      "rear_direction": [
+        0.2,
+        -1,
+        -0.03
+      ]
+    }
+  ]
+}

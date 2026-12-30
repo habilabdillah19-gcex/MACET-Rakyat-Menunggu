@@ -1,0 +1,490 @@
+{
+  "type": "FeatureCollection",
+  "attribution": "\u00a9 OpenStreetMap contributors, ODbL 1.0",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_way_id": "1074109085",
+        "highway": "trunk",
+        "lanes": "3",
+        "name": "Jalan Jenderal Gatot Subroto",
+        "segment_role": "main_or_surface",
+        "source": "OpenStreetMap contributors; ODbL"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.8140097,
+            -6.2221472
+          ],
+          [
+            106.8138771,
+            -6.2219468
+          ],
+          [
+            106.8134396,
+            -6.2213196
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_way_id": "1074109086",
+        "highway": "motorway",
+        "lanes": "3",
+        "name": "Jalan Tol Cawang\u2013Pluit",
+        "segment_role": "main_or_surface",
+        "source": "OpenStreetMap contributors; ODbL"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.8155651,
+            -6.2241574
+          ],
+          [
+            106.8138354,
+            -6.2216089
+          ],
+          [
+            106.8132389,
+            -6.2207601
+          ],
+          [
+            106.8127386,
+            -6.2200074
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_way_id": "1220256374",
+        "highway": "motorway",
+        "lanes": "4",
+        "name": "Jalan Tol Cawang\u2013Pluit",
+        "segment_role": "main_or_surface",
+        "source": "OpenStreetMap contributors; ODbL"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.8158734,
+            -6.2246174
+          ],
+          [
+            106.8155651,
+            -6.2241574
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_way_id": "1249938305",
+        "highway": "motorway_link",
+        "lanes": "2",
+        "name": "",
+        "segment_role": "exit",
+        "source": "OpenStreetMap contributors; ODbL"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.8145054,
+            -6.2228112
+          ],
+          [
+            106.8143699,
+            -6.2226916
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_way_id": "1252888130",
+        "highway": "trunk",
+        "lanes": "3",
+        "name": "Jalan Jenderal Gatot Subroto",
+        "segment_role": "exit",
+        "source": "OpenStreetMap contributors; ODbL"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.8143699,
+            -6.2226916
+          ],
+          [
+            106.8141048,
+            -6.2222909
+          ],
+          [
+            106.8140097,
+            -6.2221472
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_way_id": "1263666006",
+        "highway": "motorway",
+        "lanes": "3",
+        "name": "Jalan Tol Cawang\u2013Pluit",
+        "segment_role": "main_or_surface",
+        "source": "OpenStreetMap contributors; ODbL"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.8162012,
+            -6.2248572
+          ],
+          [
+            106.8165301,
+            -6.2253415
+          ],
+          [
+            106.8170475,
+            -6.2261033
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_way_id": "28190908",
+        "highway": "motorway",
+        "lanes": "3",
+        "name": "Jalan Tol Cawang\u2013Pluit",
+        "segment_role": "main_or_surface",
+        "source": "OpenStreetMap contributors; ODbL"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.8259702,
+            -6.2360547
+          ],
+          [
+            106.8230118,
+            -6.2340756
+          ],
+          [
+            106.8225835,
+            -6.2337556
+          ],
+          [
+            106.8216046,
+            -6.2329014
+          ],
+          [
+            106.821553,
+            -6.2328391
+          ],
+          [
+            106.8210112,
+            -6.2321939
+          ],
+          [
+            106.8200123,
+            -6.2307696
+          ],
+          [
+            106.8189194,
+            -6.229098
+          ],
+          [
+            106.8174939,
+            -6.2270098
+          ],
+          [
+            106.8171119,
+            -6.2264447
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_way_id": "28196652",
+        "highway": "motorway",
+        "lanes": "3",
+        "name": "Jalan Tol Cawang\u2013Pluit",
+        "segment_role": "main_or_surface",
+        "source": "OpenStreetMap contributors; ODbL"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.8127386,
+            -6.2200074
+          ],
+          [
+            106.8119806,
+            -6.2188972
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_way_id": "28197273",
+        "highway": "motorway_link",
+        "lanes": "2",
+        "name": "",
+        "segment_role": "exit",
+        "source": "OpenStreetMap contributors; ODbL"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.8155651,
+            -6.2241574
+          ],
+          [
+            106.8152941,
+            -6.2238837
+          ],
+          [
+            106.8147154,
+            -6.2230844
+          ],
+          [
+            106.8145054,
+            -6.2228112
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_way_id": "562407887",
+        "highway": "motorway",
+        "lanes": "3",
+        "name": "Jalan Tol Cawang\u2013Pluit",
+        "segment_role": "main_or_surface",
+        "source": "OpenStreetMap contributors; ODbL"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.8170475,
+            -6.2261033
+          ],
+          [
+            106.8172326,
+            -6.2263753
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_way_id": "562407888",
+        "highway": "motorway",
+        "lanes": "3",
+        "name": "Jalan Tol Cawang\u2013Pluit",
+        "segment_role": "main_or_surface",
+        "source": "OpenStreetMap contributors; ODbL"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.8128237,
+            -6.2199454
+          ],
+          [
+            106.8130222,
+            -6.2202308
+          ],
+          [
+            106.813349,
+            -6.2207006
+          ],
+          [
+            106.8135718,
+            -6.2210253
+          ],
+          [
+            106.8139142,
+            -6.2215243
+          ],
+          [
+            106.8142728,
+            -6.2220469
+          ],
+          [
+            106.8145661,
+            -6.2224743
+          ],
+          [
+            106.8148591,
+            -6.2229013
+          ],
+          [
+            106.8151746,
+            -6.2233611
+          ],
+          [
+            106.815419,
+            -6.2237173
+          ],
+          [
+            106.8158101,
+            -6.2242872
+          ],
+          [
+            106.8159867,
+            -6.2245445
+          ],
+          [
+            106.8162012,
+            -6.2248572
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_way_id": "562407889",
+        "highway": "motorway",
+        "lanes": "3",
+        "name": "Jalan Tol Cawang\u2013Pluit",
+        "segment_role": "main_or_surface",
+        "source": "OpenStreetMap contributors; ODbL"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.8169321,
+            -6.2261767
+          ],
+          [
+            106.8158734,
+            -6.2246174
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_way_id": "562407890",
+        "highway": "motorway",
+        "lanes": "3",
+        "name": "Jalan Tol Cawang\u2013Pluit",
+        "segment_role": "main_or_surface",
+        "source": "OpenStreetMap contributors; ODbL"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.8171119,
+            -6.2264447
+          ],
+          [
+            106.8169321,
+            -6.2261767
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_way_id": "652550591",
+        "highway": "trunk",
+        "lanes": "4",
+        "name": "Jalan Jenderal Gatot Subroto",
+        "segment_role": "main_or_surface",
+        "source": "OpenStreetMap contributors; ODbL"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.8134396,
+            -6.2213196
+          ],
+          [
+            106.8133528,
+            -6.2211936
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_way_id": "749982040",
+        "highway": "motorway",
+        "lanes": "3",
+        "name": "Jalan Tol Cawang\u2013Pluit",
+        "segment_role": "main_or_surface",
+        "source": "OpenStreetMap contributors; ODbL"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.8172326,
+            -6.2263753
+          ],
+          [
+            106.8175888,
+            -6.2269092
+          ],
+          [
+            106.8180757,
+            -6.2276071
+          ],
+          [
+            106.8183558,
+            -6.2280084
+          ],
+          [
+            106.8189861,
+            -6.2289678
+          ],
+          [
+            106.8195811,
+            -6.2298389
+          ],
+          [
+            106.8204264,
+            -6.2310766
+          ]
+        ]
+      }
+    }
+  ]
+}

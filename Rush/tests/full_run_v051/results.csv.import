@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://bs4jqjfqowc8d"
+
+[deps]
+
+files=["res://tests/full_run_v051/results.level.translation", "res://tests/full_run_v051/results.exit.translation", "res://tests/full_run_v051/results.outcome.translation", "res://tests/full_run_v051/results.distance.translation", "res://tests/full_run_v051/results.target.translation", "res://tests/full_run_v051/results.sim.translation", "res://tests/full_run_v051/results.safety.translation", "res://tests/full_run_v051/results.condition.translation", "res://tests/full_run_v051/results.medal.translation", "res://tests/full_run_v051/results.initial.translation", "res://tests/full_run_v051/results.ticks.translation", "res://tests/full_run_v051/results.pause.translation"]
+
+source_file="res://tests/full_run_v051/results.csv"
+dest_files=["res://tests/full_run_v051/results.level.translation", "res://tests/full_run_v051/results.exit.translation", "res://tests/full_run_v051/results.outcome.translation", "res://tests/full_run_v051/results.distance.translation", "res://tests/full_run_v051/results.target.translation", "res://tests/full_run_v051/results.sim.translation", "res://tests/full_run_v051/results.safety.translation", "res://tests/full_run_v051/results.condition.translation", "res://tests/full_run_v051/results.medal.translation", "res://tests/full_run_v051/results.initial.translation", "res://tests/full_run_v051/results.ticks.translation", "res://tests/full_run_v051/results.pause.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

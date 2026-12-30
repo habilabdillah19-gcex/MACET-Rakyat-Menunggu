@@ -1,0 +1,54 @@
+{
+  "result": "PASS",
+  "limit": "Numerical anchor/ideal pinhole projection not a Godot GPU screenshot or CAD survey; far-side mirror naturally cropped in portrait; swipe to glance.",
+  "mirrors": [
+    {
+      "name": "MirrorSurfaceCenter",
+      "mesh_anchor_error_m": 5.331201504665113e-08,
+      "landscape_screen_center": [
+        0.45357465993268525,
+        0.17924470940013987
+      ],
+      "portrait_screen_center": [
+        0.4995499821576814,
+        0.32876890534358627
+      ],
+      "portrait_glance_right_screen_center": [
+        -0.17486704177787638,
+        0.30333618012073044
+      ]
+    },
+    {
+      "name": "MirrorSurfaceLeft",
+      "mesh_anchor_error_m": 5.68717023281782e-08,
+      "landscape_screen_center": [
+        0.19625340381296352,
+        0.3515828559085884
+      ],
+      "portrait_screen_center": [
+        0.04740836942489196,
+        0.42792741575118565
+      ],
+      "portrait_glance_right_screen_center": [
+        -1.4127738773443224,
+        0.4385011156663436
+      ]
+    },
+    {
+      "name": "MirrorSurfaceRight",
+      "mesh_anchor_error_m": 5.71831938745889e-08,
+      "landscape_screen_center": [
+        0.84356062339168,
+        0.35691806819647076
+      ],
+      "portrait_screen_center": [
+        1.2826961212734975,
+        0.4327060781988282
+      ],
+      "portrait_glance_right_screen_center": [
+        0.5802908874683051,
+        0.4290497674289472
+      ]
+    }
+  ]
+}

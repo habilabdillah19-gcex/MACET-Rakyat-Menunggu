@@ -1,0 +1,9 @@
+{
+ "purpose":"Authentic proportions for future generic vehicle assets, not licensed CAD/branding. Only Carry-inspired cabin and pickup exterior are newly modeled in v0.3.",
+ "models":[
+  {"model":"Suzuki New Carry Flat Deck AC-PS (2022 brochure)","length_mm":4150,"width_mm":1675,"height_mm":1870,"wheelbase_mm":2205,"source":"https://www.suzuki.co.id/uploads/brochures/NewCarryPickup.pdf","status":"Cab reference plus original exterior modeled; interior dimensions estimated"},
+  {"model":"Suzuki APV (variant described in official review)","length_mm":4230,"width_mm":1655,"height_mm_range":[1855,1865],"source":"https://www.suzuki.co.id/tips-trik/review-spesifikasi-dan-harga-suzuki-apv-terbaru?pages=all","status":"Reference only; future MPV asset"},
+  {"model":"Suzuki All New Ertiga (base, brochure variant)","length_mm":4395,"width_mm":1735,"height_mm":1690,"source":"https://www.suzuki.co.id/uploads/brochures/AllNewErtiga.pdf","status":"Reference only; future family MPV asset"},
+  {"model":"Suzuki XL7 (2020 release)","length_mm":4450,"width_mm":1775,"height_mm":1710,"wheelbase_mm":2740,"source":"https://www.suzuki.co.id/news/peluncuran-global-suzuki-xl7-di-indonesia","status":"Reference only; future crossover asset"}
+ ]
+}
