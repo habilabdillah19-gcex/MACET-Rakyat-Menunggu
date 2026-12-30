@@ -26,6 +26,15 @@ func _init(persona: Persona) -> void:
 	_persona = persona
 
 
+func copy() -> Mood:
+	var other := Mood.new(_persona)
+	other.joy = joy
+	other.anger = anger
+	other.fear = fear
+	other.tired = tired
+	return other
+
+
 func feel(feeling: Feeling, strength: float) -> void:
 	match feeling:
 		Feeling.JOY:

@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.22.0 (belum dirilis)
+
+Pengendara di antrean dan pedagang asongan kini hidup dengan aturan yang sama seperti warga di trotoar.
+
+**Pengendara**
+
+- Setiap pengendara memilih sendiri: menonton, membuka ponsel, beristirahat, mengobrol dengan pengendara di sebelahnya, atau membeli dari asongan. Yang tidak sabar memainkan gas.
+- Tangan benar-benar menggenggam setang. Sebelumnya tangan melayang di belakangnya.
+- Kaki berpindah antara jalan dan pijakan, dan motor ikut miring sedikit saat berat badan bergeser.
+- Senang, marah, dan takut menular antarpengendara. Sepatu yang jatuh di antrean membuat yang dekat kaget.
+
+**Asongan**
+
+- Kedua asongan punya sifat, perasaan, tenaga, dan ingatan. Mereka mendatangi pembeli, menyerahkan barang dari tangan ke tangan, dan beristirahat di belakang saat lelah.
+- Sepatu yang nyaris kena membuat mereka menunduk, mundur dari depan, dan berhati-hati untuk sementara.
+- Gerak punya bobot: berangkat, berhenti, dan berbelok butuh waktu, badan ikut condong, dan kaki yang menapak tidak bergeser.
+- Garis hijau tetap jujur. Klakson saat sepatu terbang boleh mengagetkan asongan di depan, tetapi tidak mengubah jalannya.
+
+**Perbaikan**
+
+- Barang asongan tidak lagi berhamburan sendiri saat percobaan baru dimulai.
+
 ## 0.21.0 (belum dirilis)
 
 Warga di trotoar kini hidup sendiri-sendiri. Setiap orang punya sifat, tujuan, waktu reaksi, perasaan, dan ingatan pendek.

@@ -2,6 +2,8 @@ extends TestSuite
 ## Hawkers wander through the queue, so a shoe can hit one. That costs points, and never hurts anybody.
 
 const DT := 1.0 / 60.0
+## Minutes of wandering that a share of the time is taken from.
+const SEEDS := 40
 
 
 func _level(hawkers := 2, metres := 14.0) -> LevelDefinition:
@@ -118,13 +120,13 @@ func test_the_line_is_not_green_when_a_hawker_is_in_the_way() -> void:
 		greens += int(promised)
 		met += int(outcome[0].outcome == ThrowRound.Outcome.HAWKER)
 		equal(outcome[0].success(), promised, "throw %d" % n)
-	check(met >= 3 and greens >= 10, "%d hawkers hit, %d times green" % [met, greens])
+	check(met >= 2 and greens >= 10, "%d hawkers hit, %d times green" % [met, greens])
 
 
 ## Seconds in the line of the throw, as a share of the time.
 func _in_the_way(level: LevelDefinition) -> float:
 	var count := 0
-	for seed in 6:
+	for seed in SEEDS:
 		var round := ThrowRound.new(level)
 		round.wander(seed + 1)
 		for i in 60 * 60:
@@ -134,7 +136,7 @@ func _in_the_way(level: LevelDefinition) -> float:
 				close += int(absf(hawker.place.x) < 1.2)
 				count += int(absf(hawker.place.x) < HawkerWalk.HALF_WIDTH + 0.14)
 			check(close < 2, "only one at a time in front")
-	return count / (6.0 * 3600.0)
+	return count / (SEEDS * 3600.0)
 
 
 func test_how_often_they_are_in_the_way() -> void:

@@ -182,7 +182,7 @@ func test_everybody_has_plans_of_their_own() -> void:
 			if i == 0:
 				firsts[kind] = true
 			check(kind != Errand.Kind.CHAT or around.has_friend, "nobody talks to the air")
-	equal(seen.size(), Errand.Kind.size(), "everything happens")
+	equal(seen.size(), Errand.Kind.LEAVE + 1, "everything happens on foot")
 	check(firsts.size() >= 4, "not all start with the same")
 
 

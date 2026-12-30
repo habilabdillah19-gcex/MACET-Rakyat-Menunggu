@@ -2,9 +2,16 @@ class_name HawkerWalk
 extends RefCounted
 ## Where one hawker (asongan) is and what they do: they wander between the scooters, stop to offer
 ## something, and now and then cross in front of the queue, where a shoe can hit them.
+## They have a character, feelings and a memory like everybody on the street. Whatever changes their way is worked out
+## here, step by step and without chance from outside, because the green line plays copies of them ahead. What the
+## player does while a shoe flies may therefore frighten somebody in front, see Hawker, but not send them elsewhere.
 
 const SPEED := 0.85
-const TURN_RATE := 5.0
+## Radians per second and how fast that changes. Metres per second gained and lost in a second.
+const TURNS := 3.4
+const TURN_EASE := 16.0
+const SPEEDS_UP := 2.2
+const SLOWS_DOWN := 2.6
 ## Seconds from walking to standing still.
 const SETTLE := 0.25
 ## Shows the goods to one side and the other while waiting.
@@ -17,6 +24,8 @@ const FRONT_CHANCE := 0.45
 ## What changes from calm hawkers (x) to the boldest (y): that chance, the most places they visit there, how long
 ## they stand at the side and in front, how far from the middle, how fast they walk, and how soon they are back.
 const CHANCE := Vector2(FRONT_CHANCE, 1.0)
+## The chance rises fast at first, because customers and rests keep them busy as well.
+const SOONER := 0.6
 const VISITS := Vector2(2.0, 7.0)
 const SIDE_WAIT := Vector2(1.0, 0.3)
 const FRONT_WAIT := Vector2(0.5, 0.9)
@@ -39,6 +48,30 @@ const HEIGHT := 1.85
 const AMAZED_SECONDS := 0.9
 const UPSET_SECONDS := 3.2
 const HURRY := 1.9
+## The numbers of the two people, see Persona. They are the same two in every street.
+const PEOPLE: Array[int] = [905, 912]
+## Riders in the queue who may buy something, x and metres from the lane, and where the aisle runs beside them.
+const QUEUE: Array[Vector2] = [Vector2(-1.75, 7.2), Vector2(-3.3, 8.2), Vector2(-1.7, 13.3), Vector2(-3.4, 14.3), Vector2(-1.8, 17.9),
+		Vector2(2.0, 7.9), Vector2(3.6, 7.0), Vector2(1.9, 14.6), Vector2(3.7, 14.9)]
+const AISLE := 2.65
+## The seller stands this far ahead of the rider, next to the handlebar.
+const BESIDE := 0.32
+## Walks no further than this for a customer.
+const CALLED := 3.4
+const DEAL_SECONDS := Vector2(4.2, 6.5)
+## Chance that somebody wants something, for the shyest seller and for the one who talks to everybody.
+const SELLS := Vector2(0.15, 0.42)
+## Who has sold something looks for new faces sooner, and those are in front: this much less chance to turn back.
+const NEWS := 0.16
+## From this tiredness on they rest in the back of the queue, for so many seconds.
+const WORN := 0.45
+const REST_SECONDS := Vector2(5.0, 9.0)
+const RESTS := 6.0
+## How long a fright keeps them out of the front, and how often a horn is news.
+const CAREFUL_SECONDS := 14.0
+const HORN_NEWS := 8.0
+
+enum Then { GO_ON, SERVE, REST }
 
 ## x and metres from the lane.
 var place: Vector2
@@ -52,6 +85,20 @@ var walked := 0.0
 var in_front := false
 ## Seconds since a shoe hit them.
 var since_hit := 1e6
+
+var persona: Persona
+var mood: Mood
+## Metres per second, and radians per second.
+var speed := 0.0
+var turning := 0.0
+## Metres per second gained in the last second, for the lean of the body.
+var pull := 0.0
+## Index into QUEUE of the rider they serve or walk to, or -1, and how many they have served.
+var customer := -1
+var sales := 0
+var resting := false
+## Seconds since a shoe came by close.
+var since_scare := 1e6
 
 ## Top of what a shoe can hit.
 var height := HEIGHT
@@ -67,6 +114,11 @@ var _goal: Vector2
 var _wait := 0.0
 var _clock := 0.0
 var _front_stops := 0
+var _deal_seconds := 1.0
+## What they do once they get where they go.
+var _then := Then.GO_ON
+var _last_customer := -1
+var _since_horn := 1e6
 var _random := RandomNumberGenerator.new()
 
 
@@ -76,6 +128,8 @@ func _init(side: float, crosses: bool, distance: float, number: int, nerve := 0.
 	has_pole = nerve >= POLE_NERVE
 	if has_pole:
 		height = lerpf(POLE_TOP.x, POLE_TOP.y, inverse_lerp(POLE_NERVE, 1.0, nerve))
+	persona = Persona.new(PEOPLE[0 if side < 0.0 else 1])
+	mood = Mood.new(persona)
 	_side = side
 	_crosses = crosses
 	# In the nearest rows the aisle is out of sight.
@@ -95,6 +149,7 @@ func copy() -> HawkerWalk:
 		if property.usage & PROPERTY_USAGE_SCRIPT_VARIABLE and property.name != "_random":
 			other.set(property.name, get(property.name))
 	other._random.state = _random.state
+	other.mood = mood.copy()
 	return other
 
 
@@ -114,7 +169,25 @@ func upset() -> bool:
 
 ## 1 while they hold their goods out to somebody, 0 while they only stand there.
 func offering() -> float:
-	return 1.0 if waiting() and not upset() and sin(_clock * 1.6) > 0.2 else 0.0
+	if not waiting() or upset() or resting:
+		return 0.0
+	return 1.0 if serving() or sin(_clock * 1.6) > 0.2 else 0.0
+
+
+## They stand next to their customer.
+func serving() -> bool:
+	return customer >= 0 and waiting() and _then == Then.GO_ON
+
+
+## How far they are with their customer: 0 before and 1 when it is done. In the middle the goods change hands.
+func deal() -> float:
+	return clampf(1.0 - _wait / _deal_seconds, 0.0, 1.0) if serving() else 0.0
+
+
+## Where their hand and that of the customer meet, in the street.
+func counter() -> Vector3:
+	var middle := (place + QUEUE[customer] + Vector2(0.0, -0.22)) / 2.0
+	return Vector3(middle.x, 1.16, middle.y)
 
 
 ## The head turns a little ahead of the body, in radians.
@@ -142,31 +215,105 @@ func be_hit() -> void:
 	_stop = 0
 	_goal = _spot(0)
 	_front_stops = 0
+	_drop_plans()
+	mood.feel(Mood.Feeling.ANGER, 0.7)
+
+
+## A shoe came by close, 0 to 1. Only between two throws. Who is in front goes back, and thinks twice for a while.
+func scare(strength: float) -> void:
+	since_scare = 0.0
+	mood.feel(Mood.Feeling.FEAR, strength)
+	if not in_front or upset() or mood.fear < 0.3:
+		return
+	_front_stops = 0
+	_wait = minf(_wait, persona.reaction)
+	if waiting():
+		_goal = _spot(0)
+	_stop = 0
+
+
+## They look up before they walk on. In front they have made up their mind.
+func hear_horn() -> void:
+	if in_front or _since_horn < HORN_NEWS:
+		return
+	_since_horn = 0.0
+	mood.feel(Mood.Feeling.FEAR, 0.12)
+	if waiting():
+		_wait += persona.reaction * (1.2 - persona.boldness)
 
 
 ## front_free: nobody else is at the front of the queue.
 func tick(dt: float, front_free: bool) -> void:
 	_clock += dt
 	since_hit += dt
+	since_scare += dt
+	_since_horn += dt
+	# A tray weighs something even while they stand. Sitting down in the back helps soon.
+	mood.tick(dt * (RESTS if resting else 1.0), 0.0 if resting else lerpf(0.3, 1.25, minf(speed / SPEED, 1.2)))
 	var look := heading
+	var before := speed
 	if _wait > 0.0:
 		_wait -= dt
-		look = _facing() + SHOW * sin(_clock * 1.6)
+		speed = move_toward(speed, 0.0, SLOWS_DOWN * dt)
+		look = _facing() + (0.0 if serving() or resting else SHOW * sin(_clock * 1.6))
+		if _wait <= 0.0:
+			_end_stop()
 	else:
 		var way := _goal - place
-		var step := SPEED * _by_nerve(PACE) * (HURRY if upset() else 1.0) * dt
-		if way.length() <= step:
+		var left := way.length()
+		look = atan2(way.x, way.y) if left > 0.05 else heading
+		# First they turn to where they go. The last steps get shorter.
+		var turned := smoothstep(2.2, 0.7, absf(wrapf(look - heading, -PI, PI)))
+		var most := minf(_pace() * turned, sqrt(2.0 * SLOWS_DOWN * left) + 0.02)
+		speed = move_toward(speed, most, (SPEEDS_UP if most > speed else SLOWS_DOWN * 1.5) * dt)
+		var step := speed * dt
+		if left <= maxf(step, 0.001):
 			place = _goal
 			_choose(front_free)
 		else:
-			place += way.normalized() * step
-			walked += step
-			look = atan2(way.x, way.y)
-	heading = lerp_angle(heading, look, 1.0 - exp(-TURN_RATE * dt))
+			place += way / left * step
+			walked += step / length()
+	pull = lerpf(pull, (speed - before) / maxf(dt, 1e-4), 1.0 - exp(-8.0 * dt))
+	var off := wrapf(look - heading, -PI, PI)
+	turning = move_toward(turning, clampf(off * 5.0, -TURNS, TURNS), TURN_EASE * dt)
+	heading = wrapf(heading + turning * dt, -PI, PI)
 	stride = move_toward(stride, 0.0 if waiting() else 1.0, dt / SETTLE)
 
 
+## How long their steps are now, 1 as recorded.
+func length() -> float:
+	return clampf(sqrt(speed / Gait.USUAL), Gait.STEPS.x, Gait.STEPS.y)
+
+
+func _pace() -> float:
+	var own := lerpf(0.94, 1.06, inverse_lerp(0.95, 1.65, persona.speed)) * (1.0 - 0.15 * mood.tired) * (1.0 + 0.25 * mood.fear)
+	return SPEED * _by_nerve(PACE) * own * (HURRY if upset() else 1.0)
+
+
+## What a stop was good for.
+func _end_stop() -> void:
+	resting = false
+	if customer < 0 or _then == Then.SERVE:
+		return
+	sales += 1
+	_last_customer = customer
+	customer = -1
+	mood.feel(Mood.Feeling.JOY, 0.5)
+
+
+func _drop_plans() -> void:
+	_then = Then.GO_ON
+	customer = -1
+	resting = false
+
+
 func _choose(front_free: bool) -> void:
+	if _then != Then.GO_ON:
+		resting = _then == Then.REST
+		_then = Then.GO_ON
+		_deal_seconds = _random.randf_range(DEAL_SECONDS.x, DEAL_SECONDS.y)
+		_wait = _random.randf_range(REST_SECONDS.x, REST_SECONDS.y) if resting else _deal_seconds
+		return
 	var pause := _random.randf_range(0.7, 3.2)
 	_wait = pause * _by_nerve(SIDE_WAIT)
 	if _front_stops > 0:
@@ -178,13 +325,59 @@ func _choose(front_free: bool) -> void:
 		_stop = 0
 	else:
 		in_front = false
-		if _stop == 0 and since_hit > _by_nerve(AWAY) and front_free and _random.randf() < _by_nerve(CHANCE):
+		if _stop == 0 and since_hit > _by_nerve(AWAY) and since_scare > _careful() and front_free and _random.randf() < lerpf(CHANCE.x, CHANCE.y, pow(_nerve, SOONER)):
 			in_front = true
 			_front_stops = _random.randi_range(0, roundi(_by_nerve(VISITS)))
 			_goal = _front_spot()
 			return
-		_stop = clampi(_stop + (1 if _random.randf() < 0.5 - 0.3 * _nerve else -1), 0, _stops - 1)
+		if _stop > 0 and _find_work():
+			return
+		_stop = clampi(_stop + (1 if _random.randf() < 0.5 - 0.3 * _nerve - (NEWS if _last_customer >= 0 else 0.0) else -1), 0, _stops - 1)
+		if _stop == 0 and place.y > STOPS[1].y + 0.05:
+			_stop = 1  # round the front wheel of the first scooter
 	_goal = _spot(_stop)
+
+
+## Seconds that a fright keeps them away from the front, and the boldest hardly at all.
+func _careful() -> float:
+	return CAREFUL_SECONDS * lerpf(1.3, 0.6, persona.boldness) * _by_nerve(Vector2(1.0, 0.4))
+
+
+## A rest when they are worn out, or somebody nearby who wants something.
+func _find_work() -> bool:
+	if mood.tired > WORN and _random.randf() < 0.7 * (1.0 - 0.5 * _nerve):
+		_then = Then.REST
+		_stop = _stops - 1
+		_goal = _spot(_stop)
+		return true
+	if _random.randf() > lerpf(SELLS.x, SELLS.y, persona.sociable) * (1.0 - 0.8 * _nerve):
+		return false
+	var best := CALLED
+	var found := -1
+	for i in QUEUE.size():
+		if signf(QUEUE[i].x) != _side or i == _last_customer:
+			continue
+		var at := _goal_of(i)
+		if at.y < STOPS[1].y or at.y > STOPS[_stops - 1].y + 1.4:
+			continue
+		# Whom they like better is a matter of the day.
+		var far := absf(at.y - place.y) * _random.randf_range(0.7, 1.2)
+		if far < best:
+			best = far
+			found = i
+	if found < 0:
+		return false
+	customer = found
+	_then = Then.SERVE
+	_goal = _goal_of(found)
+	for i in range(1, _stops):
+		if absf(STOPS[i].y - _goal.y) < absf(STOPS[_stop].y - _goal.y):
+			_stop = i
+	return true
+
+
+func _goal_of(rider: int) -> Vector2:
+	return Vector2(_side * AISLE, QUEUE[rider].y - BESIDE)
 
 
 func _spot(stop: int) -> Vector2:
@@ -204,4 +397,7 @@ func _by_nerve(range: Vector2) -> float:
 
 ## To the riders and a little to the back of the queue.
 func _facing() -> float:
+	if serving():
+		var way := QUEUE[customer] - place
+		return atan2(way.x, way.y)
 	return atan2(-signf(place.x), 0.9)

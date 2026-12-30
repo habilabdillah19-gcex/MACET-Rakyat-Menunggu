@@ -73,6 +73,8 @@ var effort := 0.0
 var heat := 0.5
 ## The one they talk with, or Vector3.INF.
 var company := Vector3.INF
+## Where people look who hold a phone, in radians. On foot the pose of the model bends the head already.
+var phone_look := Vector2.ZERO
 ## A push that they give themselves in fright, metres per second in the street. Whoever moves the body takes it.
 var startle := Vector3.ZERO
 ## What holds their attention, and for how many seconds more.
@@ -232,6 +234,8 @@ func _ease(gesture: StringName, goal: float, seconds: float, dt: float) -> void:
 
 
 func _choose(dt: float, place: Vector3, sight: Sight, calm: bool) -> StringName:
+	if errand == Errand.Kind.SHOP:
+		return &""  # the hands are busy
 	if sight.since_hit > _delay and sight.since_hit < _delay + _cheers:
 		return _first(&"Cheer" if calm else _joy, _first(&"Cheer", &"Fist"))
 	if sight.since_escape > _delay and sight.since_escape < _delay + SULK_SECONDS and _temper < 0.6 and mood.joy < 0.5:
@@ -282,7 +286,7 @@ func _pass_time(dt: float, busy: bool) -> StringName:
 	_gap -= dt
 	if _gap > 0.0 or busy:
 		return &""
-	_gap = _random.randf_range(IDLE_GAP.x, IDLE_GAP.y)
+	_gap = _random.randf_range(IDLE_GAP.x, IDLE_GAP.y) * (0.4 if errand == Errand.Kind.REST else 1.0)
 	var known := IDLES.filter(func(gesture: StringName) -> bool: return gesture in _knows)
 	if known.is_empty():
 		return &""
@@ -313,7 +317,9 @@ func _gaze(dt: float, place: Vector3, facing: Vector3, sight: Sight) -> Vector2:
 		var side := Vector2(facing.x, facing.z).angle_to(Vector2(way.x, way.z))
 		# Straight behind them there is nothing to see without turning round.
 		return Vector2(clampf(-side, -REACH.x, REACH.x), clampf(atan2(way.y, Vector2(way.x, way.z).length()), -REACH.y, REACH.y))
-	if wants in [&"Phone", &"Wipe"]:
+	if wants == &"Phone":
+		return phone_look
+	if wants == &"Wipe":
 		return Vector2.ZERO
 	_glance_left -= dt
 	if _glance_left <= 0.0:

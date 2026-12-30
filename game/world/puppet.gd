@@ -254,6 +254,25 @@ func gestures() -> Array[StringName]:
 	return out
 
 
+## Metres that a gesture takes the left (x) and the right hand (y) away from where they rest.
+func hands_off(gesture: StringName) -> Vector2:
+	if _films.has(gesture):
+		return Vector2.ONE
+	var turns: Dictionary = _of(gesture).turns
+	var at: Dictionary[StringName, Vector3] = {}
+	var whole: Dictionary[StringName, Quaternion] = {&"": Quaternion.IDENTITY}
+	# Every bone comes after the one it hangs on.
+	for bone in _all:
+		var parent := _parents[bone]
+		at[bone] = at.get(parent, Vector3.ZERO) + whole[parent] * _rest[bone]
+		whole[bone] = whole[parent] * turns[bone]
+	var off := Vector2.ZERO
+	for side in 2:
+		var hand: StringName = [&"HandL", &"HandR"][side]
+		off[side] = at[hand].distance_to(_skeleton.get_bone_global_rest(_bones[hand]).origin)
+	return off
+
+
 ## From the next pose on this person has walked so far. stride: 0 while standing still, 1 in full stride.
 func walk(metres: float, stride := 1.0) -> void:
 	if not _stands:

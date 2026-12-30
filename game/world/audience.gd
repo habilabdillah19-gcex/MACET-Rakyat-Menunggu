@@ -7,6 +7,8 @@ extends Node
 ## Metres. Nearer ones move in every picture and put their feet down exactly, by quality.
 const NEAR_METRES: Array[float] = [9.0, 15.0, 20.0]
 const MIDDLE_METRES := 42.0
+## Who sits moves less, so half the pictures will do from this share of the distance on.
+const SEATED := 0.65
 ## Pictures between two moves of the others: walking and standing in the middle, far away, and out of sight.
 const EVERY := {Citizen.Reach.NEAR: 1, Citizen.Reach.MIDDLE: 2, Citizen.Reach.FAR: 4, Citizen.Reach.UNSEEN: 10}
 ## Share of the people on the pavement who are there, and microseconds of a picture for all of them, by quality.
@@ -18,6 +20,11 @@ const SEES_OTHERS := 2.3
 const MOST_OTHERS := 6
 ## People who stand this near with a friend belong together.
 const TOGETHER := 1.7
+## Neighbours in the queue who can talk from one motorbike to the other.
+const SIDE_BY_SIDE := 2.1
+## Seconds between two impatient twists of the throttle, for the most and the least patient, and how loud they are.
+const REVS := Vector2(90.0, 16.0)
+const REV_VOLUME := 0.11
 ## Deeper than this behind the kerb the houses and trees give shade.
 const SHADE := 4.2
 const GATE := 54.0
@@ -58,6 +65,8 @@ var traffic := Traffic.new()
 ## Of the reactor. Without them people are silent and the air stands still.
 var voices: Voices
 var weather: Weather
+## The people who sell to the queue. They hear and see what everybody does.
+var hawkers: Hawkers
 ## Share of the people on the pavement who are there now.
 var share := 1.0
 
@@ -65,10 +74,14 @@ var _people: Array[Citizen] = []
 var _walkers: Array[Citizen] = []
 var _spots: Array[Citizen.Spot] = []
 var _grid := CrowdGrid.new()
+## Those who cannot get out of the way, in a grid of their own.
+var _sitting := CrowdGrid.new()
 var _map: WalkMap
 var _sight := Onlooker.Sight.new()
 var _turn := 0
 var _dice := RandomNumberGenerator.new()
+## Of the queue, so that what riders do does not change the day of everybody else.
+var _queue_dice := RandomNumberGenerator.new()
 var _contagion := 0.0
 var _gusty := false
 var _shoes := {}
@@ -85,8 +98,10 @@ func gather(street: Node3D) -> void:
 	_walkers.clear()
 	_spots.clear()
 	_grid.clear()
+	_sitting.clear()
 	_shoes.clear()
 	_dice.seed = hash(street.scene_file_path)
+	_queue_dice.seed = _dice.seed + 1
 	_map = WalkMap.open(street.scene_file_path.get_file().get_basename())
 	for group: Node in street.get_children():
 		var walker := String(group.name).begins_with("Walker")
@@ -99,6 +114,8 @@ func gather(street: Node3D) -> void:
 				_dress(body, String(group.name))
 			one.owed = (_people.size() % 10) / 60.0
 			_people.append(one)
+			if not one.on_foot:
+				_sitting.put(one.number, one.place())
 			if one.on_foot:
 				_walkers.append(one)
 				_grid.put(one.number, one.place())
@@ -108,6 +125,11 @@ func gather(street: Node3D) -> void:
 		_make_room()
 		_find_shade()
 		_find_friends()
+	_find_neighbours()
+	for one in _people:
+		if one.seat != null:
+			_plan_seated(one)
+			one.plan.left *= _queue_dice.randf()
 	_settle_numbers()
 
 
@@ -161,6 +183,12 @@ func happen(kind: Happening.Kind, place: Vector3, velocity := Vector3.ZERO) -> v
 	for one in _people:
 		if not one.away:
 			one.mind.notice(it, one.body.global_position, one.body.global_basis.z)
+	if hawkers != null:
+		hawkers.notice(it)
+
+
+func sight() -> Onlooker.Sight:
+	return _sight
 
 
 func _spot(place: Vector2, facing: float, taken: Citizen = null) -> Citizen.Spot:
@@ -234,6 +262,18 @@ func _find_friends() -> void:
 				break
 
 
+func _find_neighbours() -> void:
+	for one in _people:
+		if one.seat == null or one.friend != null:
+			continue
+		for other in _people:
+			if other != one and other.seat != null and other.friend == null and other.place().distance_to(one.place()) < SIDE_BY_SIDE:
+				one.friend = other
+				other.friend = one
+				other.follows = true
+				break
+
+
 ## How many people the phone can afford. The others leave when nobody looks.
 func _settle_numbers() -> void:
 	share = SHARES[quality] * [1.0, 0.85, 0.65, 0.45][clampi(spared, 0, 3)]
@@ -266,6 +306,7 @@ func follow(dt: float, camera: Camera3D, car: Vector3, shoe: Vector3, anger: flo
 	if car != Vector3.INF and not _convoy_known:
 		happen(Happening.Kind.SIREN, car)
 	_convoy_known = car != Vector3.INF
+	_hear_hawkers()
 	var began := Time.get_ticks_usec()
 	var budget := BUDGETS[quality]
 	var count := _people.size()
@@ -294,7 +335,7 @@ func _measure(one: Citizen, camera: Camera3D) -> void:
 	if way.dot(-camera.global_basis.z) < -1.5 or far > 4.0 and not camera.is_position_in_frustum(one.body.global_position + Vector3.UP):
 		# Somebody at the edge of the picture still throws a shadow into it.
 		one.reach = Citizen.Reach.UNSEEN if way.dot(-camera.global_basis.z) < -1.5 or far > 25.0 else Citizen.Reach.MIDDLE
-	elif far < NEAR_METRES[quality] and spared < 3:
+	elif far < NEAR_METRES[quality] * (1.0 if one.seat == null else SEATED) and spared < 3:
 		one.reach = Citizen.Reach.NEAR
 	else:
 		one.reach = Citizen.Reach.MIDDLE if far < MIDDLE_METRES else Citizen.Reach.FAR
@@ -314,6 +355,8 @@ func _live(one: Citizen, calm: bool) -> void:
 		if traffic.threat(one.gait.place, one.gait.velocity).x < 1.6 and not one.crossing:
 			var threat := Happening.make(Happening.Kind.RUSH, Vector3(one.gait.place.x, 0.5, 0.0))
 			one.mind.notice(threat, one.body.global_position, one.body.global_basis.z)
+	elif one.seat != null:
+		_sit(one, passed)
 	if one.reach == Citizen.Reach.UNSEEN:
 		if one.on_foot:
 			one.body.global_position = Vector3(one.gait.place.x, one.body.global_position.y, one.gait.place.y)
@@ -324,6 +367,61 @@ func _live(one: Citizen, calm: bool) -> void:
 	one.show(passed, calm, _sight)
 	if one.reach == Citizen.Reach.NEAR and voices != null:
 		_sound(one, before)
+
+
+## What riders do while the road is closed: they look around, rest, read their phone, talk to the one beside them, buy
+## something, and lose their patience.
+func _sit(one: Citizen, dt: float) -> void:
+	one.here_for += dt
+	one.mind.company = Vector3.INF
+	var walk := _seller_of(one)
+	one.seat.deal = 0.0
+	if walk != null and one.mind.mood.fear < 0.5:
+		one.plan.kind = Errand.Kind.SHOP
+		one.plan.left = 0.5
+		one.mind.company = Vector3(walk.place.x, 0.0, walk.place.y)
+		one.seat.deal = walk.deal()
+		if walk.serving():
+			one.seat.counter = walk.counter()
+			if not one.seat.buying():
+				one.seat.buys_with = "L" if (one.seat.counter - one.body.global_position).dot(one.body.global_basis.x) > 0.0 else "R"
+	else:
+		one.plan.left -= dt
+		if one.plan.left <= 0.0 and not one.follows:
+			_plan_seated(one)
+			if one.friend != null and one.plan.kind == Errand.Kind.CHAT and one.friend.plan.kind != Errand.Kind.SHOP:
+				one.friend.plan.kind = Errand.Kind.CHAT
+				one.friend.plan.left = one.plan.left
+		elif one.plan.left <= 0.0:
+			_plan_seated(one)
+		if one.friend != null and one.plan.kind == Errand.Kind.CHAT and one.friend.plan.kind == Errand.Kind.CHAT:
+			one.mind.company = one.friend.body.global_position
+	one.mind.errand = one.plan.kind
+	var hurry := (1.0 - one.mind.persona.patience) * 0.6 + 0.4 * one.mind.mood.anger
+	if one.seat.revs <= 0.0 and one.plan.kind == Errand.Kind.WATCH and _queue_dice.randf() < dt / lerpf(REVS.x, REVS.y, hurry):
+		one.seat.revs = Seat.REV_SECONDS
+
+
+func _plan_seated(one: Citizen) -> void:
+	var around := Errand.Around.new()
+	around.sits = true
+	around.here = one.here_for
+	around.heat = weather.heat if weather != null else 0.5
+	around.convoy = 0.0 if _sight.car == Vector3.INF else 1.0
+	# It takes two to talk.
+	around.has_friend = one.friend != null and one.friend.plan.kind != Errand.Kind.SHOP and not one.follows
+	one.mind.heat = around.heat
+	one.plan.next(one.mind.mood, around)
+
+
+## The hawker who comes to this rider or serves them.
+func _seller_of(one: Citizen) -> HawkerWalk:
+	if hawkers == null:
+		return null
+	for walk in hawkers.walks():
+		if walk.customer >= 0 and HawkerWalk.QUEUE[walk.customer].distance_to(one.place()) < 0.3:
+			return walk
+	return null
 
 
 ## What somebody who stands turns to, or Vector3.INF.
@@ -552,12 +650,12 @@ func _spread_feelings(dt: float) -> void:
 	_contagion += dt
 	if _contagion < CONTAGION_SECONDS:
 		return
-	for one in _walkers:
+	for one in _people:
 		if one.away:
 			continue
 		var sum := Vector3.ZERO
 		var count := 0
-		for number in _grid.around(one.gait.place, CONTAGION_METRES):
+		for number in (_grid if one.on_foot else _sitting).around(one.place(), CONTAGION_METRES):
 			if number != one.number:
 				sum += _people[number].mind.mood.strongest()
 				count += 1
@@ -583,9 +681,10 @@ func dodge(bodies: Array[ShoeTumble]) -> void:
 			continue
 		var at := Vector2(body.place.x, body.place.z)
 		var way := Vector2(body.velocity.x, body.velocity.z)
-		for number in _grid.around(at, clampf(way.length() * SHOE_AHEAD, 2.0, 7.0)):
+		var far := clampf(way.length() * SHOE_AHEAD, 2.0, 7.0)
+		for number in _grid.around(at, far) + _sitting.around(at, far):
 			var one := _people[number]
-			var off := at - one.gait.place
+			var off := at - one.place()
 			var key := number * 4096 + body.get_instance_id() % 4096
 			if off.length() < SHOE_TOUCH and body.place.y < 1.8 and not _shoes.get(key, 0) == 2:
 				_shoes[key] = 2
@@ -593,9 +692,25 @@ func dodge(bodies: Array[ShoeTumble]) -> void:
 				one.push(Vector3(way.x, 0.0, way.y) * 0.06)
 				one.mind.notice(Happening.make(Happening.Kind.BUMP, body.place), one.body.global_position, one.body.global_basis.z)
 				body.velocity = Vector3(-way.x * 0.25, body.velocity.y * 0.5, -way.y * 0.25)
-			elif not _shoes.has(key) and Senses.time_to_collision(off, way - one.gait.velocity, SHOE_MISS) < SHOE_AHEAD:
+			elif not _shoes.has(key) and Senses.time_to_collision(off, way - (one.gait.velocity if one.on_foot else Vector2.ZERO), SHOE_MISS) < SHOE_AHEAD:
 				_shoes[key] = 1
 				one.mind.notice(Happening.make(Happening.Kind.NEAR_MISS, body.place, body.velocity), one.body.global_position, one.body.global_basis.z)
+
+
+## The steps, clothes and frights of the two who sell.
+func _hear_hawkers() -> void:
+	if hawkers == null or voices == null:
+		return
+	for hawker: Hawker in hawkers.get_children():
+		for foot in hawker.legs.feet:
+			if foot.landed:
+				voices.shot(&"step", Vector3(foot.place.x, 0.0, foot.place.z), STEP_VOLUME, 0.75 + 0.35 * hawker.mind.persona.reaction, 0.02)
+		if hawker.offered():
+			voices.shot(&"cloth", hawker.hand(), CLOTH_VOLUME, 1.0, 0.01)
+		if hawker.mind.reacted != null:
+			if hawker.mind.mood.fear > 0.4:
+				voices.shot(&"gasp", hawker.global_position + Vector3.UP * 1.55, 0.12 * hawker.mind.mood.fear, 0.95, 0.08)
+			hawker.mind.reacted = null
 
 
 ## Every sound of a person comes from what the picture shows: a foot that lands, hands that meet, an arm that goes up.
@@ -605,6 +720,9 @@ func _sound(one: Citizen, before: StringName) -> void:
 			if foot.landed:
 				var hard := clampf(0.45 + 0.5 * one.gait.speed(), 0.4, 1.4)
 				voices.shot(&"step", foot.place, STEP_VOLUME * hard, 0.85 + 0.35 * one.mind.persona.reaction, 0.02)
+	if one.seat != null and one.seat.revs > 0.0:
+		var hard := sin(PI * one.seat.revs / Seat.REV_SECONDS)
+		voices.hold(StringName("rider%d" % one.number), &"engine_scooter", one.body.global_position, REV_VOLUME * hard, 0.6 + 0.7 * hard, 0.0)
 	if one.mind.wants != before:
 		voices.shot(&"cloth", one.body.global_position + Vector3.UP * 1.2, CLOTH_VOLUME, 0.8 + 0.5 * one.mind.persona.temper, 0.01)
 	if one.mind.mix.get(&"Clap", 0.0) > 0.7:

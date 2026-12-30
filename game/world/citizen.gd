@@ -22,6 +22,8 @@ const STANDS_BY := 1.3
 const BESIDE := 0.72
 ## Metres from the shoulders to the ground over which a push on the chest turns into a lean.
 const PUSH := 2.6
+const HOLDS_ON := 0.4
+const SHOULDERS_STAY := 0.8
 
 const PHONE := Vector3(0.010, 0.150, 0.074)
 ## From the wrist to the middle of a phone, with the arm hanging down.
@@ -49,6 +51,8 @@ var balance := Balance.new()
 var gait: Gait
 var plan: Errand
 var legs: Legs
+## Only of people on a motorbike in the queue.
+var seat: Seat
 var on_foot := false
 ## In the pool: gone home, or not needed now.
 var away := false
@@ -90,12 +94,20 @@ func _init(node: Node3D, index: int, walker: bool, map: WalkMap) -> void:
 	number = index
 	body = node
 	puppet = Puppet.new(body, index)
-	mind = Onlooker.new(puppet.gestures(), hash(body.name) + index)
+	var rides := body.find_child("Scooter", true, false) != null
+	var knows := puppet.gestures()
+	if rides:
+		knows.append(&"Phone")
+	mind = Onlooker.new(knows, hash(body.name) + index)
 	puppet.swing = mind.persona.swing
 	rest_turn = body.transform.basis
 	_map = map
 	if &"Film" in puppet.gestures() and body.find_child("Phone", true, false) == null:
 		_give_phone()
+	if rides:
+		seat = Seat.new(body, puppet, index)
+		plan = Errand.new(mind.persona, index)
+		mind.phone_look = Vector2(0.12, -0.42)
 	if not walker or map == null:
 		return
 	on_foot = true
@@ -339,6 +351,10 @@ func show(dt: float, calm: bool, sight: Onlooker.Sight) -> void:
 	if not on_foot:
 		_lean(dt)
 	var lean := balance.lean
+	if seat != null:
+		# Hands on the grips and a scooter between the knees hold them.
+		lean *= HOLDS_ON
+		seat.settle(dt, mind, balance.lean)
 	var walking := 0.0
 	if on_foot:
 		lean += gait.lean
@@ -355,8 +371,15 @@ func show(dt: float, calm: bool, sight: Onlooker.Sight) -> void:
 	# The body bends in the waist and the chest, and the head stays level.
 	sway[&"Waist"] += Vector3(lean.y * 0.6, 0.0, -lean.x * 0.6)
 	sway[&"Chest"] += Vector3(lean.y * 0.4, 0.0, -lean.x * 0.4)
-	sway[&"Neck"] = Vector3(-lean.y * 0.5, 0.0, lean.x * 0.5)
+	if seat != null:
+		# With the hands on the handlebar the shoulders stay and the neck does the turning.
+		sway[&"Waist"].x += seat.bend * 0.7
+		sway[&"Chest"].x += seat.bend * 0.3
+		sway[&"Chest"].y -= mind.look.x * Puppet.LOOK_SHARES[&"Chest"] * SHOULDERS_STAY
+	sway[&"Neck"] = Vector3(-lean.y * 0.5 - (seat.bend * 0.8 if seat != null else 0.0), 0.0, lean.x * 0.5)
 	puppet.pose(mind.mix, mind.look, sway, dt)
+	if seat != null:
+		seat.hold(dt, mind)
 	if _phone != null:
 		_phone.visible = maxf(mind.mix.get(&"Phone", 0.0), mind.mix.get(&"Film", 0.0)) > 0.12
 	if on_foot and reach == Reach.NEAR:

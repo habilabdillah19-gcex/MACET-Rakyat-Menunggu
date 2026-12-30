@@ -89,6 +89,7 @@ var _seen_before := Projection.IDENTITY
 func _ready() -> void:
 	add_child(_hawkers)
 	add_child(audience)
+	audience.hawkers = _hawkers
 	add_child(loose)
 	add_child(reactor)
 	var smokers: Array[CPUParticles3D] = []
@@ -191,7 +192,7 @@ func draw(round: ThrowRound, level: LevelDefinition, dt: float, reduced_motion: 
 	reactor.calm = reduced_motion
 	reactor.pace = pace
 	reactor.follow(dt, vehicles(), loose, flying_shoe() if round.flying else null, speed, round.anger)
-	_hawkers.follow(round.hawkers, reduced_motion, pace)
+	_hawkers.follow(round.hawkers, reduced_motion, pace, audience.sight())
 	var car := Vector3(_target_x, 1.5, 0.0) if convoy_nearness > 0.0 else Vector3.INF
 	audience.traffic.follow(round, level, dt)
 	audience.hear_brakes(vehicles())

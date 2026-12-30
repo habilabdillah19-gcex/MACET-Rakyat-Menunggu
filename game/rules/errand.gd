@@ -1,12 +1,15 @@
 class_name Errand
 extends RefCounted
-## What somebody on the pavement is up to, and what they do next. Every plan gets points for what the person is like, how
+## What somebody on the pavement or in the queue is up to, and what they do next. Every plan gets points for what the person is like, how
 ## they feel and what goes on, and the best one wins. What they have just done gets fewer.
 
-enum Kind { WATCH, STROLL, SHADE, PHONE, CHAT, CROSS, LEAVE }
+enum Kind { WATCH, STROLL, SHADE, PHONE, CHAT, CROSS, LEAVE, REST, SHOP }
+
+## What people can do who sit on a motorbike in the queue. A hawker who comes to them decides about SHOP.
+const SITTING: Array[Kind] = [Kind.WATCH, Kind.PHONE, Kind.CHAT, Kind.REST]
 
 ## Seconds that each takes once they are there.
-const LASTS: Array[Vector2] = [Vector2(12.0, 40.0), Vector2(1.0, 5.0), Vector2(12.0, 35.0), Vector2(6.0, 18.0), Vector2(10.0, 30.0), Vector2(4.0, 12.0), Vector2(8.0, 25.0)]
+const LASTS: Array[Vector2] = [Vector2(12.0, 40.0), Vector2(1.0, 5.0), Vector2(12.0, 35.0), Vector2(6.0, 18.0), Vector2(10.0, 30.0), Vector2(4.0, 12.0), Vector2(8.0, 25.0), Vector2(8.0, 22.0), Vector2(1.0, 2.0)]
 ## Points for doing something else than just now, and how much chance decides.
 const FRESH := 0.35
 const WHIM := 0.35
@@ -24,6 +27,7 @@ class Around:
 	var has_friend := false
 	var can_cross := false
 	var can_leave := false
+	var sits := false
 
 
 var kind := Kind.WATCH
@@ -53,6 +57,7 @@ func points(what: Kind, mood: Mood, around: Around) -> float:
 		Kind.LEAVE:
 			# The longer they are here the more they want to go home, and a fright helps.
 			return (clampf(around.here / 240.0, 0.0, 0.6) + 0.7 * mood.fear + 0.1 - 0.3 * around.convoy + 0.03 * maxi(0, around.near_by - 4)) if around.can_leave else -INF
+		Kind.REST: return 0.3 + 0.3 * around.heat + 0.8 * mood.tired + 0.25 * p.patience - 0.7 * around.convoy - 0.5 * maxf(mood.fear, mood.anger)
 	return -INF
 
 
@@ -60,6 +65,8 @@ func next(mood: Mood, around: Around) -> Kind:
 	var best := -INF
 	var found := Kind.WATCH
 	for what: Kind in Kind.values():
+		if around.sits and what not in SITTING or not around.sits and what > Kind.LEAVE:
+			continue
 		var worth: float = points(what, mood, around) - FRESH * _done.get(what, 0.0) + _dice.randf() * WHIM
 		if worth > best:
 			best = worth
