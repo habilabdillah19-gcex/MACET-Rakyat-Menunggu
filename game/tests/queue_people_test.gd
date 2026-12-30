@@ -190,6 +190,8 @@ func test_a_rider_buys_from_a_hawker() -> void:
 			if buyer == null or buyer.mind.mood.fear > 0.3:
 				continue
 			equal(buyer.plan.kind, Errand.Kind.SHOP)
+			# A tray reaches half a metre from the body, and half a handlebar is 0.37 metres wide.
+			check(absf(walk.place.x - buyer.place().x) > 0.9, "the tray is in the handlebar")
 			if absf(walk.deal() - 0.5) < 0.04:
 				var hawker: Hawker = _hawkers.get_child(k)
 				var apart := hawker.hand().distance_to(buyer.seat.hand(buyer.seat.buys_with))

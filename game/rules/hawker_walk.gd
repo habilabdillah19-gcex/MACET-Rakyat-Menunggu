@@ -56,6 +56,8 @@ const QUEUE: Array[Vector2] = [Vector2(-1.75, 7.2), Vector2(-3.3, 8.2), Vector2(
 const AISLE := 2.65
 ## The seller stands this far ahead of the rider, next to the handlebar.
 const BESIDE := 0.32
+## And this far to the side, so that the tray does not touch the handlebar.
+const ARM_LENGTH := 0.93
 ## Walks no further than this for a customer.
 const CALLED := 3.4
 const DEAL_SECONDS := Vector2(4.2, 6.5)
@@ -377,7 +379,8 @@ func _find_work() -> bool:
 
 
 func _goal_of(rider: int) -> Vector2:
-	return Vector2(_side * AISLE, QUEUE[rider].y - BESIDE)
+	var at := absf(QUEUE[rider].x)
+	return Vector2(_side * (at + (ARM_LENGTH if at < AISLE else -ARM_LENGTH)), QUEUE[rider].y - BESIDE)
 
 
 func _spot(stop: int) -> Vector2:
