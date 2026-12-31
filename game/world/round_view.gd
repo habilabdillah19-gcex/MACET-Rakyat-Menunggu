@@ -32,6 +32,10 @@ const SOFT_STUFF: Dictionary[ThrowRound.Outcome, Knock.Stuff] = {
 ## From this strength on a knock makes people look.
 const LOUD := 0.25
 const SMEAR_FRAME := 1.0 / 60.0
+## First-person release is visual only. The round still uses the input timestamp.
+const GRIP_TIME := 0.115
+const RELEASE := Vector3(-0.104, 0.147, -0.068)
+const FOLLOW := Vector3(-0.195, 0.185, -0.122)
 const ARM_BACK := -2.6
 const ARM_FORWARD := -0.9
 const SWING_SECONDS := 0.55
@@ -209,6 +213,12 @@ func draw(round: ThrowRound, level: LevelDefinition, dt: float, reduced_motion: 
 	if round.flying:
 		var shoe := _flying[round.shoe.kind]
 		var at := round.shoe_now()
+		if not outside and not reduced_motion:
+			var age := round.flight_time()
+			# Let the shoe leave the palm, then catch up along the actual aiming arc.
+			var delay := GRIP_TIME * (1.0 - smoothstep(GRIP_TIME, 0.36, age))
+			at = ThrowPhysics.position(round.aim_power(), maxf(0.0, age - delay))
+			shoe.visible = age >= GRIP_TIME
 		shoe.position = _drawn(at.x, at.y)
 		_flight = round.shoe_z / distance
 		shoe.scale = Vector3.ONE * OUTSIDE_SHOE if outside else Vector3.ONE * lerpf(1.0, FLIGHT_GROWTH, clampf(2.0 * round.shoe_z / distance, 0.0, 1.0))
@@ -235,7 +245,7 @@ func show_aim(round: ThrowRound, line: AimLine) -> void:
 
 ## The shoe in our own hand, before the arm pulls back.
 func hand() -> Vector3:
-	return _cockpit.global_transform * _held_rest[_holding]
+	return _cockpit.global_transform * (_held_rest[_holding] + _release_offset)
 
 
 func flying_shoe() -> Node3D:
@@ -350,22 +360,38 @@ func _place() -> void:
 	_cockpit.scale = Vector3(zoom, zoom, 1.0)
 
 
-## Pulls the arm back while power builds. The shoe leaves the hand and returns after the throw.
+var _release_offset := Vector3.ZERO
+
+
+## Pivot the forearm about the grip, keeping the cuff outside the right edge.
 func _draw_hand(round: ThrowRound, reduced_motion: bool) -> void:
 	var charge := round.aim_power() if round.flying else round.power()
-	var back := Vector3(0.018, -0.05, 0.10) * smoothstep(0.0, 1.0, charge)
-	var pull := back
-	if round.flying:
-		var t := round.flight_time()
-		var reach := Vector3(-0.032, 0.04, -0.12)
-		pull = back.lerp(reach, smoothstep(0.0, 0.105, t))
-		pull *= 1.0 - smoothstep(0.12, 0.47, t)
-	elif not reduced_motion:
+	var wind := smoothstep(0.0, 0.65, charge)
+	var pull := Vector3(-0.054, 0.087, 0.082) * wind
+	var turn := 0.0
+	var holding := not round.flying
+	_release_offset = Vector3.ZERO if reduced_motion else RELEASE
+	if reduced_motion:
+		pull = Vector3.ZERO
+	elif round.flying:
+		var age := round.flight_time()
+		holding = not outside and age < GRIP_TIME
+		var drive := smoothstep(0.0, GRIP_TIME, age)
+		var sweep := smoothstep(GRIP_TIME, 0.255, age)
+		var recover := smoothstep(0.29, 0.68, age)
+		pull = pull.lerp(RELEASE, drive).lerp(FOLLOW, sweep)
+		pull.y += 0.026 * sin(PI * sweep)
+		pull *= 1.0 - recover
+		turn = (0.21 * drive + 0.24 * sweep) * (1.0 - recover)
+	else:
 		pull.y += 0.0025 * sin(_clock * 1.61 - 0.32) * (1.0 - charge)
-	_arm.position = pull
 	_holding = round.shoe.kind
+	var pivot := _held_rest[_holding]
+	_arm.rotation.y = turn
+	_arm.scale.x = 1.0 + 0.45 * turn
+	_arm.position = pivot + pull - _arm.basis * pivot
 	for i in _held.size():
-		_held[i].visible = i == round.shoe.kind and not round.flying and round.shoes_left > 0
+		_held[i].visible = i == round.shoe.kind and holding and (round.flying or round.shoes_left > 0)
 		_held[i].position = _held_rest[i] + pull
 
 

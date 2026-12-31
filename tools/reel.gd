@@ -87,7 +87,7 @@ func run() -> void:
 	if not dry:
 		for i in 4:
 			await RenderingServer.frame_post_draw
-	for k in FRAMES:
+	for k in [66,0,0,82,88,80][part]:
 		frame = k
 		var t := k / float(FRAMES)
 		if tracking:
@@ -114,16 +114,16 @@ func run() -> void:
 					cam.lens = 62.0
 					cam.look_at_from_position(Vector3(x+sign_x*lerpf(8.5,-2.0,t),0.66+0.14*t,6.7),Vector3(x,0.77,0))
 		else:
-			for sub in 4:
+			for sub in 2:
 				aim()
 				game.step(1.0/60.0)
-		if part == 0 and k >= 66:
+		if false:
 			ui.hide()
 			cockpit.hide()
 			cam.lens = 54.0
 			var slide := smoothstep(0.43,1.0,t)
 			cam.look_at_from_position(Vector3(0.38,0.95+0.34*slide,8.1-2.3*slide),Vector3(-1.75,1.02,7.2))
-		if part == 3:
+		if false:
 			if k==72:
 				s.pause()
 				s.open_menu()
@@ -135,7 +135,7 @@ func run() -> void:
 			if k==130:
 				s.start_level(6)
 				s.choose_shoe(ShoeType.Kind.HEEL)
-		if part == 4 and k>=76:
+		if false:
 			ui.hide()
 			cockpit.hide()
 			var hawker: Node3D = view.get_node("Hawkers").get_child(0)

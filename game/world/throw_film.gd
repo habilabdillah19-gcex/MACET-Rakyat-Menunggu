@@ -73,8 +73,8 @@ func tick(dt: float, share: float, flying: bool, shoe: Vector3, start: Vector3) 
 	match shot:
 		Shot.THROW:
 			var along := smoothstep(0.0, CHASE_FROM, _share)
-			place = start + Vector3((0.5 + 0.1 * along) * _side, 1.05 + 0.25 * along, 2.7 - 0.7 * along)
-			look = start + Vector3(0.05, 1.75, -6.0)
+			place = start + Vector3(0.85 + 0.14 * along, 1.28 + 0.23 * along, 3.25 - 0.50 * along)
+			look = start + Vector3(0.16, 1.62, -0.8)
 		Shot.CHASE:
 			var along := inverse_lerp(CHASE_FROM, KNOCK_FROM, _share)
 			var turn := lerpf(0.1, 0.95, along) * _side
