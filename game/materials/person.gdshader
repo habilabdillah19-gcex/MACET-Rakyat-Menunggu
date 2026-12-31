@@ -36,7 +36,9 @@ void fragment() {
 	skin = kind.g;
 	fluff = kind.b;
 	ALBEDO = color * COLOR.rgb;
-	ROUGHNESS = kind.r;
+	// Preserve the oily lobe on skin without turning fabric or distant faces into glitter.
+	ROUGHNESS = max(kind.r, mix(0.46, 0.31, skin));
+	NORMAL_MAP_DEPTH = mix(0.92, 0.68, skin);
 	SPECULAR = mix(0.35, 0.45, kind.g);
 	NORMAL_MAP = texture(normal_texture, UV).rgb;
 	// Seen flat on, skin sends back more of the light that came in around it.
@@ -60,7 +62,7 @@ void light() {
 	float l_h = clamp(dot(LIGHT, h), 0.0, 1.0);
 	// Skin shines twice: broadly, and sharper where it is oily.
 	float a = ROUGHNESS * ROUGHNESS;
-	float sharp = a * 0.45;
+	float sharp = max(a * 0.45, 0.065);
 	float d1 = a / (n_h * n_h * (a * a - 1.0) + 1.0);
 	float d2 = sharp / (n_h * n_h * (sharp * sharp - 1.0) + 1.0);
 	float shine = mix(d1 * d1, mix(d1 * d1, d2 * d2, 0.25), skin) / PI;

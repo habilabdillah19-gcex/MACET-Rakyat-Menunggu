@@ -882,3 +882,24 @@ func test_reduced_motion_keeps_the_own_view_and_speed() -> void:
 	_game.step(FRAME)
 	check(_game.session.round.last_throw and not _game.world.round_view.outside)
 	_close()
+
+
+func test_throw_keeps_the_shoe_in_view_until_the_wrist_sweeps_across() -> void:
+	await _open(2)
+	_game.session.start_level(2)
+	_game.session.begin()
+	var view := _game.world.round_view
+	_throw_at_target()
+	var held := view._held[view._holding]
+	for i in 3:
+		_game.step(FRAME)
+	check(held.visible and not view.flying_shoe().visible, "single shoe in grip")
+	var grip := Vector3(0.20, -0.25, -0.68)
+	var start := view.camera.to_screen(view._arm.to_global(grip))
+	for i in 12:
+		_game.step(FRAME)
+	var end := view.camera.to_screen(view._arm.to_global(grip))
+	check(not held.visible and view.flying_shoe().visible, "single released shoe")
+	check(end.x < start.x - 100.0 and end.y < start.y, "visible follow-through %s to %s" % [start, end])
+	check(Rect2(90, 200, 720, 1100).has_point(end), "clear of HUD %s" % end)
+	_close()

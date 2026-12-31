@@ -139,3 +139,47 @@ func test_puddles_mirror_people_unless_the_phone_is_slow() -> void:
 	for name: String in ["ground", "wet"]:
 		check(FileAccess.get_file_as_string("res://materials/%s.gdshader" % name).contains("puddles.gdshaderinc"), "%s knows the same puddles" % name)
 	world.free()
+
+
+func test_junction_weather_drives_both_water_passes_and_resets() -> void:
+	var world := _world()
+	var sun: DirectionalLight3D = world.get_node("Sun")
+	world.show_street(Junction.all[0], true)
+	var starting_light := sun.light_energy
+	var starting_dryness := world.round_view.reactor.weather.dryness
+	for junction in Junction.all:
+		world.show_street(junction, true)
+		var weather := world.round_view.reactor.weather
+		check(World.AFTERNOON.has(world.street_id()), world.street_id())
+		for material in World.ROADS:
+			near(material.get_shader_parameter(&"damp"), 1.0 - weather.dryness, 0.001)
+		near(World.PUDDLES.get_shader_parameter(&"damp"), 1.0 - weather.dryness, 0.001)
+		if world.street_id() == "simatupang":
+			check(weather.dryness < 0.3 and weather.heat < 0.4)
+			check(sun.light_energy < starting_light)
+	world.show_street(Junction.all[0], true)
+	near(sun.light_energy, starting_light, 0.001)
+	near(world.round_view.reactor.weather.dryness, starting_dryness, 0.001)
+	world.free()
+
+
+func test_release_spin_uses_speed_and_mass() -> void:
+	for shoe in ShoeType.all:
+		var slow := RoundView.release_spin(shoe, ThrowPhysics.MIN_SPEED)
+		var fast := RoundView.release_spin(shoe, ThrowPhysics.MAX_SPEED)
+		check(fast.is_finite() and fast.x < 0.0 and fast.length() > slow.length(), shoe.model)
+	var sandal := RoundView.release_spin(ShoeType.all[ShoeType.Kind.SANDAL], 16.0)
+	var boot := RoundView.release_spin(ShoeType.all[ShoeType.Kind.BOOT], 16.0)
+	check(sandal.length() > boot.length())
+
+
+func test_reduced_motion_stops_breathing_without_camera_drift() -> void:
+	var world := _world()
+	var view := world.round_view
+	view.tick(0.0, true)
+	var rest := view.camera.transform
+	view.tick(0.5, false)
+	check(not view.camera.transform.is_equal_approx(rest))
+	view.tick(0.2, true)
+	check(view.camera.transform.is_equal_approx(rest))
+	world.free()

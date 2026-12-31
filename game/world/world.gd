@@ -13,6 +13,15 @@ const PUDDLES := preload("res://materials/wet.tres")
 ## Share of the screen by which the hottest air bends the picture.
 const HOT_AIR := 0.0045
 
+## Heat, dryness and direct sunlight. Keep the direction of baked shadows intact.
+const AFTERNOON := {
+	"thamrin": Vector3(0.82, 0.84, 0.86),
+	"senayan": Vector3(0.95, 0.97, 0.97),
+	"simatupang": Vector3(0.28, 0.18, 0.32),
+	"pancoran": Vector3(1.0, 1.0, 1.0),
+	"harmoni": Vector3(0.52, 0.56, 0.58),
+}
+
 var _place := ""
 ## The street that is still being loaded.
 var _next := ""
@@ -70,6 +79,7 @@ func finish_loading() -> void:
 		_street.free()
 	_street = scene.instantiate()
 	round_view.reactor.weather = Weather.new(hash(_next) % 5)
+	_light_street(_next.get_file().get_basename())
 	for part: GeometryInstance3D in _street.find_children("*", "GeometryInstance3D", true, false):
 		part.layers = STREET_LAYER
 	add_child(_street)
@@ -81,11 +91,35 @@ func finish_loading() -> void:
 	_next = ""
 
 
+func _light_street(id: String) -> void:
+	var sky: Vector3 = AFTERNOON.get(id, AFTERNOON["thamrin"])
+	var weather := round_view.reactor.weather
+	weather.heat = sky.x
+	weather.dryness = sky.y
+	var direct := sky.z
+	var compatibility := RenderingServer.get_current_rendering_method() == "gl_compatibility"
+	var air: Environment = $Environment.environment
+	_sun.light_energy = 2.2 * direct * (0.8 if compatibility else 1.0)
+	_sun.light_color = Color(0.94, 0.96, 1.0).lerp(Color(1.0, 0.85, 0.66), direct)
+	air.ambient_light_energy = lerpf(3.8, 2.65, direct) * (3.2 if compatibility else 1.0)
+	air.fog_sun_scatter = 0.10 * direct
+	air.fog_density = lerpf(0.58, 0.45, direct)
+	var shafts := _rays.mesh.surface_get_material(0) as ShaderMaterial
+	shafts.set_shader_parameter(&"strength", 0.44 * direct * direct)
+	# The reflection pass and the base coat must agree on puddle boundaries.
+	for road in ROADS:
+		road.set_shader_parameter(&"damp", 1.0 - weather.dryness)
+	PUDDLES.set_shader_parameter(&"damp", 1.0 - weather.dryness)
+
+
 ## Leaves and hot air follow the same weather as smoke and dust.
 func _blow() -> void:
 	var weather := round_view.reactor.weather
+	var wind := Vector2(weather.wind.x, weather.wind.z) / 0.55
 	for leaves in LEAVES:
-		leaves.set_shader_parameter(&"breeze", weather.wind.length() / 0.55)
+		leaves.set_shader_parameter(&"wind_xz", wind)
+	if ROADS[0].next_pass != null:
+		PUDDLES.set_shader_parameter(&"wind_xz", wind)
 	(_heat.mesh.surface_get_material(0) as ShaderMaterial).set_shader_parameter(&"strength", HOT_AIR * weather.heat)
 
 

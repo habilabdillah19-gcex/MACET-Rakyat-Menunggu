@@ -1,6 +1,7 @@
 // Where water stands in the dips of the road. The ground and what the water mirrors must agree about it.
 
 /// Dips deeper than this hold water. The shift decides where they lie.
+uniform float damp : hint_range(0.0, 1.0) = 0.0;
 const float PUDDLE = 0.80;
 const vec2 PUDDLE_SHIFT = vec2(7.08, 41.56);
 
@@ -19,7 +20,7 @@ float hills(vec2 p) {
 
 /// How deep the road dips here. at: metres. rough: the fine stains there, 0 to 1, which fray the rim.
 float dip_at(vec2 at, float rough) {
-	return hills(at / vec2(5.2, 3.4) + PUDDLE_SHIFT) + 0.035 * (rough - 0.5);
+	return 0.16 * damp + hills(at / vec2(5.2, 3.4) + PUDDLE_SHIFT) + 0.035 * (rough - 0.5);
 }
 
 /// 1 where water stands.
