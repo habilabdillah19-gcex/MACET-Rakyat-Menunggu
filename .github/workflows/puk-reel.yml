@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scene: [0, 3, 4, 5]
+        scene: [0, 3]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -31,7 +31,8 @@ jobs:
           export PART="${{ matrix.scene }}"
           mkdir -p "$GALLERY"
           export VK_DRIVER_FILES=$(find /usr/share/vulkan/icd.d -name 'lvp*.json' | head -1)
-          xvfb-run -a -s "-screen 0 1200x2100x24" /tmp/godot --audio-driver Dummy --resolution 450x938 --fixed-fps 30 --path game --script "$GITHUB_WORKSPACE/tools/reel.gd"
+          export LP_NUM_THREADS=3
+          timeout 720 xvfb-run -a -s "-screen 0 1200x2100x24" /tmp/godot --audio-driver Dummy --resolution 450x938 --fixed-fps 30 --path game --script "$GITHUB_WORKSPACE/tools/reel.gd"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
