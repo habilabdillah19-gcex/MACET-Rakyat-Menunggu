@@ -87,9 +87,9 @@ func run() -> void:
 	if not dry:
 		for i in 4:
 			await RenderingServer.frame_post_draw
-	for k in [66,0,0,82,88,80][part]:
+	for k in range(int([66,0,0,82,88,80][part])):
 		frame = k
-		var t := k / float(FRAMES)
+		var t: float = k / float(FRAMES)
 		if tracking:
 			ui.hide()
 			var dt := 0.5 / FPS
